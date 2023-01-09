@@ -1,0 +1,54 @@
+﻿using BHW.Data.Context;
+using BHW.Data.Infrastructure.Repository;
+using BHW.Data.Infrastructure.Repository.Interface;
+using BHW.Data.Infrastructure.UnitOfWork.Interface;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Configuration;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BHW.Data.Infrastructure.UnitOfWork
+{
+    public class UnitOfWork : IUnitOfWork
+    {
+        private readonly ApplicationDbContext _context;
+       
+        private IConfiguration _configuration;
+        private IHttpContextAccessor _httpContextAccessor;
+       
+
+        public UnitOfWork(ApplicationDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        {
+            _context = context;
+            _configuration = configuration;
+            _httpContextAccessor = httpContextAccessor;
+            
+            AuthRepository = new AuthRepository(_context, _configuration, _httpContextAccessor);
+            QuizRepository = new QuizRepository(_context, _configuration, _httpContextAccessor);
+            QuizAnswersRepository = new QuizAnswersRepository(_context, _configuration, _httpContextAccessor);
+            QuizQuestionRepository = new QuizQuestionRepository(_context, _configuration, _httpContextAccessor);
+        }
+       
+        public IAuthRepository AuthRepository { get; private set; }
+        public IQuizRepository QuizRepository { get; private set; }
+        public IQuizAnswersRepository QuizAnswersRepository { get; private set; }
+        public IQuizQuestionRepository QuizQuestionRepository { get; private set; }
+        public async Task<int> SaveChanges()
+        {
+            return await _context.SaveChangesAsync();
+        }
+
+        public void Dispose()
+        {
+            _context.Dispose();
+        }
+
+        public Task Save()
+        {
+            throw new NotImplementedException();
+        }
+    }
+}

@@ -1,0 +1,29 @@
+﻿using BHW.Common.ResponseModel;
+using BHW.Data.Infrastructure.Entities;
+using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BHW.Data.Infrastructure.Repository.Interface
+{
+    public interface IGenericRepository<T> where T : BaseEntity
+    {
+        DbSet<T> Table { get; }
+        Task<ServiceResponse<T>> Add(T entity);
+        Task<ServiceResponse<T>> Update(T entity);
+        Task<ServiceResponse<T>> Delete(Int64 id);
+        Task<ServiceResponse<T>> Delete(Guid rowId);
+        Task<ServiceResponse<List<T>>> AddMultiple(IEnumerable<T> entities);
+        bool DeletePermanently(T entity);
+        T GetById(Int64 id);
+        T GetByRowId(Guid rowId);
+        T GetFirst(Expression<Func<T, bool>> predicate);
+        IQueryable<T> GetAll();
+        IQueryable<T> GetAll(Expression<Func<T, bool>> predicate);
+        IQueryable<T> GetAvailable();
+    }
+}

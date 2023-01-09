@@ -1,0 +1,91 @@
+﻿@page "/QuizComponent/QuizQuestions"
+@inject Services.Interface.IQuizQuestionServices _QuizQuestionService
+
+<RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
+    <strong>Quiz</strong> Question Data
+</RadzenText>
+<RadzenText TextStyle="TextStyle.Body1" Class="my-4">
+    Sometimes your data comes from external API and you don't have a C# model for it. This demo shows how to implement such a scenario.
+</RadzenText>
+
+<br />
+<div style="margin-bottom: 16px">
+    @*<RadzenButton Click="@FirstPage" Text="First page" Class="me-2" ButtonStyle="ButtonStyle.Secondary" />
+    <RadzenButton Click="@TenthPage" Text="10th page" Class="me-2" ButtonStyle="ButtonStyle.Secondary" />
+    <RadzenButton Click="@LastPage" Text="Last page" Class="me-2" ButtonStyle="ButtonStyle.Secondary" />
+    <RadzenCheckBox @bind-Value=@DataGridPagination.showPagerSummary Name="CheckBox1" Style="margin-left: 5px;" />
+    <RadzenLabel Text="Show pager summary" Component="CheckBox1" Style="margin-left: 5px;" />*@
+</div>
+<br />
+
+
+<RadzenDataGrid 
+    @ref=@dataQuestionGrid 
+    Data="@resultData" 
+    TItem="BHW.Data.Infrastructure.Entities.QuizQuestions" 
+    AllowPaging="true" 
+    PagerHorizontalAlign="HorizontalAlign.Center"
+    AllowSorting="true"
+    PageSizeOptions="@DataGridPagination.pageSizeOptions"
+    ShowPagingSummary="@DataGridPagination.showPagerSummary"
+    PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+    Page="@OnPage">
+    <Columns>
+        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizQuestions" Property="Questions" Title="Questions" />
+    </Columns>
+</RadzenDataGrid>
+
+
+
+
+
+@code {
+
+    RadzenDataGrid<BHW.Data.Infrastructure.Entities.QuizQuestions>? dataQuestionGrid;
+    Pagination page;
+    IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestions>? resultData;
+
+    async Task FirstPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.FirstPage();
+    }
+    async Task TenthPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.GoToPage(9);
+    }
+    async Task LastPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.LastPage();
+    }
+
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex+1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+        await GetQuiz(page);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await base.OnInitializedAsync();
+        page = new Pagination();
+        page.index = 1;
+        page.skip = 0;
+        page.take = 10;
+        await GetQuiz(page);
+
+    }
+    protected async Task GetQuiz(Pagination page)
+    {
+        resultData = await _QuizQuestionService.Get(page);
+    }
+    void OnChange(string arg, string value)
+    {
+        Console.WriteLine($"Value changed to {value}");
+    }
+}

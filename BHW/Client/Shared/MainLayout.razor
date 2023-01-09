@@ -1,0 +1,83 @@
+﻿@using Microsoft.AspNetCore.Components
+@inherits LayoutComponentBase
+@inject NavigationManager UriHelper
+@inject IJSRuntime JSRuntime
+
+
+<RadzenDialog />
+<RadzenNotification />
+<RadzenTooltip />
+<RadzenContextMenu />
+
+<RadzenLayout>
+    <RadzenHeader>
+        <ChildContent>
+            <div class="row justify-content-start align-items-center">
+                <div class="col-5 d-flex align-items-center">
+                    <RadzenSidebarToggle Click="@(args => { sidebarExpanded = !sidebarExpanded; bodyExpanded = !bodyExpanded; })">
+                    </RadzenSidebarToggle>
+                    <RadzenLabel Text="BHW" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                    </RadzenLabel>
+                </div>
+            </div>
+        </ChildContent>
+    </RadzenHeader>
+
+    <RadzenBody @ref="@body0" @bind-Expanded="@bodyExpanded">
+        <ChildContent>
+            <RadzenContentContainer Name="main">
+                <div class="container-fluid example-container">
+                    <div class="row">
+                        <div class="col-12 pt-4 pb-5 px-3 px-lg-5">
+                            @Body
+                        </div>
+                    </div>
+                </div>
+            </RadzenContentContainer>
+        </ChildContent>
+    </RadzenBody>
+
+    <RadzenSidebar @ref="@sidebar0" @bind-Expanded="@sidebarExpanded" class="demos-sidebar" style="display: flex; flex-direction: column">
+        <div style="flex: 1; overflow: auto">
+            <RadzenPanelMenu Match="NavLinkMatch.Prefix">
+                <ChildContent>
+                    <RadzenPanelMenuItem Text="Dashboard" Path="/" Icon="home" />
+                        <RadzenPanelMenuItem Text="Quiz"  Icon="perm_media">
+                            <RadzenPanelMenuItem Text="Quiz" Path="QuizComponent/Quiz"></RadzenPanelMenuItem>
+                            <RadzenPanelMenuItem Text="Quiz Questions" Path="QuizComponent/QuizQuestions"></RadzenPanelMenuItem>
+                            <RadzenPanelMenuItem Text="Quiz Answer" Path="QuizComponent/QuizAnswer"></RadzenPanelMenuItem>
+                        </RadzenPanelMenuItem>
+                </ChildContent>
+            </RadzenPanelMenu>
+        </div>
+    </RadzenSidebar>
+</RadzenLayout>
+
+@*if (!rendered)
+{
+<div class="rz-app-loading">
+    <div class="logo-loading"></div>
+</div>
+}*@
+
+@code {
+    
+    RadzenSidebar? sidebar0;
+    RadzenBody? body0;
+    bool sidebarExpanded = true;
+    bool bodyExpanded = false;
+    bool rendered;
+
+    protected override void OnInitialized()
+    {
+        System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
+    }
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            rendered = true;
+        }
+    }
+}
+

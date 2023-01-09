@@ -1,0 +1,84 @@
+﻿using BHW.Client.Extensions;
+using BHW.Client.PaginationModels;
+using BHW.Common.DTO.QuizDTO;
+using BHW.Common.ResponseModel;
+using BHW.Data.Infrastructure.Entities;
+using Microsoft.AspNetCore.Components;
+using Microsoft.Extensions.Localization;
+using System;
+
+namespace BHW.Client.Services
+{
+    public class QuizServices : IQuizServices
+    {
+
+        private IHttpService _httpService;
+        private ILocalStorageServices _localStorageService;
+        private NavigationManager _navigationManager;
+        //private IToastService _toastService;
+
+
+
+        public QuizServices(IHttpService httpService,
+            ILocalStorageServices localStorageService,
+            NavigationManager navigationManager)
+        {
+            _httpService = httpService;
+            _localStorageService = localStorageService;
+            _navigationManager = navigationManager;
+            Quizes = new Quiz();
+        }
+
+        public Quiz Quizes { get; private set; }
+
+        public async Task<Quiz> AddQuiz(QuizDTO args)
+        {
+            string uri = "api/v1/Quiz/Add";
+            var quizData = await _httpService.Post<ServiceResponse<Quiz>>(uri,args);
+            return quizData.Data;
+        }
+
+        public Task DeleteQuiz(Int64 id)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<Quiz> GetQuiz(Int64 id)
+        {
+            string uri = "api/v1/Quiz/GetById/" + Convert.ToString(id);
+            var quizData = await _httpService.Get<ServiceResponse<Quiz>>(uri);
+            return quizData.Data;
+        }
+
+        public async Task<List<Quiz>> GetQuiz(Pagination page)
+        {
+            try
+            {
+                //?PageNumber=1&PageSize=10
+                string uri = "api/v1/Quiz/All/Quiz";
+                uri = uri + "?PageNumber=" + page.index + "&PageSize=" + page.take;
+                var quizData = await _httpService.Get<ServiceResponse<List<Quiz>>>(uri);
+                return quizData.Data.ToList();
+            }
+            catch (Exception ex)
+            {
+
+                throw ex;
+            }
+            
+        }
+
+        public Task Initialize()
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<Quiz> UpdateQuiz(QuizDTO args, Int64 id)
+        {
+            //Update-Quiz/{Id}
+            string uri = "api/v1/Quiz/Update-Quiz/" + Convert.ToString(id);
+            var quizData = await _httpService.Put<ServiceResponse<Quiz>>(uri, args);
+            return quizData.Data;
+        }
+    }
+}
