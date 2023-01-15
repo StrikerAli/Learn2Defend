@@ -30,6 +30,12 @@ namespace BHW.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<long>("CategoryFkId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("CategoryId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
 
@@ -71,7 +77,150 @@ namespace BHW.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CategoryFkId");
+
                     b.ToTable("Quiz");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizCategories", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QuizCategories");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizQuestionImages", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("FileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("StoredFileName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QuizQuestionImages");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizQuestionTypes", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("QuizQuestionTypes");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizQuestions", b =>
@@ -103,11 +252,20 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Questions")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<long>("QuizId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("QuizQuestionImagFkId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("QuizQuestionImageId")
                         .HasColumnType("bigint");
 
                     b.Property<Guid>("RowId")
@@ -117,6 +275,10 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("QuizId");
+
+                    b.HasIndex("QuizQuestionImagFkId");
 
                     b.ToTable("QuizQuestions");
                 });
@@ -233,6 +395,34 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SystemUsers");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.Quiz", b =>
+                {
+                    b.HasOne("BHW.Data.Infrastructure.Entities.QuizCategories", "CategoryFk")
+                        .WithMany()
+                        .HasForeignKey("CategoryFkId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("CategoryFk");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizQuestions", b =>
+                {
+                    b.HasOne("BHW.Data.Infrastructure.Entities.Quiz", "QuizFk")
+                        .WithMany()
+                        .HasForeignKey("QuizId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BHW.Data.Infrastructure.Entities.QuizQuestionImages", "QuizQuestionImagFk")
+                        .WithMany()
+                        .HasForeignKey("QuizQuestionImagFkId");
+
+                    b.Navigation("QuizFk");
+
+                    b.Navigation("QuizQuestionImagFk");
                 });
 #pragma warning restore 612, 618
         }

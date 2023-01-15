@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
@@ -10,6 +11,9 @@ namespace BHW.Data.Infrastructure.Entities
     [Table("Quiz")]
     public class Quiz : BaseEntity
     {
+        [Required]
+        public QuizCategories CategoryFk { get; set; }
+        public Int64 CategoryId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Icon { get; set; } = string.Empty;
