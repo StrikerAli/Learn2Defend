@@ -1,0 +1,32 @@
+﻿@page "/add-quiz-category"
+
+@using Microsoft.EntityFrameworkCore
+
+@inject Radzen.DialogService dialogService
+
+
+<div class="row">
+    <div class="col-lg-6 d-flex">
+        <RadzenCard Style="width: 100%; overflow: hidden; border: var(--rz-grid-cell-border)" Class="rz-shadow-0">
+            <RadzenText TextStyle="TextStyle.Subtitle1">Contact</RadzenText>
+            <div class="d-flex flex-row">
+                <div>
+                    <RadzenText TextStyle="TextStyle.Body2"><b>Nabeel</b></RadzenText>
+                    <RadzenText TextStyle="TextStyle.Body2"><b>Hassan</b></RadzenText>
+                </div>
+            </div>
+        </RadzenCard>
+    </div>
+    
+</div>
+
+@code {
+    [Parameter] public int OrderID { get; set; }
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+    }
+}

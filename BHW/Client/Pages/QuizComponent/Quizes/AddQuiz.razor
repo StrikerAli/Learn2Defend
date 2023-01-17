@@ -1,4 +1,5 @@
 ﻿@page "/QuizComponent/AddQuiz"
+@using BHW.Client.Pages.QuizComponent.QuizCategory;
 @using BHW.Common.DTO.QuizCategoriesDTO;
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
@@ -40,7 +41,7 @@
                                             Change=@(args => OnChange(args, "DropDown with placeholder")) />
                         </div>
                         <div class="col-md-2">
-                            <RadzenButton Text=@($"Add new category") Style="width: 100%;" ButtonStyle="ButtonStyle.Primary" Click=@OpenOrder />
+                            <RadzenButton Text=@($"Add new category") Style="width: 100%;" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizCategory />
                         </div>
                     </div>
                     <div class="row">
@@ -142,11 +143,11 @@
         _navigationManager.NavigateTo("/QuizComponent/Quiz");
     }
 
-    void OpenOrder()
+    void OpenQuizCategory()
     {
-        //await DialogService.OpenAsync<AddQuizCategory>($"add-quiz-category-dialog-card",
-        //       null,
-        //       new DialogOptions() { Width = "700px", Height = "512px", Resizable = true, Draggable = true });
+         DialogService.OpenAsync<AddQuizCategory>($"add-quiz-category",
+               null,
+               new DialogOptions() { Width = "700px", Height = "512px", Resizable = true, Draggable = true });
     }
 
 }
