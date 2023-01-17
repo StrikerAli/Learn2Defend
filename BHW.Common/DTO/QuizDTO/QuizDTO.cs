@@ -9,11 +9,14 @@ namespace BHW.Common.DTO.QuizDTO
 {
     public class QuizDTO
     {
+        public Int64 QuizCategoryId { get; set; }
+        public QuizQuestionDTO QuizQuestion { get; set; }=new QuizQuestionDTO();
+
         [Required]
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
         public string Icon { get; set; } = string.Empty;
-        
-        
+        public bool IsRequired { get; set; }
+        public bool IsDuplicate { get; set; }
     }
 }

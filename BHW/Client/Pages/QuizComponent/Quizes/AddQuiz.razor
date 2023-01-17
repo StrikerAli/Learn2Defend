@@ -1,6 +1,8 @@
 ﻿@page "/QuizComponent/AddQuiz"
+@using BHW.Common.DTO.QuizCategoriesDTO;
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
+@inject DialogService DialogService
 
 <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
     <strong>Add Quiz</strong> Data
@@ -20,30 +22,88 @@
 <br />
 <br />
 <RadzenTemplateForm Data="@quizDTO" Submit="@((QuizDTO args) => { Submit(args); })">
-
     <div class="container-fluid">
         <div class="row">
             <div class="col-md-12">
                 <RadzenFieldset Text="Purchase Info">
                     <div class="row">
-                        <div class="col-md-2 align-items-center d-flex">
-                            <RadzenLabel Text="Title" />
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Category" />
                         </div>
-                        <div class="col-md-10">
-                            <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value="quizDTO.Title" />
+                        <div class="col-md-6">
+                            <RadzenDropDown AllowClear="true"
+                                            TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            AllowFiltering="true" Class="w-100"
+                                            Placeholder="Select..."
+                                            Data=@quizCategoriesDto TextProperty="Title"
+                                            ValueProperty="quizDTO.QuizCategoryId"
+                                            Change=@(args => OnChange(args, "DropDown with placeholder")) />
+                        </div>
+                        <div class="col-md-2">
+                            <RadzenButton Text=@($"Add new category") Style="width: 100%;" ButtonStyle="ButtonStyle.Primary" Click=@OpenOrder />
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-2 align-items-center d-flex">
-                            <RadzenLabel Text="Description" />
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Quiz Question" />
                         </div>
-                        <div class="col-md-10">
-                            <RadzenTextBox style="width: 100%;" Name="Description" @bind-Value="quizDTO.Description" />
+                        <div class="col-md-8">
+                            <RadzenTextArea Placeholder="Quiz Question..." @bind-Value="quizDTO.Title" Class="w-100" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Answers" />
+                        </div>
+                        <div class="col-md-6">
+                            <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value="quizDTO.Title" />
+                        </div>
+                        <div class="col-md-2">
+                            <RadzenButton ButtonType="ButtonType.Submit" Icon="add" Text="Add" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Question type" />
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDropDown AllowClear="true"
+                                            TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            AllowFiltering="true" Class="w-100"
+                                            Placeholder="Select..."
+                                            Data=@quizCategoriesDto TextProperty="Title"
+                                            ValueProperty="quiz.QuizCategoryId"
+                                            Change=@(args => OnChange(args, "DropDown with placeholder")) />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Is Required" />
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenCheckBox @bind-Value=@quizDTO.IsRequired Name="IsRequired" TValue="bool" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Image" />
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenFileInput TValue="string" Class="w-100" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Duplicate" />
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenCheckBox @bind-Value=@quizDTO.IsDuplicate Name="IsRequired" TValue="bool" />
                         </div>
                     </div>
                 </RadzenFieldset>
             </div>
         </div>
+
         <div class="row justify-content-center">
             <div class="col-md-12 d-flex align-items-end justify-content-center" style="margin-top: 16px;">
                 <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Save" />
@@ -52,15 +112,21 @@
         </div>
     </div>
 </RadzenTemplateForm>
+
 @code {
     QuizDTO quizDTO = new QuizDTO();
 
+    IEnumerable<QuizCategoriesDto> quizCategoriesDto;
+
+    void OnChange(object value, string name)
+    {
+        var str = value is IEnumerable<object> ? string.Join(", ", (IEnumerable<object>)value) : value;
+    }
+
     void Submit(QuizDTO arg)
     {
-        //Call Add Quiz Service
-
         var res = quizeService.AddQuiz(arg);
-        if(res != null)
+        if (res != null)
         {
             _navigationManager.NavigateTo("/QuizComponent/Quiz");
         }
@@ -70,8 +136,17 @@
     {
         //
     }
+
     void BackQuiz()
     {
         _navigationManager.NavigateTo("/QuizComponent/Quiz");
     }
+
+    void OpenOrder()
+    {
+        //await DialogService.OpenAsync<AddQuizCategory>($"add-quiz-category-dialog-card",
+        //       null,
+        //       new DialogOptions() { Width = "700px", Height = "512px", Resizable = true, Draggable = true });
+    }
+
 }
