@@ -1,28 +1,56 @@
 ﻿@page "/add-quiz-category"
 
-@using Microsoft.EntityFrameworkCore
+@using BHW.Common.DTO.QuizCategoriesDTO;
+@using Microsoft.EntityFrameworkCore;
+@inject Radzen.DialogService dialogService;
+@inject NavigationManager _navigationManager;
+@inject Services.IQuizServices quizeService
 
-@inject Radzen.DialogService dialogService
 
-
-<div class="row">
-    <div class="col-lg-6 d-flex">
-        <RadzenCard Style="width: 100%; overflow: hidden; border: var(--rz-grid-cell-border)" Class="rz-shadow-0">
-            <RadzenText TextStyle="TextStyle.Subtitle1">Contact</RadzenText>
-            <div class="d-flex flex-row">
-                <div>
-                    <RadzenText TextStyle="TextStyle.Body2"><b>Nabeel</b></RadzenText>
-                    <RadzenText TextStyle="TextStyle.Body2"><b>Hassan</b></RadzenText>
-                </div>
-            </div>
-        </RadzenCard>
-    </div>
+<RadzenTemplateForm Data="@quizCategoriesDto" Submit="@((QuizCategoriesDto args) => { Submit(args); })">
     
-</div>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <RadzenFieldset Text="Add Quiz Category">
+                    <div class="row">
+                        <div class="col-md-2 align-items-center d-flex">
+                            <RadzenLabel Text="Title" />
+                        </div>
+                        <div class="col-md-10">
+                            <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value="quizCategoriesDto.Title" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2 align-items-center d-flex">
+                            <RadzenLabel Text="Description" />
+                        </div>
+                        <div class="col-md-10">
+                            <RadzenTextBox style="width: 100%;" Name="Description" @bind-Value="quizCategoriesDto.Description" />
+                        </div>
+                    </div>
+                </RadzenFieldset>
+            </div>
+        </div>
+        <div class="row justify-content-center">
+            <div class="col-md-12 d-flex align-items-end justify-content-center" style="margin-top: 16px;">
+                <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Save" />
+            </div>
+        </div>
+    </div>
+</RadzenTemplateForm>
 
 @code {
-    [Parameter] public int OrderID { get; set; }
+    QuizCategoriesDto quizCategoriesDto = new QuizCategoriesDto();
 
+    void Submit(QuizCategoriesDto arg)
+    {
+    //    var res = quizeService.AddQuiz(arg);
+    //    if (res != null)
+    //    {
+    //        _navigationManager.NavigateTo("/QuizComponent/Quiz");
+    //    }
+    }
 
     protected override async Task OnInitializedAsync()
     {

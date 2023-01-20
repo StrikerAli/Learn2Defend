@@ -1,6 +1,7 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.PaginationModels;
 using BHW.Client.Services.Interface;
+using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using Microsoft.AspNetCore.Components;
@@ -24,7 +25,7 @@ namespace BHW.Client.Services
 
         public QuizCategories QuizCategory { get; private set; }
 
-        public Task Add(QuizCategories quizCategories)
+        public Task Add(QuizCategoriesDto quizCategories)
         {
             throw new NotImplementedException();
         }
