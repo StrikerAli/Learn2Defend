@@ -1,6 +1,5 @@
 ﻿@page "/QuizComponent/AddQuiz"
 @using BHW.Client.Pages.QuizComponent.QuizCategory;
-@using BHW.Common.DTO.QuizCategoriesDTO;
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
 @inject DialogService DialogService
@@ -117,7 +116,7 @@
 @code {
     QuizDTO quizDTO = new QuizDTO();
 
-    IEnumerable<QuizCategoriesDto> quizCategoriesDto;
+    List<QuizCategories> quizCategoriesDto;
 
     void OnChange(object value, string name)
     {
@@ -145,9 +144,14 @@
 
     void OpenQuizCategory()
     {
-         DialogService.OpenAsync<AddQuizCategory>($"add-quiz-category",
+        DialogService.OpenAsync<AddQuizCategory>($"Add Quiz Category",
                null,
-               new DialogOptions() { Width = "700px", Height = "512px", Resizable = true, Draggable = true });
+               new DialogOptions() { Resizable = false, Draggable = false });
     }
 
+    protected override async Task OnInitializedAsync()
+    {
+        quizCategoriesDto = await quizeService.GetAllQuizCategories("");
+        await base.OnInitializedAsync();
+    }
 }

@@ -1,5 +1,5 @@
 ﻿using BHW.Client.PaginationModels;
-using BHW.Common.DTO.AuthDTO;
+using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.DTO.QuizDTO;
 using BHW.Data.Infrastructure.Entities;
 
@@ -14,5 +14,7 @@ namespace BHW.Client.Services
         Task DeleteQuiz(Int64 id);
         Task<Quiz> AddQuiz(QuizDTO args);
         Task<Quiz> UpdateQuiz(QuizDTO args, Int64 id);
+        Task<QuizCategories> Add(QuizCategoriesDto quizCategory);
+        Task<List<QuizCategories>> GetAllQuizCategories(string input);
     }
 }

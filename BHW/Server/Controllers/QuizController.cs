@@ -1,5 +1,6 @@
 ﻿using BHW.Client.Pages.QuizComponent.Quizes;
 using BHW.Common.DTO.AuthDTO;
+using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.DTO.QuizDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
@@ -202,5 +203,47 @@ namespace BHW.Server.Controllers
             };
         }
         #endregion
+
+        #region Add Quiz Category
+        [HttpPost("Add-Quiz-Category")]
+        public async Task<ActionResult<ServiceResponse<Quiz>>> AddQuizCategory(QuizCategoriesDto request)
+        {
+            QuizCategories quizCategory = new()
+            {
+                Title = request.Title,
+                Description = request.Description,
+            };
+            var quizCategoryResponse = await _unitOfWork.QuizCategoryRepository.Add(quizCategory);
+
+            if (!quizCategoryResponse.Success)
+            {
+                return BadRequest(quizCategoryResponse);
+            }
+
+            return Ok(quizCategoryResponse);
+        }
+
+        [HttpGet("All/Quiz-Categories")]
+        public ServiceResponse<List<QuizCategories>> GetAllQuizCategories(string Contains = "")
+        {
+            var response = _unitOfWork.QuizCategoryRepository.GetAll().OrderByDescending(x => x.Id).ToList();
+            if (response.Count != 0)
+            {
+                return new ServiceResponse<List<QuizCategories>>
+                {
+                    Data = response,
+                    Message = "Quizes Fetched Successfully!"
+                };
+            }
+            return new ServiceResponse<List<QuizCategories>>
+            {
+                Data = response,
+                Message = "Quizes Categories Not Found!",
+                Success = false
+            };
+        }
+
+        #endregion
+
     }
 }

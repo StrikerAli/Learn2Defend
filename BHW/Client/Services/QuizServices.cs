@@ -1,5 +1,6 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.PaginationModels;
+using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.DTO.QuizDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
@@ -79,6 +80,30 @@ namespace BHW.Client.Services
             string uri = "api/v1/Quiz/Update-Quiz/" + Convert.ToString(id);
             var quizData = await _httpService.Put<ServiceResponse<Quiz>>(uri, args);
             return quizData.Data;
+        }
+
+        public async Task<QuizCategories> Add(QuizCategoriesDto quizCategories)
+        {
+            string uri = "api/v1/Quiz/Add-Quiz-category";
+            var data = await _httpService.Post<Task<QuizCategories>>(uri, quizCategories);
+            return data.Result;
+        }
+
+        public async Task<List<QuizCategories>> GetAllQuizCategories(string input)
+        {
+            try
+            {
+                //?PageNumber=1&PageSize=10
+                string uri = "api/v1/Quiz/All/Quiz-Categories";
+                var quizData = await _httpService.Get<ServiceResponse<List<QuizCategories>>>(uri);
+                return quizData.Data.ToList();
+            }
+            catch (Exception ex)
+            {
+
+                throw ex;
+            }
+
         }
     }
 }
