@@ -6,8 +6,118 @@
 @inject NavigationManager _navigationManager;
 @inject DialogService DialogService
 @inject HttpClient Http
+<!DOCTYPE html>
+<html lang="zxx">
 
-<RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
+<head>
+    <!--====== Required meta tags ======-->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!--====== Title ======-->
+    <title>Ecour - Education Courses & Training HTML Template</title>
+    <!--====== Google Fonts ======-->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!--====== Favicon Icon ======-->
+    <link rel="shortcut icon" href="/assets/img/favicon.png" type="image/png">
+    <!--====== Bootstrap css ======-->
+    <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
+    <!--====== Jquery UI css ======-->
+    <link href="/assets/css/jquery-ui-min.css" rel="stylesheet">
+    <!--====== icon css ======-->
+    <link href="/assets/css/line-awesome.min.css" rel="stylesheet">
+    <link href="/assets/css/remixicon.css" rel="stylesheet">
+    <!--====== Animate  css ======-->
+    <link href="/assets/css/animate.min.css" rel="stylesheet">
+    <!--====== Swiper css ======-->
+    <link href="/assets/css/swiper-min.css" rel="stylesheet">
+    <!--====== Magnific Popup css ======-->
+    <link href="/assets/css/magnific-popup.css" rel="stylesheet">
+    <!--====== Style css ======-->
+    <link href="/assets/scss/style.css" rel="stylesheet">
+</head>
+
+<body>
+    <div class="row">
+        <div class="col-lg-10 offset-lg-1">
+            <div class="instructor-form">
+                <form class="form-wrap" action="#" method="post">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Category" class="d-block" />
+                                <div class="d-flex">
+                                    <RadzenDropDown AllowClear="true"
+                                                    TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                                    AllowFiltering="true" Class="w-100"
+                                                    Placeholder="Select..."
+                                                    Data=@quizCategoriesDto TextProperty="Title"
+                                                    ValueProperty="quizDTO.QuizCategoryId"
+                                                    Change=@(args => OnChange(args, "DropDown with placeholder")) />
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizCategory />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <RadzenLabel Text="Quiz Title" class="display-block" />
+                            <RadzenTextBox Placeholder="Quiz title or subject..." @bind-Value="quizDTO.Title" Class="w-100" />
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <RadzenLabel Text="Quiz Question" class="display-block" />
+                                <RadzenTextArea Placeholder="Quiz Question..." Style="background: white;" @bind-Value="quizDTO.Description" Class="w-100" />
+                            </div>
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <RadzenLabel Text="Quiz Answers" class="display-block" />
+                                <div class="d-flex">
+                                    <RadzenTextBox Placeholder="Quiz Question..."  Style="background: white;" @bind-Value="quizDTO.Description"/>
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizCategory />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Question type" class="d-block"/>
+                                <RadzenDropDown AllowClear="true"
+                                                TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                                AllowFiltering="true" Class="w-100"
+                                                Placeholder="Select..."
+                                                Data=@quizCategoriesDto TextProperty="Title"
+                                                ValueProperty="quiz.QuizCategoryId"
+                                                Change=@(args => OnChange(args, "DropDown with placeholder")) />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Image" />
+                                <InputFile OnChange="@OnInputFileChange" multiple />
+                                
+                            </div>
+                        </div>   
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Duplicate" />
+                                <RadzenCheckBox @bind-Value=@quizDTO.IsDuplicate Name="IsRequired" TValue="bool" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Is Required"/>
+                                <RadzenCheckBox @bind-Value=@quizDTO.IsRequired Name="IsRequired" TValue="bool" />
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</body>
+</html>
+@*<RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
     <strong>Add Quiz</strong> Data
 </RadzenText>
 <RadzenText TextStyle="TextStyle.Body1" Class="my-4">
@@ -34,24 +144,18 @@
                             <RadzenLabel Text="Category" />
                         </div>
                         <div class="col-md-6">
-                            <RadzenDropDown AllowClear="true"
-                                            TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                            AllowFiltering="true" Class="w-100"
-                                            Placeholder="Select..."
-                                            Data=@quizCategoriesDto TextProperty="Title"
-                                            ValueProperty="quizDTO.QuizCategoryId"
-                                            Change=@(args => OnChange(args, "DropDown with placeholder")) />
+
                         </div>
                         <div class="col-md-2">
-                            <RadzenButton Text=@($"Add new category") Style="width: 100%;" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizCategory />
+
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Quiz Question" />
+
                         </div>
                         <div class="col-md-8">
-                            <RadzenTextArea Placeholder="Quiz Question..." @bind-Value="quizDTO.Title" Class="w-100" />
+
                         </div>
                     </div>
                     <div class="row">
@@ -67,41 +171,33 @@
                     </div>
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Question type" />
+                           
                         </div>
                         <div class="col-md-8">
-                            <RadzenDropDown AllowClear="true"
-                                            TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                            AllowFiltering="true" Class="w-100"
-                                            Placeholder="Select..."
-                                            Data=@quizCategoriesDto TextProperty="Title"
-                                            ValueProperty="quiz.QuizCategoryId"
-                                            Change=@(args => OnChange(args, "DropDown with placeholder")) />
+                           
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Is Required" />
+                         
                         </div>
                         <div class="col-md-8">
-                            <RadzenCheckBox @bind-Value=@quizDTO.IsRequired Name="IsRequired" TValue="bool" />
+                            
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Image" />
                         </div>
                         <div class="col-md-8">
-
-                            <InputFile OnChange="@OnInputFileChange" multiple />
+                            
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Duplicate" />
+                            
                         </div>
                         <div class="col-md-8">
-                            <RadzenCheckBox @bind-Value=@quizDTO.IsDuplicate Name="IsRequired" TValue="bool" />
+                           
                         </div>
                     </div>
                 </RadzenFieldset>
@@ -116,7 +212,7 @@
         </div>
     </div>
 </RadzenTemplateForm>
-
+*@
 @code {
     QuizDTO quizDTO = new QuizDTO();
     private int maxAllowedFiles = int.MaxValue;
