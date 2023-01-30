@@ -2,6 +2,7 @@
 @using BHW.Client.Pages.QuizComponent.QuizCategory;
 @using BHW.Common.DTO.FileDTO;
 @using System.Net.Http.Headers;
+@using Microsoft.IdentityModel.Tokens;
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
 @inject DialogService DialogService
@@ -52,13 +53,11 @@
                             <div class="form-group">
                                 <RadzenLabel Text="Category" class="d-block" />
                                 <div class="d-flex">
-                                    <RadzenDropDown AllowClear="true"
-                                                    TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                                    AllowFiltering="true" Class="w-100"
-                                                    Placeholder="Select..."
-                                                    Data=@(quizCategoriesDto?.Select(c => c?.Title)?.Distinct())
-                                                    ValueProperty="quizDTO.QuizCategoryId"
-                                                    Change=@(args => OnChange(args, "DropDown with placeholder")) />
+                                    <RadzenDropDown TValue="string"
+                                                    Data=@quizCategoriesDto
+                                                    TextProperty="Title"
+                                                    Change="@OnChange" />
+
                                     <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizCategory />
                                 </div>
                             </div>
@@ -77,30 +76,34 @@
                             <div class="form-group">
                                 <RadzenLabel Text="Quiz Answers" class="display-block" />
                                 <div class="d-flex">
-                                    <RadzenTextBox Placeholder="Quiz Question..."  Style="background: white;" @bind-Value="quizDTO.Description"/>
-                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizCategory />
+                                    <RadzenTextBox Placeholder="Quiz Question..." Style="background: white;" @bind-Value=@value />
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@AddQuestion />
                                 </div>
+                            </div>
+                            <div class="list-group">
+                                <RadzenListBox @bind-Value=@value Data=@optionsDTO TextProperty="Answer" Style="height:200px" Class="w-100" />
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <RadzenLabel Text="Question type" class="d-block"/>
+                                <RadzenLabel Text="Question type" class="d-block" />
                                 <RadzenDropDown AllowClear="true"
                                                 TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
                                                 AllowFiltering="true" Class="w-100"
                                                 Placeholder="Select..."
+                                                TextProperty="Title"
                                                 Data=@(quizCategoriesDto?.Select(c => c?.Title)?.Distinct())
                                                 ValueProperty="quiz.QuizCategoryId"
-                                                Change=@(args => OnChange(args, "DropDown with placeholder")) />
+                                                Change=@(args => OnChange(args)) />
                             </div>
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <RadzenLabel Text="Image" />
                                 <InputFile OnChange="@OnInputFileChange" multiple />
-                                
+
                             </div>
-                        </div>   
+                        </div>
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <RadzenLabel Text="Duplicate" />
@@ -109,7 +112,7 @@
                         </div>
                         <div class="col-lg-6">
                             <div class="form-group">
-                                <RadzenLabel Text="Is Required"/>
+                                <RadzenLabel Text="Is Required" />
                                 <RadzenCheckBox @bind-Value=@quizDTO.IsRequired Name="IsRequired" TValue="bool" />
                             </div>
                         </div>
@@ -128,11 +131,35 @@
     private long maxFileSize = long.MaxValue;
     private List<string> fileNames = new();
     private List<UploadResult> uploadResults = new();
-    List<QuizCategories> quizCategoriesDto;
+    IEnumerable<QuizCategories> quizCategoriesDto;
+    List<OptionsDTO> optionsDTO;
+    string value;
 
-    void OnChange(object value, string name)
+    protected override async Task OnInitializedAsync()
     {
-        var str = value is IEnumerable<object> ? string.Join(", ", (IEnumerable<object>)value) : value;
+        quizCategoriesDto = await quizeService.GetAllQuizCategories("");
+        await base.OnInitializedAsync();
+    }
+
+    void AddQuestion()
+    {
+        if (optionsDTO == null)
+            optionsDTO = new List<OptionsDTO>();
+
+        if (!value.IsNullOrEmpty())
+            optionsDTO.Add(new OptionsDTO
+                {
+                    Answer = value
+                });
+        value = "";
+    }
+
+    void OnChange(object value)
+    {
+        var data = quizCategoriesDto.FirstOrDefault(x => x.Title == value.ToString());
+        quizDTO.QuizCategoryId = data == null ? -1 : data.Id;
+        quizDTO.QuizCategoryTitle = data == null ? "" : data.Title;
+
     }
 
     void Submit(QuizDTO arg)
@@ -159,12 +186,6 @@
         DialogService.OpenAsync<AddQuizCategory>($"Add Quiz Category",
                null,
                new DialogOptions() { Resizable = false, Draggable = false });
-    }
-
-    protected override async Task OnInitializedAsync()
-    {
-        await base.OnInitializedAsync();
-        quizCategoriesDto = await quizeService.GetAllQuizCategories("");
     }
 
     private async Task OnInputFileChange(InputFileChangeEventArgs e)

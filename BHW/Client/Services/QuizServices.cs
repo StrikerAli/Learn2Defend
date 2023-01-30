@@ -96,7 +96,7 @@ namespace BHW.Client.Services
                 //?PageNumber=1&PageSize=10
                 string uri = "api/v1/Quiz/All/Quiz-Categories";
                 var quizData = await _httpService.Get<ServiceResponse<List<QuizCategories>>>(uri);
-                return quizData.Data.ToList();
+                return quizData.Data;
             }
             catch (Exception ex)
             {
