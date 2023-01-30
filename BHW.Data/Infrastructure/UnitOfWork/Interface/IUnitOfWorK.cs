@@ -10,6 +10,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
 {
     public interface IUnitOfWork
     {
+        IQuizTypeRepository QuizTypeRepository { get; }
         IQuizCategoryRepository QuizCategoryRepository { get; }
         IAuthRepository AuthRepository { get; }
         IQuizRepository QuizRepository { get; }

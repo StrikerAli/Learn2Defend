@@ -1,0 +1,59 @@
+﻿@page "/Add Quiz Type"
+
+@using BHW.Common.DTO.QuizCategoriesDTO;
+@using Microsoft.EntityFrameworkCore;
+@inject Radzen.DialogService dialogService;
+@inject NavigationManager _navigationManager;
+@inject Services.IQuizServices quizeService
+
+<RadzenTemplateForm Data="@quizTypeDto" Submit="@((QuizTypeDto args) => { Submit(args); })">
+
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <RadzenFieldset Text="Add Quiz Category">
+                    <div class="row">
+                        <div class="col-md-2 align-items-center d-flex">
+                            <RadzenLabel Text="Title" />
+                        </div>
+                        <div class="col-md-10">
+                            <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value="quizTypeDto.Title" />
+                        </div>
+                    </div>
+                </RadzenFieldset>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-end">
+                <RadzenButton Click="@((args) => dialogService.Close(false))" Variant="Variant.Flat" ButtonStyle="ButtonStyle.Light" Text="Cancel" Style="width: 120px" Class="me-1" />
+                <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Save" />
+            </div>
+        </div>
+    </div>
+</RadzenTemplateForm>
+
+@code {
+
+    QuizTypeDto quizTypeDto = new QuizTypeDto();
+
+    void Submit(QuizTypeDto arg)
+    {
+        var res = quizeService.AddQuizType(arg);
+        if (res != null)
+        {
+            this.dialogService.Close();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+    }
+
+    void Close()
+    {
+        this.dialogService.Close();
+    }
+
+}

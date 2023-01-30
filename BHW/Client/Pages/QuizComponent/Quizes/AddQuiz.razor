@@ -1,5 +1,6 @@
 ﻿@page "/QuizComponent/AddQuiz"
 @using BHW.Client.Pages.QuizComponent.QuizCategory;
+@using BHW.Client.Pages.QuizComponent.QuizType;
 @using BHW.Common.DTO.FileDTO;
 @using System.Net.Http.Headers;
 @using Microsoft.IdentityModel.Tokens;
@@ -87,14 +88,14 @@
                         <div class="col-lg-6">
                             <div class="form-group">
                                 <RadzenLabel Text="Question type" class="d-block" />
-                                <RadzenDropDown AllowClear="true"
-                                                TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                                AllowFiltering="true" Class="w-100"
-                                                Placeholder="Select..."
-                                                TextProperty="Title"
-                                                Data=@(quizCategoriesDto?.Select(c => c?.Title)?.Distinct())
-                                                ValueProperty="quiz.QuizCategoryId"
-                                                Change=@(args => OnChange(args)) />
+                                <div class="d-flex">
+                                    <RadzenDropDown TValue="string"
+                                                    Data=@quizCategoriesDto
+                                                    TextProperty="Title"
+                                                    Change="@OnChange" />
+
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizType />
+                                </div>
                             </div>
                         </div>
                         <div class="col-lg-6">
@@ -187,6 +188,15 @@
                null,
                new DialogOptions() { Resizable = false, Draggable = false });
     }
+
+
+    void OpenQuizType()
+    {
+        DialogService.OpenAsync<AddQuizType>($"Add Quiz Type",
+               null,
+               new DialogOptions() { Resizable = false, Draggable = false });
+    }
+
 
     private async Task OnInputFileChange(InputFileChangeEventArgs e)
     {

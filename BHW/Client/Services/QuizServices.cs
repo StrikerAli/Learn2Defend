@@ -88,6 +88,13 @@ namespace BHW.Client.Services
             var data = await _httpService.Post<Task<QuizCategories>>(uri, quizCategories);
             return data.Result;
         }
+        
+        public async Task<QuizQuestionTypes> AddQuizType(QuizTypeDto quizCategories)
+        {
+            string uri = "api/v1/Quiz/Add-Quiz-type";
+            var data = await _httpService.Post<Task<QuizQuestionTypes>>(uri, quizCategories);
+            return data.Result;
+        }
 
         public async Task<List<QuizCategories>> GetAllQuizCategories(string input)
         {

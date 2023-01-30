@@ -1,4 +1,5 @@
 ﻿using BHW.Data.Context;
+using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.Repository;
 using BHW.Data.Infrastructure.Repository.Interface;
 using BHW.Data.Infrastructure.Repository.Interface.QuizCategory;
@@ -32,6 +33,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             QuizAnswersRepository = new QuizAnswersRepository(_context, _configuration, _httpContextAccessor);
             QuizCategoryRepository = new QuizCategoryRepository(_context, _configuration, _httpContextAccessor);
             QuizQuestionRepository = new QuizQuestionRepository(_context, _configuration, _httpContextAccessor);
+            QuizTypeRepository = new QuizTypeRepository(_context, _configuration, _httpContextAccessor);
         }
        
         public IAuthRepository AuthRepository { get; private set; }
@@ -40,6 +42,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IQuizQuestionRepository QuizQuestionRepository { get; private set; }
         public IQuizCategoryRepository QuizCategoryRepository { get; private set; }
 
+        public IQuizTypeRepository QuizTypeRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

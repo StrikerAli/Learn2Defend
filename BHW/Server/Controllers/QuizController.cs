@@ -204,7 +204,7 @@ namespace BHW.Server.Controllers
         }
         #endregion
 
-        #region Add Quiz Category
+        #region Quiz Category
         [HttpPost("Add-Quiz-Category")]
         public async Task<ActionResult<ServiceResponse<Quiz>>> AddQuizCategory(QuizCategoriesDto request)
         {
@@ -242,7 +242,42 @@ namespace BHW.Server.Controllers
                 Success = false
             };
         }
+        [HttpPost("Add-Quiz-Type")]
+        public async Task<ActionResult<ServiceResponse<QuizQuestionTypes>>> AddQuizType(QuizTypeDto request)
+        {
+            QuizQuestionTypes quizType = new()
+            {
+                Title = request.Title
+            };
+            var quizTypeResponse = await _unitOfWork.QuizTypeRepository.Add(quizType);
 
+            if (!quizTypeResponse.Success)
+            {
+                return BadRequest(quizTypeResponse);
+            }
+
+            return Ok(quizTypeResponse);
+        }
+
+        [HttpGet("All/Quiz-Types")]
+        public ServiceResponse<List<QuizQuestionTypes>> GetAllQuizTypes(string Contains = "")
+        {
+            var response = _unitOfWork.QuizTypeRepository.GetAll().OrderByDescending(x => x.Id).ToList();
+            if (response.Count != 0)
+            {
+                return new ServiceResponse<List<QuizQuestionTypes>>
+                {
+                    Data = response,
+                    Message = "Quizes Fetched Successfully!"
+                };
+            }
+            return new ServiceResponse<List<QuizQuestionTypes>>
+            {
+                Data = response,
+                Message = "Quizes Categories Not Found!",
+                Success = false
+            };
+        }
         #endregion
 
     }
