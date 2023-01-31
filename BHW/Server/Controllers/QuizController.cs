@@ -34,6 +34,7 @@ namespace BHW.Server.Controllers
             {
                 Title = request.Title,                
                 Description = request.Description,                
+                CategoryId = request.QuizCategoryId,                
                 Icon = request.Icon,                
             };
             var response = await _unitOfWork.QuizRepository.Add(quiz);

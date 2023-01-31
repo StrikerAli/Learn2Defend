@@ -90,9 +90,9 @@
                                 <RadzenLabel Text="Question type" class="d-block" />
                                 <div class="d-flex">
                                     <RadzenDropDown TValue="string"
-                                                    Data=@quizCategoriesDto
+                                                    Data=@quizQuestionDTO
                                                     TextProperty="Title"
-                                                    Change="@OnChange" />
+                                                    Change="@selectQuizType" />
 
                                     <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizType />
                                 </div>
@@ -118,6 +118,7 @@
                             </div>
                         </div>
                     </div>
+                    <RadzenButton Click=@Submit Icon="save" Text="Save" />
                 </form>
             </div>
         </div>
@@ -133,12 +134,14 @@
     private List<string> fileNames = new();
     private List<UploadResult> uploadResults = new();
     IEnumerable<QuizCategories> quizCategoriesDto;
+    IEnumerable<QuizQuestionTypes> quizQuestionDTO;
     List<OptionsDTO> optionsDTO;
     string value;
 
     protected override async Task OnInitializedAsync()
     {
         quizCategoriesDto = await quizeService.GetAllQuizCategories("");
+        quizQuestionDTO = await quizeService.GetAllQuizTypes("");
         await base.OnInitializedAsync();
     }
 
@@ -157,15 +160,22 @@
 
     void OnChange(object value)
     {
-        var data = quizCategoriesDto.FirstOrDefault(x => x.Title == value.ToString());
+        var data = quizCategoriesDto.FirstOrDefault(x => x == value);
         quizDTO.QuizCategoryId = data == null ? -1 : data.Id;
         quizDTO.QuizCategoryTitle = data == null ? "" : data.Title;
 
     }
 
-    void Submit(QuizDTO arg)
+    void selectQuizType(object value)
     {
-        var res = quizeService.AddQuiz(arg);
+        var data = quizQuestionDTO.FirstOrDefault(x => x == value);
+        quizDTO.QuizQuestionTypeId = data == null ? -1 : data.Id;
+
+    }
+
+    async void Submit()
+    {
+        var res =await quizeService.AddQuiz(quizDTO);
         if (res != null)
         {
             _navigationManager.NavigateTo("/QuizComponent/Quiz");

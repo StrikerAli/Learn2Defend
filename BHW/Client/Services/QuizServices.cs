@@ -112,5 +112,21 @@ namespace BHW.Client.Services
             }
 
         }
+
+        public async Task<List<QuizQuestionTypes>> GetAllQuizTypes(string input)
+        {
+            try
+            {
+                string uri = "api/v1/Quiz/All/Quiz-Types";
+                var quizData = await _httpService.Get<ServiceResponse<List<QuizQuestionTypes>>>(uri);
+                return quizData.Data;
+            }
+            catch (Exception ex)
+            {
+
+                throw ex;
+            }
+
+        }
     }
 }
