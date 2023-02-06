@@ -1,0 +1,60 @@
+﻿@using Microsoft.AspNetCore.Components
+@using BHW.Client.Pages.Admin
+@using Radzen.Blazor
+@inherits LayoutComponentBase
+<RadzenDialog />
+<RadzenNotification />
+<RadzenTooltip />
+<RadzenContextMenu />
+
+<RadzenLayout>
+    <RadzenHeader>
+        <ChildContent>
+            <NavBarComponent />
+        </ChildContent>
+    </RadzenHeader>
+    <RadzenContentContainer>
+        <RadzenBody @ref="@body0" @bind-Expanded="@bodyExpanded">
+            <ChildContent>
+                <RadzenContentContainer Name="main">
+                    <div class="container-fluid example-container">
+                        <div class="row">
+                            <div class="col-12 pt-4 pb-5 px-3 px-lg-5">
+                                @Body
+                            </div>
+                        </div>
+                    </div>
+                </RadzenContentContainer>
+            </ChildContent>
+        </RadzenBody>
+
+        </RadzenContentContainer>
+</RadzenLayout>
+
+@*if (!rendered)
+    {
+    <div class="rz-app-loading">
+        <div class="logo-loading"></div>
+    </div>
+    }*@
+
+@code {
+
+    RadzenSidebar? sidebar0;
+    RadzenBody? body0;
+    bool sidebarExpanded = true;
+    bool bodyExpanded = false;
+    bool rendered;
+
+    protected override void OnInitialized()
+    {
+        System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
+    }
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            rendered = true;
+        }
+    }
+}

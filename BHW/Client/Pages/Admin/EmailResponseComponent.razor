@@ -1,0 +1,64 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Radzen.Blazor
+@using BHW.Common.AdminModels
+<div class="email-status-card">
+    <div class="email-status-header">
+        <h3>Test Email Delivery</h3>
+        <p>Below are all the test emails you have sent. It may take 10-15 minutes for the email to arrive in your inbox. Once it gets delivered, you will see a date stamp in the "Delivered at" column. If the email bounces, the reason it bounced will be listed below.</p>
+    </div>
+    <div class="email-status-content">
+        <RadzenText TextStyle="TextStyle.Subtitle1">List of Test Emails Sent (this list will automatically update)</RadzenText>
+        <RadzenDataGrid TItem="DeliveryStatusModel" Data="@ResponseList">
+            <Columns>
+                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Subject" Title="Subject" />
+                
+                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="SentAt" Title="Sent At" />
+                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Delivered" Title="Deliverd At" />
+                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Bounced" Title="Bounced" />
+                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Reason" Title="Reason" />
+            </Columns>
+        </RadzenDataGrid>
+    </div>
+ 
+</div>
+
+@code {
+
+    public List<DeliveryStatusModel> ResponseList { get; set; } = new List<DeliveryStatusModel>();
+
+    protected override void OnInitialized()
+    {
+        LoadResponse();
+    }
+
+    protected void LoadResponse()
+    {
+        var e1 = new DeliveryStatusModel()
+        {
+            Subject = "Phishing Test Link",
+            SentAt = "01/02/2022 3:12pm",
+            Delivered = "01/02/2022 3:12pm",
+            Bounced = "bounced",
+            Reason = "invalid email"
+        };
+        var e2 = new DeliveryStatusModel()
+        {
+            Subject = "Phishing Test Link",
+            SentAt = "01/02/2022 3:12pm",
+            Delivered = "01/02/2022 3:12pm",
+            Bounced = "bounced",
+            Reason = "email address not found"
+        };
+        var e3 = new DeliveryStatusModel()
+        {
+            Subject = "Phishing Test Link",
+            SentAt = "01/02/2022 3:15pm",
+            Delivered = "01/02/2022 3:15pm",
+            Bounced = "",
+            Reason = ""
+        };
+        ResponseList.AddRange(new List<DeliveryStatusModel> { e1, e2, e3 });
+    }
+
+
+}
