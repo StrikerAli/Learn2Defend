@@ -30,9 +30,6 @@ namespace BHW.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<long>("CategoryFkId")
-                        .HasColumnType("bigint");
-
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
 
@@ -65,6 +62,9 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDuplicate")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
 
@@ -76,8 +76,6 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.HasKey("Id");
-
-                    b.HasIndex("CategoryFkId");
 
                     b.ToTable("Quiz");
                 });
@@ -395,17 +393,6 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SystemUsers");
-                });
-
-            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.Quiz", b =>
-                {
-                    b.HasOne("BHW.Data.Infrastructure.Entities.QuizCategories", "CategoryFk")
-                        .WithMany()
-                        .HasForeignKey("CategoryFkId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("CategoryFk");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizQuestions", b =>
