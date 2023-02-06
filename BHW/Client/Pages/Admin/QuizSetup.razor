@@ -1,0 +1,61 @@
+﻿@page "/Admin/QuizSetup";
+@using Microsoft.AspNetCore.Components
+@using BHW.Client.Pages.Admin
+@layout AdminLayout
+@inject NavigationManager _navigation
+<div class="quiz-setup">
+    <div class="quiz-setup-header">
+        <h2> Free Phishing Security Test</h2>
+    </div>
+    <hr />
+    <div class="quiz-setup-content">
+        @{
+            if (categoryComponent)
+            {
+                <CategoryComponent OnClickCallback="@ShowEmailComponent"/>
+            }
+            if (emailComponent)
+            {
+                <EmailComponent OnClickCallback="@ShowLaunchComponent" OnBack="@ShowCategoryComponent"/>
+            }
+            if (launchComponent)
+            {
+                <LaunchComponent  OnBack="@ShowEmailComponent"/>
+            }
+
+
+        }
+
+    </div>
+</div>
+
+@code {
+    public bool categoryComponent { get; set; }
+    public bool emailComponent { get; set; }
+    public bool launchComponent { get; set; }
+
+    protected override void OnInitialized()
+    {
+        ShowCategoryComponent();
+
+
+    }
+    void ShowCategoryComponent()
+    {
+        categoryComponent = true;
+        emailComponent = false;
+        launchComponent = false;
+    }
+    void ShowEmailComponent()
+    {
+        categoryComponent = false;
+        emailComponent = true;
+        launchComponent = false;
+    }
+    void ShowLaunchComponent()
+    {
+        categoryComponent = false;
+        emailComponent = false;
+        launchComponent = true;
+    }
+}
