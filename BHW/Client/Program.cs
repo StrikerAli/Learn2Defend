@@ -13,6 +13,7 @@ builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
 
+builder.Services.AddScoped<IQuizCategoryService, QuizCategoryService>();
 builder.Services.AddScoped<IQuizServices, QuizServices>();
 builder.Services.AddScoped<IQuizQuestionServices, QuizQuestionServices>();
 builder.Services.AddScoped<IQuizAnswerService, QuizAnswerService>();

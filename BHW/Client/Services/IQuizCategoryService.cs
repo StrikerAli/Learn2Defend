@@ -7,5 +7,6 @@ namespace BHW.Client.Services
     public interface IQuizCategoryService
     {
         Task<QuizCategories> Add(QuizCategoriesDto quizCategory);
+        Task<List<QuizCategories>> GetQuizCategories(Pagination page);
     }
 }
