@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BHW.Data.Infrastructure.Repository.Interface
 {
-    public interface IQuizTypeRepository : IGenericRepository<QuizQuestionTypes>
+    public interface IQuizQuestionTypesRepository : IGenericRepository<QuizQuestionTypes>
     {
     }
 }

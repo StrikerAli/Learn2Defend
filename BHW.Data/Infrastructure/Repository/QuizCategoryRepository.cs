@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace BHW.Data.Infrastructure.Repository
 {
-    internal class QuizCategoryRepository : GenericRepository<QuizCategories>, IQuizCategoryRepository
+    public class QuizCategoryRepository : GenericRepository<QuizCategories>, IQuizCategoryRepository
     {
         public QuizCategoryRepository(ApplicationDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {

@@ -249,7 +249,7 @@ namespace BHW.Server.Controllers
             {
                 Title = request.Title
             };
-            var quizTypeResponse = await _unitOfWork.QuizTypeRepository.Add(quizType);
+            var quizTypeResponse = await _unitOfWork.QuizQuestionTypesRepository.Add(quizType);
 
             if (!quizTypeResponse.Success)
             {
@@ -262,7 +262,7 @@ namespace BHW.Server.Controllers
         [HttpGet("All/QuizCategory-Types")]
         public ServiceResponse<List<QuizQuestionTypes>> GetAllQuizTypes(string Contains = "")
         {
-            var response = _unitOfWork.QuizTypeRepository.GetAll().OrderByDescending(x => x.Id).ToList();
+            var response = _unitOfWork.QuizQuestionTypesRepository.GetAll().OrderByDescending(x => x.Id).ToList();
             if (response.Count != 0)
             {
                 return new ServiceResponse<List<QuizQuestionTypes>>
