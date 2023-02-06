@@ -1,0 +1,117 @@
+﻿@page "/QuizComponent/QuizCategories"
+@inject Services.IQuizCategoryService quizCategoryService
+@inject NavigationManager _navigationManager;
+
+<RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
+    <strong> Quiz Categories Data</strong>
+</RadzenText>
+<RadzenText TextStyle="TextStyle.Body1" Class="my-4"> Sometimes your data comes from external API and you don't have a C# model for it. This demo shows how to implement such a scenario.</RadzenText>
+<RadzenButton Click="@AddQuiz" Text="Add Quiz Categories"></RadzenButton>
+
+@*@if (render)
+{
+    <div id="app2">
+        <svg class= "loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class= "loading-progress-text"></div>
+    </div>
+}*@
+
+<br />
+<div style="margin-bottom: 16px">
+    @* <RadzenButton Click="@FirstPage" Text="First page" Class="me-2" ButtonStyle="ButtonStyle.Secondary" />
+    <RadzenButton Click="@TenthPage" Text="10th page" Class="me-2" ButtonStyle="ButtonStyle.Secondary" />
+    <RadzenButton Click="@LastPage" Text="Last page" Class="me-2" ButtonStyle="ButtonStyle.Secondary" />
+    <RadzenCheckBox @bind - Value=@DataGridPagination.showPagerSummary Name="CheckBox1" Style="margin-left: 5px;" />
+    <RadzenLabel Text="Show pager summary" Component="CheckBox1" Style="margin-left: 5px;" /> *@
+</div>
+<br />
+
+
+<RadzenDataGrid @ref=@dataGrid
+                Data="@ResultData"
+                TItem="BHW.Data.Infrastructure.Entities.QuizCategories"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                Page="@OnPage">
+
+    <Columns>
+    <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizCategories" Property="Title" Title="Quiz Categories Title" />
+    <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizCategories" Property="Description" Title="Description" />
+    @*<RadzenDataGridColumn Width="160px" TItem="BHW.Data.Infrastructure.Entities.QuizCategories" Property="Id" Title="Actions">*@
+    @*</RadzenDataGridColumn>*@
+    </Columns>
+</RadzenDataGrid>
+
+
+
+@code {
+    RadzenDataGrid<BHW.Data.Infrastructure.Entities.QuizCategories>? dataGrid;
+    Pagination page;
+    IEnumerable<BHW.Data.Infrastructure.Entities.QuizCategories>? ResultData;
+
+    bool render = true;
+
+    async Task FirstPage()
+    {
+        if (dataGrid != null)
+            await dataGrid.FirstPage();
+    }
+
+    async Task TenthPage()
+    {
+        if (dataGrid != null)
+            await dataGrid.GoToPage(9);
+    }
+    async Task LastPage()
+    {
+        if (dataGrid != null)
+            await dataGrid.LastPage();
+    }
+
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+
+        await GetQuiz(page);
+
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await base.OnInitializedAsync();
+        page = new Pagination();
+        page.index = 1;
+        page.skip = 0;
+        page.take = 10;
+        await GetQuiz(page);
+        render = false;
+
+    }
+    protected async Task GetQuiz(Pagination page)
+    {
+        ResultData = await quizCategoryService.GetQuizCategories(page);
+    }
+    void OnChange(string arg, string value)
+    {
+        Console.WriteLine($"Value changed to {value}");
+    }
+    void AddQuiz()
+    {
+        //_navigationManager.NavigateTo("/QuizComponent/AddQuiz");
+    }
+    void EditQuiz(Int64 Id)
+    {
+        //_navigationManager.NavigateTo($"/QuizComponent/EditQuiz/{Id}");
+
+    }
+}

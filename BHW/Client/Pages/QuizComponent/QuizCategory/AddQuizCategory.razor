@@ -1,0 +1,67 @@
+﻿@page "/Add Quiz Category"
+
+@using BHW.Common.DTO.QuizCategoriesDTO;
+@using Microsoft.EntityFrameworkCore;
+@inject Radzen.DialogService dialogService;
+@inject NavigationManager _navigationManager;
+@inject Services.IQuizServices quizeService
+
+<RadzenTemplateForm Data="@quizCategoriesDto" Submit="@((QuizCategoriesDto args) => { Submit(args); })">
+    
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-md-12">
+                <RadzenFieldset Text="Add Quiz Category">
+                    <div class="row">
+                        <div class="col-md-2 align-items-center d-flex">
+                            <RadzenLabel Text="Title" />
+                        </div>
+                        <div class="col-md-10">
+                            <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value="quizCategoriesDto.Title" />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-2 align-items-center d-flex">
+                            <RadzenLabel Text="Description" />
+                        </div>
+                        <div class="col-md-10">
+                            <RadzenTextBox style="width: 100%;" Name="Description" @bind-Value="quizCategoriesDto.Description" />
+                        </div>
+                    </div>
+                </RadzenFieldset>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-12 text-end">
+                <RadzenButton Click="@((args) => dialogService.Close(false))" Variant="Variant.Flat" ButtonStyle="ButtonStyle.Light" Text="Cancel" Style="width: 120px" Class="me-1" />
+                <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Save" />
+            </div>
+        </div>
+    </div>
+</RadzenTemplateForm>
+
+@code {
+
+    QuizCategoriesDto quizCategoriesDto = new QuizCategoriesDto();
+
+    void Submit(QuizCategoriesDto arg)
+    {
+        var res = quizeService.Add(arg);
+        if (res != null)
+        {
+            this.dialogService.Close();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+
+    }
+
+    void Close()
+    {
+        this.dialogService.Close();
+    }
+
+}

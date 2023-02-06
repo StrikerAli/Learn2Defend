@@ -15,7 +15,9 @@ var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.RootComponents.Add<App>("#app");
 builder.RootComponents.Add<HeadOutlet>("head::after");
 
-// Dependencies
+
+builder.Services.AddScoped<IQuizCategoryService, QuizCategoryService>();
+builder.Services.AddScoped<IQuizQuestionTypeService, QuizQuestionTypeService>();
 builder.Services.AddScoped<IQuizServices, QuizServices>();
 builder.Services.AddScoped<IQuizQuestionServices, QuizQuestionServices>();
 builder.Services.AddScoped<IQuizAnswerService, QuizAnswerService>();
