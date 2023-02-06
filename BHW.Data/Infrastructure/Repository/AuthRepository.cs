@@ -51,17 +51,17 @@ namespace BHW.Data.Infrastructure.Repository
             return new ServiceResponse<bool> { Data = true, Message = "Password has been changed." };
         }
 
-        public async Task<ServiceResponse<string>> Login(string username, string password)
+        public async Task<ServiceResponse<string>> Login(LoginDTO req)
         {
             var response = new ServiceResponse<string>();
             var user = await _appContext.SystemUsers
-                .FirstOrDefaultAsync(x => x.UserName.ToLower().Equals(username.ToLower()) && !x.IsDeleted && x.IsActive);
+                .FirstOrDefaultAsync(x => x.UserName.ToLower().Equals(req.UserName.ToLower()) && !x.IsDeleted && x.IsActive);
             if (user == null)
             {
                 response.Success = false;
                 response.Message = "User not found.";
             }
-            else if (!VerifyPasswordHash(password, user.PasswordHash, user.PasswordSalt))
+            else if (!VerifyPasswordHash(req.Password, user.PasswordHash, user.PasswordSalt))
             {
                 response.Success = false;
                 response.Message = "Wrong password.";
@@ -70,7 +70,6 @@ namespace BHW.Data.Infrastructure.Repository
             {
                 response.Data = CreateToken(user);
             }
-
             return response;
         }
 
