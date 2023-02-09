@@ -13,7 +13,7 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BHW.Data", "BHW.Data\BHW.Da
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BHW.Common", "BHW.Common\BHW.Common.csproj", "{817102D6-5916-4D0B-AF41-B8309CB154FC}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BHW.QueryResource", "BHW.QueryResource\BHW.QueryResource.csproj", "{D4114DD6-300E-43A1-BC51-CAE94FB60A31}"
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BHW.QueryResource", "BHW.QueryResource\BHW.QueryResource.csproj", "{D4114DD6-300E-43A1-BC51-CAE94FB60A31}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution

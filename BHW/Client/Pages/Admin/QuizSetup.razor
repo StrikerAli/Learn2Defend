@@ -3,59 +3,38 @@
 @using BHW.Client.Pages.Admin
 @layout AdminLayout
 @inject NavigationManager _navigation
-<div class="quiz-setup">
-    <div class="quiz-setup-header">
-        <h2> Free Phishing Security Test</h2>
-    </div>
-    <hr />
-    <div class="quiz-setup-content">
-        @{
-            if (categoryComponent)
-            {
-                <CategoryComponent OnClickCallback="@ShowEmailComponent"/>
-            }
-            if (emailComponent)
-            {
-                <EmailComponent OnClickCallback="@ShowLaunchComponent" OnBack="@ShowCategoryComponent"/>
-            }
-            if (launchComponent)
-            {
-                <LaunchComponent  OnBack="@ShowEmailComponent"/>
-            }
 
-
-        }
-
-    </div>
-</div>
+<RadzenSteps Change=@OnChange Style="background-color:white;padding:15px;border-radius:14px">
+    <Steps>
+        <RadzenStepsItem Text="Category">
+            <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">1. Select category to continue</RadzenText>
+            <CategoryComponent  />
+        </RadzenStepsItem>
+        <RadzenStepsItem Text="Emails">
+            <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">2. Collect emails to continue</RadzenText>
+            <EmailComponent  />
+        </RadzenStepsItem>
+        <RadzenStepsItem Text="Settings">
+            <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Setup quiz settings to continue</RadzenText>
+            <QuizSettingComponent  />
+        </RadzenStepsItem>
+        <RadzenStepsItem Text="Launch">
+            <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Launch</RadzenText>
+            <LaunchComponent  />
+        </RadzenStepsItem>
+    </Steps>
+</RadzenSteps>
 
 @code {
-    public bool categoryComponent { get; set; }
-    public bool emailComponent { get; set; }
-    public bool launchComponent { get; set; }
+   
 
     protected override void OnInitialized()
     {
-        ShowCategoryComponent();
-
-
+        
     }
-    void ShowCategoryComponent()
+   
+    void OnChange(int index)
     {
-        categoryComponent = true;
-        emailComponent = false;
-        launchComponent = false;
-    }
-    void ShowEmailComponent()
-    {
-        categoryComponent = false;
-        emailComponent = true;
-        launchComponent = false;
-    }
-    void ShowLaunchComponent()
-    {
-        categoryComponent = false;
-        emailComponent = false;
-        launchComponent = true;
+       
     }
 }

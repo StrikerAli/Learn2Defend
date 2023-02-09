@@ -50,29 +50,28 @@
                
     </div>
     <div class="category-footer">
-        <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Info" Click="@Back" />
-        <RadzenButton Text="Next Step" ButtonStyle="ButtonStyle.Secondary" Click="@ShowComponent" />
+     
 
     </div>
 </div>
 
 
 @code {
-    [Parameter]
-    public EventCallback OnClickCallback { get; set; }
-    [Parameter]
-    public EventCallback OnBack { get; set; }
+    //[Parameter]
+    //public EventCallback OnClickCallback { get; set; }
+    //[Parameter]
+    //public EventCallback OnBack { get; set; }
 
-    private async Task ShowComponent()
-    {
-        await OnClickCallback.InvokeAsync();
+    //private async Task ShowComponent()
+    //{
+    //    await OnClickCallback.InvokeAsync();
 
-    }
-    private async Task Back()
-    {
-        await OnBack.InvokeAsync();
+    //}
+    //private async Task Back()
+    //{
+    //    await OnBack.InvokeAsync();
 
-    }
+    //}
     void OnProgress(UploadProgressArgs args, string name)
     {
         //console.Log($"{args.Progress}% '{name}' / {args.Loaded} of {args.Total} bytes.");
