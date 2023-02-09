@@ -1,4 +1,7 @@
-﻿using BHW.Data.Infrastructure.Repository.Interface;
+﻿using BHW.Data.Infrastructure.Entities;
+using BHW.Data.Infrastructure.Repository;
+using BHW.Data.Infrastructure.Repository.Interface;
+using BHW.Data.Infrastructure.Repository.Interface.QuizCategory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,8 +12,9 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
 {
     public interface IUnitOfWork
     {
+        IQuizQuestionTypesRepository QuizQuestionTypesRepository { get; }
+        IQuizCategoryRepository QuizCategoryRepository { get; }
         IAuthRepository AuthRepository { get; }
-        
         IQuizRepository QuizRepository { get; }
         IQuizAnswersRepository QuizAnswersRepository { get; }
         IQuizQuestionRepository QuizQuestionRepository { get; }

@@ -1,0 +1,69 @@
+﻿using BHW.Client.AuthProviders;
+using BHW.Client.Extensions;
+using BHW.Client.Services.Interface;
+using BHW.Common.DTO.AuthDTO;
+using BHW.Common.ResponseModel;
+using BHW.Data.Infrastructure.Entities;
+using Blazored.LocalStorage;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
+using System.ComponentModel.Design;
+using System.Linq.Dynamic.Core.Tokenizer;
+using System.Net.Http.Headers;
+using System.Net.Http;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using System.IdentityModel.Tokens.Jwt;
+
+namespace BHW.Client.Services
+{
+    public class AuthServices : IAuthServices
+    {
+        private readonly IHttpService _httpService;
+        private readonly ILocalStorageService _localStorageService;
+        private readonly NavigationManager _navigationManager;
+        private readonly AuthenticationStateProvider _authStateProvider;
+        private readonly HttpClient _httpClient;
+        public AuthServices(IHttpService httpService, ILocalStorageService localStorageService, NavigationManager navigationManager, AuthenticationStateProvider authStateProvider, HttpClient httpClient)
+        {
+            _httpService = httpService;
+            _localStorageService = localStorageService;
+            _navigationManager = navigationManager;
+            _authStateProvider = authStateProvider;
+            _httpClient = httpClient;
+        }
+        public async Task<ServiceResponse<string>> Login(LoginDTO req)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                string url = APIURL.BaseUrl + APIURL.LoginEndPoint;
+                response = await _httpService.Post<ServiceResponse<string>>(url, req);
+                if (response.Success)
+                {
+                    if (response.Data != null)
+                    {
+                      await  _localStorageService.SetItemAsync("accessToken", response.Data);
+                        ((AuthProvider)_authStateProvider).NotifyUserAuthentication(req.UserName);
+                        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", response.Data);
+                        var hanlder = new JwtSecurityTokenHandler();
+                        var user = hanlder.ReadToken(response.Data);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+                response.Message = "Error! Something went wrong";
+                throw;
+            }
+            return response;
+        }
+        public async Task Logout()
+        {
+            await _localStorageService.RemoveItemAsync("accessToken");
+            ((AuthProvider)_authStateProvider).NotifyUserLogout();
+            _httpClient.DefaultRequestHeaders.Authorization = null;
+        }
+    }
+}

@@ -1,66 +1,185 @@
 ﻿@page "/QuizComponent/AddQuiz"
+@using BHW.Client.Pages.QuizComponent.QuizCategory;
+@using BHW.Client.Pages.QuizComponent.QuizType;
+@using BHW.Common.DTO.FileDTO;
+@using System.Net.Http.Headers;
+@using Microsoft.IdentityModel.Tokens;
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
+@inject DialogService DialogService
+@inject HttpClient Http
+<!DOCTYPE html>
+<html lang="zxx">
 
-<RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
-    <strong>Add Quiz</strong> Data
-</RadzenText>
-<RadzenText TextStyle="TextStyle.Body1" Class="my-4">
-    Sometimes your data comes from external API and you don't have a C# model for it. This demo shows how to implement such a scenario.
-</RadzenText>
+<head>
+    <!--====== Required meta tags ======-->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!--====== Title ======-->
+    <title>Ecour - Education Courses & Training HTML Template</title>
+    <!--====== Google Fonts ======-->
+    <link rel="preconnect" href="https://fonts.gstatic.com">
+    <link href="https://fonts.googleapis.com/css2?family=PT+Serif:wght@400;700&family=Poppins:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!--====== Favicon Icon ======-->
+    <link rel="shortcut icon" href="/assets/img/favicon.png" type="image/png">
+    <!--====== Bootstrap css ======-->
+    <link href="/assets/css/bootstrap.min.css" rel="stylesheet">
+    <!--====== Jquery UI css ======-->
+    <link href="/assets/css/jquery-ui-min.css" rel="stylesheet">
+    <!--====== icon css ======-->
+    <link href="/assets/css/line-awesome.min.css" rel="stylesheet">
+    <link href="/assets/css/remixicon.css" rel="stylesheet">
+    <!--====== Animate  css ======-->
+    <link href="/assets/css/animate.min.css" rel="stylesheet">
+    <!--====== Swiper css ======-->
+    <link href="/assets/css/swiper-min.css" rel="stylesheet">
+    <!--====== Magnific Popup css ======-->
+    <link href="/assets/css/magnific-popup.css" rel="stylesheet">
+    <!--====== Style css ======-->
+    <link href="/assets/scss/style.css" rel="stylesheet">
+</head>
 
-<RadzenButton Click="@BackQuiz" Text="Back"></RadzenButton>
-
-<style>
-    form .row {
-        margin-bottom: 16px;
-    }
-</style>
-
-<br />
-<br />
-<RadzenTemplateForm Data="@quizDTO" Submit="@((QuizDTO args) => { Submit(args); })">
-
-    <div class="container-fluid">
-        <div class="row">
-            <div class="col-md-12">
-                <RadzenFieldset Text="Purchase Info">
+<body>
+    <RadzenButton Click="@BackQuiz" Text="Back"></RadzenButton>
+    <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
+        <strong>Add Quiz</strong> Data
+    </RadzenText>
+    <div class="row">
+        <div class="col-lg-10 offset-lg-1">
+            <div class="instructor-form">
+                <form class="form-wrap" action="#" method="post">
                     <div class="row">
-                        <div class="col-md-2 align-items-center d-flex">
-                            <RadzenLabel Text="Title" />
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Category" class="d-block" />
+                                <div class="d-flex">
+                                    <RadzenDropDown TValue="string"
+                                                    Data=@quizCategoriesDto
+                                                    TextProperty="Title"
+                                                    Change="@OnChange" />
+
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizCategory />
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-md-10">
-                            <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value="quizDTO.Title" />
+                        <div class="col-lg-6">
+                            <RadzenLabel Text="Quiz Title" class="display-block" />
+                            <RadzenTextBox Placeholder="Quiz title or subject..." @bind-Value="quizDTO.Title" Class="w-100" />
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <RadzenLabel Text="Quiz Question" class="display-block" />
+                                <RadzenTextArea Placeholder="Quiz Question..." Style="background: white;" @bind-Value="quizQuestionDTO.Question" Class="w-100" />
+                            </div>
+                        </div>
+                        <div class="col-lg-12">
+                            <div class="form-group">
+                                <RadzenLabel Text="Quiz Answers" class="display-block" />
+                                <div class="d-flex">
+                                    <RadzenTextBox Placeholder="Quiz Question..." Style="background: white;" @bind-Value=@value />
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@AddQuestion />
+                                </div>
+                            </div>
+                            <div class="list-group">
+                                <RadzenListBox @bind-Value=@value Data=@optionsDTO TextProperty="Answer" Style="height:200px" Class="w-100" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Question type" class="d-block" />
+                                <div class="d-flex">
+                                    <RadzenDropDown TValue="string"
+                                                    Data=@quizQuestionTypes
+                                                    TextProperty="Title"
+                                                    Change="@selectQuizType" />
+
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizType />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Image" />
+                                <InputFile OnChange="@OnInputFileChange" multiple />
+
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Duplicate" />
+                                <RadzenCheckBox @bind-Value=@quizDTO.IsDuplicate Name="IsRequired" TValue="bool" />
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group">
+                                <RadzenLabel Text="Is Required" />
+                                <RadzenCheckBox @bind-Value=@quizDTO.IsRequired Name="IsRequired" TValue="bool" />
+                            </div>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-md-2 align-items-center d-flex">
-                            <RadzenLabel Text="Description" />
-                        </div>
-                        <div class="col-md-10">
-                            <RadzenTextBox style="width: 100%;" Name="Description" @bind-Value="quizDTO.Description" />
-                        </div>
-                    </div>
-                </RadzenFieldset>
+                    <RadzenButton Click=@Submit Icon="save" Text="Save" />
+                </form>
             </div>
         </div>
-        <div class="row justify-content-center">
-            <div class="col-md-12 d-flex align-items-end justify-content-center" style="margin-top: 16px;">
-                <RadzenButton ButtonType="ButtonType.Submit" Icon="save" Text="Save" />
-                <RadzenButton ButtonStyle="ButtonStyle.Light" Icon="cancel" style="display: inline-block; margin-left: 10px;" Text="Cancel" Click="@Cancel" />
-            </div>
-        </div>
+
     </div>
-</RadzenTemplateForm>
+</body>
+</html>
+
 @code {
     QuizDTO quizDTO = new QuizDTO();
+    private int maxAllowedFiles = int.MaxValue;
+    private long maxFileSize = long.MaxValue;
+    private List<string> fileNames = new();
+    private List<UploadResult> uploadResults = new();
+    QuizQuestionDTO quizQuestionDTO = new QuizQuestionDTO();
+    List<BHW.Data.Infrastructure.Entities.QuizCategories> quizCategoriesDto;
+    IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestionTypes> quizQuestionTypes;
+    List<OptionsDTO> optionsDTO;
+    string value;
 
-    void Submit(QuizDTO arg)
+    protected override async Task OnInitializedAsync()
     {
-        //Call Add Quiz Service
+        quizCategoriesDto = await quizeService.GetAllQuizCategories("");
+        quizQuestionTypes = await quizeService.GetAllQuizTypes("");
+        await base.OnInitializedAsync();
+    }
 
-        var res = quizeService.AddQuiz(arg);
-        if(res != null)
+    void AddQuestion()
+    {
+        if (optionsDTO == null)
+            optionsDTO = new List<OptionsDTO>();
+
+        if (!value.IsNullOrEmpty())
+            optionsDTO.Add(new OptionsDTO
+                {
+                    Answer = value
+                });
+        value = "";
+    }
+
+    void OnChange(object value)
+    {
+        var data = quizCategoriesDto.FirstOrDefault(x => x == value);
+        quizDTO.QuizCategoryId = data == null ? -1 : data.Id;
+        quizDTO.QuizCategoryTitle = data == null ? "" : data.Title;
+
+    }
+
+    void selectQuizType(object value)
+    {
+        var data = quizQuestionTypes.FirstOrDefault(x => x == value);
+        quizDTO.QuizQuestionTypeId = data == null ? -1 : data.Id;
+
+    }
+
+    async void Submit()
+    {
+        quizDTO.QuizQuestion = quizQuestionDTO;
+        quizDTO.OptionsDTO = optionsDTO;
+        var res = await quizeService.AddQuiz(quizDTO);
+        if (res != null)
         {
             _navigationManager.NavigateTo("/QuizComponent/Quiz");
         }
@@ -70,8 +189,58 @@
     {
         //
     }
+
     void BackQuiz()
     {
         _navigationManager.NavigateTo("/QuizComponent/Quiz");
     }
+
+    void OpenQuizCategory()
+    {
+        DialogService.OpenAsync<AddQuizCategory>($"Add Quiz Category",
+               null,
+               new DialogOptions() { Resizable = false, Draggable = false });
+    }
+
+
+    void OpenQuizType()
+    {
+        DialogService.OpenAsync<AddQuizType>($"Add Quiz Type",
+               null,
+               new DialogOptions() { Resizable = false, Draggable = false });
+    }
+
+
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        using var content = new MultipartFormDataContent();
+
+        foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
+        {
+            var fileContent = new StreamContent(file.OpenReadStream(long.MaxValue));
+            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+            fileNames.Add(file.Name);
+
+            content.Add(
+                content: fileContent,
+                name: "\"files\"",
+                fileName: file.Name);
+        }
+
+        var response = await Http.PostAsync("/api/File", content);
+        if (response.StatusCode != System.Net.HttpStatusCode.OK)
+        {
+        }
+        else
+        {
+            var newUploadResults = await response.Content.ReadFromJsonAsync<List<UploadResult>>();
+
+            if (newUploadResults is not null)
+            {
+                uploadResults = uploadResults.Concat(newUploadResults).ToList();
+            }
+        }
+    }
+
 }

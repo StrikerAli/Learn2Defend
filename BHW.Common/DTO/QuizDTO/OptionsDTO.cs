@@ -9,6 +9,6 @@ namespace BHW.Common.DTO.QuizDTO
     public class OptionsDTO
     {
         public string Answer { get; set; } = string.Empty;
-        public bool CorrectAnswer { get; set; } = false;
+        public bool IsCorrectAnswer { get; set; } = false;
     }
 }

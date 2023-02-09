@@ -1,6 +1,8 @@
 ﻿using BHW.Data.Context;
+using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.Repository;
 using BHW.Data.Infrastructure.Repository.Interface;
+using BHW.Data.Infrastructure.Repository.Interface.QuizCategory;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
@@ -29,13 +31,18 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             AuthRepository = new AuthRepository(_context, _configuration, _httpContextAccessor);
             QuizRepository = new QuizRepository(_context, _configuration, _httpContextAccessor);
             QuizAnswersRepository = new QuizAnswersRepository(_context, _configuration, _httpContextAccessor);
+            QuizCategoryRepository = new QuizCategoryRepository(_context, _configuration, _httpContextAccessor);
             QuizQuestionRepository = new QuizQuestionRepository(_context, _configuration, _httpContextAccessor);
+            QuizQuestionTypesRepository = new QuizQuestionTypesRepository(_context, _configuration, _httpContextAccessor);
         }
        
         public IAuthRepository AuthRepository { get; private set; }
         public IQuizRepository QuizRepository { get; private set; }
         public IQuizAnswersRepository QuizAnswersRepository { get; private set; }
         public IQuizQuestionRepository QuizQuestionRepository { get; private set; }
+        public IQuizCategoryRepository QuizCategoryRepository { get; private set; }
+
+        public IQuizQuestionTypesRepository QuizQuestionTypesRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

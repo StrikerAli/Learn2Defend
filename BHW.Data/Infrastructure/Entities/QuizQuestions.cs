@@ -10,7 +10,11 @@ namespace BHW.Data.Infrastructure.Entities
     [Table("QuizQuestions")]
     public class QuizQuestions : BaseEntity
     {
+        public Quiz QuizFk { get; set; }
         public Int64 QuizId { get; set; }
         public string Questions { get; set; } = string.Empty;
+        public bool IsRequired { get; set; }
+        public QuizQuestionImages? QuizQuestionImagFk { get; set; }
+        public Int64? QuizQuestionImageId { get; set; }
     }
 }

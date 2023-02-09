@@ -16,6 +16,9 @@ namespace BHW.Data.Context
         }
         public DbSet<SystemUsers> SystemUsers { get; set; }
         public DbSet<Quiz> Quiz { get; set; }
+        public DbSet<QuizCategories> QuizCategories { get; set; }
+        public DbSet<QuizQuestionImages> QuizQuestionImages { get; set; }
+        public DbSet<QuizQuestionTypes> QuizQuestionTypes { get; set; }
         public DbSet<QuizQuestions> QuizQuestions { get; set; }
         public DbSet<QuizesAnswers> QuizesAnswers { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)

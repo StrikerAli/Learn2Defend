@@ -11,6 +11,7 @@ namespace BHW.Common.DTO.QuizDTO
     {
         public string Title { get; set; } = string.Empty;
         public string Description { get; set; } = string.Empty;
+        public Int64 QuizCategoryId { get; set; }
         public string Icon { get; set; } = string.Empty;
         
         
