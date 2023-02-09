@@ -11,8 +11,8 @@
         
     </div>
     <div class="launch-footer">
-        <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Info" Click="@Back" />
-        <RadzenButton Text="Launch Test" ButtonStyle="ButtonStyle.Primary" Click="@ShowComponent" />
+      
+        <RadzenButton Text="Launch Test" ButtonStyle="ButtonStyle.Primary"  />
     </div>
     <div class="response-table">
     <EmailResponseComponent/>
@@ -20,19 +20,6 @@
 </div>
 
 @code {
-    [Parameter]
-    public EventCallback OnClickCallback { get; set; }
-    [Parameter]
-    public EventCallback OnBack { get; set; }
 
-    private async Task ShowComponent()
-    {
-        await OnClickCallback.InvokeAsync();
-
-    }
-    private async Task Back()
-    {
-        await OnBack.InvokeAsync();
-
-    }
+   
 }
