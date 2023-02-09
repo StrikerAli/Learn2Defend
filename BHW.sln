@@ -13,6 +13,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BHW.Data", "BHW.Data\BHW.Da
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "BHW.Common", "BHW.Common\BHW.Common.csproj", "{817102D6-5916-4D0B-AF41-B8309CB154FC}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BHW.QueryResource", "BHW.QueryResource\BHW.QueryResource.csproj", "{D4114DD6-300E-43A1-BC51-CAE94FB60A31}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -39,6 +41,10 @@ Global
 		{817102D6-5916-4D0B-AF41-B8309CB154FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{817102D6-5916-4D0B-AF41-B8309CB154FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{817102D6-5916-4D0B-AF41-B8309CB154FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4114DD6-300E-43A1-BC51-CAE94FB60A31}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4114DD6-300E-43A1-BC51-CAE94FB60A31}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4114DD6-300E-43A1-BC51-CAE94FB60A31}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4114DD6-300E-43A1-BC51-CAE94FB60A31}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

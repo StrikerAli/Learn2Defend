@@ -61,7 +61,7 @@ namespace BHW.Server.Controllers
         {
             if (request.UserName != null && request.Password != null)
             {
-                var response = await _unitOfWork.AuthRepository.Login(request.UserName, request.Password);
+                var response = await _unitOfWork.AuthRepository.Login(request);
                 if (!response.Success)
                 {
                     return BadRequest(response);
@@ -90,7 +90,7 @@ namespace BHW.Server.Controllers
             };
 
         }
-        [HttpPut(""), Authorize]
+        [HttpPut("UpdateUser"), Authorize]
         public async Task<ServiceResponse<SystemUsers>> UpdateSysteUser(UpdateSystemUserDTO request)
         {
             SystemUsers getExistingSystemUser;
@@ -150,7 +150,7 @@ namespace BHW.Server.Controllers
                 };
             }
         }
-        [HttpDelete("{Id}"), Authorize]
+        [HttpDelete("DeleteUser"), Authorize]
         public async Task<ServiceResponse<SystemUsers>> DeleteSystemUser(Int64 Id)
         {
             SystemUsers getExistingSystemUser;
@@ -182,7 +182,7 @@ namespace BHW.Server.Controllers
                 };
             }
         }
-        [HttpPost("Change-Password"), Authorize]
+        [HttpPost("ChangePassword"), Authorize]
         public async Task<ActionResult<ServiceResponse<bool>>> ChangeSysteUserPassword([FromBody] string newPassword)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
