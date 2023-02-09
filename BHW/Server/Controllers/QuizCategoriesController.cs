@@ -167,7 +167,7 @@ namespace BHW.Server.Controllers
 
                 quizCategory.QuizQuestionId = request.QuizQuestionId;
                 quizCategory.Answer = item.Answer;
-                quizCategory.IsCorrectAnswer = item.CorrectAnswer;
+                quizCategory.IsCorrectAnswer = item.IsCorrectAnswer;
                 quizesAnswers.Add(quizCategory);
 
             }
