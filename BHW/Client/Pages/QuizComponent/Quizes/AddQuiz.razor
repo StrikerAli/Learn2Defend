@@ -70,7 +70,7 @@
                         <div class="col-lg-12">
                             <div class="form-group">
                                 <RadzenLabel Text="Quiz Question" class="display-block" />
-                                <RadzenTextArea Placeholder="Quiz Question..." Style="background: white;" @bind-Value="quizDTO.Description" Class="w-100" />
+                                <RadzenTextArea Placeholder="Quiz Question..." Style="background: white;" @bind-Value="quizQuestionDTO.Question" Class="w-100" />
                             </div>
                         </div>
                         <div class="col-lg-12">
@@ -90,7 +90,7 @@
                                 <RadzenLabel Text="Question type" class="d-block" />
                                 <div class="d-flex">
                                     <RadzenDropDown TValue="string"
-                                                    Data=@quizQuestionDTO
+                                                    Data=@quizQuestionTypes
                                                     TextProperty="Title"
                                                     Change="@selectQuizType" />
 
@@ -133,15 +133,16 @@
     private long maxFileSize = long.MaxValue;
     private List<string> fileNames = new();
     private List<UploadResult> uploadResults = new();
+    QuizQuestionDTO quizQuestionDTO = new QuizQuestionDTO();
     List<BHW.Data.Infrastructure.Entities.QuizCategories> quizCategoriesDto;
-    IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestionTypes> quizQuestionDTO;
+    IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestionTypes> quizQuestionTypes;
     List<OptionsDTO> optionsDTO;
     string value;
 
     protected override async Task OnInitializedAsync()
     {
         quizCategoriesDto = await quizeService.GetAllQuizCategories("");
-        quizQuestionDTO = await quizeService.GetAllQuizTypes("");
+        quizQuestionTypes = await quizeService.GetAllQuizTypes("");
         await base.OnInitializedAsync();
     }
 
@@ -168,14 +169,16 @@
 
     void selectQuizType(object value)
     {
-        var data = quizQuestionDTO.FirstOrDefault(x => x == value);
+        var data = quizQuestionTypes.FirstOrDefault(x => x == value);
         quizDTO.QuizQuestionTypeId = data == null ? -1 : data.Id;
 
     }
 
     async void Submit()
     {
-        var res =await quizeService.AddQuiz(quizDTO);
+        quizDTO.QuizQuestion = quizQuestionDTO;
+        quizDTO.OptionsDTO = optionsDTO;
+        var res = await quizeService.AddQuiz(quizDTO);
         if (res != null)
         {
             _navigationManager.NavigateTo("/QuizComponent/Quiz");

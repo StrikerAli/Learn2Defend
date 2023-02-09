@@ -1,4 +1,6 @@
-﻿using BHW.Client.Pages.QuizComponent.Quizes;
+﻿using BHW.Client.Pages.QuizComponent.QuizAnswer;
+using BHW.Client.Pages.QuizComponent.Quizes;
+using BHW.Client.Pages.QuizComponent.QuizType;
 using BHW.Common.DTO.AuthDTO;
 using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.DTO.QuizDTO;
@@ -31,27 +33,60 @@ namespace BHW.Server.Controllers
         {
             Quiz quiz = new()
             {
-                Title = request.Title,                
-                Description = request.Description,                
-                CategoryId = request.QuizCategoryId,                
-                Icon = request.Icon,                
+                Title = request.Title,
+                Description = request.Description,
+                CategoryId = request.QuizCategoryId,
+                IsDuplicate = request.IsDuplicate,
+                Icon = request.Icon,
             };
             var response = await _unitOfWork.QuizRepository.Add(quiz);
 
-            if (!response.Success)
+            if (response.Success)
             {
-                return BadRequest(response);
-            }
+                QuizQuestions quizQuestions = new()
+                {
+                    QuizId = response.Data.Id,
+                    Questions = request.QuizQuestion.Question,
+                    IsRequired = request.IsRequired,
+                };
 
-            return Ok(response);
-        } 
+                var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizQuestions);
+                if (QuizQuestionResponse.Success)
+                {
+
+                    List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
+                    foreach (var item in request.OptionsDTO)
+                    {
+                        QuizesAnswers quizesAnswer = new()
+                        {
+                            QuizQuestionId = QuizQuestionResponse.Data.Id,
+                            IsCorrectAnswer = item.IsCorrectAnswer,
+                            Answer = item.Answer,
+                        };
+                        quizesAnswers.Add(quizesAnswer);
+                    }
+
+
+                    var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
+                    if (quizAnswersResponse.Success)
+                    {
+                        return Ok(response);
+                    }
+                }
+               
+            }
+            return BadRequest(response);
+
+        }
+
+
         #endregion
 
         #region Get Quiz 
         [HttpGet("All/Quiz")]
         public ServiceResponse<List<Quiz>> GetAllQuiz(int PageNumber = 1, int PageSize = 10, string Contains = "")
         {
-            var response = _unitOfWork.QuizRepository.GetAll().OrderByDescending(x=>x.Id).ToList();
+            var response = _unitOfWork.QuizRepository.GetAll().OrderByDescending(x => x.Id).ToList();
             if (response.Count != 0)
             {
                 return new ServiceResponse<List<Quiz>>
@@ -87,7 +122,8 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<Quiz>> UpdateQuiz(QuizDTO request, string Id)
         {
             var getExisting = _unitOfWork.QuizRepository.GetById(Convert.ToInt64(Id));
-            if(getExisting != null) {
+            if (getExisting != null)
+            {
                 getExisting.Title = request.Title ?? getExisting.Title;
                 getExisting.Description = request.Description ?? getExisting.Description;
                 getExisting.Icon = request.Icon ?? getExisting.Icon;
@@ -166,9 +202,9 @@ namespace BHW.Server.Controllers
 
                 quiz.QuizQuestionId = request.QuizQuestionId;
                 quiz.Answer = item.Answer;
-                quiz.IsCorrectAnswer = item.CorrectAnswer;
+                quiz.IsCorrectAnswer = item.IsCorrectAnswer;
                 quizesAnswers.Add(quiz);
-                
+
             }
             var response = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
 
@@ -241,10 +277,11 @@ namespace BHW.Server.Controllers
                 Success = false
             };
         }
+
         [HttpPost("Add-Quiz-Type")]
-        public async Task<ActionResult<ServiceResponse<QuizQuestionTypes>>> AddQuizType(QuizTypeDto request)
+        public async Task<ActionResult<ServiceResponse<Data.Infrastructure.Entities.QuizQuestionTypes>>> AddQuizType(QuizTypeDto request)
         {
-            QuizQuestionTypes quizType = new()
+            Data.Infrastructure.Entities.QuizQuestionTypes quizType = new()
             {
                 Title = request.Title
             };
@@ -259,18 +296,18 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("All/Quiz-Types")]
-        public ServiceResponse<List<QuizQuestionTypes>> GetAllQuizTypes(string Contains = "")
+        public ServiceResponse<List<Data.Infrastructure.Entities.QuizQuestionTypes>> GetAllQuizTypes(string Contains = "")
         {
             var response = _unitOfWork.QuizQuestionTypesRepository.GetAll().OrderByDescending(x => x.Id).ToList();
             if (response.Count != 0)
             {
-                return new ServiceResponse<List<QuizQuestionTypes>>
+                return new ServiceResponse<List<Data.Infrastructure.Entities.QuizQuestionTypes>>
                 {
                     Data = response,
                     Message = "Quizes Fetched Successfully!"
                 };
             }
-            return new ServiceResponse<List<QuizQuestionTypes>>
+            return new ServiceResponse<List<Data.Infrastructure.Entities.QuizQuestionTypes>>
             {
                 Data = response,
                 Message = "Quizes Categories Not Found!",
