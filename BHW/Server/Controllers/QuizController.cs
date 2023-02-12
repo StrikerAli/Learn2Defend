@@ -49,6 +49,7 @@ namespace BHW.Server.Controllers
                     QuizQuestions quizesAnswer = new()
                     {
                         QuizId = response.Data.Id,
+                        QuizQuestionImageId = item.ImageId,
                         Questions = item.Question,
                         IsRequired = request.IsRequired,
                     };

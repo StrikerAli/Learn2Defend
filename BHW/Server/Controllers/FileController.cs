@@ -1,6 +1,7 @@
 ﻿using BHW.Common.DTO.FileDTO;
 using BHW.Data.Context;
 using BHW.Data.Infrastructure.Entities;
+using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,29 +12,29 @@ namespace BHW.Server.Controllers
     public class FileController : ControllerBase
     {
         private readonly IWebHostEnvironment _env;
-        private readonly ApplicationDbContext _context;
+        private readonly IUnitOfWork _unitOfWork;
 
-        public FileController(IWebHostEnvironment env, ApplicationDbContext context)
+        public FileController(IWebHostEnvironment env, IUnitOfWork unitOfWork)
         {
             _env = env;
-            _context = context;
+            _unitOfWork = unitOfWork;
         }
 
-        [HttpGet("{fileName}")]
-        public async Task<IActionResult> DownloadFile(string fileName)
-        {
-            var uploadResult = await _context.QuizQuestionImages.FirstOrDefaultAsync(u => u.StoredFileName.Equals(fileName));
+        //[HttpGet("{fileName}")]
+        //public async Task<IActionResult> DownloadFile(string fileName)
+        //{
+        //    var uploadResult = await _unitOfWork.QuizQuestionImages.FirstOrDefaultAsync(u => u.StoredFileName.Equals(fileName));
 
-            var path = Path.Combine(_env.ContentRootPath, "uploads", fileName);
+        //    var path = Path.Combine(_env.ContentRootPath, "uploads", fileName);
 
-            var memory = new MemoryStream();
-            using (var stream = new FileStream(path, FileMode.Open))
-            {
-                await stream.CopyToAsync(memory);
-            }
-            memory.Position = 0;
-            return File(memory, uploadResult.ContentType, Path.GetFileName(path));
-        }
+        //    var memory = new MemoryStream();
+        //    using (var stream = new FileStream(path, FileMode.Open))
+        //    {
+        //        await stream.CopyToAsync(memory);
+        //    }
+        //    memory.Position = 0;
+        //    return File(memory, uploadResult.ContentType, Path.GetFileName(path));
+        //}
 
         [HttpPost]
         public async Task<ActionResult<List<UploadResult>>> UploadFile(List<IFormFile> files)
@@ -67,10 +68,12 @@ namespace BHW.Server.Controllers
                     IsActive = true
                 };
 
-                _context.QuizQuestionImages.Add(quizQuestionImages);
+                var response = await _unitOfWork.QuizQuestionImagesRepository.Add(quizQuestionImages);
+                if (response.Success)
+                {
+                    uploadResult.Id = response.Data.Id;
+                }
             }
-
-            await _context.SaveChangesAsync();
 
             return Ok(uploadResults);
         }
