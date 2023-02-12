@@ -1,6 +1,5 @@
 using BHW.Client;
 using BHW.Client.AuthProviders;
-using BHW.Client.AuthProviders;
 using BHW.Client.Extensions;
 using BHW.Client.Services;
 using BHW.Client.Services.Interface;

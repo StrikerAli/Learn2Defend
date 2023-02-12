@@ -4,7 +4,7 @@
 
 
 <div class="category-card">
-    <h6> First Step</h6>
+   
     <div class="category-header">
 
     </div>
@@ -34,8 +34,7 @@
         </div>
     </div>
     <div class="category-footer">
-        <RadzenButton Text="Back" ButtonStyle="ButtonStyle.Info" Click="@Back" />
-        <RadzenButton Text="Next Step" ButtonStyle="ButtonStyle.Secondary" Click="@ShowComponent" />
+        
        
     </div>
 </div>
@@ -43,8 +42,7 @@
     
 
 @code {
-    [Parameter]
-    public EventCallback OnClickCallback { get; set; }
+   
     public class DropDown
     {
         public int Id { get; set; }
@@ -58,15 +56,7 @@
     {
         LoadDropDown();
     }
-    private async Task ShowComponent()
-    {
-        await OnClickCallback.InvokeAsync();
-
-    }
-    private void Back()
-    {
-        _navigationManager.NavigateTo("/admin/home");
-    }
+  
     void LoadDropDown()
     {
 
