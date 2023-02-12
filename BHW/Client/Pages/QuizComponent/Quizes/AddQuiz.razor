@@ -78,7 +78,7 @@
                                 <RadzenLabel Text="Quiz Answers" class="display-block" />
                                 <div class="d-flex">
                                     <RadzenTextBox Placeholder="Quiz Question..." Style="background: white;" @bind-Value=@value />
-                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@AddQuestion />
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@AddQuestionAnswer />
                                 </div>
                             </div>
                             <div class="list-group">
@@ -119,6 +119,7 @@
                         </div>
                     </div>
                     <RadzenButton Click=@Submit Icon="save" Text="Save" />
+                    <RadzenButton Click=@Addmorequestions Icon="save" Text="Add More Questions" />
                 </form>
             </div>
         </div>
@@ -137,6 +138,7 @@
     List<BHW.Data.Infrastructure.Entities.QuizCategories> quizCategoriesDto;
     IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestionTypes> quizQuestionTypes;
     List<OptionsDTO> optionsDTO;
+    List<QuizQuestionDTO> quizQuestionDTolist;
     string value;
 
     protected override async Task OnInitializedAsync()
@@ -146,7 +148,7 @@
         await base.OnInitializedAsync();
     }
 
-    void AddQuestion()
+    void AddQuestionAnswer()
     {
         if (optionsDTO == null)
             optionsDTO = new List<OptionsDTO>();
@@ -176,13 +178,32 @@
 
     async void Submit()
     {
-        quizDTO.QuizQuestion = quizQuestionDTO;
+        quizDTO.QuizQuestions = quizQuestionDTolist;
         quizDTO.OptionsDTO = optionsDTO;
         var res = await quizeService.AddQuiz(quizDTO);
         if (res != null)
         {
             _navigationManager.NavigateTo("/QuizComponent/Quiz");
         }
+    }
+
+    async void Addmorequestions()
+    {
+
+        if (quizQuestionDTolist == null)
+            quizQuestionDTolist = new List<QuizQuestionDTO>();
+
+        if (quizQuestionDTO != null && optionsDTO.Any())
+        {
+            if (quizQuestionDTO.AnserAnswers == null || !quizQuestionDTO.AnserAnswers.Any())
+            {
+                quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
+            }
+            quizQuestionDTO.AnserAnswers = optionsDTO;
+            quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
+            quizQuestionDTolist.Add(quizQuestionDTO);
+        }
+
     }
 
     void Cancel()

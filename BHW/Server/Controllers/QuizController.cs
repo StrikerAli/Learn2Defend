@@ -43,37 +43,38 @@ namespace BHW.Server.Controllers
 
             if (response.Success)
             {
-                QuizQuestions quizQuestions = new()
+                List<QuizQuestions> quizQuestions = new List<QuizQuestions>();
+                foreach (var item in request.QuizQuestions)
                 {
-                    QuizId = response.Data.Id,
-                    Questions = request.QuizQuestion.Question,
-                    IsRequired = request.IsRequired,
-                };
-
-                var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizQuestions);
-                if (QuizQuestionResponse.Success)
-                {
-
-                    List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
-                    foreach (var item in request.OptionsDTO)
+                    QuizQuestions quizesAnswer = new()
                     {
-                        QuizesAnswers quizesAnswer = new()
+                        QuizId = response.Data.Id,
+                        Questions = item.Question,
+                        IsRequired = request.IsRequired,
+                    };
+                    var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizesAnswer);
+                    if (QuizQuestionResponse.Success)
+                    {
+
+                        List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
+                        foreach (var OptionsDTO in request.OptionsDTO)
                         {
-                            QuizQuestionId = QuizQuestionResponse.Data.Id,
-                            IsCorrectAnswer = item.IsCorrectAnswer,
-                            Answer = item.Answer,
-                        };
-                        quizesAnswers.Add(quizesAnswer);
-                    }
+                            QuizesAnswers quizesAnswerDto = new()
+                            {
+                                QuizQuestionId = 1,
+                                IsCorrectAnswer = OptionsDTO.IsCorrectAnswer,
+                                Answer = OptionsDTO.Answer,
+                            };
+                            quizesAnswers.Add(quizesAnswerDto);
+                        }
 
-
-                    var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
-                    if (quizAnswersResponse.Success)
-                    {
-                        return Ok(response);
+                        var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
+                        if (quizAnswersResponse.Success)
+                        {
+                            return Ok(response);
+                        }
                     }
                 }
-               
             }
             return BadRequest(response);
 
