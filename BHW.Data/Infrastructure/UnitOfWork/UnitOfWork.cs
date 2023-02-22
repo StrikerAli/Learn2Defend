@@ -33,6 +33,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             QuizAnswersRepository = new QuizAnswersRepository(_context, _configuration, _httpContextAccessor);
             QuizCategoryRepository = new QuizCategoryRepository(_context, _configuration, _httpContextAccessor);
             QuizQuestionRepository = new QuizQuestionRepository(_context, _configuration, _httpContextAccessor);
+            QuizQuestionImagesRepository = new QuizQuestionImageRepository(_context, _configuration, _httpContextAccessor);
             QuizQuestionTypesRepository = new QuizQuestionTypesRepository(_context, _configuration, _httpContextAccessor);
         }
        
@@ -42,6 +43,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IQuizQuestionRepository QuizQuestionRepository { get; private set; }
         public IQuizCategoryRepository QuizCategoryRepository { get; private set; }
 
+        public IQuizQuestionImagesRepository QuizQuestionImagesRepository { get; private set; }
         public IQuizQuestionTypesRepository QuizQuestionTypesRepository { get; private set; }
         public async Task<int> SaveChanges()
         {

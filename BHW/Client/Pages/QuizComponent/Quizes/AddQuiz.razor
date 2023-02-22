@@ -78,7 +78,7 @@
                                 <RadzenLabel Text="Quiz Answers" class="display-block" />
                                 <div class="d-flex">
                                     <RadzenTextBox Placeholder="Quiz Question..." Style="background: white;" @bind-Value=@value />
-                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@AddQuestion />
+                                    <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@AddQuestionAnswer />
                                 </div>
                             </div>
                             <div class="list-group">
@@ -119,6 +119,7 @@
                         </div>
                     </div>
                     <RadzenButton Click=@Submit Icon="save" Text="Save" />
+                    <RadzenButton Click=@AddMoreQuestions Icon="save" Text="Add More Questions" />
                 </form>
             </div>
         </div>
@@ -137,7 +138,9 @@
     List<BHW.Data.Infrastructure.Entities.QuizCategories> quizCategoriesDto;
     IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestionTypes> quizQuestionTypes;
     List<OptionsDTO> optionsDTO;
-    string? value;
+    List<QuizQuestionDTO> quizQuestionDTolist;
+    string value;
+    long? ImageId = null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -146,7 +149,7 @@
         await base.OnInitializedAsync();
     }
 
-    void AddQuestion()
+    void AddQuestionAnswer()
     {
         if (optionsDTO == null)
             optionsDTO = new List<OptionsDTO>();
@@ -176,13 +179,41 @@
 
     async void Submit()
     {
-        quizDTO.QuizQuestion = quizQuestionDTO;
+        quizDTO.QuizQuestions = quizQuestionDTolist;
         quizDTO.OptionsDTO = optionsDTO;
         var res = await quizeService.AddQuiz(quizDTO);
         if (res != null)
         {
             _navigationManager.NavigateTo("/QuizComponent/Quiz");
         }
+    }
+
+    async void AddMoreQuestions()
+    {
+
+        if (quizQuestionDTolist == null)
+            quizQuestionDTolist = new List<QuizQuestionDTO>();
+
+        if (quizQuestionDTO != null && optionsDTO.Any())
+        {
+            if (quizQuestionDTO.AnserAnswers == null || !quizQuestionDTO.AnserAnswers.Any())
+            {
+                quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
+            }
+            if (ImageId != null)
+            {
+                quizQuestionDTO.ImageId = ImageId;
+                ImageId = null;
+            }
+            quizQuestionDTO.AnserAnswers = optionsDTO;
+            quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
+            quizQuestionDTolist.Add(quizQuestionDTO);
+        }
+        else
+        {
+
+        }
+
     }
 
     void Cancel()
@@ -231,6 +262,7 @@
         var response = await Http.PostAsync("/api/File", content);
         if (response.StatusCode != System.Net.HttpStatusCode.OK)
         {
+
         }
         else
         {
@@ -239,6 +271,8 @@
             if (newUploadResults is not null)
             {
                 uploadResults = uploadResults.Concat(newUploadResults).ToList();
+
+                ImageId = uploadResults.FirstOrDefault().Id;
             }
         }
     }

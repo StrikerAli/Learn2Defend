@@ -12,7 +12,7 @@ namespace BHW.Common.DTO.QuizDTO
         public Int64 QuizCategoryId { get; set; }
         public Int64 QuizQuestionTypeId { get; set; }
         public string QuizCategoryTitle { get; set; }
-        public QuizQuestionDTO QuizQuestion { get; set; }
+        public IEnumerable <QuizQuestionDTO> QuizQuestions { get; set; }
 
         [Required]
         public string Title { get; set; } = string.Empty;
