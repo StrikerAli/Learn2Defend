@@ -21,6 +21,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IQuizQuestionImagesRepository QuizQuestionImagesRepository { get; }
         Task Save();
         Task<int> SaveChanges();
+        IAdminRepositrory AdminRepositrory { get; } 
     }
 }
 

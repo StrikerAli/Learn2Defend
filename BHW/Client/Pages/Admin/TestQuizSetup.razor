@@ -1,0 +1,307 @@
+﻿
+@page "/Admin/TestQuizSetup";
+@using Microsoft.AspNetCore.Components
+@using BHW.Client.Pages.Admin
+@using BHW.Common.DTO.AdminDTO
+@layout AdminLayout
+@inject NavigationManager _navigation
+@inject DialogService DialogService
+@inject IJSRuntime JSRuntime
+
+<RadzenTemplateForm Data="@data" Submit="@(async (CreateQuiz args) => {await Submit(args); })">
+    <RadzenSteps Change=@OnChange Style="background-color:white;padding:15px;border-radius:14px">
+        <Steps>
+            <RadzenStepsItem Text="Category">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">1. Select category to continue</RadzenText>
+                <div class="category-card">
+                    <div class="category-header">
+                    </div>
+                    <div class="category-body">
+                        <h1>Let's Get Started</h1>
+                        <br />
+                        <br />
+                        <h4>    Choose your Category</h4>
+                        <p> See how your company's performance stacks up with your industry average   </p>
+                        <div class="row d-flex category-dropdown">
+                            <div class="col-6 d-block ">
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Category</RadzenText>
+                                <RadzenDropDown AllowClear="true" TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" AllowFiltering="true" Class="w-100"
+                                                Placeholder="Select..." Data=@dropDowns TextProperty="Name" ValueProperty="Id" Change="@SelectCategory" />
+                            </div>
+                            <div class="col-6 d-block category-dropdown">
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Employee Size</RadzenText>
+                                <RadzenDropDown AllowClear="true" TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" AllowFiltering="true" Class="w-100"
+                                                Placeholder="Select..." Data=@dropDowns TextProperty="Name" ValueProperty="Id" Change="@SelectCategory" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                    </div>
+                </div>
+            </RadzenStepsItem>
+            <RadzenStepsItem Text="Settings">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Setup quiz settings to continue</RadzenText>
+                <RadzenFieldset Text="Settings">
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Quiz Expiry Date" />
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Select Number Of Questions" />
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDropDown TValue="string" AllowClear=true Placeholder="Select questions per quiz" Data="@questionsCount" style="width: 100%;" TextProperty="Value" ValueProperty="Id" Name="Id" Change="@SelectQuestionsNumber">
+                            </RadzenDropDown>
+                        </div>
+                    </div>
+                    <div class="row m-2">
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-4" style="margin-top:17px;">
+                                    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Release Grades After Submission Quiz</RadzenText>
+                                </div>
+                                <div class="col-4">
+                                    <RadzenRadioButtonList @bind-Value=@data.ReleaseGrade TValue="bool" Change=@(args => OnChangeValue(args, "Release"))>
+                                        <Items>
+                                            <RadzenRadioButtonListItem Text="Yes" Value=true TValue="bool" />
+                                            <RadzenRadioButtonListItem Text="No" Value=false TValue="bool" />
+                                        </Items>
+                                    </RadzenRadioButtonList>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="row">
+                                <div class="col-6" style="margin-top:17px;">
+                                    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Shuffle Questions</RadzenText>
+                                </div>
+                                <div class="col-4">
+                                    <RadzenRadioButtonList @bind-Value=@data.ShuffleQuestions TValue="bool" Change=@(args => OnChangeValue(args, "Shuffle"))>
+                                        <Items>
+                                            <RadzenRadioButtonListItem Text="Yes" Value=true TValue="bool" />
+                                            <RadzenRadioButtonListItem Text="No" Value=false TValue="bool" />
+                                        </Items>
+                                    </RadzenRadioButtonList>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row m-4">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Submit Quiz Message" />
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@data.SubmitMessage />
+                        </div>
+                    </div>
+                    <RadzenCard>
+                        <div class="row m-2 d-flex">
+                            <div class="col-6">
+
+                                <RadzenCheckBox @bind-Value=@data.RequiredQuestions Name="CheckBox1" TValue="bool" Change=@(args => OnChangeValue(args, "Required")) />
+                                <RadzenLabel Text="Required All Questions" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
+                            </div>
+                            <div class="col-6">
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Quiz Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
+                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" Click=@ShowCloseableFromOverlayDialog/>
+                            </div>
+                        </div>
+                    </RadzenCard>
+                </RadzenFieldset>
+            </RadzenStepsItem>
+            <RadzenStepsItem Text="Emails">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">2. Collect emails to continue</RadzenText>
+                <div class="email-card">
+                    <div class="email-header">
+                        <h2>Choose Recipients of the Phishing Email</h2>
+                    </div>
+                    <div class="text-line">
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Please enter email recipients below, one per line:</RadzenText>
+                    </div>
+                    <div class="email-content row">
+                        <div class="email-body col-8">
+                            <RadzenTextArea Placeholder="Enter emails here..." Class="textarea-input" @bind-Value="@data.Emails" />
+                            <RadzenCard>
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
+
+                                <RadzenFileInput @bind-Value=@data.CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
+                            </RadzenCard>
+                        </div>
+                        <div class="col-4">
+                            <div class="email-info">
+                                <p>
+                                    You can enter up to 100 of your organization's email addresses. If you need to run the test on more than 100 users, contact us to help you set this up.
+                                    <strong>Email addresses should follow this format:</strong>
+                                    user1@allshorestaffing.com
+                                    user2@allshorestaffing.com
+                                    user3@allshorestaffing.com
+                                </p>
+                            </div>
+                            <div class="email-faqs">
+                                <p>
+                                    <span>FAQ</span>
+                                    <br>
+                                    Q:Are the email addresses that I enter here safe?
+                                    <br>
+                                    A:YES. This list of email addresses is only used for the PST and nothing else. They are not added to any mailing list,
+                                    never used for marketing purposes, and can be anonymized after a limited amount of days at your request. Please read more about this at our privacy policy:
+                                    <a href="http://www.knowbe4.com/privacy-policy" target="_blank">http://www.knowbe4.com/privacy-policy/</a>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="import-file">
+                    </div>
+                    <div class="category-footer">
+                    </div>
+                </div>
+            </RadzenStepsItem>
+            <RadzenStepsItem Text="Launch">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Launch</RadzenText>
+                <div class="launch-card">
+                    <div class="launch-header">
+                        <h2>Review and Launch Your Phishing Security Test</h2>
+                        <RadzenText TextStyle="TextStyle.Subtitle1">Please review all of the information below before you start your Free PST campaign.</RadzenText>
+                    </div>
+                    <div class="launch-content">
+                    </div>
+                    <div class="launch-footer">
+                        <RadzenButton Text="Launch Test" ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" />
+                    </div>
+                    <div class="response-table">
+                        <EmailResponseComponent />
+                    </div>
+                </div>
+            </RadzenStepsItem>
+        </Steps>
+    </RadzenSteps>
+</RadzenTemplateForm>
+
+    @code {
+
+        public CreateQuiz data { get; set; } = new CreateQuiz();
+        public string? QuizLink { get; set; }
+        [Parameter]
+        public string? Emails { get; set; }
+        [Parameter]
+        public string? CSVFILE { get; set; }
+        string? fileName;
+        long? fileSize;
+        [Parameter]
+        public int CategoryId { get; set; }
+        DateTime today = DateTime.Now;
+        //public CreateQuiz data { get; set; } = new CreateQuiz();
+        public string Link { get; set; } = string.Empty;
+        string? message = "Thanks! For participating in the Quiz";
+        //public EventCallback GenerateQuizLink { get; set; }
+        string? value;
+        public class DropDown
+        {
+            public int Id { get; set; }
+            public string? Name { get; set; }
+        }
+        public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
+        protected override void OnInitialized()
+        {
+            LoadDropDown();
+        }
+        void LoadDropDown()
+        {
+
+            var item1 = new DropDown() { Id = 1, Name = "Pharmacy" };
+            var item2 = new DropDown() { Id = 2, Name = "CyberSecurty" };
+            var item3 = new DropDown() { Id = 3, Name = "Accounting1" };
+            var item4 = new DropDown() { Id = 4, Name = "Accounting2" };
+            var item5 = new DropDown() { Id = 5, Name = "Accounting3" };
+            var item6 = new DropDown() { Id = 6, Name = "Accounting4" };
+            var item7 = new DropDown() { Id = 7, Name = "Accounting5" };
+            dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
+        }
+        void SelectCategory(object value)
+        {
+            var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);
+            data.CategoryId = drop == null ? 0 : drop.Id;
+        }
+
+        public class QuestionNumbers
+        {
+            public int Id { get; set; }
+            public string? Value { get; set; }
+        }
+
+        List<QuestionNumbers> questionsCount = new List<QuestionNumbers>()
+        {
+                         new QuestionNumbers() { Id = 1, Value = "10" },
+                         new QuestionNumbers() { Id = 2, Value = "15" },
+                         new QuestionNumbers() { Id = 2, Value = "20" },
+                         new QuestionNumbers() { Id = 2, Value = "25" },
+                         new QuestionNumbers() { Id = 2, Value = "30" },
+                                };
+        async Task ShowCloseableFromOverlayDialog()
+        {
+
+            GenerateLink();
+            await DialogService.OpenAsync("Closeable from overlay Dialog", ds =>
+            @<div class="input-group">
+                <input type="text" value="@QuizLink" class="form-control" id="copLink">
+                <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@CopyToClipBoard" data-clipboard-action="copy">
+                    Copy
+                </button>
+            </div>, new DialogOptions() { CloseDialogOnOverlayClick = true });
+  }
+  protected async Task CopyToClipBoard()
+  {
+      await JSRuntime.InvokeVoidAsync("copyToClipBoard");
+  }
+  public async Task ShowAlertWindow()
+  {
+      await JSRuntime.InvokeVoidAsync("showAlert");
+  }
+  void SelectQuestionsNumber(object value)
+  {
+      var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
+      data.NumberOfQuestions = drop == null ? "" : drop.Value;
+  }
+  void OnChangeValue(bool? value, string name)
+  {
+      if (name == "Shuffle")
+      {
+          data.ShuffleQuestions = (bool)value;
+      }
+      else if (name == "Release")
+      {
+          data.ReleaseGrade = (bool)value;
+      }
+      else if (name == "Required")
+      {
+          data.RequiredQuestions = (bool)value;
+      }
+  }
+  void OnChangeDate(DateTime? value, string name, string format)
+  {
+      data.ExpiryDate = value;
+  }
+  protected async Task Submit(CreateQuiz arg)
+  {
+      await ShowCloseableFromOverlayDialog();
+  }
+  void OnChange(int index)
+  {
+
+  }
+  void LaunchQuiz()
+  {
+
+  }
+  void GenerateLink()
+  {
+
+      QuizLink = "https://docs.google.com/forms/d/1bQ0IXUOUG8AneXqdcmjgKSHrEzwaULsVagD3o8ehMl4/edit?usp=sharing_eip_m&ts=63bdb6b6";
+
+  }
+    }

@@ -21,10 +21,10 @@ namespace BHW.Data.Context
         public DbSet<QuizQuestionTypes> QuizQuestionTypes { get; set; }
         public DbSet<QuizQuestions> QuizQuestions { get; set; }
         public DbSet<QuizesAnswers> QuizesAnswers { get; set; }
+        public DbSet<CreateQuiz> CreateQuiz { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
-
         }
     }
 }
