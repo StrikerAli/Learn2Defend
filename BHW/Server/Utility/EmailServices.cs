@@ -3,7 +3,7 @@ using System.Net;
 
 namespace BHW.Server.Utility
 {
-    public class EmailServicescs
+    public class EmailServices
     {
         public static void SendEmail(IConfiguration config, string template, string toMail, string subject)
         {

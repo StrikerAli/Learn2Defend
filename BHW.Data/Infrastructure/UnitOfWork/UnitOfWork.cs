@@ -45,6 +45,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
 
         public IQuizQuestionImagesRepository QuizQuestionImagesRepository { get; private set; }
         public IQuizQuestionTypesRepository QuizQuestionTypesRepository { get; private set; }
+        public IAdminRepositrory AdminRepositrory { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();
