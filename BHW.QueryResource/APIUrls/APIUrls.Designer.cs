@@ -88,6 +88,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to api/v1/AdminQuiz/Save-Create-Quiz.
+        /// </summary>
+        public static string CreateQuiz {
+            get {
+                return ResourceManager.GetString("CreateQuiz", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/DeleteUser.
         /// </summary>
         public static string DeleteUserEndPoint {
@@ -97,7 +106,7 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auth/SystemUsers/All.
+        ///   Looks up a localized string similar to api/Auth/SystemUsers/All.
         /// </summary>
         public static string GetAllUsersEndPoint {
             get {

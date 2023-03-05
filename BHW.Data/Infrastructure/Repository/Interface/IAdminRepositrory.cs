@@ -1,5 +1,6 @@
-﻿using BHW.Common.DTO.AdminDTO;
+﻿using BHW.Common.DTO;
 using BHW.Common.ResponseModel;
+using BHW.Data.Infrastructure.Entities;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,6 +11,6 @@ namespace BHW.Data.Infrastructure.Repository.Interface
 {
     public interface IAdminRepositrory : IGenericRepository<CreateQuiz>
     {
-      Task<ServiceResponse<string>> SaveCreateQuiz(CreateQuiz data);
+     
     }
 }

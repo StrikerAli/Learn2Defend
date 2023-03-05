@@ -3,12 +3,14 @@
 @using Microsoft.AspNetCore.Components
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
+@using System.Text;
 @layout AdminLayout
 @inject NavigationManager _navigation
 @inject DialogService DialogService
 @inject IJSRuntime JSRuntime
+@inject IAdminQuiz _adminServices
 
-<RadzenTemplateForm Data="@data" Submit="@(async (CreateQuiz args) => {await Submit(args); })">
+<RadzenTemplateForm Data="@data" Submit="@(async (CreateQuizDTO args) => {await Submit(args); })">
     <RadzenSteps Change=@OnChange Style="background-color:white;padding:15px;border-radius:14px">
         <Steps>
             <RadzenStepsItem Text="Category">
@@ -129,7 +131,7 @@
                             <RadzenCard>
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
 
-                                <RadzenFileInput @bind-Value=@data.CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
+                                <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
                             </RadzenCard>
                         </div>
                         <div class="col-4">
@@ -184,7 +186,7 @@
 
     @code {
 
-        public CreateQuiz data { get; set; } = new CreateQuiz();
+        public CreateQuizDTO data { get; set; } = new CreateQuizDTO();
         public string? QuizLink { get; set; }
         [Parameter]
         public string? Emails { get; set; }
@@ -253,55 +255,65 @@
                     Copy
                 </button>
             </div>, new DialogOptions() { CloseDialogOnOverlayClick = true });
-  }
-  protected async Task CopyToClipBoard()
-  {
-      await JSRuntime.InvokeVoidAsync("copyToClipBoard");
-  }
-  public async Task ShowAlertWindow()
-  {
-      await JSRuntime.InvokeVoidAsync("showAlert");
-  }
-  void SelectQuestionsNumber(object value)
-  {
-      var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
-      data.NumberOfQuestions = drop == null ? "" : drop.Value;
-  }
-  void OnChangeValue(bool? value, string name)
-  {
-      if (name == "Shuffle")
-      {
-          data.ShuffleQuestions = (bool)value;
-      }
-      else if (name == "Release")
-      {
-          data.ReleaseGrade = (bool)value;
-      }
-      else if (name == "Required")
-      {
-          data.RequiredQuestions = (bool)value;
-      }
-  }
-  void OnChangeDate(DateTime? value, string name, string format)
-  {
-      data.ExpiryDate = value;
-  }
-  protected async Task Submit(CreateQuiz arg)
-  {
-      await ShowCloseableFromOverlayDialog();
-  }
-  void OnChange(int index)
-  {
+        }
+        protected async Task CopyToClipBoard()
+        {
+            await JSRuntime.InvokeVoidAsync("copyToClipBoard");
+        }
+        public async Task ShowAlertWindow()
+        {
+            await JSRuntime.InvokeVoidAsync("showAlert");
+        }
+        void SelectQuestionsNumber(object value)
+        {
+            var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
+            data.NumberOfQuestions = drop == null ? "" : drop.Value;
+        }
+        void OnChangeValue(bool? value, string name)
+        {
+            if (name == "Shuffle")
+            {
+                data.ShuffleQuestions = (bool)value;
+            }
+            else if (name == "Release")
+            {
+                data.ReleaseGrade = (bool)value;
+            }
+            else if (name == "Required")
+            {
+                data.RequiredQuestions = (bool)value;
+            }
+        }
+        void OnChangeDate(DateTime? value, string name, string format)
+        {
+            data.ExpiryDate = value;
+        }
+        protected async Task Submit(CreateQuizDTO arg)
+        {
+            //string file = CSVFILE.Split(',')[1];
+            //byte[] fileByte = Convert.FromBase64String(file);
+            //using (MemoryStream memoryStream = new MemoryStream(fileByte))
+            //{
+            //    using (StreamReader reader = new StreamReader(memoryStream))
+            //    {
+            //        arg.CSVFILE = reader.ReadToEnd();
+            //    }
+            //}
 
-  }
-  void LaunchQuiz()
-  {
+            var response =await _adminServices.SaveCreateQuiz(arg);
+        }
+        void OnChange(int index)
+        {
 
-  }
-  void GenerateLink()
-  {
+        }
+        void LaunchQuiz()
+        {
 
-      QuizLink = "https://docs.google.com/forms/d/1bQ0IXUOUG8AneXqdcmjgKSHrEzwaULsVagD3o8ehMl4/edit?usp=sharing_eip_m&ts=63bdb6b6";
+        }
+        void GenerateLink()
+        {
 
-  }
+            QuizLink = "https://docs.google.com/forms/d/1bQ0IXUOUG8AneXqdcmjgKSHrEzwaULsVagD3o8ehMl4/edit?usp=sharing_eip_m&ts=63bdb6b6";
+
+        }
     }

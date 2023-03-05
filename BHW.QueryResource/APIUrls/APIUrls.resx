@@ -129,12 +129,16 @@
     <value>Auth/SystemUsers/ChangePassword</value>
     <comment>For changing user password</comment>
   </data>
+  <data name="CreateQuiz" xml:space="preserve">
+    <value>api/v1/AdminQuiz/Save-Create-Quiz</value>
+    <comment>For Saving admin quiz</comment>
+  </data>
   <data name="DeleteUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/DeleteUser</value>
     <comment>For Deleting users</comment>
   </data>
   <data name="GetAllUsersEndPoint" xml:space="preserve">
-    <value>Auth/SystemUsers/All</value>
+    <value>api/Auth/SystemUsers/All</value>
     <comment>Getting list of all users</comment>
   </data>
   <data name="LoginEndPoint" xml:space="preserve">

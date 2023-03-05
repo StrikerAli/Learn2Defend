@@ -36,7 +36,7 @@ namespace BHW.Client.Services
             ServiceResponse<string> response = new ServiceResponse<string>();
             try
             {
-                string url = APIURL.BaseUrl + APIURL.LoginEndPoint;
+                string url = APIURL.LoginEndPoint;
 
                 response.Success = true;
                 //response = await _httpService.Post<ServiceResponse<string>>(url, req);
