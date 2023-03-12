@@ -106,7 +106,7 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to api/Auth/SystemUsers/All.
+        ///   Looks up a localized string similar to Auth/SystemUsers/All.
         /// </summary>
         public static string GetAllUsersEndPoint {
             get {

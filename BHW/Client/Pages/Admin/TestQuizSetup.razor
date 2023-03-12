@@ -110,7 +110,7 @@
                             </div>
                             <div class="col-6">
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Quiz Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
-                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" Click=@ShowCloseableFromOverlayDialog/>
+                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />
                             </div>
                         </div>
                     </RadzenCard>
@@ -184,136 +184,161 @@
     </RadzenSteps>
 </RadzenTemplateForm>
 
-    @code {
+@code {
 
-        public CreateQuizDTO data { get; set; } = new CreateQuizDTO();
-        public string? QuizLink { get; set; }
-        [Parameter]
-        public string? Emails { get; set; }
-        [Parameter]
-        public string? CSVFILE { get; set; }
-        string? fileName;
-        long? fileSize;
-        [Parameter]
-        public int CategoryId { get; set; }
-        DateTime today = DateTime.Now;
-        //public CreateQuiz data { get; set; } = new CreateQuiz();
-        public string Link { get; set; } = string.Empty;
-        string? message = "Thanks! For participating in the Quiz";
-        //public EventCallback GenerateQuizLink { get; set; }
-        string? value;
-        public class DropDown
-        {
-            public int Id { get; set; }
-            public string? Name { get; set; }
-        }
-        public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
-        protected override void OnInitialized()
-        {
-            LoadDropDown();
-        }
-        void LoadDropDown()
-        {
+    public CreateQuizDTO data { get; set; } = new CreateQuizDTO();
+    public string? QuizLink { get; set; }
+    [Parameter]
+    public string? Emails { get; set; }
+    [Parameter]
+    public string? CSVFILE { get; set; }
+    string? fileName;
+    long? fileSize;
+    [Parameter]
+    public int CategoryId { get; set; }
+    DateTime today = DateTime.Now;
+    //public CreateQuiz data { get; set; } = new CreateQuiz();
+    public string Link { get; set; } = string.Empty;
+    string? message = "Thanks! For participating in the Quiz";
+    //public EventCallback GenerateQuizLink { get; set; }
+    string? value;
+    public class DropDown
+    {
+        public int Id { get; set; }
+        public string? Name { get; set; }
+    }
+    public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
+    protected override void OnInitialized()
+    {
+        LoadDropDown();
+    }
+    void LoadDropDown()
+    {
 
-            var item1 = new DropDown() { Id = 1, Name = "Pharmacy" };
-            var item2 = new DropDown() { Id = 2, Name = "CyberSecurty" };
-            var item3 = new DropDown() { Id = 3, Name = "Accounting1" };
-            var item4 = new DropDown() { Id = 4, Name = "Accounting2" };
-            var item5 = new DropDown() { Id = 5, Name = "Accounting3" };
-            var item6 = new DropDown() { Id = 6, Name = "Accounting4" };
-            var item7 = new DropDown() { Id = 7, Name = "Accounting5" };
-            dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
-        }
-        void SelectCategory(object value)
-        {
-            var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);
-            data.CategoryId = drop == null ? 0 : drop.Id;
-        }
+        var item1 = new DropDown() { Id = 1, Name = "Pharmacy" };
+        var item2 = new DropDown() { Id = 2, Name = "CyberSecurty" };
+        var item3 = new DropDown() { Id = 3, Name = "Accounting1" };
+        var item4 = new DropDown() { Id = 4, Name = "Accounting2" };
+        var item5 = new DropDown() { Id = 5, Name = "Accounting3" };
+        var item6 = new DropDown() { Id = 6, Name = "Accounting4" };
+        var item7 = new DropDown() { Id = 7, Name = "Accounting5" };
+        dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
+    }
+    void SelectCategory(object value)
+    {
+        var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);
+        data.CategoryId = drop == null ? 0 : drop.Id;
+    }
 
-        public class QuestionNumbers
-        {
-            public int Id { get; set; }
-            public string? Value { get; set; }
-        }
+    public class QuestionNumbers
+    {
+        public int Id { get; set; }
+        public string? Value { get; set; }
+    }
 
-        List<QuestionNumbers> questionsCount = new List<QuestionNumbers>()
-        {
+    List<QuestionNumbers> questionsCount = new List<QuestionNumbers>()
+{
                          new QuestionNumbers() { Id = 1, Value = "10" },
                          new QuestionNumbers() { Id = 2, Value = "15" },
                          new QuestionNumbers() { Id = 2, Value = "20" },
                          new QuestionNumbers() { Id = 2, Value = "25" },
                          new QuestionNumbers() { Id = 2, Value = "30" },
                                 };
-        async Task ShowCloseableFromOverlayDialog()
-        {
+    async Task ShowCloseableFromOverlayDialog(string quizLink)
+    {
 
-            GenerateLink();
-            await DialogService.OpenAsync("Closeable from overlay Dialog", ds =>
-            @<div class="input-group">
-                <input type="text" value="@QuizLink" class="form-control" id="copLink">
-                <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@CopyToClipBoard" data-clipboard-action="copy">
-                    Copy
-                </button>
-            </div>, new DialogOptions() { CloseDialogOnOverlayClick = true });
-        }
-        protected async Task CopyToClipBoard()
-        {
-            await JSRuntime.InvokeVoidAsync("copyToClipBoard");
-        }
-        public async Task ShowAlertWindow()
-        {
-            await JSRuntime.InvokeVoidAsync("showAlert");
-        }
-        void SelectQuestionsNumber(object value)
-        {
-            var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
-            data.NumberOfQuestions = drop == null ? "" : drop.Value;
-        }
-        void OnChangeValue(bool? value, string name)
-        {
-            if (name == "Shuffle")
-            {
-                data.ShuffleQuestions = (bool)value;
-            }
-            else if (name == "Release")
-            {
-                data.ReleaseGrade = (bool)value;
-            }
-            else if (name == "Required")
-            {
-                data.RequiredQuestions = (bool)value;
-            }
-        }
-        void OnChangeDate(DateTime? value, string name, string format)
-        {
-            data.ExpiryDate = value;
-        }
-        protected async Task Submit(CreateQuizDTO arg)
-        {
-            //string file = CSVFILE.Split(',')[1];
-            //byte[] fileByte = Convert.FromBase64String(file);
-            //using (MemoryStream memoryStream = new MemoryStream(fileByte))
-            //{
-            //    using (StreamReader reader = new StreamReader(memoryStream))
-            //    {
-            //        arg.CSVFILE = reader.ReadToEnd();
-            //    }
-            //}
+        GenerateLink(quizLink);
+        await DialogService.OpenAsync("Closeable from overlay Dialog", ds =>
+        @<div class="input-group">
+            <input type="text" value="@QuizLink" class="form-control" id="copLink">
+            <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@CopyToClipBoard" data-clipboard-action="copy">
+                Copy
+            </button>
+        </div>, new DialogOptions() { CloseDialogOnOverlayClick = true });
+      _navigation.NavigateTo("/Admin/Home");
+  }
+  protected async Task CopyToClipBoard()
+  {
+      await JSRuntime.InvokeVoidAsync("copyToClipBoard");
+  }
+  public async Task ShowAlertWindow()
+  {
+      await JSRuntime.InvokeVoidAsync("showAlert");
+  }
+  void SelectQuestionsNumber(object value)
+  {
+      var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
+      data.NumberOfQuestions = drop == null ? "" : drop.Value;
+  }
+  void OnChangeValue(bool? value, string name)
+  {
+      if (name == "Shuffle")
+      {
+          data.ShuffleQuestions = (bool)value;
+      }
+      else if (name == "Release")
+      {
+          data.ReleaseGrade = (bool)value;
+      }
+      else if (name == "Required")
+      {
+          data.RequiredQuestions = (bool)value;
+      }
+  }
+  void OnChangeDate(DateTime? value, string name, string format)
+  {
+      data.ExpiryDate = value;
+  }
+  protected async Task Submit(CreateQuizDTO arg)
+  {
+      if (CSVFILE != null)
+      {
+          string file = CSVFILE.Split(',')[1];
+          byte[] fileByte = Convert.FromBase64String(file);
+          using (MemoryStream memoryStream = new MemoryStream(fileByte))
+          {
+              using (StreamReader reader = new StreamReader(memoryStream))
+              {
+                  arg.CSVFILE = reader.ReadToEnd();
+              }
+          }
+      }
+      var response = await _adminServices.SaveCreateQuiz(arg);
+      if (response.Success)
+      {
+          ShowToaster("Sucess", response.Message);
+      }
+      else if (response.Success && response.Message.Equals("QuizLink"))
+      {
+          ShowCloseableFromOverlayDialog(response.Data);
+      }
+      else
+      {
+          ShowToaster("Faild", response.Message);
+      }
 
-            var response =await _adminServices.SaveCreateQuiz(arg);
-        }
-        void OnChange(int index)
-        {
 
-        }
-        void LaunchQuiz()
-        {
 
-        }
-        void GenerateLink()
-        {
+  }
+  void OnChange(int index)
+  {
 
-            QuizLink = "https://docs.google.com/forms/d/1bQ0IXUOUG8AneXqdcmjgKSHrEzwaULsVagD3o8ehMl4/edit?usp=sharing_eip_m&ts=63bdb6b6";
+  }
+  void LaunchQuiz()
+  {
 
-        }
-    }
+  }
+  void GenerateLink(string quizLink)
+  {
+
+      QuizLink = quizLink;
+
+  }
+  async Task ShowToaster(string title, string altertMessage)
+  {
+      await DialogService.OpenAsync(title, ds =>
+        @<div>
+            @altertMessage
+        </div>, new DialogOptions() { CloseDialogOnOverlayClick = true });
+}
+}

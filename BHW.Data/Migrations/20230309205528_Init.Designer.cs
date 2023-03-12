@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace BHW.Data.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20230225205540_removeid")]
-    partial class removeid
+    [Migration("20230309205528_Init")]
+    partial class Init
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -27,20 +27,17 @@ namespace BHW.Data.Migrations
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CreateQuiz", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("bigint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
-                    b.Property<int>("AdminUserID")
-                        .HasColumnType("int");
+                    b.Property<long>("AdminUserID")
+                        .HasColumnType("bigint");
 
-                    b.Property<string>("CSVFILE")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("int");
+                    b.Property<long>("CategoryId")
+                        .HasColumnType("bigint");
 
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
@@ -57,9 +54,6 @@ namespace BHW.Data.Migrations
                     b.Property<long>("DeletedBy")
                         .HasColumnType("bigint");
 
-                    b.Property<string>("Emails")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("datetime2");
 
@@ -70,6 +64,9 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("NumberOfQuestions")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("QuizUniqueId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<bool>("ReleaseGrade")

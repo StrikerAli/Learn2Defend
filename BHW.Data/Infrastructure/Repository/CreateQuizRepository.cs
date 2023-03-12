@@ -1,6 +1,4 @@
-﻿using BHW.Common.DTO;
-using BHW.Common.ResponseModel;
-using BHW.Data.Context;
+﻿using BHW.Data.Context;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.Repository.Interface;
 using Microsoft.AspNetCore.Http;
@@ -13,12 +11,10 @@ using System.Threading.Tasks;
 
 namespace BHW.Data.Infrastructure.Repository
 {
-    public class AdminRepository : GenericRepository<CreateQuiz>,IAdminRepositrory 
+    public class CreateQuizRepository : GenericRepository<CreateQuiz> ,ICreateQuizRepository
     {
-        public AdminRepository(ApplicationDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) :base(context, configuration, httpContextAccessor)
+        public CreateQuizRepository(ApplicationDbContext context, IConfiguration configuration, IHttpContextAccessor httpContextAccessor) : base(context, configuration, httpContextAccessor)
         {
-
         }
-       
     }
 }

@@ -12,6 +12,8 @@
 
   <ItemGroup>
     <Folder Include="DTO\AdminDTO\" />
+    <Folder Include="DTO\EmployeeDTO\" />
+    <Folder Include="Models\" />
   </ItemGroup>
 
 </Project>

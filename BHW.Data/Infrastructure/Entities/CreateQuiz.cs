@@ -11,11 +11,9 @@ namespace BHW.Data.Infrastructure.Entities
     [Table("CreateQuiz")]
     public class CreateQuiz : BaseEntity
     {
-        [Key]
-        public int Id { get; set; }
         public string? QuizUniqueId { get; set; }
-        public int AdminUserID { get; set; }
-        public int CategoryId { get; set; }
+        public Int64 AdminUserID { get; set; }
+        public Int64 CategoryId { get; set; }
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public string? NumberOfQuestions { get; set; }
         public bool ReleaseGrade { get; set; } = true;
