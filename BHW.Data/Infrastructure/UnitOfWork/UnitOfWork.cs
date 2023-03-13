@@ -35,6 +35,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             QuizQuestionRepository = new QuizQuestionRepository(_context, _configuration, _httpContextAccessor);
             QuizQuestionImagesRepository = new QuizQuestionImageRepository(_context, _configuration, _httpContextAccessor);
             QuizQuestionTypesRepository = new QuizQuestionTypesRepository(_context, _configuration, _httpContextAccessor);
+            CreateQuizRepository = new CreateQuizRepository(_context, _configuration, _httpContextAccessor);
         }
        
         public IAuthRepository AuthRepository { get; private set; }
@@ -45,7 +46,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
 
         public IQuizQuestionImagesRepository QuizQuestionImagesRepository { get; private set; }
         public IQuizQuestionTypesRepository QuizQuestionTypesRepository { get; private set; }
-        public IAdminRepositrory AdminRepositrory { get; private set; }
+        public ICreateQuizRepository CreateQuizRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

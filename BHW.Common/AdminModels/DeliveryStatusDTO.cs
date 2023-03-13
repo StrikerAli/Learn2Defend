@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace BHW.Common.AdminModels
 {
-    public class DeliveryStatusModel
+    public class DeliveryStatusDTO
     {
         public string Subject { get; set; }
         public string SentAt { get; set; }

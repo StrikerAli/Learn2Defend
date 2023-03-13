@@ -1,0 +1,24 @@
+﻿using BHW.Data.Infrastructure.Entities;
+using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BHW.Common.Models
+{
+    [Table("QuizRecord")]
+    public class QuizRecord   : BaseEntity
+    {
+        public int EmployeeEmail { get; set; }
+        public string? QuizUniqueId { get; set; }
+        public Int64 AdminId { get; set; }
+        public int TotalScore { get; set; }
+        public int ObtainScore { get; set; }
+        public DateTime QuizSubmitDate { get; set; }
+        public bool IsSubmitted { get; set; }
+        public bool Status { get; set; }
+    }
+}

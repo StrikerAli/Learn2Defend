@@ -5,7 +5,7 @@
 namespace BHW.Data.Migrations
 {
     /// <inheritdoc />
-    public partial class gh : Migration
+    public partial class allowNulls : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)

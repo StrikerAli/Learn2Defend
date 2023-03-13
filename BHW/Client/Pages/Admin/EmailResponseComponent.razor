@@ -8,14 +8,14 @@
     </div>
     <div class="email-status-content">
         <RadzenText TextStyle="TextStyle.Subtitle1">List of Test Emails Sent (this list will automatically update)</RadzenText>
-        <RadzenDataGrid TItem="DeliveryStatusModel" Data="@ResponseList">
+        <RadzenDataGrid TItem="DeliveryStatusDTO" Data="@ResponseList">
             <Columns>
-                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Subject" Title="Subject" />
+                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Subject" Title="Subject" />
                 
-                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="SentAt" Title="Sent At" />
-                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Delivered" Title="Deliverd At" />
-                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Bounced" Title="Bounced" />
-                <RadzenDataGridColumn TItem="DeliveryStatusModel" Property="Reason" Title="Reason" />
+                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="SentAt" Title="Sent At" />
+                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Delivered" Title="Deliverd At" />
+                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Bounced" Title="Bounced" />
+                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Reason" Title="Reason" />
             </Columns>
         </RadzenDataGrid>
     </div>
@@ -24,7 +24,7 @@
 
 @code {
 
-    public List<DeliveryStatusModel> ResponseList { get; set; } = new List<DeliveryStatusModel>();
+    public List<DeliveryStatusDTO> ResponseList { get; set; } = new List<DeliveryStatusDTO>();
 
     protected override void OnInitialized()
     {
@@ -33,7 +33,7 @@
 
     protected void LoadResponse()
     {
-        var e1 = new DeliveryStatusModel()
+        var e1 = new DeliveryStatusDTO()
         {
             Subject = "Phishing Test Link",
             SentAt = "01/02/2022 3:12pm",
@@ -41,7 +41,7 @@
             Bounced = "bounced",
             Reason = "invalid email"
         };
-        var e2 = new DeliveryStatusModel()
+        var e2 = new DeliveryStatusDTO()
         {
             Subject = "Phishing Test Link",
             SentAt = "01/02/2022 3:12pm",
@@ -49,7 +49,7 @@
             Bounced = "bounced",
             Reason = "email address not found"
         };
-        var e3 = new DeliveryStatusModel()
+        var e3 = new DeliveryStatusDTO()
         {
             Subject = "Phishing Test Link",
             SentAt = "01/02/2022 3:15pm",
@@ -57,7 +57,7 @@
             Bounced = "",
             Reason = ""
         };
-        ResponseList.AddRange(new List<DeliveryStatusModel> { e1, e2, e3 });
+        ResponseList.AddRange(new List<DeliveryStatusDTO> { e1, e2, e3 });
     }
 
 

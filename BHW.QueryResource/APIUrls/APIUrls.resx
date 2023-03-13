@@ -138,7 +138,7 @@
     <comment>For Deleting users</comment>
   </data>
   <data name="GetAllUsersEndPoint" xml:space="preserve">
-    <value>api/Auth/SystemUsers/All</value>
+    <value>Auth/SystemUsers/All</value>
     <comment>Getting list of all users</comment>
   </data>
   <data name="LoginEndPoint" xml:space="preserve">
