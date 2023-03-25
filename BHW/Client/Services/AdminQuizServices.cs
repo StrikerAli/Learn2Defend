@@ -5,7 +5,9 @@ using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using Microsoft.AspNetCore.Components;
 using System.Net.Http.Json;
-using APIURL = BHW.QueryResource.APIUrls.APIUrls;   
+using static System.Runtime.InteropServices.JavaScript.JSType;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using QuizCategory = BHW.Data.Infrastructure.Entities.QuizCategories;
 
 namespace BHW.Client.Services
 {
@@ -22,35 +24,9 @@ namespace BHW.Client.Services
 
         public async Task<ServiceResponse<string>> SaveCreateQuiz(CreateQuizDTO data)
         {
-            
-            try
-            {
-                ServiceResponse<string> response = new ServiceResponse<string>();
                 string url = "https://localhost:7061/api/AdminQuiz/SaveQuiz";
                 var result = await _httpService.Post<ServiceResponse<string>>(url, data);
-                //var result = _httpClient.PostAsJsonAsync(url, data);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine(ex.Message);
-                throw;
-            }
-        }
-        public async Task<string> Test()
-        {
-
-            try
-            {
-                string url = "http://localhost:5246/api/AdminQuiz/Test";
-                var response = await _httpService.Get<string>(url);
-                return response;
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine(ex.Message);
-                throw;
-            }
+                return result;
         }
     }
 }

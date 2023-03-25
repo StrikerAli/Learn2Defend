@@ -266,8 +266,8 @@ namespace BHW.Server.Controllers
         [HttpGet("All/Quiz-Categories")]
         public ServiceResponse<List<QuizCategories>> GetAllQuizCategories(string Contains = "")
         {
-            //var response = _unitOfWork.QuizCategoryRepository.GetAll().OrderByDescending(x => x.Id).ToList();
-            var response = _dbContext.QuizCategories.ToList();
+            var response = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
+            //var response = _dbContext.QuizCategories.ToList();
             if (response.Count != 0)
             {
                 return new ServiceResponse<List<QuizCategories>>

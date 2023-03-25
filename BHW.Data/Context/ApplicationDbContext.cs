@@ -27,6 +27,7 @@ namespace BHW.Data.Context
         public DbSet<Employee> Employee { get; set; }
         public DbSet<QuizRecord> QuizRecord { get; set; }
         public DbSet<DeliveryStatus> DeliveryStatus { get; set; }
+        public DbSet<UserRoles> UserRoles { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

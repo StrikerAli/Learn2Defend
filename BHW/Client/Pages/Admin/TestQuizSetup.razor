@@ -4,12 +4,28 @@
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
 @using System.Text;
+@using BHW.Data.Infrastructure.Entities;
 @layout AdminLayout
 @inject NavigationManager _navigation
 @inject DialogService DialogService
 @inject IJSRuntime JSRuntime
 @inject IAdminQuiz _adminServices
-
+@inject Services.IQuizServices quizeService
+@attribute [Authorize]
+@{
+if (isLoading)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+            <img src="spinner/SendingSpinner.gif" style="position:absolute;width:100%"/>
+        </div>
+    }
+    if (isLoading2)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+            <img src="spinner/spinner2.gif" style="position:absolute;width:100%;" />
+        </div>
+    }
+}
 <RadzenTemplateForm Data="@data" Submit="@(async (CreateQuizDTO args) => {await Submit(args); })">
     <RadzenSteps Change=@OnChange Style="background-color:white;padding:15px;border-radius:14px">
         <Steps>
@@ -27,13 +43,15 @@
                         <div class="row d-flex category-dropdown">
                             <div class="col-6 d-block ">
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Category</RadzenText>
-                                <RadzenDropDown AllowClear="true" TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" AllowFiltering="true" Class="w-100"
-                                                Placeholder="Select..." Data=@dropDowns TextProperty="Name" ValueProperty="Id" Change="@SelectCategory" />
+                                <RadzenDropDown  TValue="string" Class="w-100"
+                                                AllowFiltering="true"
+                                                Placeholder="Select..." Data=@quizCategoriesDto
+                                                TextProperty="Title" Change="@SelectCategory" />
                             </div>
                             <div class="col-6 d-block category-dropdown">
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Employee Size</RadzenText>
-                                <RadzenDropDown AllowClear="true" TValue="string" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive" AllowFiltering="true" Class="w-100"
-                                                Placeholder="Select..." Data=@dropDowns TextProperty="Name" ValueProperty="Id" Change="@SelectCategory" />
+                                <RadzenDropDown  TValue="string" Class="w-100"
+                                                Placeholder="Select..." Data=@dropDowns TextProperty="Name" ValueProperty="Id" Change="@SelectEmployeeSize" />
                             </div>
                         </div>
                     </div>
@@ -173,7 +191,18 @@
                     <div class="launch-content">
                     </div>
                     <div class="launch-footer">
-                        <RadzenButton Text="Launch Test" ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" />
+                        @{
+                            if (btn)
+                            {
+                                <RadzenButton Text="Launch Test" ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" />
+                            }
+                             else
+                            {
+                                <RadzenButton Text="Go Back To Home" ButtonStyle="ButtonStyle.Success" Click="GoBackHome" />
+                            }
+                               
+                        }
+                        
                     </div>
                     <div class="response-table">
                         <EmailResponseComponent />
@@ -202,32 +231,42 @@
     string? message = "Thanks! For participating in the Quiz";
     //public EventCallback GenerateQuizLink { get; set; }
     string? value;
+    bool btn = true;
+    bool isLoading = false;
+    bool isLoading2 = false;
     public class DropDown
     {
         public int Id { get; set; }
         public string? Name { get; set; }
     }
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
-    protected override void OnInitialized()
-    {
-        LoadDropDown();
-    }
-    void LoadDropDown()
-    {
+    List<QuizCategories> quizCategoriesDto;
 
-        var item1 = new DropDown() { Id = 1, Name = "Pharmacy" };
-        var item2 = new DropDown() { Id = 2, Name = "CyberSecurty" };
-        var item3 = new DropDown() { Id = 3, Name = "Accounting1" };
-        var item4 = new DropDown() { Id = 4, Name = "Accounting2" };
-        var item5 = new DropDown() { Id = 5, Name = "Accounting3" };
-        var item6 = new DropDown() { Id = 6, Name = "Accounting4" };
-        var item7 = new DropDown() { Id = 7, Name = "Accounting5" };
+    protected override async Task OnInitializedAsync()
+    {
+        quizCategoriesDto = await quizeService.GetAllQuizCategories("");
+        LoadDropDown();
+        await base.OnInitializedAsync();
+    }
+    void  LoadDropDown()
+    {
+        var item1 = new DropDown() { Id = 1, Name = "25" };
+        var item2 = new DropDown() { Id = 2, Name = "50" };
+        var item3 = new DropDown() { Id = 3, Name = "100" };
+        var item4 = new DropDown() { Id = 4, Name = "200" };
+        var item5 = new DropDown() { Id = 5, Name = "500" };
+        var item6 = new DropDown() { Id = 6, Name = "1000" };
+        var item7 = new DropDown() { Id = 7, Name = "2000" };
         dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
     }
     void SelectCategory(object value)
     {
         var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);
         data.CategoryId = drop == null ? 0 : drop.Id;
+    }
+    void SelectEmployeeSize(object value)
+    {
+        var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);   
     }
 
     public class QuestionNumbers
@@ -254,91 +293,101 @@
             <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@CopyToClipBoard" data-clipboard-action="copy">
                 Copy
             </button>
-        </div>, new DialogOptions() { CloseDialogOnOverlayClick = true });
-      _navigation.NavigateTo("/Admin/Home");
-  }
-  protected async Task CopyToClipBoard()
-  {
-      await JSRuntime.InvokeVoidAsync("copyToClipBoard");
-  }
-  public async Task ShowAlertWindow()
-  {
-      await JSRuntime.InvokeVoidAsync("showAlert");
-  }
-  void SelectQuestionsNumber(object value)
-  {
-      var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
-      data.NumberOfQuestions = drop == null ? "" : drop.Value;
-  }
-  void OnChangeValue(bool? value, string name)
-  {
-      if (name == "Shuffle")
-      {
-          data.ShuffleQuestions = (bool)value;
-      }
-      else if (name == "Release")
-      {
-          data.ReleaseGrade = (bool)value;
-      }
-      else if (name == "Required")
-      {
-          data.RequiredQuestions = (bool)value;
-      }
-  }
-  void OnChangeDate(DateTime? value, string name, string format)
-  {
-      data.ExpiryDate = value;
-  }
-  protected async Task Submit(CreateQuizDTO arg)
-  {
-      if (CSVFILE != null)
-      {
-          string file = CSVFILE.Split(',')[1];
-          byte[] fileByte = Convert.FromBase64String(file);
-          using (MemoryStream memoryStream = new MemoryStream(fileByte))
-          {
-              using (StreamReader reader = new StreamReader(memoryStream))
-              {
-                  arg.CSVFILE = reader.ReadToEnd();
-              }
-          }
-      }
-      var response = await _adminServices.SaveCreateQuiz(arg);
-      if (response.Success)
-      {
-          ShowToaster("Sucess", response.Message);
-      }
-      else if (response.Success && response.Message.Equals("QuizLink"))
-      {
-          ShowCloseableFromOverlayDialog(response.Data);
-      }
-      else
-      {
-          ShowToaster("Faild", response.Message);
-      }
+        </div>
+    , new DialogOptions() { CloseDialogOnOverlayClick = true });
+        ShowToaster("Success", "Quiz Link has sent to your email");
+    }
+    protected async Task CopyToClipBoard()
+    {
+        await JSRuntime.InvokeVoidAsync("copyToClipBoard");
+        _navigation.NavigateTo("/Admin/Home");
+    }
+    public async Task ShowAlertWindow()
+    {
+        await JSRuntime.InvokeVoidAsync("showAlert");
+    }
+    void SelectQuestionsNumber(object value)
+    {
+        var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
+        data.NumberOfQuestions = drop == null ? "" : drop.Value;
+    }
+    void OnChangeValue(bool? value, string name)
+    {
+        if (name == "Shuffle")
+        {
+            data.ShuffleQuestions = (bool)value;
+        }
+        else if (name == "Release")
+        {
+            data.ReleaseGrade = (bool)value;
+        }
+        else if (name == "Required")
+        {
+            data.RequiredQuestions = (bool)value;
+        }
+    }
+    void OnChangeDate(DateTime? value, string name, string format)
+    {
+        data.ExpiryDate = value;
+    }
+    protected async Task Submit(CreateQuizDTO arg)
+    {
+        if (arg.Emails.Any() || CSVFILE != null)
+        {
+            isLoading = true;
+        }
+        else
+        {
+            isLoading2 = true;
 
-
-
-  }
-  void OnChange(int index)
-  {
-
-  }
-  void LaunchQuiz()
-  {
-
-  }
-  void GenerateLink(string quizLink)
-  {
-
-      QuizLink = quizLink;
-
-  }
-  async Task ShowToaster(string title, string altertMessage)
-  {
-      await DialogService.OpenAsync(title, ds =>
-        @<div>
-            @altertMessage
-        </div>, new DialogOptions() { CloseDialogOnOverlayClick = true });
-}
+        }
+        if (CSVFILE != null)
+        {
+            string file = CSVFILE.Split(',')[1];
+            byte[] fileByte = Convert.FromBase64String(file);
+            using (MemoryStream memoryStream = new MemoryStream(fileByte))
+            {
+                using (StreamReader reader = new StreamReader(memoryStream))
+                {
+                    arg.CSVFILE = reader.ReadToEnd();
+                }
+            }
+        }
+        var response = await _adminServices.SaveCreateQuiz(arg);
+        if (response.Success && response.Message.Equals("QuizLink"))
+        {
+            ShowCloseableFromOverlayDialog(response.Data);
+            btn = false;
+        }
+        else if (response.Success)
+        {
+            ShowToaster("Sucess", response.Message);
+            btn = false;
+        }
+        else
+        {
+            ShowToaster("Faild", response.Message);
+            btn = false; ;
+        }
+        isLoading = false;
+        isLoading2 = false;
+    }
+    void OnChange(int index)
+    {
+    }
+    void LaunchQuiz()
+    {
+    }
+    void GenerateLink(string quizLink)
+    {
+        QuizLink = quizLink;
+    }
+    async Task ShowToaster(string title, string altertMessage)
+    {
+        await DialogService.Alert(altertMessage + "!", title, new AlertOptions() { OkButtonText = "Cancel" });
+    }
+    void GoBackHome()
+    {
+        _navigation.NavigateTo("/Admin/Home");
+    }
 }

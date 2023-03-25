@@ -55,7 +55,7 @@ namespace BHW.Data.Infrastructure.Repository
         {
             var response = new ServiceResponse<string>();
             var user = await _appContext.SystemUsers
-                .FirstOrDefaultAsync(x => x.UserName.ToLower().Equals(req.UserName.ToLower()) && !x.IsDeleted && x.IsActive);
+                .FirstOrDefaultAsync(x => x.Email.ToLower().Equals(req.UserEmail.ToLower()) && !x.IsDeleted && x.IsActive);
             if (user == null)
             {
                 response.Success = false;
@@ -115,6 +115,7 @@ namespace BHW.Data.Infrastructure.Repository
             systemUsers.UserName = !request.UserName.IsNullOrEmpty() ? request.UserName : systemUsers.UserName;
             systemUsers.PasswordHash = passwordHash;
             systemUsers.PasswordSalt = passwordSalt;
+            systemUsers.RoleId = request.RoleId;
 
             _appContext.SystemUsers.Add(systemUsers);
             await _appContext.SaveChangesAsync();
@@ -157,8 +158,8 @@ namespace BHW.Data.Infrastructure.Repository
             List<Claim> claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
-                new Claim(ClaimTypes.Name, user.UserName)
-                //,new Claim(ClaimTypes.Role, user.Role)
+                new Claim(ClaimTypes.Name, user.UserName),
+                new Claim(ClaimTypes.Role, user.RoleId.ToString())
             };
             
             var authSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration.GetSection("JWT:Secret").Value ?? "JWTAuthenticationHIGHsecuredPasswordVVVp1OH7Xzyr"));

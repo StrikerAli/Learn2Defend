@@ -1,12 +1,12 @@
 ﻿using BHW.Common.DTO.AdminDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
+using QuizCategory = BHW.Data.Infrastructure.Entities.QuizCategories;
 
 namespace BHW.Client.Services.Interface
 {
     public interface IAdminQuiz
     {
         Task<ServiceResponse<string>> SaveCreateQuiz(CreateQuizDTO data);
-        Task<string> Test();
     }
 }

@@ -50,19 +50,20 @@ namespace BHW.Server.Controllers
                     };
                     //Create Quiz link
                     quizLink = "https://training.knowbe4.com/ui/dashboard?qid=" + guid.ToString();
+                    string link = "Click the below link to start quiz \n" + quizLink;
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);
                     var result = await _unitOfWork.CreateQuizRepository.Add(obj);
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
-                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",");
+                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n",",");
                         var emailsList = emails.Split(',');
                         foreach (var email in emailsList)
                         {
-                            EmailServices.SendEmail(_config, quizLink, email, "Quiz Link");
+                            EmailServices.SendEmail(_config, link, email, "Quiz Link");
                         }
-                        response.Message = "Quiz links are sent to all emails.";
+                        response.Message = "Quiz link has sent to all emails.";
                         response.Success = true;
                     }
                     else if (result.Success && data.CSVFILE.Any())
@@ -73,14 +74,16 @@ namespace BHW.Server.Controllers
                             bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
                             if (isEmail)
                             {
-                                EmailServices.SendEmail(_config, quizLink, email, "Quiz Link");
+                                EmailServices.SendEmail(_config, link, email, "Quiz Link");
                             }
                         }
-                        response.Message = "Quiz links are sent to all emails.";
+                        response.Message = "Quiz link has sent to all emails.";
                         response.Success = true;
                     }
                     else if (string.IsNullOrWhiteSpace(data.CSVFILE) && string.IsNullOrWhiteSpace(data.Emails))
                     {
+                        link = "Here is the quiz link copy and share to respective members \n" + quizLink;
+                        EmailServices.SendEmail(_config, link, "anwarlord@hotmail.com", "Quiz Link");
                         response.Data = quizLink;
                         response.Message = "QuizLink";
                         response.Success = true;

@@ -621,6 +621,9 @@ namespace BHW.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("RoleId")
+                        .HasColumnType("int");
+
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
 
@@ -637,6 +640,26 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("SystemUsers");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.UserRoles", b =>
+                {
+                    b.Property<int>("RoleId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RoleId"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("RoleName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("RoleId");
+
+                    b.ToTable("UsersRole");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizQuestions", b =>

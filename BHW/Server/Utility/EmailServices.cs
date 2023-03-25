@@ -1,5 +1,6 @@
 ﻿using System.Net.Mail;
 using System.Net;
+using System.Diagnostics;
 
 namespace BHW.Server.Utility
 {
@@ -9,30 +10,30 @@ namespace BHW.Server.Utility
         {
             try
             {
-                MailMessage mail = new MailMessage();
-                mail.To.Add(toMail);
-                mail.From = new MailAddress(config.GetSection("SMTPConfig:MailFrom").Value.ToString(), config.GetSection("SMTPConfig:MailFromName").Value.ToString());
-                mail.ReplyToList.Add(new MailAddress(config.GetSection("SMTPConfig:ReplyTo").Value.ToString(), config.GetSection("SMTPConfig:ReplyToName").Value.ToString()));
-                mail.ReplyToList.Add(new MailAddress(config.GetSection("SMTPConfig:ReplyToHelp").Value.ToString(), config.GetSection("SMTPConfig:ReplyToHelpName").Value.ToString()));
-                mail.Subject = subject;
-                mail.IsBodyHtml = true;
-                mail.Body = template;
 
-                SmtpClient smtp = new SmtpClient()
+                // Set up email message
+                MailMessage msg = new MailMessage();
+                msg.From = new MailAddress(config.GetSection("SMTPConfig:MailFrom").Value.ToString());
+                msg.To.Add(toMail);
+                msg.ReplyToList.Add(new MailAddress(config.GetSection("SMTPConfig:ReplyTo").Value.ToString(), config.GetSection("SMTPConfig:ReplyToName").Value.ToString()));
+                msg.Subject = subject;
+                msg.Body = template;
+                //msg.Priority = MailPriority.High;
+                using (SmtpClient client = new SmtpClient())
                 {
-                    Host = config.GetSection("SMTPConfig:Host").Value.ToString(),
-                    DeliveryMethod = SmtpDeliveryMethod.Network,
-                    UseDefaultCredentials = false,
-                    Credentials = new NetworkCredential(config.GetSection("SMTPConfig:SMTPUser").Value.ToString(), config.GetSection("SMTPConfig:SMTPPass").Value.ToString()),
-                    Port = Convert.ToInt32(config.GetSection("SMTPConfig:Port").Value.ToString()),
-                    EnableSsl = true
-                };
+                    client.EnableSsl = true;
+                    client.UseDefaultCredentials = false;
+                    client.Credentials = new NetworkCredential(config.GetSection("SMTPConfig:MailFrom").Value.ToString(), config.GetSection("SMTPConfig:SMTPPass").Value.ToString());
+                    client.Host = "smtp.gmail.com";
+                    client.Port = 587;
+                    client.DeliveryMethod = SmtpDeliveryMethod.Network;
 
-                smtp.Send(mail);
+                    client.Send(msg);
+                }
             }
-            catch (Exception ex)
+            catch (SmtpException ex)
             {
-                throw ex;
+                Debug.WriteLine(ex.ToString());
             }
 
         }

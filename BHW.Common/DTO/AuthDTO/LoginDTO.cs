@@ -10,7 +10,7 @@ namespace BHW.Common.DTO.AuthDTO
     public class LoginDTO
     {
         [Required(ErrorMessage = "User Name is required")]
-        public string UserName { get; set; }
+        public string UserEmail { get; set; }
 
         [Required(ErrorMessage = "Password is required")]
         [DataType(DataType.Password)]

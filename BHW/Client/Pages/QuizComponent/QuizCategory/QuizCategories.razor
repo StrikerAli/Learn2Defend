@@ -1,6 +1,7 @@
 ﻿@page "/QuizComponent/QuizCategories"
 @inject Services.IQuizCategoryService quizCategoryService
 @inject NavigationManager _navigationManager;
+@attribute [Authorize]
 
 <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
     <strong> Quiz Categories Data</strong>

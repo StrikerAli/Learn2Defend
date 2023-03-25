@@ -36,21 +36,21 @@ namespace BHW.Client.Services
             ServiceResponse<string> response = new ServiceResponse<string>();
             try
             {
-                string url = APIURL.LoginEndPoint;
+                string url = "https://localhost:7061/api/Auth/SystemUsers/Login";
 
                 response.Success = true;
-                //response = await _httpService.Post<ServiceResponse<string>>(url, req);
-                //if (response.Success)
-                //{
-                //    if (response.Data != null)
-                //    {
-                //      await  _localStorageService.SetItemAsync("accessToken", response.Data);
-                //        ((AuthProvider)_authStateProvider).NotifyUserAuthentication(req.UserName);
-                //        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", response.Data);
-                //        var hanlder = new JwtSecurityTokenHandler();
-                //        var user = hanlder.ReadToken(response.Data);
-                //    }
-                //}
+                response = await _httpService.Post<ServiceResponse<string>>(url, req);
+                if (response.Success)
+                {
+                    if (response.Data != null)
+                    {
+                        await _localStorageService.SetItemAsync("accessToken", response.Data);
+                        ((AuthProvider)_authStateProvider).NotifyUserAuthentication(req.UserEmail);
+                        _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("bearer", response.Data);
+                        var hanlder = new JwtSecurityTokenHandler();
+                        var user = hanlder.ReadToken(response.Data);
+                    }
+                }
             }
             catch (Exception ex)
             {

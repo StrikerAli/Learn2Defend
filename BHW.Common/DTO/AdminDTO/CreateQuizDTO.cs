@@ -11,7 +11,7 @@ namespace BHW.Common.DTO.AdminDTO
         public int AdminUserID { get; set; }
         public int CategoryId { get; set; }
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
-        public string? NumberOfQuestions { get; set; }
+        public string? NumberOfQuestions { get; set; } = "10";
         public bool ReleaseGrade { get; set; } = true;
         public bool ShuffleQuestions { get; set; } = true;
         public string? SubmitMessage { get; set; } = "Thanks! For participating in the Quiz";
