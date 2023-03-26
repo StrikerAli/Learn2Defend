@@ -4,6 +4,7 @@ using BHW.Common.DTO.QuizDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using Microsoft.AspNetCore.Components;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Client.Services
 {
@@ -28,7 +29,7 @@ namespace BHW.Client.Services
         public QuizQuestionTypes QuizQuestionTypes { get; private set; }
         public async Task<QuizQuestionTypes> Add(QuizQuestionDTO quizQuestionDto)
         {
-            string uri = "api/v1/QuizQuestionType/Add-QuizQuestion-Type";
+            string uri = APIURL.AddQuestionsTypeUrl;
             var data = await _httpService.Post<Task<QuizQuestionTypes>>(uri, quizQuestionDto);
             return data.Result;
         }
@@ -38,7 +39,7 @@ namespace BHW.Client.Services
             try
             {
                 //?PageNumber=1&PageSize=10
-                string uri = "api/v1/Quiz/All/Quiz-Types";
+                string uri =APIURL.GetQuizQuestionTypesUrl;
                 var QuizQuestionTypeData = await _httpService.Get<ServiceResponse<List<QuizQuestionTypes>>>(uri);
                 return QuizQuestionTypeData.Data;
             }

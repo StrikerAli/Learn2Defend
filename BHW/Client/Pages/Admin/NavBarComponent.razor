@@ -1,4 +1,6 @@
 ﻿@using Microsoft.AspNetCore.Components
+@inject IAuthServices _authServices
+@inject NavigationManager _navigation
 
 
 <div class="d-flex main-bar">
@@ -17,7 +19,7 @@
     </div>
     <div class="right-bar d-flex">
         <RadzenText class="email">kaleem.rehman.7007@gmail.com</RadzenText>
-        <RadzenLink Path="" Text="Logout" />
+        <RadzenButton Text="Logout" Click="Logout" />
     </div>
 
 
@@ -27,5 +29,10 @@
 
 
 @code {
+    void Logout()
+    {
+        _authServices.Logout();
+        _navigation.NavigateTo("/");
+    }
 
 }

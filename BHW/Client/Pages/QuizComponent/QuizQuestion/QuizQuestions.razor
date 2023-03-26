@@ -1,5 +1,6 @@
 ﻿@page "/QuizComponent/QuizQuestions"
 @inject Services.Interface.IQuizQuestionServices _QuizQuestionService
+@attribute [Authorize]
 
 <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
     <strong>Quiz</strong> Question Data
@@ -42,7 +43,7 @@
 @code {
 
     RadzenDataGrid<BHW.Data.Infrastructure.Entities.QuizQuestions>? dataQuestionGrid;
-    Pagination page;
+    Pagination? page;
     IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestions>? resultData;
 
     async Task FirstPage()

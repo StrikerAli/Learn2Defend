@@ -1,5 +1,7 @@
 ﻿@page "/QuizComponent/QuizAnswer"
 @inject Services.Interface.IQuizAnswerService _serviceQuizAnswer;
+@attribute [Authorize]
+
 <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
     <strong>Quiz</strong> Answer Data
 </RadzenText>

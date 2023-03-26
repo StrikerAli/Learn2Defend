@@ -2,6 +2,9 @@
 @using BHW.Client.Pages.Admin
 @using Radzen.Blazor
 @inherits LayoutComponentBase
+@attribute [Authorize]
+@inject AuthenticationStateProvider _authSataProvider
+@inject NavigationManager _navidationManager
 <RadzenDialog />
 <RadzenNotification />
 <RadzenTooltip />
@@ -40,15 +43,21 @@
 
 @code {
 
-    RadzenSidebar? sidebar0;
-    RadzenBody? body0;
+    RadzenSidebar sidebar0;
+    RadzenBody body0;
     bool sidebarExpanded = true;
     bool bodyExpanded = false;
     bool rendered;
 
-    protected override void OnInitialized()
+    protected override async void OnInitialized()
     {
         System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
+        var authenticationState =await _authSataProvider.GetAuthenticationStateAsync();
+        var user = authenticationState.User;
+        if (!user.Identity.IsAuthenticated && !user.IsInRole("3"))
+        {
+            _navidationManager.NavigateTo("/");
+        }
     }
     protected override void OnAfterRender(bool firstRender)
     {

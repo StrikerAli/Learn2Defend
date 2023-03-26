@@ -1,4 +1,6 @@
-﻿using BHW.Data.Infrastructure.Entities;
+﻿using BHW.Common.AdminModels;
+using BHW.Common.Models;
+using BHW.Data.Infrastructure.Entities;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -21,10 +23,14 @@ namespace BHW.Data.Context
         public DbSet<QuizQuestionTypes> QuizQuestionTypes { get; set; }
         public DbSet<QuizQuestions> QuizQuestions { get; set; }
         public DbSet<QuizesAnswers> QuizesAnswers { get; set; }
+        public DbSet<CreateQuiz> CreateQuiz { get; set; }
+        public DbSet<Employee> Employee { get; set; }
+        public DbSet<QuizRecord> QuizRecord { get; set; }
+        public DbSet<DeliveryStatus> DeliveryStatus { get; set; }
+        public DbSet<UserRoles> UserRoles { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
-
         }
     }
 }

@@ -1,6 +1,5 @@
 using BHW.Client;
 using BHW.Client.AuthProviders;
-using BHW.Client.AuthProviders;
 using BHW.Client.Extensions;
 using BHW.Client.Services;
 using BHW.Client.Services.Interface;
@@ -25,6 +24,7 @@ builder.Services.AddScoped<IHttpService, HttpService>();
 builder.Services.AddScoped<ILocalStorageServices, LocalStorageService>();
 builder.Services.AddScoped<IAuthServices, AuthServices>();
 builder.Services.AddScoped<AuthenticationStateProvider, AuthProvider>();
+builder.Services.AddScoped<IAdminQuiz, AdminQuizServices>();
 //builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddBlazoredLocalStorage();
 

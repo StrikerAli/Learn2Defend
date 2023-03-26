@@ -18,6 +18,7 @@ namespace BHW.Data.Infrastructure.Entities
         public byte[] PasswordHash { get; set; } = new Byte[64];
         public byte[] PasswordSalt { get; set; } = new Byte[64];
         public string Phone { get; set; } = string.Empty;
-        
+        public int RoleId { get; set; }
+
     }
 }

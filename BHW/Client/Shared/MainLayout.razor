@@ -2,7 +2,9 @@
 @inherits LayoutComponentBase
 @inject NavigationManager UriHelper
 @inject IJSRuntime JSRuntime
-
+@inject IAuthServices _authServices
+@inject NavigationManager _navigation
+@inject AuthenticationStateProvider _authSataProvider
 
 <RadzenDialog />
 <RadzenNotification />
@@ -19,6 +21,10 @@
                     <RadzenLabel Text="BHW" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
                     </RadzenLabel>
                 </div>
+            </div>
+            <div class="right-bar d-flex" style="float:right;margin:-40px 13px 0px 0px">
+                <RadzenText class="email">kaleem.rehman.7007@gmail.com</RadzenText>
+                <RadzenButton Text="Logout" Click="Logout" />
             </div>
         </ChildContent>
     </RadzenHeader>
@@ -63,16 +69,22 @@
 }*@
 
 @code {
-    
+
     RadzenSidebar? sidebar0;
     RadzenBody? body0;
     bool sidebarExpanded = true;
     bool bodyExpanded = false;
     bool rendered;
 
-    protected override void OnInitialized()
+    protected override async void OnInitialized()
     {
         System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
+        var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
+        var user = authenticationState.User;
+        if (!user.Identity.IsAuthenticated || !user.IsInRole("1"))
+        {
+            _navigation.NavigateTo("/");
+        }
     }
     protected override void OnAfterRender(bool firstRender)
     {
@@ -80,6 +92,11 @@
         {
             rendered = true;
         }
+    }
+    void Logout()
+    {
+        _authServices.Logout();
+        _navigation.NavigateTo("/");
     }
 }
 

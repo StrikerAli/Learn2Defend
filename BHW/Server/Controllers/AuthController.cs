@@ -59,7 +59,7 @@ namespace BHW.Server.Controllers
         [HttpPost("Login")]
         public async Task<ActionResult<ServiceResponse<string>>> Login(LoginDTO request)
         {
-            if (request.UserName != null && request.Password != null)
+            if (request.UserEmail != null && request.Password != null)
             {
                 var response = await _unitOfWork.AuthRepository.Login(request);
                 if (!response.Success)

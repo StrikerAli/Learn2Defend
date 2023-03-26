@@ -5,6 +5,7 @@
 @inject Radzen.DialogService dialogService;
 @inject NavigationManager _navigationManager;
 @inject Services.IQuizServices quizeService
+@attribute [Authorize]
 
 <RadzenTemplateForm Data="@quizCategoriesDto" Submit="@((QuizCategoriesDto args) => { Submit(args); })">
     

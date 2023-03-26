@@ -1,6 +1,7 @@
 ﻿@page "/QuizComponent/Quiz"
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
+@attribute [Authorize]
 <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
     <strong>Quiz</strong> Data
 </RadzenText>
@@ -46,11 +47,11 @@
     <Columns>
         <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Title" Title="Quiz Title" />
         <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Description" Title="Description" />
-        <RadzenDataGridColumn Width="160px" TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Id" Title="Actions">
-            <Template Context="data">
-                <RadzenButton  Variant="Variant.Flat" Shade="Shade.Lighter"  Class="m-1" Click=@(() => EditQuiz(data.Id)) Text="Edit" />
-            </Template>
-        </RadzenDataGridColumn>
+        @*<RadzenDataGridColumn Width="160px" TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Id" Title="Actions">*@
+            @*<Template Context="data">*@
+                @*<RadzenButton  Variant="Variant.Flat" Shade="Shade.Lighter"  Class="m-1" Click=@(() => EditQuiz(data.Id)) Text="Edit" />*@
+            @*</Template>*@
+        @*</RadzenDataGridColumn>*@
     </Columns>
 </RadzenDataGrid>
 

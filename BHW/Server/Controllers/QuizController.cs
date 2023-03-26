@@ -5,6 +5,7 @@ using BHW.Common.DTO.AuthDTO;
 using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.DTO.QuizDTO;
 using BHW.Common.ResponseModel;
+using BHW.Data.Context;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using Microsoft.AspNetCore.Authorization;
@@ -21,10 +22,12 @@ namespace BHW.Server.Controllers
     {
         private readonly ILogger<QuizController> _logger;
         private readonly IUnitOfWork _unitOfWork;
-        public QuizController(IUnitOfWork unitOfWork, ILogger<QuizController> logger)
+        private readonly ApplicationDbContext _dbContext;
+        public QuizController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, ApplicationDbContext dbContext)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
+            _dbContext = dbContext;
         }
 
         #region Add Quiz
@@ -43,37 +46,39 @@ namespace BHW.Server.Controllers
 
             if (response.Success)
             {
-                QuizQuestions quizQuestions = new()
+                List<QuizQuestions> quizQuestions = new List<QuizQuestions>();
+                foreach (var item in request.QuizQuestions)
                 {
-                    QuizId = response.Data.Id,
-                    Questions = request.QuizQuestion.Question,
-                    IsRequired = request.IsRequired,
-                };
-
-                var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizQuestions);
-                if (QuizQuestionResponse.Success)
-                {
-
-                    List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
-                    foreach (var item in request.OptionsDTO)
+                    QuizQuestions quizesAnswer = new()
                     {
-                        QuizesAnswers quizesAnswer = new()
+                        QuizId = response.Data.Id,
+                        QuizQuestionImageId = item.ImageId,
+                        Questions = item.Question,
+                        IsRequired = request.IsRequired,
+                    };
+                    var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizesAnswer);
+                    if (QuizQuestionResponse.Success)
+                    {
+
+                        List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
+                        foreach (var OptionsDTO in request.OptionsDTO)
                         {
-                            QuizQuestionId = QuizQuestionResponse.Data.Id,
-                            IsCorrectAnswer = item.IsCorrectAnswer,
-                            Answer = item.Answer,
-                        };
-                        quizesAnswers.Add(quizesAnswer);
-                    }
+                            QuizesAnswers quizesAnswerDto = new()
+                            {
+                                QuizQuestionId = 1,
+                                IsCorrectAnswer = OptionsDTO.IsCorrectAnswer,
+                                Answer = OptionsDTO.Answer,
+                            };
+                            quizesAnswers.Add(quizesAnswerDto);
+                        }
 
-
-                    var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
-                    if (quizAnswersResponse.Success)
-                    {
-                        return Ok(response);
+                        var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
+                        if (quizAnswersResponse.Success)
+                        {
+                            return Ok(response);
+                        }
                     }
                 }
-               
             }
             return BadRequest(response);
 
@@ -261,7 +266,8 @@ namespace BHW.Server.Controllers
         [HttpGet("All/Quiz-Categories")]
         public ServiceResponse<List<QuizCategories>> GetAllQuizCategories(string Contains = "")
         {
-            var response = _unitOfWork.QuizCategoryRepository.GetAll().OrderByDescending(x => x.Id).ToList();
+            var response = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
+            //var response = _dbContext.QuizCategories.ToList();
             if (response.Count != 0)
             {
                 return new ServiceResponse<List<QuizCategories>>

@@ -51,7 +51,7 @@ namespace BHW.Server.Controllers
         [HttpGet("All/Quiz-Categories")]
         public ServiceResponse<List<QuizCategory>> GetAllQuizCategories(int PageNumber = 1, int PageSize = 10, string Contains = "")
         {
-            var response = _unitOfWork.QuizCategoryRepository.GetAll().OrderByDescending(x => x.Id).ToList();
+            var response = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
             if (response.Count != 0)
             {
                 return new ServiceResponse<List<QuizCategory>>
@@ -223,25 +223,25 @@ namespace BHW.Server.Controllers
             return Ok(quizCategoryResponse);
         }
 
-        [HttpGet("All/Quiz-Categories")]
-        public ServiceResponse<List<QuizCategories>> GetAllQuizCategories(string Contains = "")
-        {
-            var response = _unitOfWork.QuizCategoryRepository.GetAll().OrderByDescending(x => x.Id).ToList();
-            if (response.Count != 0)
-            {
-                return new ServiceResponse<List<QuizCategories>>
-                {
-                    Data = response,
-                    Message = "Quiz Categories Fetched Successfully!"
-                };
-            }
-            return new ServiceResponse<List<QuizCategories>>
-            {
-                Data = response,
-                Message = "Quiz Categories Categories Not Found!",
-                Success = false
-            };
-        }
+        //[HttpGet("All/Quiz-Categories")]
+        //public ServiceResponse<List<QuizCategories>> GetAllQuizCategories(string Contains = "")
+        //{
+        //    var response = _unitOfWork.QuizCategoryRepository.GetAll().OrderByDescending(x => x.Id).ToList();
+        //    if (response.Count != 0)
+        //    {
+        //        return new ServiceResponse<List<QuizCategories>>
+        //        {
+        //            Data = response,
+        //            Message = "Quiz Categories Fetched Successfully!"
+        //        };
+        //    }
+        //    return new ServiceResponse<List<QuizCategories>>
+        //    {
+        //        Data = response,
+        //        Message = "Quiz Categories Categories Not Found!",
+        //        Success = false
+        //    };
+        //}
         [HttpPost("Add-QuizCategory-Type")]
         public async Task<ActionResult<ServiceResponse<QuizQuestionTypes>>> AddQuizType(QuizTypeDto request)
         {
