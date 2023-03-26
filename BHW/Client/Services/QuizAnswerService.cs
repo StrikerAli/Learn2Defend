@@ -3,7 +3,9 @@ using BHW.Client.PaginationModels;
 using BHW.Client.Services.Interface;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
+using BHW.QueryResource.APIUrls;
 using Microsoft.AspNetCore.Components;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Client.Services
 {
@@ -37,7 +39,7 @@ namespace BHW.Client.Services
         {
             try
             {
-                string uri = "api/v1/Quiz/All/Correct-Answers";
+                string uri = APIURL.GetQuizAnswerUrl;
                 uri = uri + "?PageNumber=" + page.index + "&PageSize=" + page.take;
                 ServiceResponse<List<QuizesAnswers>> quizData = await _httpService.Get<ServiceResponse<List<QuizesAnswers>>>(uri);
                 return quizData.Data.ToList();

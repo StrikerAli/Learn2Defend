@@ -61,6 +61,24 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/v1/AddQuizCategory/Add.
+        /// </summary>
+        public static string AddCatgoryUrl {
+            get {
+                return ResourceManager.GetString("AddCatgoryUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/QuizQuestionType/Add-QuizQuestion-Type.
+        /// </summary>
+        public static string AddQuestionsTypeUrl {
+            get {
+                return ResourceManager.GetString("AddQuestionsTypeUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/Add.
         /// </summary>
         public static string AddUserEndPoint {
@@ -88,7 +106,7 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to api/v1/AdminQuiz/Save-Create-Quiz.
+        ///   Looks up a localized string similar to /api/AdminQuiz/SaveQuiz.
         /// </summary>
         public static string CreateQuiz {
             get {
@@ -106,6 +124,24 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/All/QuizQuestion.
+        /// </summary>
+        public static string GetAllQuestionsUrl {
+            get {
+                return ResourceManager.GetString("GetAllQuestionsUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/All/Quiz-Categories.
+        /// </summary>
+        public static string GetAllQuizCategoriesUrl {
+            get {
+                return ResourceManager.GetString("GetAllQuizCategoriesUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/All.
         /// </summary>
         public static string GetAllUsersEndPoint {
@@ -115,7 +151,34 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Auth/SystemUsers/Login.
+        ///   Looks up a localized string similar to /api/v1/Quiz/All/Correct-Answers.
+        /// </summary>
+        public static string GetQuizAnswerUrl {
+            get {
+                return ResourceManager.GetString("GetQuizAnswerUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/GetById/.
+        /// </summary>
+        public static string GetQuizCategoryUrl {
+            get {
+                return ResourceManager.GetString("GetQuizCategoryUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/All/Quiz-Types.
+        /// </summary>
+        public static string GetQuizQuestionTypesUrl {
+            get {
+                return ResourceManager.GetString("GetQuizQuestionTypesUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Auth/SystemUsers/Login.
         /// </summary>
         public static string LoginEndPoint {
             get {

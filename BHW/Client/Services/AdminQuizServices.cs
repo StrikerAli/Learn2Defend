@@ -24,7 +24,7 @@ namespace BHW.Client.Services
 
         public async Task<ServiceResponse<string>> SaveCreateQuiz(CreateQuizDTO data)
         {
-                string url = "https://localhost:7061/api/AdminQuiz/SaveQuiz";
+                string url =APIURL.CreateQuiz;
                 var result = await _httpService.Post<ServiceResponse<string>>(url, data);
                 return result;
         }

@@ -261,8 +261,8 @@ if (isLoading)
     }
     void SelectCategory(object value)
     {
-        var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);
-        data.CategoryId = drop == null ? 0 : drop.Id;
+        var drop = quizCategoriesDto.FirstOrDefault(x => x == value);
+        data.CategoryId = (int)drop.Id;
     }
     void SelectEmployeeSize(object value)
     {

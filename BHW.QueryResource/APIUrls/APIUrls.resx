@@ -117,6 +117,12 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
+  <data name="AddCatgoryUrl" xml:space="preserve">
+    <value>/api/v1/AddQuizCategory/Add</value>
+  </data>
+  <data name="AddQuestionsTypeUrl" xml:space="preserve">
+    <value>/api/v1/QuizQuestionType/Add-QuizQuestion-Type</value>
+  </data>
   <data name="AddUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/Add</value>
     <comment>Adding new users</comment>
@@ -130,19 +136,34 @@
     <comment>For changing user password</comment>
   </data>
   <data name="CreateQuiz" xml:space="preserve">
-    <value>api/v1/AdminQuiz/Save-Create-Quiz</value>
+    <value>/api/AdminQuiz/SaveQuiz</value>
     <comment>For Saving admin quiz</comment>
   </data>
   <data name="DeleteUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/DeleteUser</value>
     <comment>For Deleting users</comment>
   </data>
+  <data name="GetAllQuestionsUrl" xml:space="preserve">
+    <value>/api/v1/Quiz/All/QuizQuestion</value>
+  </data>
+  <data name="GetAllQuizCategoriesUrl" xml:space="preserve">
+    <value>/api/v1/Quiz/All/Quiz-Categories</value>
+  </data>
   <data name="GetAllUsersEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/All</value>
     <comment>Getting list of all users</comment>
   </data>
+  <data name="GetQuizAnswerUrl" xml:space="preserve">
+    <value>/api/v1/Quiz/All/Correct-Answers</value>
+  </data>
+  <data name="GetQuizCategoryUrl" xml:space="preserve">
+    <value>/api/v1/Quiz/GetById/</value>
+  </data>
+  <data name="GetQuizQuestionTypesUrl" xml:space="preserve">
+    <value>/api/v1/Quiz/All/Quiz-Types</value>
+  </data>
   <data name="LoginEndPoint" xml:space="preserve">
-    <value>Auth/SystemUsers/Login</value>
+    <value>/api/Auth/SystemUsers/Login</value>
     <comment>Login </comment>
   </data>
   <data name="RegitsrationEndPoint" xml:space="preserve">

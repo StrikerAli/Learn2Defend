@@ -5,8 +5,10 @@ using BHW.Client.PaginationModels;
 using BHW.Client.Services.Interface;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
+using BHW.QueryResource.APIUrls;
 using Microsoft.AspNetCore.Components;
 using QuizQuestions = BHW.Data.Infrastructure.Entities.QuizQuestions;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Client.Services
 {
@@ -41,7 +43,7 @@ namespace BHW.Client.Services
         {
             try
             {
-                string uri = "api/v1/Quiz/All/QuizQuestion";
+                string uri =APIURL.GetAllQuestionsUrl;
                 uri = uri + "?PageNumber=" + page.index + "&PageSize=" + page.take;
                 var quizData = await _httpService.Get<ServiceResponse<List<QuizQuestions>>>(uri);
                 return quizData.Data.ToList();

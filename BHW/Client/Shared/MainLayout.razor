@@ -81,9 +81,6 @@
         System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
         var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
         var user = authenticationState.User;
-        var a = user.IsInRole("2");
-        var b = user.IsInRole("3");
-        var c = user.IsInRole("1");
         if (!user.Identity.IsAuthenticated || !user.IsInRole("1"))
         {
             _navigation.NavigateTo("/");
