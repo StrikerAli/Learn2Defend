@@ -9,11 +9,13 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using System.Text.RegularExpressions;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Server.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
+    [Authorize]
     public class AdminQuizController : ControllerBase
     {
         private readonly ILogger<QuizController> _logger;
@@ -49,7 +51,7 @@ namespace BHW.Server.Controllers
                         RequiredQuestions = data.RequiredQuestions,
                     };
                     //Create Quiz link
-                    quizLink = "https://training.knowbe4.com/ui/dashboard?qid=" + guid.ToString();
+                    quizLink = APIURL.BaseUrl+"dashboard?qid=" + guid.ToString();
                     string link = "Click the below link to start quiz \n" + quizLink;
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);

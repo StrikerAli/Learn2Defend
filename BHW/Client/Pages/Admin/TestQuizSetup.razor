@@ -1,5 +1,5 @@
 ﻿
-@page "/Admin/TestQuizSetup";
+@page "/Admin/AdminQuizSetup";
 @using Microsoft.AspNetCore.Components
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
@@ -12,6 +12,8 @@
 @inject IAdminQuiz _adminServices
 @inject Services.IQuizServices quizeService
 @attribute [Authorize]
+
+<PageTitle>Admin Quiz Setup</PageTitle>
 @{
 if (isLoading)
     {

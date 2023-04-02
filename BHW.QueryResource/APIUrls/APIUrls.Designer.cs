@@ -88,7 +88,7 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to https://localhost:7061/api/.
+        ///   Looks up a localized string similar to https://www.learn2defend.com/.
         /// </summary>
         public static string BaseUrl {
             get {
