@@ -18,7 +18,9 @@
                 <div class="col-5 d-flex align-items-center">
                     <RadzenSidebarToggle Click="@(args => { sidebarExpanded = !sidebarExpanded; bodyExpanded = !bodyExpanded; })">
                     </RadzenSidebarToggle>
-                    <RadzenLabel Text="BHW" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                    <img src="appImages/white-logo2.png" style="width:5%" />
+                    <RadzenLabel Text="Learn2Defend" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+
                     </RadzenLabel>
                 </div>
             </div>
@@ -59,6 +61,12 @@
             </RadzenPanelMenu>
         </div>
     </RadzenSidebar>
+    <RadzenFooter Style="text-align:center;font-size:13px;font-family: cursive">
+        <div>
+            <span>Powered By</span> <a href="https://www.blackhatwing.com/" target="_blank">(BlackHatWing)</a>
+        </div>     
+        
+    </RadzenFooter>
 </RadzenLayout>
 
 @*if (!rendered)

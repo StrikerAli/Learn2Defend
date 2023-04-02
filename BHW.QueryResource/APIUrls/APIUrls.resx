@@ -128,7 +128,7 @@
     <comment>Adding new users</comment>
   </data>
   <data name="BaseUrl" xml:space="preserve">
-    <value>https://localhost:7061/api/</value>
+    <value>https://www.learn2defend.com/</value>
     <comment>Base url of Web APIs</comment>
   </data>
   <data name="ChangePasswordEndPoint" xml:space="preserve">

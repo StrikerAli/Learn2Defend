@@ -30,6 +30,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Folder Include="Pages\Employee\" />
     <Folder Include="wwwroot\assets\NewFolder\" />
   </ItemGroup>
 

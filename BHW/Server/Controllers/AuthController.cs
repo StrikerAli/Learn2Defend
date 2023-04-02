@@ -12,6 +12,7 @@ namespace BHW.Server.Controllers
     
     [Route("api/[controller]/SystemUsers")]
     [ApiController]
+    [Authorize]
     public class AuthController : ControllerBase
     {
         private readonly ILogger<AuthController> _logger;
@@ -57,6 +58,7 @@ namespace BHW.Server.Controllers
             return Ok(response);
         }
         [HttpPost("Login")]
+        [AllowAnonymous]
         public async Task<ActionResult<ServiceResponse<string>>> Login(LoginDTO request)
         {
             if (request.UserEmail != null && request.Password != null)
