@@ -6,6 +6,32 @@
 @inject NavigationManager _navigation
 @inject AuthenticationStateProvider _authSataProvider
 
+<style>
+    @@media only screen and (max-width: 600px) {
+        .page-logo{
+        width:20px;
+        }
+
+        .page-manue{
+        display:flex;
+        margin-left:-16px;
+        }
+
+        .logo-text{
+        font-size:12px !important;
+        }
+        .email{
+        display:none;
+        }
+
+        .logout-btn{
+            width: 67px;
+            margin-left: -23px;
+            font-size: 9px;
+        }
+    }
+</style>
+
 <RadzenDialog />
 <RadzenNotification />
 <RadzenTooltip />
@@ -18,15 +44,18 @@
                 <div class="col-5 d-flex align-items-center">
                     <RadzenSidebarToggle Click="@(args => { sidebarExpanded = !sidebarExpanded; bodyExpanded = !bodyExpanded; })">
                     </RadzenSidebarToggle>
-                    <img src="appImages/white-logo2.png" style="width:5%" />
-                    <RadzenLabel Text="Learn2Defend" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+                    <div class="page-manue">
+                        <img src="appImages/white-logo2.png" class="page-logo" style="width:18%" />
+                        <RadzenLabel Text="Learn2Defend" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;" class="logo-text">
 
-                    </RadzenLabel>
+                        </RadzenLabel>
+                    </div>
+                    
                 </div>
             </div>
             <div class="right-bar d-flex" style="float:right;margin:-40px 13px 0px 0px">
                 <RadzenText class="email">kaleem.rehman.7007@gmail.com</RadzenText>
-                <RadzenButton Text="Logout" Click="Logout" />
+                <RadzenButton Text="Logout" class="logout-btn" Click="Logout" />
             </div>
         </ChildContent>
     </RadzenHeader>

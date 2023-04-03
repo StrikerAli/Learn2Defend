@@ -14,9 +14,17 @@
         width: 75% !important;
         margin: 276px 0px 56px 47px !important;
     }
-    #dcQESyDkcE {
-            margin: -19px -18px;
+    .login-card{
+    margin-top:-85px;
     }
+
+        .content{
+            width: 129%;
+            margin: 0px 0px 0px -54px;
+        }
+        .login-form-card{
+        
+        }
 }
 </style>
   @{
@@ -28,37 +36,48 @@
     }
   }
 
-<RadzenCard class="d-flex m-5 p-0 rz-border-radius-6 rz-shadow-10" Style="flex-flow: row wrap; overflow: hidden; align-items: stretch;">
+<RadzenCard class="d-flex m-5 p-0 rz-border-radius-6 rz-shadow-10 login-form-card" Style="flex-flow: row wrap; overflow: hidden; align-items: stretch;">
     <RadzenCard Class="rz-shadow-0 rz-border-radius-0 p-5" style="flex: 1 14rem; text-align: center;">
         <div>
             <img src="appImages/logo.jpeg" style="width:70%" />
             @*<RadzenText TextStyle="TextStyle.H4" Class="rz-color-black">Train to defend, defend to win</RadzenText>*@
         </div>
         
+       
         @*<RadzenText TextStyle="TextStyle.DisplayH2" TagName="TagName.H2" Class="rz-color-black mb-4">Welcome!</RadzenText>
         
         <RadzenText TextStyle="TextStyle.Body2" Class="rz-color-black">Join the world's largest community!</RadzenText>*@
     </RadzenCard>
-    <RadzenCard Class="rz-shadow-0 rz-border-radius-0 p-5" style="flex: 1 14rem;">
+    <RadzenCard Class="rz-shadow-0 rz-border-radius-0 p-5 login-card" style="flex: 1 14rem;">
+        @if (invalidMsg)
+        {
+            <RadzenAlert AlertStyle="AlertStyle.Danger" ShowIcon="false" Variant="Variant.Flat" Shade="Shade.Lighter">
+                Invalid username or passowrd!
+            </RadzenAlert>
+        }
         <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="mb-4">
             Login
         </RadzenText>
         @*<RadzenTemplateForm Data=@("SimpleLogin") Action="http://localhost:7061/Home">*@
-            <RadzenLogin AllowRegister="true" AllowResetPassword="false" Login=@(args => OnLogin(args, "Simple login")) />
+            <RadzenLogin AllowRegister="false" AllowResetPassword="false" Login=@(args => OnLogin(args, "Simple login")) />
         @*</RadzenTemplateForm>*@
     </RadzenCard>
 </RadzenCard>
+
+   
+
 @code {
 
     LoginDTO login = new LoginDTO();
     ServiceResponse<string> response = new ServiceResponse<string>();
     bool isLoading2 = false;
+    bool invalidMsg = false;
     private async void AdminLogin()
     {
 
         response = await _authServices.Login(login);
     }
-    async void OnLogin(LoginArgs args, string name)
+    async Task OnLogin(LoginArgs args, string name)
     {
         isLoading2 = true;
         login.UserEmail = args.Username;
@@ -79,7 +98,9 @@
         }
         else
         {
-            _navigationManager.NavigateTo("/");
+            isLoading2 = false;
+            invalidMsg = true;
+
         }
         isLoading2 = false;
         //console.Log($"{name} -> Username: {args.Username}, password: {args.Password}, remember me: {args.RememberMe}");

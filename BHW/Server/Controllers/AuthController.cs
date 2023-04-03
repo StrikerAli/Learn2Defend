@@ -1,4 +1,5 @@
-﻿using BHW.Common.DTO.AuthDTO;
+﻿using Azure;
+using BHW.Common.DTO.AuthDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
@@ -61,16 +62,12 @@ namespace BHW.Server.Controllers
         [AllowAnonymous]
         public async Task<ActionResult<ServiceResponse<string>>> Login(LoginDTO request)
         {
+            ServiceResponse<string> response = new ServiceResponse<string>();
             if (request.UserEmail != null && request.Password != null)
             {
-                var response = await _unitOfWork.AuthRepository.Login(request);
-                if (!response.Success)
-                {
-                    return BadRequest(response);
-                }
-                return Ok(response);
+               response = await _unitOfWork.AuthRepository.Login(request);
             }
-            return BadRequest();
+            return Ok(response);
         }
         [HttpGet("All")]
         public ServiceResponse<List<SystemUsers>> GetysteUsers()
