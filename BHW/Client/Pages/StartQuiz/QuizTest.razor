@@ -1,0 +1,148 @@
+﻿@page "/QuizTest"
+@page "/QuizTest/{qid}"
+@page "/QuizTest/{qid}/{uid}"
+@using Microsoft.AspNetCore.Components
+@layout EmptyLayout
+@inject DialogService DialogService
+@inject IJSRuntime JSRuntime
+@attribute [AllowAnonymous]
+
+<style>
+    body {
+        background-color: #E8E8E8 !important;
+    }
+
+    html {
+        scroll-padding-top: 70px;
+    }
+
+    .headerImage img {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        width: 25%;
+    }
+
+    .progressBar {
+        position: fixed;
+        width: 57.2rem;
+        z-index: 999;
+        top: auto;
+    }
+
+    .container {
+        position: absolute;
+    }
+
+    @@media only screen and (max-width: 600px) {
+
+        .main-page {
+            margin: 0px 2px 0px -47px;
+        }
+
+       .progressBar {
+       width:inherit;
+       }
+    }
+</style>
+
+<div class="container">
+    <div class="row justify-content-center main-page">
+        <div class="col-12 col-lg-10 col-xl-8 mx-auto">
+            <RadzenCard class="progressBar">
+                <RadzenText Text="Quiz Completion Status"></RadzenText>
+                <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Secondary" @bind-Value="@value" />
+            </RadzenCard>
+            <RadzenCard Style="margin-top:64px">
+                <div class="headerImage">
+                    <img src="appImages/logo.jpeg" />
+                </div>
+
+            </RadzenCard>
+
+            <RadzenCard class="mt-1">
+                <RadzenText Text="Security Awareness and Training - Blackhatwing" TextStyle="TextStyle.H4"></RadzenText>
+                <RadzenCard>
+                    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email</RadzenText>
+                    <RadzenTextBox class="w-100" Placeholder="Enter your email..." />
+                </RadzenCard>
+            </RadzenCard>
+            <RadzenCard class="mt-1">
+                <RadzenText Text="What are the most common signs of a phishing scams?" TextStyle="TextStyle.H6"></RadzenText>
+                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+                    <Items>
+                        <RadzenRadioButtonListItem Text="Nice graphics and layout" Value="1" />
+                        <RadzenRadioButtonListItem Text="Contains personal information" Value="2" />
+                        <RadzenRadioButtonListItem Text="Proper spelling and grammar" Value="3" />
+                        <RadzenRadioButtonListItem Text="Unknown sender, sense of urgency, unexpected attachment, or too good to be true" Value="4" />
+                    </Items>
+                </RadzenRadioButtonList>
+            </RadzenCard>
+            <RadzenCard class="mt-1">
+                <RadzenText Text="Is the image below of a real email or a phishing email" TextStyle="TextStyle.H6"></RadzenText>
+                <div class="">
+                    <img src="https://lh4.googleusercontent.com/J_05u70M5-HkuPAP1nmn96qniW_-uD6wONQuJE-cVjRnlVb3yxxbxc06TPzkaC5uLSOigA1LWSOl1pu7WbZeHKpKmv1h4G__uOvuR2vVFtq6A9rbltvuo5qVVKZXidyH7VsqFytDFQ2P9BBRtGMSZMm202EpXA" />
+                </div>
+                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+                    <Items>
+                        <RadzenRadioButtonListItem Text="Real email" Value="1" />
+                        <RadzenRadioButtonListItem Text="Phishing email" Value="2" />
+                        <RadzenRadioButtonListItem Text="No answer" Value="3" />
+                    </Items>
+                </RadzenRadioButtonList>
+            </RadzenCard>
+            <RadzenCard class="mt-1">
+                <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
+                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+                    <Items>
+                        <RadzenRadioButtonListItem Text="Yes" Value="1" />
+                        <RadzenRadioButtonListItem Text="No" Value="2" />
+                    </Items>
+                </RadzenRadioButtonList>
+            </RadzenCard>
+            <RadzenCard class="mt-1">
+                <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
+                <div class="">
+                    <img src="https://lh4.googleusercontent.com/egt7tL53o_DDXgdbcNotrilMIGpgkS9X4iJ1KwN0kzTULgw6aCUUNxZGNd55IuUAisoSA7CUJ0vzTdQIXnddzSeN1DfV0daFC-btzSyNPnkrfbBqpB407ZGoVHDPctlk7kbptVvmNR1p2tIYvM5DR_L-xZ9i_Q" />
+                </div>
+                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+                    <Items>
+                        <RadzenRadioButtonListItem Text="Yes" Value="1" />
+                        <RadzenRadioButtonListItem Text="No" Value="2" />
+                    </Items>
+                </RadzenRadioButtonList>
+            </RadzenCard>
+            <RadzenCard class="mt-1" Style="text-align:end">
+
+                <RadzenButton Click=@(args => OnClick("Secondary button")) Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
+
+
+            </RadzenCard>
+        </div>
+
+    </div>
+
+</div>
+
+
+@code {
+    double value = 50;
+    int value1 = 1;
+    [Parameter]
+    public string qid { get; set; }
+    [Parameter]
+    public string uid { get; set; }
+
+    private void OnClick(string text)
+    {
+        ShowAlertWindow("Submited", "Thanks! For participating in the Quiz.");
+    }
+    async Task ShowToaster(string title, string altertMessage)
+    {
+        await DialogService.Alert("Some message!", "MyTitle", new AlertOptions() { OkButtonText = "Yes" });
+    }
+    public async Task ShowAlertWindow(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+}
