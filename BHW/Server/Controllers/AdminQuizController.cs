@@ -51,7 +51,7 @@ namespace BHW.Server.Controllers
                         RequiredQuestions = data.RequiredQuestions,
                     };
                     //Create Quiz link
-                    quizLink = APIURL.BaseUrl+"dashboard?qid=" + guid.ToString();
+                    quizLink = APIURL.BaseUrl+ "QuizTest/qid=" + guid.ToString() +"/uid="+ guid.ToString();
                     string link = "Click the below link to start quiz \n" + quizLink;
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);

@@ -135,7 +135,7 @@ public class HttpService : IHttpService
     private async Task addJwtHeader(HttpRequestMessage request)
     {
         // add jwt auth header if user is logged in and request is to the api url
-        string token = await _localStorageService.GetItem<string>("token");
+        string token = await _localStorageService.GetItem<string>("accessToken");
         var isApiUrl = !request.RequestUri.IsAbsoluteUri;
         if (token != null && isApiUrl)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);

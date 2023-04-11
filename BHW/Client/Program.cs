@@ -42,4 +42,6 @@ builder.Services.AddScoped<ContextMenuService>();
 //builder.Services.AddScoped<RadzenCard>();
 
 
+
+
 await builder.Build().RunAsync();

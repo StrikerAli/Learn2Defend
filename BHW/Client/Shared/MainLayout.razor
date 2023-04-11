@@ -116,12 +116,12 @@
     protected override async void OnInitialized()
     {
         System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
-        var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
-        var user = authenticationState.User;
-        if (!user.Identity.IsAuthenticated || !user.IsInRole("1"))
-        {
-            _navigation.NavigateTo("/");
-        }
+        //var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
+        //var user = authenticationState.User;
+        //if (!user.Identity.IsAuthenticated || !user.IsInRole("1"))
+        //{
+        //    _navigation.NavigateTo("/");
+        //}
     }
     protected override void OnAfterRender(bool firstRender)
     {
