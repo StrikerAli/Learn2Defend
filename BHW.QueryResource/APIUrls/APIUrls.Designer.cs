@@ -124,11 +124,38 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/All/Correct-Answers?PageNumber=1&amp;PageSize=10.
+        /// </summary>
+        public static string GetAllAnswers {
+            get {
+                return ResourceManager.GetString("GetAllAnswers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/All/QuizQuestion?PageNumber=1&amp;PageSize=.
+        /// </summary>
+        public static string GetAllQuestionsById {
+            get {
+                return ResourceManager.GetString("GetAllQuestionsById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/v1/Quiz/All/QuizQuestion.
         /// </summary>
         public static string GetAllQuestionsUrl {
             get {
                 return ResourceManager.GetString("GetAllQuestionsUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/All/Quiz?PageNumber=1&amp;PageSize=10.
+        /// </summary>
+        public static string GetAllQuiz {
+            get {
+                return ResourceManager.GetString("GetAllQuiz", resourceCulture);
             }
         }
         
@@ -151,11 +178,29 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/GetCreateQuizById?id=.
+        /// </summary>
+        public static string GetCreateQuizById {
+            get {
+                return ResourceManager.GetString("GetCreateQuizById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/v1/Quiz/All/Correct-Answers.
         /// </summary>
         public static string GetQuizAnswerUrl {
             get {
                 return ResourceManager.GetString("GetQuizAnswerUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/GetById/.
+        /// </summary>
+        public static string GetQuizById {
+            get {
+                return ResourceManager.GetString("GetQuizById", resourceCulture);
             }
         }
         

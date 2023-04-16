@@ -101,5 +101,25 @@ namespace BHW.Server.Controllers
             
             return response;
         }
+        [HttpGet("GetAdminQuizById")]
+        public async Task<ActionResult<ServiceResponse<CreateQuiz>>> GetAdminQuizById(string id)
+        {
+            ServiceResponse<CreateQuiz> response = new ServiceResponse<CreateQuiz>();
+            try
+            {
+                response.Data = _unitOfWork.CreateQuizRepository.GetAll().Where(x=> x.QuizUniqueId == id).FirstOrDefault();
+                response.Message = "Sorry create quiz object not found.";
+                if (response.Success && response.Data != null)
+                {
+                    response.Message = "Create quiz object.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+            }
+            return response;
+        }
     }
 }

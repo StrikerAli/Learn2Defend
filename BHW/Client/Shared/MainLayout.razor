@@ -74,7 +74,7 @@
         </ChildContent>
     </RadzenBody>
 
-    <RadzenSidebar @ref="@sidebar0" @bind-Expanded="@sidebarExpanded" class="demos-sidebar" style="display: flex; flex-direction: column">
+    <RadzenSidebar @ref="@sidebar0" @bind-Expanded="@sidebarExpanded" Responsive=true class="demos-sidebar" style="display: flex; flex-direction: column">
         <div style="flex: 1; overflow: auto">
             <RadzenPanelMenu Match="NavLinkMatch.Prefix">
                 <ChildContent>
@@ -109,7 +109,7 @@
 
     RadzenSidebar? sidebar0;
     RadzenBody? body0;
-    bool sidebarExpanded = true;
+    bool sidebarExpanded = false;
     bool bodyExpanded = false;
     bool rendered;
 
@@ -134,6 +134,11 @@
     {
         _authServices.Logout();
         _navigation.NavigateTo("/");
+    }
+    void OnNavigating()
+    {
+        
+        
     }
 }
 

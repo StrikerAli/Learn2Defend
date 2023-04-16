@@ -1,6 +1,7 @@
 ﻿using BHW.Client.PaginationModels;
 using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.DTO.QuizDTO;
+using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 
 namespace BHW.Client.Services
@@ -12,7 +13,7 @@ namespace BHW.Client.Services
         Task<List<Quiz>> GetQuiz(Pagination page);
         Task<Quiz> GetQuiz(Int64 id);
         Task DeleteQuiz(Int64 id);
-        Task<Quiz> AddQuiz(QuizDTO args);
+        Task<ServiceResponse<string>> AddQuiz(QuizDTO args);
         Task<Quiz> UpdateQuiz(QuizDTO args, Int64 id);
         Task<QuizCategories> Add(QuizCategoriesDto quizCategory);
         Task<QuizQuestionTypes> AddQuizType(QuizTypeDto quizCategory);

@@ -1,10 +1,11 @@
-﻿@page "/QuizTest"
-@page "/QuizTest/{qid}"
-@page "/QuizTest/{qid}/{uid}"
+﻿@page "/takequiz"
+@page "/takequiz/{qid?}"
+@page "/takequiz/{qid?}/{uid?}"
 @using Microsoft.AspNetCore.Components
 @layout EmptyLayout
 @inject DialogService DialogService
 @inject IJSRuntime JSRuntime
+@inject IAdminQuiz _adminServices
 @attribute [AllowAnonymous]
 
 <style>
@@ -133,6 +134,12 @@
     [Parameter]
     public string uid { get; set; }
 
+
+    protected override async Task OnInitializedAsync()
+    {
+        GetAllQuestions();
+        await base.OnInitializedAsync();
+    }
     private void OnClick(string text)
     {
         ShowAlertWindow("Submited", "Thanks! For participating in the Quiz.");
@@ -144,5 +151,10 @@
     public async Task ShowAlertWindow(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task GetAllQuestions()
+    {
+        var response = _adminServices.GetAllQuestions(qid);
+
     }
 }

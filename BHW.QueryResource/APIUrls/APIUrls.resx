@@ -143,8 +143,17 @@
     <value>Auth/SystemUsers/DeleteUser</value>
     <comment>For Deleting users</comment>
   </data>
+  <data name="GetAllAnswers" xml:space="preserve">
+    <value>/api/v1/Quiz/All/Correct-Answers?PageNumber=1&amp;PageSize=10</value>
+  </data>
+  <data name="GetAllQuestionsById" xml:space="preserve">
+    <value>/api/v1/Quiz/All/QuizQuestion?PageNumber=1&amp;PageSize=</value>
+  </data>
   <data name="GetAllQuestionsUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/QuizQuestion</value>
+  </data>
+  <data name="GetAllQuiz" xml:space="preserve">
+    <value>/api/v1/Quiz/All/Quiz?PageNumber=1&amp;PageSize=10</value>
   </data>
   <data name="GetAllQuizCategoriesUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Quiz-Categories</value>
@@ -153,8 +162,14 @@
     <value>Auth/SystemUsers/All</value>
     <comment>Getting list of all users</comment>
   </data>
+  <data name="GetCreateQuizById" xml:space="preserve">
+    <value>/api/AdminQuiz/GetCreateQuizById?id=</value>
+  </data>
   <data name="GetQuizAnswerUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers</value>
+  </data>
+  <data name="GetQuizById" xml:space="preserve">
+    <value>/api/v1/Quiz/GetById/</value>
   </data>
   <data name="GetQuizCategoryUrl" xml:space="preserve">
     <value>/api/v1/Quiz/GetById/</value>

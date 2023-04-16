@@ -7,6 +7,7 @@
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
 @inject DialogService DialogService
+@inject IJSRuntime JSRuntime
 @inject HttpClient Http
 @attribute [Authorize]
 <!DOCTYPE html>
@@ -42,6 +43,15 @@
 </head>
 
 <body>
+    <style>
+        @@media only screen and (max-width: 600px) {
+        
+        body{
+        width:107%;
+        margin-left:-8px;
+        }
+        }
+    </style>
     <RadzenButton Click="@BackQuiz" Text="Back"></RadzenButton>
     <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
         <strong>Add Quiz</strong> Data
@@ -83,7 +93,22 @@
                                 </div>
                             </div>
                             <div class="list-group">
-                                <RadzenListBox @bind-Value=@value Data=@optionsDTO TextProperty="Answer" Style="height:200px" Class="w-100" />
+                                @{
+                                     <RadzenCard class="mt-1">
+                                        <RadzenText Text="Select the correct answer." TextStyle="TextStyle.H6"></RadzenText>
+                                        <RadzenRadioButtonList @bind-Value=@value1 TValue="int?" Orientation=Orientation.Vertical class="mb-5" @onclick="@(e => OnAnswerSelected(value1))">
+                                        <Items>
+                                            @foreach (var item in optionsDTO)
+                                            {
+                                                    int itemIndex = optionsDTO.IndexOf(item);
+                                                    int itemValue = initialCount + itemIndex;
+                                                    <RadzenRadioButtonListItem Text="@item.Answer" Value="@itemValue" TValue="int?" />
+                                                    
+                                            }
+                                        </Items>
+                                    </RadzenRadioButtonList>
+                                 </RadzenCard>
+                                }
                             </div>
                         </div>
                         <div class="col-lg-6">
@@ -138,13 +163,18 @@
     QuizQuestionDTO quizQuestionDTO = new QuizQuestionDTO();
     List<BHW.Data.Infrastructure.Entities.QuizCategories> quizCategoriesDto;
     IEnumerable<BHW.Data.Infrastructure.Entities.QuizQuestionTypes> quizQuestionTypes;
-    List<OptionsDTO> optionsDTO;
-    List<QuizQuestionDTO> quizQuestionDTolist;
+    List<OptionsDTO> optionsDTO = new List<OptionsDTO>();
+    List<QuizQuestionDTO> quizQuestionDTolist = new List<QuizQuestionDTO>();
     string value;
+    int? value1;
+    int initialCount = 1;
+    int count ;
+
     long? ImageId = null;
 
     protected override async Task OnInitializedAsync()
     {
+        count = initialCount;
         quizCategoriesDto = await quizeService.GetAllQuizCategories("");
         quizQuestionTypes = await quizeService.GetAllQuizTypes("");
         await base.OnInitializedAsync();
@@ -152,6 +182,7 @@
 
     void AddQuestionAnswer()
     {
+
         if (optionsDTO == null)
             optionsDTO = new List<OptionsDTO>();
 
@@ -161,6 +192,18 @@
                     Answer = value
                 });
         value = "";
+        quizQuestionDTO.AnserAnswers = optionsDTO;
+        count++;
+        count = optionsDTO.Count + initialCount;
+    }
+    private void OnAnswerSelected(int? selectedValue)
+    {
+        var selectedAnswer = optionsDTO.FirstOrDefault(x => (initialCount + optionsDTO.IndexOf(x)) == selectedValue);
+        if (selectedAnswer != null)
+        {
+            int selectedIndex = optionsDTO.IndexOf(selectedAnswer);
+            optionsDTO[selectedIndex].IsCorrectAnswer = true;
+        }
     }
 
     void OnChange(object value)
@@ -180,41 +223,50 @@
 
     async void Submit()
     {
-        quizDTO.QuizQuestions = quizQuestionDTolist;
+        if (quizQuestionDTO.Question !="")
+        { quizQuestionDTolist.Add(quizQuestionDTO); }
+         quizDTO.QuizQuestions = quizQuestionDTolist;
         quizDTO.OptionsDTO = optionsDTO;
-        var res = await quizeService.AddQuiz(quizDTO);
-        if (res != null)
+        var response = await quizeService.AddQuiz(quizDTO);
+        if (response.Success)
         {
+            ShowSuceessAlert("Success", response.Message);
+            _navigationManager.NavigateTo("/QuizComponent/Quiz");
+        }
+        else
+        {
+            ShowErrorAlert("Error", response.Message +"\n"+response.Exception);
             _navigationManager.NavigateTo("/QuizComponent/Quiz");
         }
     }
 
     async void AddMoreQuestions()
     {
+        quizQuestionDTolist.Add(quizQuestionDTO);
+        quizQuestionDTO = new QuizQuestionDTO();
+        optionsDTO = new List<OptionsDTO>();
+        //if (quizQuestionDTolist == null)
+        //    quizQuestionDTolist = new List<QuizQuestionDTO>();
 
-        if (quizQuestionDTolist == null)
-            quizQuestionDTolist = new List<QuizQuestionDTO>();
+        //if (quizQuestionDTO != null && optionsDTO.Any())
+        //{
+        //    if (quizQuestionDTO.AnserAnswers == null || !quizQuestionDTO.AnserAnswers.Any())
+        //    {
+        //        optionsDTO = new List<OptionsDTO>();
+        //    }
+        //    if (ImageId != null)
+        //    {
+        //        quizQuestionDTO.ImageId = ImageId;
+        //        ImageId = null;
+        //    }
+        //    quizQuestionDTO.AnserAnswers = optionsDTO;
+        //    quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
+        //    quizQuestionDTolist.Add(quizQuestionDTO);
+        //}
+        //else
+        //{
 
-        if (quizQuestionDTO != null && optionsDTO.Any())
-        {
-            if (quizQuestionDTO.AnserAnswers == null || !quizQuestionDTO.AnserAnswers.Any())
-            {
-                quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
-            }
-            if (ImageId != null)
-            {
-                quizQuestionDTO.ImageId = ImageId;
-                ImageId = null;
-            }
-            quizQuestionDTO.AnserAnswers = optionsDTO;
-            quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
-            quizQuestionDTolist.Add(quizQuestionDTO);
-        }
-        else
-        {
-
-        }
-
+        //}
     }
 
     void Cancel()
@@ -276,6 +328,14 @@
                 ImageId = uploadResults.FirstOrDefault().Id;
             }
         }
+    }
+    public async Task ShowSuceessAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
     }
 
 }

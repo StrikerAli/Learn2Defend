@@ -4,9 +4,12 @@ using BHW.Common.DTO.QuizCategoriesDTO;
 using BHW.Common.DTO.QuizDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
+using BHW.QueryResource.APIUrls;
 using Microsoft.AspNetCore.Components;
 using Microsoft.Extensions.Localization;
 using System;
+using System.Diagnostics;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BHW.Client.Services
 {
@@ -32,11 +35,12 @@ namespace BHW.Client.Services
 
         public Quiz Quizes { get; private set; }
 
-        public async Task<Quiz> AddQuiz(QuizDTO args)
+        public async Task<ServiceResponse<string>> AddQuiz(QuizDTO args)
         {
-            string uri = "api/v1/Quiz/Add";
-            var quizData = await _httpService.Post<ServiceResponse<Quiz>>(uri,args);
-            return quizData.Data;
+            string url = "/api/v1/Quiz/Add";
+            var result = await _httpService.Post<ServiceResponse<string>>(url, args);
+            return result;
+
         }
 
         public Task DeleteQuiz(Int64 id)
