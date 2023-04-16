@@ -7,6 +7,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="uploads\**" />
+    <Content Remove="uploads\**" />
+    <EmbeddedResource Remove="uploads\**" />
+    <None Remove="uploads\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="7.0.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="7.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="7.0.0" />
@@ -25,10 +32,6 @@
     <ProjectReference Include="..\..\BHW.Data\BHW.Data.csproj" />
     <ProjectReference Include="..\Client\BHW.Client.csproj" />
     <ProjectReference Include="..\Shared\BHW.Shared.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="uploads\" />
   </ItemGroup>
 
 
