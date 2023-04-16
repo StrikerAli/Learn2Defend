@@ -11,6 +11,7 @@ using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Radzen;
 using System.Security.Claims;
 using Quiz = BHW.Data.Infrastructure.Entities.Quiz;
 
@@ -32,62 +33,87 @@ namespace BHW.Server.Controllers
 
         #region Add Quiz
         [HttpPost("Add")]
-        public async Task<ActionResult<ServiceResponse<Quiz>>> AddQuiz(QuizDTO request)
+        public async Task<ActionResult<ServiceResponse<string>>> AddQuiz(QuizDTO request)
         {
-            Quiz quiz = new()
+            ServiceResponse<string> result = new ServiceResponse<string>();
+            try
             {
-                Title = request.Title,
-                Description = request.Description,
-                CategoryId = request.QuizCategoryId,
-                IsDuplicate = request.IsDuplicate,
-                Icon = request.Icon,
-            };
-            var response = await _unitOfWork.QuizRepository.Add(quiz);
-
-            if (response.Success)
-            {
-                List<QuizQuestions> quizQuestions = new List<QuizQuestions>();
-                foreach (var item in request.QuizQuestions)
+                Quiz quiz = new()
                 {
-                    QuizQuestions quizesAnswer = new()
-                    {
-                        QuizId = response.Data.Id,
-                        QuizQuestionImageId = item.ImageId,
-                        Questions = item.Question,
-                        IsRequired = request.IsRequired,
-                    };
-                    var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizesAnswer);
-                    if (QuizQuestionResponse.Success)
-                    {
+                    Title = request.Title,
+                    Description = request.Description,
+                    CategoryId = request.QuizCategoryId,
+                    IsDuplicate = request.IsDuplicate,
+                    Icon = request.Icon,
+                };
+                var response = await _unitOfWork.QuizRepository.Add(quiz);
 
-                        List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
-                        foreach (var OptionsDTO in request.OptionsDTO)
+                if (response.Success)
+                {
+                    List<QuizQuestions> quizQuestions = new List<QuizQuestions>();
+                    foreach (var item in request.QuizQuestions)
+                    {
+                        QuizQuestions quizesAnswer = new()
                         {
-                            QuizesAnswers quizesAnswerDto = new()
+                            QuizId = response.Data.Id,
+                            QuizQuestionImageId = item.ImageId,
+                            Questions = item.Question,
+                            IsRequired = request.IsRequired,
+                        };
+                        var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizesAnswer);
+                        if (QuizQuestionResponse.Success)
+                        {
+
+                            List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
+                            foreach (var OptionsDTO in item.AnserAnswers)
                             {
-                                QuizQuestionId = 1,
-                                IsCorrectAnswer = OptionsDTO.IsCorrectAnswer,
-                                Answer = OptionsDTO.Answer,
-                            };
-                            quizesAnswers.Add(quizesAnswerDto);
-                        }
+                                QuizesAnswers quizesAnswerDto = new()
+                                {
+                                    QuizQuestionId = QuizQuestionResponse.Data.Id,
+                                    IsCorrectAnswer = OptionsDTO.IsCorrectAnswer,
+                                    Answer = OptionsDTO.Answer,
+                                };
+                                quizesAnswers.Add(quizesAnswerDto);
+                            }
 
-                        var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
-                        if (quizAnswersResponse.Success)
-                        {
-                            return Ok(response);
+                            var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
+                            
                         }
                     }
+                        result.Success = true;
+                        result.Message = "Quiz added successfully.";
+                    return result;
                 }
             }
-            return BadRequest(response);
-
+            catch (Exception ex)
+            {
+                result.Exception = ex.Message;
+                result.Message = "Error! Something went wrong during adding quiz.";
+                result.Success = false;
+            }
+            return result;
         }
 
 
         #endregion
 
         #region Get Quiz 
+        [HttpGet("GetQuizByCategoryId")]
+        public async Task<ActionResult<ServiceResponse<Quiz>>> GetQuizByCategoryId(int categoryId) 
+        {
+            ServiceResponse<Quiz> response = new ServiceResponse<Quiz>();
+            try
+            {
+                response.Data = _unitOfWork.QuizRepository.GetAll().Where(x => x.CategoryId == categoryId).FirstOrDefault();
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Exception = ex.Message;
+                response.Message = "Error! something went wrong.";
+            }
+             return response;
+        }
         [HttpGet("All/Quiz")]
         public ServiceResponse<List<Quiz>> GetAllQuiz(int PageNumber = 1, int PageSize = 10, string Contains = "")
         {

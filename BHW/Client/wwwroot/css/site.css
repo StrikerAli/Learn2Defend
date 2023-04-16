@@ -671,3 +671,10 @@ svg.illustration {
         box-shadow: 0 0 0 20px rgba(255, 80, 77, 0.2), 0 0 0 40px rgba(255, 80, 77, 0.2);
     }
 }
+@media only screen and (max-width: 600px) {
+    .demos-sidebar {
+    display: none;
+    
+    }
+
+}
