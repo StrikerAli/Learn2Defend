@@ -1,6 +1,7 @@
 ﻿@page "/takequiz"
 @page "/takequiz/{qid?}"
 @page "/takequiz/{qid?}/{uid?}"
+@using BHW.Common.VM;
 @using Microsoft.AspNetCore.Components
 @layout EmptyLayout
 @inject DialogService DialogService
@@ -35,18 +36,31 @@
         position: absolute;
     }
 
+    .spinner img {
+        position: absolute;
+        width: 42% !important;
+        margin: 100px 0px 56px 394px !important;
+    }
+
     @@media only screen and (max-width: 600px) {
 
         .main-page {
             margin: 0px 2px 0px -47px;
         }
 
-       .progressBar {
-       width:inherit;
-       }
+        .progressBar {
+            width: inherit;
+        }
     }
 </style>
-
+@{
+    if (isLoading)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 64px 0px 56px 446px;" />
+        </div>
+    }
+}
 <div class="container">
     <div class="row justify-content-center main-page">
         <div class="col-12 col-lg-10 col-xl-8 mx-auto">
@@ -56,69 +70,82 @@
             </RadzenCard>
             <RadzenCard Style="margin-top:64px">
                 <div class="headerImage">
-                    <img src="appImages/logo.jpeg" />
+                    <img src="appImages/logo.png" />
                 </div>
 
             </RadzenCard>
 
-            <RadzenCard class="mt-1">
-                <RadzenText Text="Security Awareness and Training - Blackhatwing" TextStyle="TextStyle.H4"></RadzenText>
-                <RadzenCard>
-                    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email</RadzenText>
-                    <RadzenTextBox class="w-100" Placeholder="Enter your email..." />
+
+            @{
+                <RadzenCard class="mt-1">
+                    <RadzenText TextStyle="TextStyle.H4">@questionsVM.QuizDto.Title</RadzenText>
+                    <RadzenCard>
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email</RadzenText>
+                        <RadzenTextBox class="w-100" Placeholder="Enter your email..." />
+                    </RadzenCard>
                 </RadzenCard>
+            }
+
+
+            @{
+                foreach (var question in questionsVM.QuizQuestionsList)
+                {
+                    <RadzenCard class="mt-1">
+                        <RadzenText TextStyle="TextStyle.H6">@question.Question </RadzenText>
+                        <RadzenRadioButtonList @bind-Value=@question.SelectedAnswerId TValue="int" Orientation=Orientation.Vertical class="mb-5" @onclick="@(e => SelectionOptionChange(question.SelectedAnswerId))">
+                            <Items>
+                                @foreach (var answer in question.AnserAnswers.ToList())
+                                {
+                                    <RadzenRadioButtonListItem Text="@answer.Answer" Value="@answer.Id" />
+
+                                }
+                            </Items>
+                        </RadzenRadioButtonList>
+                    </RadzenCard>
+                }
+            }
+
+
+            @*<RadzenCard class="mt-1">
+            <RadzenText Text="Is the image below of a real email or a phishing email" TextStyle="TextStyle.H6"></RadzenText>
+            <div class="">
+            <img src="https://lh4.googleusercontent.com/J_05u70M5-HkuPAP1nmn96qniW_-uD6wONQuJE-cVjRnlVb3yxxbxc06TPzkaC5uLSOigA1LWSOl1pu7WbZeHKpKmv1h4G__uOvuR2vVFtq6A9rbltvuo5qVVKZXidyH7VsqFytDFQ2P9BBRtGMSZMm202EpXA" />
+            </div>
+            <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+            <Items>
+            <RadzenRadioButtonListItem Text="Real email" Value="1" />
+            <RadzenRadioButtonListItem Text="Phishing email" Value="2" />
+            <RadzenRadioButtonListItem Text="No answer" Value="3" />
+            </Items>
+            </RadzenRadioButtonList>
             </RadzenCard>
             <RadzenCard class="mt-1">
-                <RadzenText Text="What are the most common signs of a phishing scams?" TextStyle="TextStyle.H6"></RadzenText>
-                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
-                    <Items>
-                        <RadzenRadioButtonListItem Text="Nice graphics and layout" Value="1" />
-                        <RadzenRadioButtonListItem Text="Contains personal information" Value="2" />
-                        <RadzenRadioButtonListItem Text="Proper spelling and grammar" Value="3" />
-                        <RadzenRadioButtonListItem Text="Unknown sender, sense of urgency, unexpected attachment, or too good to be true" Value="4" />
-                    </Items>
-                </RadzenRadioButtonList>
+            <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
+            <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+            <Items>
+            <RadzenRadioButtonListItem Text="Yes" Value="1" />
+            <RadzenRadioButtonListItem Text="No" Value="2" />
+            </Items>
+            </RadzenRadioButtonList>
             </RadzenCard>
             <RadzenCard class="mt-1">
-                <RadzenText Text="Is the image below of a real email or a phishing email" TextStyle="TextStyle.H6"></RadzenText>
-                <div class="">
-                    <img src="https://lh4.googleusercontent.com/J_05u70M5-HkuPAP1nmn96qniW_-uD6wONQuJE-cVjRnlVb3yxxbxc06TPzkaC5uLSOigA1LWSOl1pu7WbZeHKpKmv1h4G__uOvuR2vVFtq6A9rbltvuo5qVVKZXidyH7VsqFytDFQ2P9BBRtGMSZMm202EpXA" />
-                </div>
-                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
-                    <Items>
-                        <RadzenRadioButtonListItem Text="Real email" Value="1" />
-                        <RadzenRadioButtonListItem Text="Phishing email" Value="2" />
-                        <RadzenRadioButtonListItem Text="No answer" Value="3" />
-                    </Items>
-                </RadzenRadioButtonList>
-            </RadzenCard>
-            <RadzenCard class="mt-1">
-                <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
-                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
-                    <Items>
-                        <RadzenRadioButtonListItem Text="Yes" Value="1" />
-                        <RadzenRadioButtonListItem Text="No" Value="2" />
-                    </Items>
-                </RadzenRadioButtonList>
-            </RadzenCard>
-            <RadzenCard class="mt-1">
-                <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
-                <div class="">
-                    <img src="https://lh4.googleusercontent.com/egt7tL53o_DDXgdbcNotrilMIGpgkS9X4iJ1KwN0kzTULgw6aCUUNxZGNd55IuUAisoSA7CUJ0vzTdQIXnddzSeN1DfV0daFC-btzSyNPnkrfbBqpB407ZGoVHDPctlk7kbptVvmNR1p2tIYvM5DR_L-xZ9i_Q" />
-                </div>
-                <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
-                    <Items>
-                        <RadzenRadioButtonListItem Text="Yes" Value="1" />
-                        <RadzenRadioButtonListItem Text="No" Value="2" />
-                    </Items>
-                </RadzenRadioButtonList>
+            <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
+            <div class="">
+            <img src="https://lh4.googleusercontent.com/egt7tL53o_DDXgdbcNotrilMIGpgkS9X4iJ1KwN0kzTULgw6aCUUNxZGNd55IuUAisoSA7CUJ0vzTdQIXnddzSeN1DfV0daFC-btzSyNPnkrfbBqpB407ZGoVHDPctlk7kbptVvmNR1p2tIYvM5DR_L-xZ9i_Q" />
+            </div>
+            <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+            <Items>
+            <RadzenRadioButtonListItem Text="Yes" Value="1" />
+            <RadzenRadioButtonListItem Text="No" Value="2" />
+            </Items>
+            </RadzenRadioButtonList>
             </RadzenCard>
             <RadzenCard class="mt-1" Style="text-align:end">
 
-                <RadzenButton Click=@(args => OnClick("Secondary button")) Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
+            <RadzenButton Click=@(args => OnClick("Secondary button")) Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
 
 
-            </RadzenCard>
+            </RadzenCard>*@
         </div>
 
     </div>
@@ -128,16 +155,33 @@
 
 @code {
     double value = 50;
-    int value1 = 1;
+    int value1 = 0;
     [Parameter]
     public string qid { get; set; }
     [Parameter]
     public string uid { get; set; }
-
-
+    QuestionsVM questionsVM = new QuestionsVM();
+    bool isLoading = false;
+    int totalCorrectOptions = 0;
+    int questionIndex = 0;
+    int correctAnswerCount = 0;
+    int questionAttempts = 0;
+    List<int> selectedOptionsList = new List<int>();
+    List<int> CorrectOptionsList = new List<int>();
     protected override async Task OnInitializedAsync()
     {
-        GetAllQuestions();
+        isLoading = true;
+        var response = await _adminServices.GetAllQuestions(qid);
+        if (response.Success)
+        {
+            questionsVM = response.Data;
+        }
+        isLoading = false;
+        foreach (var item in questionsVM.QuizQuestionsList)
+        {
+            int index = questionsVM.QuizQuestionsList.Count();
+
+        }
         await base.OnInitializedAsync();
     }
     private void OnClick(string text)
@@ -152,9 +196,61 @@
     {
         await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
     }
-    public async Task GetAllQuestions()
+    private void SelectionOptionChange(int value)
     {
-        var response = _adminServices.GetAllQuestions(qid);
+        if (!CorrectOptionsList.Contains(value))
+        {
+            foreach (var question in questionsVM.QuizQuestionsList)
+            {
+                var check = question.AnserAnswers.Any(x => x.Id == value);
+                var selectedItem = question.AnserAnswers.Any(x=> selectedOptionsList.Contains(x.Id));
+                if (!selectedItem)
+                {
+                    questionAttempts++;
+                    selectedOptionsList.Add(value);
+                }
+                if (check)
+                {
+                    var answer = question.AnserAnswers.Any(x => x.Id == value && x.IsCorrectAnswer == true);
+                    if (answer && !CorrectOptionsList.Contains(value))
+                    {
+                        correctAnswerCount++;
+                        CorrectOptionsList.Add(value);
+                        break;
+                    }
+                    else
+                    {
+                        
+                        foreach (var item in CorrectOptionsList)
+                        {
+                            if (question.AnserAnswers.Any(x => x.Id == item))
+                            {
+                                correctAnswerCount--;
+                                break;
+                            }
+                        }
+                        selectedOptionsList.Add(value);
+                    }
+                    if (!selectedOptionsList.Contains(value))
+                    {
+                        selectedOptionsList.Add(value);
+                    }
+                }
+                
+            }
+        }
+    }
+    public void SubmitQuiz()
+    {
+        int totalQuestions = questionsVM.QuizQuestionsList.Count();
+        if (true)
+        {
+            
+        }
+        DialogService.Confirm("Are you sure?", "MyTitle",
+        new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
 
     }
 }
+
+

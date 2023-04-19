@@ -163,10 +163,13 @@
     <comment>Getting list of all users</comment>
   </data>
   <data name="GetCreateQuizById" xml:space="preserve">
-    <value>/api/AdminQuiz/GetCreateQuizById?id=</value>
+    <value>/api/AdminQuiz/GetAdminQuizById?id=</value>
   </data>
   <data name="GetQuizAnswerUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers</value>
+  </data>
+  <data name="GetQuizByCategoryId" xml:space="preserve">
+    <value>/api/v1/Quiz/GetQuizByCategoryId?categoryId=</value>
   </data>
   <data name="GetQuizById" xml:space="preserve">
     <value>/api/v1/Quiz/GetById/</value>

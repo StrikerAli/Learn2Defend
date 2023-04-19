@@ -12,6 +12,6 @@ namespace BHW.Common.VM
     {
         public CreateQuizDTO AdminQuizDto { get; set; } = new CreateQuizDTO();
         public QuizDTO QuizDto { get; set; } = new QuizDTO();
-        public List<QuizQuestionDTO> QuizQuestionsList = new List<QuizQuestionDTO>();
+        public List<QuizQuestionDTO> QuizQuestionsList { get; set; } = new List<QuizQuestionDTO>();
     }
 }

@@ -9,10 +9,12 @@ namespace BHW.Common.DTO.QuizDTO
     public class QuizQuestionDTO
     {
         public Int64 QuizId { get; set; }
+        public int QuestionId { get; set; }
         public string Question { get; set; } = string.Empty;
         public Int64? ImageId { get; set; }
 
         public IEnumerable<OptionsDTO> AnserAnswers { get; set; }
+        public int SelectedAnswerId { get; set; }
     }
 
 }
