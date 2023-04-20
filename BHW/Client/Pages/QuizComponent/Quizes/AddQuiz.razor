@@ -51,7 +51,21 @@
         margin-left:-8px;
         }
         }
+
+        .spinner img {
+            position: absolute;
+            width: 75% !important;
+            margin: 276px 0px 56px 47px !important;
+        }
     </style>
+    @{
+        if (isLoading)
+        {
+            <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+                <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 64px 0px 56px 446px;" />
+            </div>
+        }
+    }
     <RadzenButton Click="@BackQuiz" Text="Back"></RadzenButton>
     <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
         <strong>Add Quiz</strong> Data
@@ -169,14 +183,16 @@
     int? value1;
     int initialCount = 1;
     int count ;
-
+    bool isLoading = false;
     long? ImageId = null;
 
     protected override async Task OnInitializedAsync()
     {
         count = initialCount;
+        isLoading = true;
         quizCategoriesDto = await quizeService.GetAllQuizCategories("");
         quizQuestionTypes = await quizeService.GetAllQuizTypes("");
+        isLoading = false;
         await base.OnInitializedAsync();
     }
 
@@ -223,21 +239,25 @@
 
     async void Submit()
     {
+        isLoading = true;
         if (quizQuestionDTO.Question !="")
         { quizQuestionDTolist.Add(quizQuestionDTO); }
-         quizDTO.QuizQuestions = quizQuestionDTolist;
+        quizDTO.QuizQuestions = quizQuestionDTolist;
         quizDTO.OptionsDTO = optionsDTO;
         var response = await quizeService.AddQuiz(quizDTO);
         if (response.Success)
         {
+            isLoading = false;
             ShowSuceessAlert("Success", response.Message);
             _navigationManager.NavigateTo("/QuizComponent/Quiz");
         }
         else
         {
+            isLoading = false;
             ShowErrorAlert("Error", response.Message +"\n"+response.Exception);
             _navigationManager.NavigateTo("/QuizComponent/Quiz");
         }
+        isLoading = false;
     }
 
     async void AddMoreQuestions()
