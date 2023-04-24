@@ -165,6 +165,9 @@
   <data name="GetCreateQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/GetAdminQuizById?id=</value>
   </data>
+  <data name="GetEmployeeRecordById" xml:space="preserve">
+    <value>/api/AdminQuiz/GetEmployeeRecordById?encodedId=</value>
+  </data>
   <data name="GetQuizAnswerUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers</value>
   </data>
@@ -187,6 +190,9 @@
   <data name="RegitsrationEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/Register</value>
     <comment>Regsitration opf new users</comment>
+  </data>
+  <data name="SaveEmployeeQuiz" xml:space="preserve">
+    <value>/api/AdminQuiz/SaveEmployeeQuiz</value>
   </data>
   <data name="UpdateUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/UpdateUser</value>

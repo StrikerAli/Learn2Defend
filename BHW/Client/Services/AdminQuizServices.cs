@@ -1,6 +1,7 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
 using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.EmployeeQuizDTO;
 using BHW.Common.DTO.QuizDTO;
 using BHW.Common.ResponseModel;
 using BHW.Common.VM;
@@ -31,68 +32,68 @@ namespace BHW.Client.Services
             var result = await _httpService.Post<ServiceResponse<string>>(url, data);
             return result;
         }
-            public async Task<ServiceResponse<QuestionsVM>> GetAllQuestions(string quId)
+        public async Task<ServiceResponse<QuestionsVM>> GetAllQuestions(string quId)
+        {
+            ServiceResponse<QuestionsVM> response = new ServiceResponse<QuestionsVM>();
+            response.Data = new QuestionsVM();
+            QuizQuestionDTO questionDTO = new QuizQuestionDTO();
+            try
             {
-                ServiceResponse<QuestionsVM> response = new ServiceResponse<QuestionsVM>();
-                response.Data = new QuestionsVM();
-                QuizQuestionDTO questionDTO = new QuizQuestionDTO();
-                try
+                string url = APIURL.GetCreateQuizById + quId;
+                var adminQuiz = await _httpService.Get<ServiceResponse<CreateQuiz>>(url);
+                if (adminQuiz.Success)
                 {
-                    string url = APIURL.GetCreateQuizById + quId;
-                    var adminQuiz = await _httpService.Get<ServiceResponse<CreateQuiz>>(url);
-                    if (adminQuiz.Success)
-                    {
                     response.Data.AdminQuizDto = new CreateQuizDTO
-                        {
-                            AdminUserID = (int)adminQuiz.Data.AdminUserID,
-                            ExpiryDate = adminQuiz.Data.ExpiryDate,
-                            ReleaseGrade = adminQuiz.Data.ReleaseGrade,
-                            RequiredQuestions = adminQuiz.Data.RequiredQuestions,
-                            SubmitMessage = adminQuiz.Data.SubmitMessage,
+                    {
+                        AdminUserID = (int)adminQuiz.Data.AdminUserID,
+                        ExpiryDate = adminQuiz.Data.ExpiryDate,
+                        ReleaseGrade = adminQuiz.Data.ReleaseGrade,
+                        RequiredQuestions = adminQuiz.Data.RequiredQuestions,
+                        SubmitMessage = adminQuiz.Data.SubmitMessage,
 
-                        };
-                        
-                        string url2 = APIURL.GetQuizByCategoryId + adminQuiz.Data.CategoryId;
-                        var quizObj = await _httpService.Get<ServiceResponse<Quiz>>(url2);
-                      
-                        response.Data.QuizDto = new QuizDTO()
-                        {
-                              Title = quizObj.Data.Title,
-                              Description = quizObj.Data.Description,
-                              Icon = quizObj.Data.Icon,
-                        };
-                        string url3 = APIURL.GetAllQuestionsById + adminQuiz.Data.NumberOfQuestions;
-                        var questionsList = await _httpService.Get<ServiceResponse<List<QuizQuestions>>>(url3);
-                        var questions = questionsList.Data.Where(x => x.QuizId == quizObj.Data.Id).ToList();
-                        if (adminQuiz.Data.ShuffleQuestions)
-                        {
-                            questions = Shuffle(questions);
-                        }
+                    };
+
+                    string url2 = APIURL.GetQuizByCategoryId + adminQuiz.Data.CategoryId;
+                    var quizObj = await _httpService.Get<ServiceResponse<Quiz>>(url2);
+
+                    response.Data.QuizDto = new QuizDTO()
+                    {
+                        Title = quizObj.Data.Title,
+                        Description = quizObj.Data.Description,
+                        Icon = quizObj.Data.Icon,
+                    };
+                    string url3 = APIURL.GetAllQuestionsById + adminQuiz.Data.NumberOfQuestions;
+                    var questionsList = await _httpService.Get<ServiceResponse<List<QuizQuestions>>>(url3);
+                    var questions = questionsList.Data.Where(x => x.QuizId == quizObj.Data.Id).ToList();
+                    if (adminQuiz.Data.ShuffleQuestions)
+                    {
+                        questions = Shuffle(questions);
+                    }
                     string url4 = APIURL.GetAllAnswers;
                     var getAnswers = await _httpService.Get<ServiceResponse<List<QuizesAnswers>>>(url4);
                     foreach (var question in questions)
-                        {
+                    {
                         questionDTO = new QuizQuestionDTO();
-                            var answers = getAnswers.Data.Where(x => x.QuizQuestionId == question.Id).ToList();
-                            questionDTO.Question = question.Questions;
-                            questionDTO.QuestionId = (int)question.Id;
-                            questionDTO.AnserAnswers = answers.Select(x => new OptionsDTO
-                            {
-                                Id =(int)x.Id,
-                                Answer = x.Answer,
-                                IsCorrectAnswer = x.IsCorrectAnswer
-                            }).ToList();
-                            response.Data.QuizQuestionsList.Add(questionDTO);
-                        }
+                        var answers = getAnswers.Data.Where(x => x.QuizQuestionId == question.Id).ToList();
+                        questionDTO.Question = question.Questions;
+                        questionDTO.QuestionId = (int)question.Id;
+                        questionDTO.AnserAnswers = answers.Select(x => new OptionsDTO
+                        {
+                            Id = (int)x.Id,
+                            Answer = x.Answer,
+                            IsCorrectAnswer = x.IsCorrectAnswer
+                        }).ToList();
+                        response.Data.QuizQuestionsList.Add(questionDTO);
                     }
                 }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine(ex.Message);
-                }
-            
-                return response;
             }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+            }
+
+            return response;
+        }
         private static List<QuizQuestions> Shuffle(List<QuizQuestions> list)
         {
             Random rng = new Random();
@@ -106,6 +107,20 @@ namespace BHW.Client.Services
                 list[n] = value;
             }
             return list;
+        }
+        public async Task<ServiceResponse<string>> SaveEmployeeQuiz(QuizRecordDTO quizRecord)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            string url = APIURL.SaveEmployeeQuiz;
+            var result = await _httpService.Post<ServiceResponse<string>>(url, quizRecord);
+            return result;
+        }
+        public async Task<ServiceResponse<QuizRecordDTO>> GetEmployeeRecordById(string empId)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            string url = APIURL.GetEmployeeRecordById + empId;
+            var result = await _httpService.Get<ServiceResponse<QuizRecordDTO>>(url);
+            return result;
         }
     }
 }

@@ -1,14 +1,20 @@
 ﻿using BHW.Common.DTO;
 using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.EmployeeDTO;
+using BHW.Common.DTO.EmployeeQuizDTO;
+using BHW.Common.EncryptDecrypt;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
+using BHW.Data.Migrations;
 using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Web;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Server.Controllers
@@ -21,17 +27,17 @@ namespace BHW.Server.Controllers
         private readonly ILogger<QuizController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IConfiguration _config;
-        public AdminQuizController(IUnitOfWork unitOfWork, ILogger<QuizController> logger,IConfiguration config)
+        public AdminQuizController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _config = config;
         }
         [HttpPost("SaveQuiz")]
-        public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody]CreateQuizDTO data)
+        public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
-           
+
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
             try
@@ -51,7 +57,7 @@ namespace BHW.Server.Controllers
                         RequiredQuestions = data.RequiredQuestions,
                     };
                     //Create Quiz link
-                    quizLink = APIURL.BaseUrl+ "QuizTest/qid=" + guid.ToString() +"/uid="+ guid.ToString();
+                    quizLink = APIURL.BaseUrl + "QuizTest/qid=" + guid.ToString() + "/uid=" + guid.ToString();
                     string link = "Click the below link to start quiz \n" + quizLink;
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);
@@ -59,11 +65,21 @@ namespace BHW.Server.Controllers
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
-                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n",",");
+                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
                         var emailsList = emails.Split(',');
                         foreach (var email in emailsList)
                         {
+                            Employee employee = new Employee()
+                            {
+                                Email = email,
+                            };
+                            var emp = await _unitOfWork.EmployeeRepository.Add(employee);
+                            string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
+                            string encodeId = HttpUtility.UrlEncode(encryptId);
+                            link = link + "/" + encodeId;
+
                             EmailServices.SendEmail(_config, link, email, "Quiz Link");
+
                         }
                         response.Message = "Quiz link has sent to all emails.";
                         response.Success = true;
@@ -76,7 +92,16 @@ namespace BHW.Server.Controllers
                             bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
                             if (isEmail)
                             {
+                                Employee employee = new Employee()
+                                {
+                                    Email = email,
+                                };
+                                var emp = await _unitOfWork.EmployeeRepository.Add(employee);
+                                string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
+                                string encodeId = HttpUtility.UrlEncode(encryptId);
+                                link = link + "/" + encodeId;
                                 EmailServices.SendEmail(_config, link, email, "Quiz Link");
+
                             }
                         }
                         response.Message = "Quiz link has sent to all emails.";
@@ -98,16 +123,17 @@ namespace BHW.Server.Controllers
                 response.Success = false;
                 response.Message = "Error! Something went wrong.";
             }
-            
+
             return response;
         }
         [HttpGet("GetAdminQuizById")]
+        [AllowAnonymous]
         public async Task<ActionResult<ServiceResponse<CreateQuiz>>> GetAdminQuizById(string id)
         {
             ServiceResponse<CreateQuiz> response = new ServiceResponse<CreateQuiz>();
             try
             {
-                response.Data = _unitOfWork.CreateQuizRepository.GetAll().Where(x=> x.QuizUniqueId == id).FirstOrDefault();
+                response.Data = _unitOfWork.CreateQuizRepository.GetAll().Where(x => x.QuizUniqueId == id).FirstOrDefault();
                 response.Message = "Sorry create quiz object not found.";
                 if (response.Success && response.Data != null)
                 {
@@ -119,6 +145,91 @@ namespace BHW.Server.Controllers
                 response.Exception = ex.Message;
                 response.Success = false;
             }
+            return response;
+        }
+        [HttpPost("SaveEmployeeQuiz")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ServiceResponse<string>>> SaveEmployeeQuiz([FromBody] QuizRecordDTO recordDTO)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (recordDTO != null)
+                {
+                    var quiz = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.EmployeeEmail == recordDTO.EmployeeEmail).FirstOrDefault();
+                    if (quiz != null)
+                    {
+                        quiz.QuizSubmitDate = DateTime.Now;
+                        quiz.ObtainScore = recordDTO.ObtainScore;
+                        quiz.IsSubmitted = recordDTO.IsSubmitted;
+                        quiz.TotalScore = recordDTO.TotalScore;
+                        var result = await _unitOfWork.QuizRecordRepository.Update(quiz);
+                        if (result.Data != null)
+                        {
+                            response.Success = true;
+                            response.Message = "Quiz submitted";
+                        }
+                    }
+                    else
+                    {
+                        QuizRecord quizRecord = new QuizRecord()
+                        {
+                            EmployeeEmail = recordDTO.EmployeeEmail,
+                            QuizSubmitDate = DateTime.Now,
+                            ObtainScore = recordDTO.ObtainScore,
+                            IsSubmitted = recordDTO.IsSubmitted,
+                            TotalScore = recordDTO.TotalScore,
+                        };
+                        var result = await _unitOfWork.QuizRecordRepository.Add(quizRecord);
+                        if (result.Data != null)
+                        {
+                            response.Success = true;
+                            response.Message = "Quiz submitted";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        [HttpPost("GetEmployeeRecordById")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ServiceResponse<QuizRecordDTO>>> GetEmployeeRecordById(string encodedId)
+        {
+            ServiceResponse <QuizRecordDTO> response = new ServiceResponse<QuizRecordDTO> ();
+            try
+            {
+                string decodedId = HttpUtility.UrlDecode(encodedId).Replace(" ", "+").Replace("#", "");
+                int decEmpId = Convert.ToInt32(EncryptDecrypt.Decrypt(decodedId));
+                var employee = _unitOfWork.EmployeeRepository.GetAll().Where(x => x.Id == decEmpId).FirstOrDefault();
+                if (employee != null)
+                {
+                    var quizRecord = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.EmployeeEmail == employee.Email).FirstOrDefault();
+                    response.Data = new QuizRecordDTO()
+                    {
+                        EmployeeEmail = quizRecord.EmployeeEmail,
+                        IsSubmitted = quizRecord.IsSubmitted,
+                    };
+                    response.Success = true;
+                    response.Message = "Employee record";
+                }
+                else
+                {
+                    response.Success = false;
+                    response.Message = "Employee does not exists";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Error! Something went wrong.";
+                response.Success = false;
+            }
+            
             return response;
         }
     }

@@ -12,7 +12,8 @@ namespace BHW.Common.Models
     [Table("QuizRecord")]
     public class QuizRecord   : BaseEntity
     {
-        public int EmployeeEmail { get; set; }
+        public int EmployeeId { get; set; }
+        public string EmployeeEmail { get; set; }
         public string? QuizUniqueId { get; set; }
         public Int64 AdminId { get; set; }
         public int TotalScore { get; set; }

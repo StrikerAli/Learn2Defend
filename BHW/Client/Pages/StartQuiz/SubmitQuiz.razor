@@ -1,5 +1,81 @@
-﻿@page "/submitquiz"
+﻿@page "/submitquiz/{int:value}"
+@layout EmptyLayout
+
+
+<style>
+    .message-content{
+        top: 35%;
+        margin-left: 31%;
+        text-align:center;
+        position:absolute;
+    }
+
+    .message-icon{
+        width: 37%;
+        margin-left: 55px;
+    }
+
+    .message-font{
+    font-size:23px;
+    }
+
+    @@media only screen and (max-width: 600px) {
+        .message-content {
+            top: 34%;
+            margin-left: -3%;
+            text-align: center;
+        }
+
+        .message-icon {
+            width: 40%;
+            margin-left: 25px;
+        }
+
+        .message-font{
+            font-size: 19px;
+        
+        }
+    
+    }
+</style>
+<div class="container">
+    <div class="message-content">
+        <div class="icon-center">
+        <img src="@iconPath" class="message-icon"/>
+    </div>
+    <div class="message m-3">
+        <p class="message-font">
+                @message
+        </p>
+    </div>
+    </div>
+
+</div>
+
 
 @code {
-
+    [Parameter]
+    public int value { get; set; } = 3;
+    [Parameter]
+    public string msg { get; set; }
+    string iconPath;
+    string message;
+    protected override async Task OnInitializedAsync()
+    {
+        switch (value)
+        {
+            case 1:
+                message = "The quiz has been submitted.";
+                iconPath = "/appImages/success-icon.png";
+                break;
+            case 2:
+                message = "Sorry! The quiz link has been expired.";
+                iconPath = "/appImages/error-icon.png";
+                break;
+            case 3:
+                message = "Sorry! Mutiple attempts are not allowed.";
+                iconPath = "/appImages/orange-error-icon.png";
+                break;
+        }
+    }
 }

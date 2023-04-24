@@ -20,6 +20,8 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IQuizQuestionRepository QuizQuestionRepository { get; }
         IQuizQuestionImagesRepository QuizQuestionImagesRepository { get; }
         ICreateQuizRepository CreateQuizRepository { get; }
+        IEmployeeRepository EmployeeRepository { get; }
+        IQuizRecordRepository QuizRecordRepository { get; }
         Task Save();
         Task<int> SaveChanges();
        
