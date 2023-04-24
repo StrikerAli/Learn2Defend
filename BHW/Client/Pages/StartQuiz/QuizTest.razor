@@ -1,12 +1,15 @@
 ﻿@page "/takequiz"
 @page "/takequiz/{qid?}"
 @page "/takequiz/{qid?}/{uid?}"
+@using BHW.Common.DTO.EmployeeQuizDTO;
 @using BHW.Common.VM;
 @using Microsoft.AspNetCore.Components
+@inject IJSRuntime JSRuntime
 @layout EmptyLayout
 @inject DialogService DialogService
-@inject IJSRuntime JSRuntime
+@inject IJSRuntime jsRuntime
 @inject IAdminQuiz _adminServices
+@inject NavigationManager _navigation
 @attribute [AllowAnonymous]
 
 <style>
@@ -72,21 +75,16 @@
                 <div class="headerImage">
                     <img src="appImages/logo.png" />
                 </div>
-
             </RadzenCard>
-
-
             @{
                 <RadzenCard class="mt-1">
                     <RadzenText TextStyle="TextStyle.H4">@questionsVM.QuizDto.Title</RadzenText>
                     <RadzenCard>
                         <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email</RadzenText>
-                        <RadzenTextBox class="w-100" Placeholder="Enter your email..." />
+                        <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email />
                     </RadzenCard>
                 </RadzenCard>
             }
-
-
             @{
                 foreach (var question in questionsVM.QuizQuestionsList)
                 {
@@ -97,15 +95,12 @@
                                 @foreach (var answer in question.AnserAnswers.ToList())
                                 {
                                     <RadzenRadioButtonListItem Text="@answer.Answer" Value="@answer.Id" />
-
                                 }
                             </Items>
                         </RadzenRadioButtonList>
                     </RadzenCard>
                 }
             }
-
-
             @*<RadzenCard class="mt-1">
             <RadzenText Text="Is the image below of a real email or a phishing email" TextStyle="TextStyle.H6"></RadzenText>
             <div class="">
@@ -118,41 +113,17 @@
             <RadzenRadioButtonListItem Text="No answer" Value="3" />
             </Items>
             </RadzenRadioButtonList>
-            </RadzenCard>
-            <RadzenCard class="mt-1">
-            <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
-            <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
-            <Items>
-            <RadzenRadioButtonListItem Text="Yes" Value="1" />
-            <RadzenRadioButtonListItem Text="No" Value="2" />
-            </Items>
-            </RadzenRadioButtonList>
-            </RadzenCard>
-            <RadzenCard class="mt-1">
-            <RadzenText Text="Have you watched the phishing course?" TextStyle="TextStyle.H6"></RadzenText>
-            <div class="">
-            <img src="https://lh4.googleusercontent.com/egt7tL53o_DDXgdbcNotrilMIGpgkS9X4iJ1KwN0kzTULgw6aCUUNxZGNd55IuUAisoSA7CUJ0vzTdQIXnddzSeN1DfV0daFC-btzSyNPnkrfbBqpB407ZGoVHDPctlk7kbptVvmNR1p2tIYvM5DR_L-xZ9i_Q" />
-            </div>
-            <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
-            <Items>
-            <RadzenRadioButtonListItem Text="Yes" Value="1" />
-            <RadzenRadioButtonListItem Text="No" Value="2" />
-            </Items>
-            </RadzenRadioButtonList>
-            </RadzenCard>
+            </RadzenCard>*@
+           
             <RadzenCard class="mt-1" Style="text-align:end">
 
-            <RadzenButton Click=@(args => OnClick("Secondary button")) Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
+                <RadzenButton Click=@SubmitQuiz Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
 
 
-            </RadzenCard>*@
+            </RadzenCard>
         </div>
-
     </div>
-
 </div>
-
-
 @code {
     double value = 50;
     int value1 = 0;
@@ -161,32 +132,51 @@
     [Parameter]
     public string uid { get; set; }
     QuestionsVM questionsVM = new QuestionsVM();
+    QuizRecordDTO quizRecord = new QuizRecordDTO();
     bool isLoading = false;
     int totalCorrectOptions = 0;
     int questionIndex = 0;
     int correctAnswerCount = 0;
     int questionAttempts = 0;
+    string email;
     List<int> selectedOptionsList = new List<int>();
     List<int> CorrectOptionsList = new List<int>();
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
-        var response = await _adminServices.GetAllQuestions(qid);
-        if (response.Success)
+        var emp = await _adminServices.GetEmployeeRecordById(uid);
+        if (emp.Data.IsSubmitted)
         {
-            questionsVM = response.Data;
+            _navigation.NavigateTo("/submitquiz/3");
+            isLoading = false;
         }
-        isLoading = false;
-        foreach (var item in questionsVM.QuizQuestionsList)
+        else
         {
-            int index = questionsVM.QuizQuestionsList.Count();
+            email = emp.Data.EmployeeEmail;
+            var response = await _adminServices.GetAllQuestions(qid);
+            if (response.Success && response.Data.AdminQuizDto.ExpiryDate > DateTime.Now)
+            {
+                questionsVM = response.Data;
+
+                foreach (var item in questionsVM.QuizQuestionsList)
+                {
+                    int index = questionsVM.QuizQuestionsList.Count();
+
+                }
+            }
+            else
+            {
+                _navigation.NavigateTo("/submitquiz/2");
+                isLoading = false;
+            }
 
         }
+        isLoading = false;
         await base.OnInitializedAsync();
     }
     private void OnClick(string text)
     {
-        ShowAlertWindow("Submited", "Thanks! For participating in the Quiz.");
+        ShowAlertWindow("Submitted", "Thanks! For participating in the Quiz.");
     }
     async Task ShowToaster(string title, string altertMessage)
     {
@@ -220,7 +210,7 @@
                     }
                     else
                     {
-                        
+
                         foreach (var item in CorrectOptionsList)
                         {
                             if (question.AnserAnswers.Any(x => x.Id == item))
@@ -236,21 +226,53 @@
                         selectedOptionsList.Add(value);
                     }
                 }
-                
+
             }
         }
     }
-    public void SubmitQuiz()
+    async Task SubmitQuiz()
     {
-        int totalQuestions = questionsVM.QuizQuestionsList.Count();
-        if (true)
+        int totalQuestion = questionsVM.QuizQuestionsList.Count();
+        int totalAttempted = selectedOptionsList.Count();
+        if (totalAttempted == totalQuestion)
         {
-            
+            quizRecord.ObtainScore = CorrectOptionsList.Count();
+            quizRecord.TotalScore = totalQuestion;
+            quizRecord.IsSubmitted = true;
+            quizRecord.EmployeeEmail = email;
+           var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
+           if (result.Success)
+            {
+                _navigation.NavigateTo("/submitquiz/3");
+            }
         }
-        DialogService.Confirm("Are you sure?", "MyTitle",
-        new ConfirmOptions() { OkButtonText = "Yes", CancelButtonText = "No" });
+        else
+        {
+            if (questionsVM.AdminQuizDto.RequiredQuestions)
+            {
+                ShowWarningAlert("Warning", "There are pending questions, please answer before submit.");
+            }
+            else
+            {
+                var confirm = await ConfirmBox("Warning", "There are pending questions, do you want to submit without filling them?");
+                if (confirm)
+                {
+                    //submit quiz here 
+                }
+            }
+        }
 
     }
+    public async Task ShowWarningAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizWarning", title, message);
+    }
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    
 }
 
 

@@ -158,7 +158,11 @@ namespace BHW.Data.Migrations
                     b.Property<long>("DeletedBy")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("EmployeeEmail")
+                    b.Property<string>("EmployeeEmail")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EmployeeId")
                         .HasColumnType("int");
 
                     b.Property<bool>("IsActive")

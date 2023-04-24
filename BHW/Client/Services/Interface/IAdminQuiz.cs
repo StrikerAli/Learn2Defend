@@ -1,4 +1,5 @@
 ﻿using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.EmployeeQuizDTO;
 using BHW.Common.ResponseModel;
 using BHW.Common.VM;
 using BHW.Data.Infrastructure.Entities;
@@ -10,5 +11,7 @@ namespace BHW.Client.Services.Interface
     {
         Task<ServiceResponse<string>> SaveCreateQuiz(CreateQuizDTO data);
         Task<ServiceResponse<QuestionsVM>> GetAllQuestions(string quId);
+        Task<ServiceResponse<string>> SaveEmployeeQuiz(QuizRecordDTO quizRecord);
+        Task<ServiceResponse<QuizRecordDTO>> GetEmployeeRecordById(string empId);
     }
 }
