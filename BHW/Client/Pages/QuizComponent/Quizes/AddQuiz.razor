@@ -93,9 +93,13 @@
                             <RadzenTextBox Placeholder="Quiz title or subject..." @bind-Value="quizDTO.Title" Class="w-100" />
                         </div>
                         <div class="col-lg-12">
+                            <RadzenLabel Text="Quiz Description" class="display-block" />
+                            <RadzenTextArea Placeholder="Quiz Description...." @bind-Value="quizDTO.Description" Class="w-100" />
+                        </div>
+                        <div class="col-lg-12">
                             <div class="form-group">
                                 <RadzenLabel Text="Quiz Question" class="display-block" />
-                                <RadzenTextArea Placeholder="Quiz Question..." Style="background: white;" @bind-Value="quizQuestionDTO.Question" Class="w-100" />
+                                <RadzenTextArea Placeholder="Quiz Question...." Style="background: white;" @bind-Value="quizQuestionDTO.Question" Class="w-100" />
                             </div>
                         </div>
                         <div class="col-lg-12">
@@ -215,6 +219,13 @@
     private void OnAnswerSelected(int? selectedValue)
     {
         var selectedAnswer = optionsDTO.FirstOrDefault(x => (initialCount + optionsDTO.IndexOf(x)) == selectedValue);
+        var multiSelect = optionsDTO.Any(x => x.IsCorrectAnswer == true);
+        if (multiSelect)
+        {
+            var selectTrue = optionsDTO.Where(x => x.IsCorrectAnswer == true).FirstOrDefault();
+            int selectedIndex = optionsDTO.IndexOf(selectTrue);
+            optionsDTO[selectedIndex].IsCorrectAnswer = false;
+        }
         if (selectedAnswer != null)
         {
             int selectedIndex = optionsDTO.IndexOf(selectedAnswer);
@@ -265,28 +276,7 @@
         quizQuestionDTolist.Add(quizQuestionDTO);
         quizQuestionDTO = new QuizQuestionDTO();
         optionsDTO = new List<OptionsDTO>();
-        //if (quizQuestionDTolist == null)
-        //    quizQuestionDTolist = new List<QuizQuestionDTO>();
-
-        //if (quizQuestionDTO != null && optionsDTO.Any())
-        //{
-        //    if (quizQuestionDTO.AnserAnswers == null || !quizQuestionDTO.AnserAnswers.Any())
-        //    {
-        //        optionsDTO = new List<OptionsDTO>();
-        //    }
-        //    if (ImageId != null)
-        //    {
-        //        quizQuestionDTO.ImageId = ImageId;
-        //        ImageId = null;
-        //    }
-        //    quizQuestionDTO.AnserAnswers = optionsDTO;
-        //    quizQuestionDTO.AnserAnswers = new List<OptionsDTO>();
-        //    quizQuestionDTolist.Add(quizQuestionDTO);
-        //}
-        //else
-        //{
-
-        //}
+        value1 = 0;
     }
 
     void Cancel()
