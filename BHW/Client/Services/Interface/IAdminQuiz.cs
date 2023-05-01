@@ -13,5 +13,6 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<QuestionsVM>> GetAllQuestions(string quId);
         Task<ServiceResponse<string>> SaveEmployeeQuiz(QuizRecordDTO quizRecord);
         Task<ServiceResponse<QuizRecordDTO>> GetEmployeeRecordById(string empId);
+        Task<ServiceResponse<QuizRecordDTO>> GetEmployeeRecordByEmail(string email);
     }
 }

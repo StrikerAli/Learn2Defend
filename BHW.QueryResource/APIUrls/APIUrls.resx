@@ -165,8 +165,14 @@
   <data name="GetCreateQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/GetAdminQuizById?id=</value>
   </data>
+  <data name="GetEmployeeRecordByEmail" xml:space="preserve">
+    <value>/api/AdminQuiz/GetEmployeeRecordByEmail?email=</value>
+  </data>
   <data name="GetEmployeeRecordById" xml:space="preserve">
     <value>/api/AdminQuiz/GetEmployeeRecordById?encodedId=</value>
+  </data>
+  <data name="GetImageById" xml:space="preserve">
+    <value>/api/File/GetImageById?id=</value>
   </data>
   <data name="GetQuizAnswerUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers</value>

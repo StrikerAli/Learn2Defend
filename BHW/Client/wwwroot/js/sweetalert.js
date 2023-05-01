@@ -24,3 +24,15 @@ function confirmBox(title, message) {
             }
         });
 }
+function preventReload() {
+    window.addEventListener('beforeunload', function (e) {
+        e.preventDefault();
+        e.returnValue = '';
+    });
+}
+function allowReload() {
+    window.removeEventListener('beforeunload', function (e) {
+        e.preventDefault();
+        e.returnValue = '';
+    });
+}

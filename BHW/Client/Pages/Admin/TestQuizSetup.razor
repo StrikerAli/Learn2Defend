@@ -330,7 +330,7 @@ if (isLoading)
     {
 
         GenerateLink(quizLink);
-        await DialogService.OpenAsync("Closeable from overlay Dialog", ds =>
+        await DialogService.OpenAsync("Copy The Quiz Link.", ds =>
         @<div class="input-group">
             <input type="text" value="@QuizLink" class="form-control" id="copLink">
             <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@CopyToClipBoard" data-clipboard-action="copy">

@@ -73,10 +73,21 @@ namespace BHW.Client.Services
                     var getAnswers = await _httpService.Get<ServiceResponse<List<QuizesAnswers>>>(url4);
                     foreach (var question in questions)
                     {
+                        string base64Image = string.Empty;
+                        if (question.QuizQuestionImageId != null)
+                        {
+                            string getImagrUrl = APIURL.GetImageById + question.QuizQuestionImageId;
+                            var imgResponse = await _httpService.Get<ServiceResponse<string>>(getImagrUrl);
+                            if (imgResponse.Success)
+                            {
+                                base64Image = "data:image/png;base64," + imgResponse.Data;
+                            }
+                        }
                         questionDTO = new QuizQuestionDTO();
                         var answers = getAnswers.Data.Where(x => x.QuizQuestionId == question.Id).ToList();
                         questionDTO.Question = question.Questions;
                         questionDTO.QuestionId = (int)question.Id;
+                        questionDTO.Base64Image = base64Image;
                         questionDTO.AnserAnswers = answers.Select(x => new OptionsDTO
                         {
                             Id = (int)x.Id,
@@ -119,6 +130,13 @@ namespace BHW.Client.Services
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
             string url = APIURL.GetEmployeeRecordById + empId;
+            var result = await _httpService.Get<ServiceResponse<QuizRecordDTO>>(url);
+            return result;
+        }
+        public async Task<ServiceResponse<QuizRecordDTO>> GetEmployeeRecordByEmail(string email)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            string url = APIURL.GetEmployeeRecordByEmail + email;
             var result = await _httpService.Get<ServiceResponse<QuizRecordDTO>>(url);
             return result;
         }

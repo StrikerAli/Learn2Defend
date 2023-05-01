@@ -16,5 +16,6 @@ namespace BHW.Data.Infrastructure.Entities
         public bool IsRequired { get; set; }
         public QuizQuestionImages? QuizQuestionImagFk { get; set; }
         public Int64? QuizQuestionImageId { get; set; }
+        public string VideoUrl { get; set; }
     }
 }

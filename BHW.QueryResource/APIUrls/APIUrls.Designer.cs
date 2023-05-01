@@ -187,11 +187,29 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/GetEmployeeRecordByEmail?email=.
+        /// </summary>
+        public static string GetEmployeeRecordByEmail {
+            get {
+                return ResourceManager.GetString("GetEmployeeRecordByEmail", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/AdminQuiz/GetEmployeeRecordById?encodedId=.
         /// </summary>
         public static string GetEmployeeRecordById {
             get {
                 return ResourceManager.GetString("GetEmployeeRecordById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/File/GetImageById?id=.
+        /// </summary>
+        public static string GetImageById {
+            get {
+                return ResourceManager.GetString("GetImageById", resourceCulture);
             }
         }
         
