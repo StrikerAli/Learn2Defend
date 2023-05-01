@@ -57,6 +57,7 @@ namespace BHW.Server.Controllers
                         {
                             QuizId = response.Data.Id,
                             QuizQuestionImageId = item.ImageId,
+                            VideoUrl = item.YouTubeVideoLink,
                             Questions = item.Question,
                             IsRequired = request.IsRequired,
                         };

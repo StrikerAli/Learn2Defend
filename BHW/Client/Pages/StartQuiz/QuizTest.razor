@@ -54,6 +54,10 @@
         .progressBar {
             width: inherit;
         }
+
+        .videoLink {
+            width: 333px;
+        }
     }
 </style>
 @{
@@ -85,11 +89,29 @@
                     </RadzenCard>
                 </RadzenCard>
             }
+
             @{
                 foreach (var question in questionsVM.QuizQuestionsList)
                 {
                     <RadzenCard class="mt-1">
                         <RadzenText TextStyle="TextStyle.H6">@question.Question </RadzenText>
+                        @if (!string.IsNullOrEmpty(question.YouTubeVideoLink))
+                        {
+                            <RadzenCard Style="justify-content:center;">
+                                <div style="text-align:center;">
+                                    <iframe width="420" height="315" class="videoLink"
+                                            src="@question.YouTubeVideoLink">
+                                    </iframe>
+                                </div>
+                            </RadzenCard>
+                        }
+                        @if (!string.IsNullOrEmpty(question.Base64Image))
+                        {
+                            <div class="">
+                                <img src="@question.Base64Image" />
+                            </div>
+                        }
+
                         <RadzenRadioButtonList @bind-Value=@question.SelectedAnswerId TValue="int" Orientation=Orientation.Vertical class="mb-5" @onclick="@(e => SelectionOptionChange(question.SelectedAnswerId))">
                             <Items>
                                 @foreach (var answer in question.AnserAnswers.ToList())
@@ -114,7 +136,7 @@
             </Items>
             </RadzenRadioButtonList>
             </RadzenCard>*@
-           
+
             <RadzenCard class="mt-1" Style="text-align:end">
 
                 <RadzenButton Click=@SubmitQuiz Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
@@ -133,26 +155,40 @@
     public string uid { get; set; }
     QuestionsVM questionsVM = new QuestionsVM();
     QuizRecordDTO quizRecord = new QuizRecordDTO();
+    SelectedQuestion selectedQuestion = new SelectedQuestion();
     bool isLoading = false;
     int totalCorrectOptions = 0;
     int questionIndex = 0;
     int correctAnswerCount = 0;
     int questionAttempts = 0;
     string email;
-    List<int> selectedOptionsList = new List<int>();
+    List<SelectedQuestion> selectedOptionsList = new List<SelectedQuestion>();
     List<int> CorrectOptionsList = new List<int>();
+    List<int> attemptedQuestions = new List<int>();
+    public class SelectedQuestion
+    {
+
+        public int QuestionId { get; set; }
+        public int SelectedId { get; set; }
+    }
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
-        var emp = await _adminServices.GetEmployeeRecordById(uid);
-        if (emp.Data.IsSubmitted)
+        if (!string.IsNullOrEmpty(uid))
+        {
+            var emp = await _adminServices.GetEmployeeRecordById(uid);
+            quizRecord = emp.Data;
+            email = emp.Data.EmployeeEmail;
+        }
+
+        if (quizRecord.IsSubmitted)
         {
             _navigation.NavigateTo("/submitquiz/3");
             isLoading = false;
         }
         else
         {
-            email = emp.Data.EmployeeEmail;
+            email = quizRecord.EmployeeEmail;
             var response = await _adminServices.GetAllQuestions(qid);
             if (response.Success && response.Data.AdminQuizDto.ExpiryDate > DateTime.Now)
             {
@@ -172,6 +208,10 @@
 
         }
         isLoading = false;
+        if (questionsVM.QuizQuestionsList.Count() != selectedOptionsList.Count())
+        {
+            await PreventReoladPage();
+        }
         await base.OnInitializedAsync();
     }
     private void OnClick(string text)
@@ -188,19 +228,25 @@
     }
     private void SelectionOptionChange(int value)
     {
+
         if (!CorrectOptionsList.Contains(value))
         {
             foreach (var question in questionsVM.QuizQuestionsList)
             {
                 var check = question.AnserAnswers.Any(x => x.Id == value);
-                var selectedItem = question.AnserAnswers.Any(x=> selectedOptionsList.Contains(x.Id));
-                if (!selectedItem)
+                //var selectedItem = question.AnserAnswers.Any(x => selectedOptionsList.Contains(x.Id));
+                //if (!selectedItem)
+                //{
+                //    questionAttempts++;
+                //    selectedOptionsList.Add(value);
+                //}
+                selectedQuestion = new SelectedQuestion();
+                if (check && !attemptedQuestions.Contains(question.QuestionId))
                 {
-                    questionAttempts++;
-                    selectedOptionsList.Add(value);
-                }
-                if (check)
-                {
+                    attemptedQuestions.Add(question.QuestionId);
+                    selectedQuestion.QuestionId = question.QuestionId;
+                    selectedQuestion.SelectedId = value;
+                    selectedOptionsList.Add(selectedQuestion);
                     var answer = question.AnserAnswers.Any(x => x.Id == value && x.IsCorrectAnswer == true);
                     if (answer && !CorrectOptionsList.Contains(value))
                     {
@@ -208,23 +254,34 @@
                         CorrectOptionsList.Add(value);
                         break;
                     }
-                    else
-                    {
+                    break;
+                    //else
+                    //{
 
-                        foreach (var item in CorrectOptionsList)
-                        {
-                            if (question.AnserAnswers.Any(x => x.Id == item))
-                            {
-                                correctAnswerCount--;
-                                break;
-                            }
-                        }
-                        selectedOptionsList.Add(value);
-                    }
-                    if (!selectedOptionsList.Contains(value))
+                    //    foreach (var item in CorrectOptionsList)
+                    //    {
+                    //        if (question.AnserAnswers.Any(x => x.Id == item))
+                    //        {
+                    //            correctAnswerCount--;
+                    //            break;
+                    //        }
+                    //    }
+                    //    selectedOptionsList.Add(value);
+                    //}
+                    //if (!selectedOptionsList.Contains(value))
+                    //{
+                    //    selectedOptionsList.Add(value);
+                    //}
+                }
+                else
+                {
+                    if (check && attemptedQuestions.Contains(question.QuestionId))
                     {
-                        selectedOptionsList.Add(value);
+                        var selectItem = selectedOptionsList.Where(x => x.QuestionId == question.QuestionId).FirstOrDefault();
+                        question.SelectedAnswerId = selectItem.SelectedId;
+                        ShowWarningAlert("Sorry!", "Multiple attempts are not allowed");
                     }
+
                 }
 
             }
@@ -232,36 +289,61 @@
     }
     async Task SubmitQuiz()
     {
-        int totalQuestion = questionsVM.QuizQuestionsList.Count();
-        int totalAttempted = selectedOptionsList.Count();
-        if (totalAttempted == totalQuestion)
+        isLoading = true;
+        var emp = await _adminServices.GetEmployeeRecordByEmail(email);
+        if (!emp.Data.IsSubmitted)
         {
-            quizRecord.ObtainScore = CorrectOptionsList.Count();
-            quizRecord.TotalScore = totalQuestion;
-            quizRecord.IsSubmitted = true;
-            quizRecord.EmployeeEmail = email;
-           var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
-           if (result.Success)
+            isLoading = false;
+            int totalQuestion = questionsVM.QuizQuestionsList.Count();
+            int totalAttempted = attemptedQuestions.Count();
+            if (totalAttempted == totalQuestion)
             {
-                _navigation.NavigateTo("/submitquiz/3");
+                quizRecord.ObtainScore = CorrectOptionsList.Count();
+                quizRecord.TotalScore = totalQuestion;
+                quizRecord.IsSubmitted = true;
+                quizRecord.EmployeeEmail = email;
+                quizRecord.QuizUniqueId = qid;
+                var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
+                if (result.Success)
+                {
+                    _navigation.NavigateTo("/submitquiz/1");
+                    isLoading = false;
+                    await AllowReoladPage();
+                }
+            }
+            else
+            {
+                if (questionsVM.AdminQuizDto.RequiredQuestions)
+                {
+                    ShowWarningAlert("Warning", "There are pending questions, please answer before submit.");
+                }
+                else
+                {
+                    var confirm = await ConfirmBox("Warning", "There are pending questions, do you want to submit without filling them?");
+                    if (confirm)
+                    {
+                        quizRecord.ObtainScore = CorrectOptionsList.Count();
+                        quizRecord.TotalScore = totalQuestion;
+                        quizRecord.IsSubmitted = true;
+                        quizRecord.EmployeeEmail = email;
+                        var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
+                        if (result.Success)
+                        {
+                            _navigation.NavigateTo("/submitquiz/1");
+                            isLoading = false;
+                            await AllowReoladPage();
+                        }
+                    }
+                }
             }
         }
         else
         {
-            if (questionsVM.AdminQuizDto.RequiredQuestions)
-            {
-                ShowWarningAlert("Warning", "There are pending questions, please answer before submit.");
-            }
-            else
-            {
-                var confirm = await ConfirmBox("Warning", "There are pending questions, do you want to submit without filling them?");
-                if (confirm)
-                {
-                    //submit quiz here 
-                }
-            }
+            isLoading = false;
+            _navigation.NavigateTo("/submitquiz/3");
+            await AllowReoladPage();
         }
-
+        await AllowReoladPage();
     }
     public async Task ShowWarningAlert(string title, string message)
     {
@@ -272,7 +354,14 @@
         var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
         return confrim;
     }
-    
+    public async Task PreventReoladPage()
+    {
+        await jsRuntime.InvokeVoidAsync("preventReload");
+    }
+    public async Task AllowReoladPage()
+    {
+        await jsRuntime.InvokeVoidAsync("allowReload");
+    }
 }
 
 

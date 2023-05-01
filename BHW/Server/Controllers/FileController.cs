@@ -1,4 +1,5 @@
 ﻿using BHW.Common.DTO.FileDTO;
+using BHW.Common.ResponseModel;
 using BHW.Data.Context;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
@@ -82,5 +83,25 @@ namespace BHW.Server.Controllers
             var lastPeriod = path.LastIndexOf('.');
             return string.Concat(path[..lastPeriod], extension);
         }
+        [HttpGet("GetImageById")]
+        public async Task<ServiceResponse<string>> ReadFileById(int id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            var file = _unitOfWork.QuizQuestionImagesRepository.GetById(id);
+            if (file != null || file.StoredFileName != null)
+            {
+                var path = Path.Combine(_env.ContentRootPath, "uploads", file.StoredFileName);
+                var bytes = System.IO.File.ReadAllBytes(path);
+                response.Data = Convert.ToBase64String(bytes);
+                response.Success = true;
+            }
+            else
+            {
+                response.Success = false; 
+            }
+            return response;
+        }
+
     }
-}
+}   
+    
