@@ -74,7 +74,7 @@ namespace BHW.Client.Services
                     foreach (var question in questions)
                     {
                         string base64Image = string.Empty;
-                        if (question.QuizQuestionImageId != null)
+                        if (question.QuizQuestionImageId != 0)
                         {
                             string getImagrUrl = APIURL.GetImageById + question.QuizQuestionImageId;
                             var imgResponse = await _httpService.Get<ServiceResponse<string>>(getImagrUrl);
