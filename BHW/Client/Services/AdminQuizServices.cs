@@ -74,7 +74,7 @@ namespace BHW.Client.Services
                     foreach (var question in questions)
                     {
                         string base64Image = string.Empty;
-                        if (question.QuizQuestionImageId != 0)
+                        if (question.QuizQuestionImageId != 0 && question.QuizQuestionImageId != null)
                         {
                             string getImagrUrl = APIURL.GetImageById + question.QuizQuestionImageId;
                             var imgResponse = await _httpService.Get<ServiceResponse<string>>(getImagrUrl);
@@ -88,6 +88,7 @@ namespace BHW.Client.Services
                         questionDTO.Question = question.Questions;
                         questionDTO.QuestionId = (int)question.Id;
                         questionDTO.Base64Image = base64Image;
+                        questionDTO.YouTubeVideoLink = question.VideoUrl;
                         questionDTO.AnserAnswers = answers.Select(x => new OptionsDTO
                         {
                             Id = (int)x.Id,
