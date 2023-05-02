@@ -56,7 +56,7 @@ namespace BHW.Server.Controllers
                         QuizQuestions quizesAnswer = new()
                         {
                             QuizId = response.Data.Id,
-                            QuizQuestionImageId = item.ImageId,
+                            QuizQuestionImageId =item.ImageId !=null? item.ImageId: 0,
                             VideoUrl = !string.IsNullOrEmpty(item.YouTubeVideoLink) ? item.YouTubeVideoLink : "",
                             Questions = item.Question,
                             IsRequired = request.IsRequired,
