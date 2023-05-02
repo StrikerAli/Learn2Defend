@@ -16,7 +16,7 @@ namespace BHW.Common.DTO.QuizDTO
 
         public IEnumerable<OptionsDTO> AnserAnswers { get; set; }
         public int SelectedAnswerId { get; set; }
-        public string Base64Image { get; set; }
+        public string? Base64Image { get; set; }
     }
 
 }
