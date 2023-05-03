@@ -98,19 +98,19 @@
                             <RadzenTextArea Placeholder="Quiz Description...." @bind-Value="quizDTO.Description" Class="w-100" />
                         </div>
                         <div class="col-lg-12">
-                            
-                                <RadzenLabel Text="Quiz Question" class="display-block" />
-                                <RadzenTextArea Placeholder="Quiz Question...." Style="background: white;" @bind-Value="quizQuestionDTO.Question" Class="w-100" />
-                      
+
+                            <RadzenLabel Text="Quiz Question" class="display-block" />
+                            <RadzenTextArea Placeholder="Quiz Question...." Style="background: white;" @bind-Value="quizQuestionDTO.Question" Class="w-100" />
+
                         </div>
                         <div class="col-lg-12">
-                            
-                                <RadzenLabel Text="Quiz Answers" class="display-block" />
-                                <div class="d-flex">
+
+                            <RadzenLabel Text="Quiz Answers" class="display-block" />
+                            <div class="d-flex">
                                 <RadzenTextBox Placeholder="Quiz Question..." Style="background: white;width: 70%;" @bind-Value=@value />
                                 <RadzenButton Text=@($"Add") Style="width: 30%;" Shade="Shade.Light" Icon="add" ButtonStyle="ButtonStyle.Primary" Click=@AddQuestionAnswer />
-                                </div>
-                            
+                            </div>
+
                             <div class="list-group">
                                 @{
                                     if (optionsDTO.Count() > 0)
@@ -130,46 +130,46 @@
                                             </RadzenRadioButtonList>
                                         </RadzenCard>
                                     }
-                                    
+
                                 }
                             </div>
                         </div>
                         <div class="col-lg-12">
-                            
-                                <RadzenLabel Text="Question type" class="d-block" />
-                                <div class="d-flex">
-                                    <RadzenDropDown TValue="string"
-                                                    Data=@quizQuestionTypes
-                                                    TextProperty="Title"
-                                                    Change="@selectQuizType"
-                                                    Placeholder="Select Question Type"
+
+                            <RadzenLabel Text="Question type" class="d-block" />
+                            <div class="d-flex">
+                                <RadzenDropDown TValue="string"
+                                                Data=@quizQuestionTypes
+                                                TextProperty="Title"
+                                                Change="@selectQuizType"
+                                                Placeholder="Select Question Type"
                                                 Style="width: 70%;" />
 
                                 <RadzenButton Text=@($"Add") Style="width: 30%;" Icon="add" Shade="Shade.Light" ButtonStyle="ButtonStyle.Primary" Click=@OpenQuizType />
-                                </div>
-                            
+                            </div>
+
                         </div>
                         <div class="col-lg-6 ">
-                            
-                                <RadzenLabel Text="Image" />
-                                <InputFile OnChange="@OnInputFileChange" multiple  style="height:42px;padding:4px"/>
-                            
+
+                            <RadzenLabel Text="Image" />
+                            <InputFile OnChange="@OnInputFileChange" multiple style="height:42px;padding:4px" />
+
                         </div>
                         <div class="col-lg-6">
 
-                            <RadzenButton Text=@($"Add Youtube Video Link") Style="top:29px"  Icon="add" ButtonStyle="ButtonStyle.Secondary" Click=@AddYoutubeLinkButton />
-                            
+                            <RadzenButton Text=@($"Add Youtube Video Link") Style="top:29px" Icon="add" ButtonStyle="ButtonStyle.Secondary" Click=@AddYoutubeLinkButton />
+
                         </div>
                         <div class="col-lg-6">
-                            
-                                <RadzenLabel Text="Duplicate" />
-                                <RadzenCheckBox @bind-Value=@quizDTO.IsDuplicate Name="IsRequired" TValue="bool" />
-                                                      
+
+                            <RadzenLabel Text="Duplicate" />
+                            <RadzenCheckBox @bind-Value=@quizDTO.IsDuplicate Name="IsRequired" TValue="bool" />
+
                         </div>
                         <div class="col-lg-6">
-                            
-                                <RadzenLabel Text="Is Required" />
-                                <RadzenCheckBox @bind-Value=@quizDTO.IsRequired Name="IsRequired" TValue="bool" />
+
+                            <RadzenLabel Text="Is Required" />
+                            <RadzenCheckBox @bind-Value=@quizDTO.IsRequired Name="IsRequired" TValue="bool" />
                         </div>
                     </div>
                     <RadzenButton Click=@Submit Icon="save" Text="Save" ButtonStyle="ButtonStyle.Success" />
@@ -200,7 +200,7 @@
     int count;
     bool isLoading = false;
     long? ImageId = null;
-    string? videoLink; 
+    string? videoLink;
     protected override async Task OnInitializedAsync()
     {
         count = initialCount;
@@ -219,9 +219,9 @@
 
         if (!value.IsNullOrEmpty())
             optionsDTO.Add(new OptionsDTO
-                   {
-                       Answer = value
-                   });
+                    {
+                        Answer = value
+                    });
         value = "";
         quizQuestionDTO.AnserAnswers = optionsDTO;
         count++;
@@ -304,7 +304,7 @@
 
     void Cancel()
     {
-    //
+        //
     }
 
     void BackQuiz()
@@ -315,16 +315,16 @@
     void OpenQuizCategory()
     {
         DialogService.OpenAsync<AddQuizCategory>($"Add Quiz Category",
-            null,
-            new DialogOptions() { Resizable = false, Draggable = false });
+        null,
+        new DialogOptions() { Resizable = false, Draggable = false });
     }
 
 
     void OpenQuizType()
     {
         DialogService.OpenAsync<AddQuizType>($"Add Quiz Type",
-            null,
-            new DialogOptions() { Resizable = false, Draggable = false });
+        null,
+        new DialogOptions() { Resizable = false, Draggable = false });
     }
 
 
@@ -332,18 +332,16 @@
     {
         using var content = new MultipartFormDataContent();
 
-        foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
-        {
-            var fileContent = new StreamContent(file.OpenReadStream(long.MaxValue));
-            fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+        var file = e.File;
+        var fileContent = new StreamContent(file.OpenReadStream(long.MaxValue));
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
 
-            fileNames.Add(file.Name);
+        fileNames.Add(file.Name);
 
-            content.Add(
-             content: fileContent,
-             name: "\"files\"",
-             fileName: file.Name);
-        }
+        content.Add(
+     content: fileContent,
+     name: "\"file\"",
+     fileName: file.Name);
 
         var response = await Http.PostAsync("/api/File", content);
         if (response.StatusCode != System.Net.HttpStatusCode.OK)
@@ -352,13 +350,13 @@
         }
         else
         {
-            var newUploadResults = await response.Content.ReadFromJsonAsync<List<UploadResult>>();
+            var newUploadResults = await response.Content.ReadFromJsonAsync<UploadResult>();
 
             if (newUploadResults is not null)
             {
-                uploadResults = uploadResults.Concat(newUploadResults).ToList();
+                
 
-                ImageId = uploadResults.FirstOrDefault().Id;
+                ImageId = newUploadResults.Id;
             }
         }
     }
@@ -378,13 +376,14 @@
     {
         string link = "";
         await DialogService.OpenAsync("Paste the YouTube Video Link here.", ds =>
-    @<form><div class="input-group">
+    @<form>
+        <div class="input-group">
             <input type="text" value="@link" class="form-control" id="copLink" @oninput="@((args) => videoLink = args.Value.ToString())">
-        <button type="button" class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@AddVideoLink" data-clipboard-action="copy">
-            Add
-        </button>
+            <button type="button" class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@AddVideoLink" data-clipboard-action="copy">
+                Add
+            </button>
         </div>
-        </form>
+    </form>
     , new DialogOptions() { CloseDialogOnOverlayClick = true });
     }
     void AddVideoLink()
