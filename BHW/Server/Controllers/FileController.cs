@@ -38,45 +38,37 @@ namespace BHW.Server.Controllers
         //}
 
         [HttpPost]
-        public async Task<ActionResult<List<UploadResult>>> UploadFile(List<IFormFile> files)
+        public async Task<ActionResult<UploadResult>> UploadFile(IFormFile file)
         {
-            List<UploadResult> uploadResults = new List<UploadResult>();
+            var uploadResult = new UploadResult();
+            string trustedFileNameForFileStorage;
+            var untrustedFileName = file.FileName;
+            uploadResult.FileName = untrustedFileName;
 
-            foreach (var file in files)
+            trustedFileNameForFileStorage = Path.GetRandomFileName();
+
+            var path = Path.Combine(_env.ContentRootPath, "uploads", trustedFileNameForFileStorage);
+            await using FileStream fs = new(path, FileMode.Create);
+            await file.CopyToAsync(fs);
+
+            uploadResult.StoredFileName = trustedFileNameForFileStorage;
+            uploadResult.ContentType = file.ContentType;
+
+            QuizQuestionImages quizQuestionImages = new QuizQuestionImages()
             {
-                var uploadResult = new UploadResult();
-                string trustedFileNameForFileStorage;
-                var untrustedFileName = file.FileName;
-                uploadResult.FileName = untrustedFileName;
-                //var trustedFileNameForDisplay = WebUtility.HtmlEncode(untrustedFileName);
+                ContentType = uploadResult.ContentType,
+                FileName = uploadResult.FileName,
+                StoredFileName = uploadResult.StoredFileName,
+                IsActive = true
+            };
 
-                trustedFileNameForFileStorage = Path.GetRandomFileName();
-                //trustedFileNameForFileStorage = ChangeFileExtension(trustedFileNameForFileStorage, ".JPG");
-
-                var path = Path.Combine(_env.ContentRootPath, "uploads", trustedFileNameForFileStorage);
-                await using FileStream fs = new(path, FileMode.Create);
-                await file.CopyToAsync(fs);
-
-                uploadResult.StoredFileName = trustedFileNameForFileStorage;
-                uploadResult.ContentType = file.ContentType;
-                uploadResults.Add(uploadResult);
-
-                QuizQuestionImages quizQuestionImages = new QuizQuestionImages()
-                {
-                    ContentType = uploadResult.ContentType,
-                    FileName = uploadResult.FileName,
-                    StoredFileName = uploadResult.StoredFileName,
-                    IsActive = true
-                };
-
-                var response = await _unitOfWork.QuizQuestionImagesRepository.Add(quizQuestionImages);
-                if (response.Success)
-                {
-                    uploadResult.Id = response.Data.Id;
-                }
+            var response = await _unitOfWork.QuizQuestionImagesRepository.Add(quizQuestionImages);
+            if (response.Success)
+            {
+                uploadResult.Id = response.Data.Id;
             }
 
-            return Ok(uploadResults);
+            return Ok(uploadResult);
         }
         string ChangeFileExtension(ReadOnlySpan<char> path, ReadOnlySpan<char> extension)
         {
