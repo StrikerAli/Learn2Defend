@@ -75,7 +75,9 @@ namespace BHW.Server.Controllers
                             };
                             var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
                             string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
-                            link = link + encryptId;
+                            byte[] originalBytes = Encoding.UTF8.GetBytes(encryptId);
+                            string base64StringId = Convert.ToBase64String(originalBytes);
+                            link = link + base64StringId;
 
                             EmailServices.SendEmail(_config, link, email, "Quiz Link");
 
@@ -97,7 +99,9 @@ namespace BHW.Server.Controllers
                                 };
                                 var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
                                 string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
-                                link = link + encryptId;
+                                byte[] originalBytes = Encoding.UTF8.GetBytes(encryptId);
+                                string base64StringId = Convert.ToBase64String(originalBytes);
+                                link = link + base64StringId;
                                 EmailServices.SendEmail(_config, link, email, "Quiz Link");
 
                             }
@@ -203,7 +207,9 @@ namespace BHW.Server.Controllers
             ServiceResponse<QuizRecordDTO> response = new ServiceResponse<QuizRecordDTO>();
             try
             {
-                int decEmpId = Convert.ToInt32(EncryptDecrypt.Decrypt(encodedId.Replace(" ", "+").Replace("#", "").Replace("-", "+").Replace("_", "/").Replace("=", "")));
+                byte[] data = Convert.FromBase64String(encodedId);
+                string decodedString = Encoding.UTF8.GetString(data);
+                int decEmpId = Convert.ToInt32(EncryptDecrypt.Decrypt(decodedString));
 
                 var quizRecord = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.Id == decEmpId).FirstOrDefault();
                 if (quizRecord != null)
