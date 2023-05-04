@@ -75,8 +75,7 @@ namespace BHW.Server.Controllers
                             };
                             var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
                             string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
-                            string encodeId = HttpUtility.UrlEncode(encryptId);
-                            link = link + encodeId;
+                            link = link + encryptId;
 
                             EmailServices.SendEmail(_config, link, email, "Quiz Link");
 
@@ -98,8 +97,7 @@ namespace BHW.Server.Controllers
                                 };
                                 var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
                                 string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
-                                string encodeId = HttpUtility.UrlEncode(encryptId);
-                                link = link + encodeId;
+                                link = link + encryptId;
                                 EmailServices.SendEmail(_config, link, email, "Quiz Link");
 
                             }
@@ -205,8 +203,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<QuizRecordDTO> response = new ServiceResponse<QuizRecordDTO>();
             try
             {
-                string decodedId = HttpUtility.UrlDecode(encodedId).Replace(" ", "+").Replace("#", "");
-                int decEmpId = Convert.ToInt32(EncryptDecrypt.Decrypt(decodedId));
+                int decEmpId = Convert.ToInt32(EncryptDecrypt.Decrypt(encodedId.Replace(" ", "+").Replace("#", "").Replace("-", "+").Replace("_", "/").Replace("=", "")));
 
                 var quizRecord = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.Id == decEmpId).FirstOrDefault();
                 if (quizRecord != null)
