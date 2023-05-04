@@ -177,8 +177,11 @@
         if (!string.IsNullOrEmpty(uid))
         {
             var emp = await _adminServices.GetEmployeeRecordById(uid);
-            quizRecord = emp.Data;
-            email = emp.Data.EmployeeEmail;
+            if (emp.Success)
+            {
+                quizRecord = emp.Data;
+                email = emp.Data.EmployeeEmail;
+            }
         }
 
         if (quizRecord.IsSubmitted)
