@@ -208,10 +208,6 @@
 
         }
         isLoading = false;
-        if (questionsVM.QuizQuestionsList.Count() != selectedOptionsList.Count())
-        {
-            await PreventReoladPage();
-        }
         await base.OnInitializedAsync();
     }
     private void OnClick(string text)
@@ -308,7 +304,6 @@
                 {
                     _navigation.NavigateTo("/submitquiz/1");
                     isLoading = false;
-                    await AllowReoladPage();
                 }
             }
             else
@@ -331,7 +326,6 @@
                         {
                             _navigation.NavigateTo("/submitquiz/1");
                             isLoading = false;
-                            await AllowReoladPage();
                         }
                     }
                 }
@@ -341,9 +335,7 @@
         {
             isLoading = false;
             _navigation.NavigateTo("/submitquiz/3");
-            await AllowReoladPage();
         }
-        await AllowReoladPage();
     }
     public async Task ShowWarningAlert(string title, string message)
     {
