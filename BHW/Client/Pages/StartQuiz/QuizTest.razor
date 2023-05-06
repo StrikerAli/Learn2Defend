@@ -289,10 +289,6 @@
     async Task SubmitQuiz()
     {
         isLoading = true;
-        var emp = await _adminServices.GetEmployeeRecordByEmail(email);
-        if (!emp.Data.IsSubmitted)
-        {
-            isLoading = false;
             int totalQuestion = questionsVM.QuizQuestionsList.Count();
             int totalAttempted = attemptedQuestions.Count();
             if (totalAttempted == totalQuestion)
@@ -333,12 +329,6 @@
                     }
                 }
             }
-        }
-        else
-        {
-            isLoading = false;
-            _navigation.NavigateTo("/submitquiz/3");
-        }
     }
     public async Task ShowWarningAlert(string title, string message)
     {

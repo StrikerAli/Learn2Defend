@@ -69,15 +69,14 @@ namespace BHW.Server.Controllers
                         var emailsList = emails.Split(',');
                         foreach (var email in emailsList)
                         {
+                            Guid uid = Guid.NewGuid();
                             QuizRecord employee = new QuizRecord()
                             {
                                 EmployeeEmail = email,
-                            };
+                                UserUniqueId = uid.ToString()
+                            };                                                   
                             var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                            string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
-                            byte[] originalBytes = Encoding.UTF8.GetBytes(encryptId);
-                            string base64StringId = Convert.ToBase64String(originalBytes);
-                            link = link + base64StringId;
+                            link = link + uid.ToString();
 
                             EmailServices.SendEmail(_config, link, email, "Quiz Link");
 
@@ -93,15 +92,14 @@ namespace BHW.Server.Controllers
                             bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
                             if (isEmail)
                             {
+                                Guid uid = Guid.NewGuid();
                                 QuizRecord employee = new QuizRecord()
                                 {
                                     EmployeeEmail = email,
+                                    UserUniqueId = uid.ToString()
                                 };
                                 var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                                string encryptId = EncryptDecrypt.Encrypt(emp.Data.Id.ToString());
-                                byte[] originalBytes = Encoding.UTF8.GetBytes(encryptId);
-                                string base64StringId = Convert.ToBase64String(originalBytes);
-                                link = link + base64StringId;
+                                link = link + uid.ToString();
                                 EmailServices.SendEmail(_config, link, email, "Quiz Link");
 
                             }
@@ -207,11 +205,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<QuizRecordDTO> response = new ServiceResponse<QuizRecordDTO>();
             try
             {
-                byte[] data = Convert.FromBase64String(encodedId);
-                string decodedString = Encoding.UTF8.GetString(data);
-                int decEmpId = Convert.ToInt32(EncryptDecrypt.Decrypt(decodedString));
-
-                var quizRecord = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.Id == decEmpId).FirstOrDefault();
+                var quizRecord = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.UserUniqueId == encodedId).FirstOrDefault();
                 if (quizRecord != null)
                 {
                     response.Data = new QuizRecordDTO()
