@@ -47,7 +47,7 @@ namespace BHW.Server.Controllers
 
             trustedFileNameForFileStorage = Path.GetRandomFileName();
 
-            var path = Path.Combine(_env.ContentRootPath, "uploads", trustedFileNameForFileStorage);
+            var path = Path.Combine("C:\\images\\", trustedFileNameForFileStorage);
             await using FileStream fs = new(path, FileMode.Create);
             await file.CopyToAsync(fs);
 
@@ -82,7 +82,7 @@ namespace BHW.Server.Controllers
             var file = _unitOfWork.QuizQuestionImagesRepository.GetById(id);
             if (file != null || file.StoredFileName != null)
             {
-                var path = Path.Combine(_env.ContentRootPath, "uploads", file.StoredFileName);
+                var path = Path.Combine("C:\\images\\", file.StoredFileName);
                 var bytes = System.IO.File.ReadAllBytes(path);
                 response.Data = Convert.ToBase64String(bytes);
                 response.Success = true;
