@@ -195,6 +195,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("UpdatedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("UserUniqueId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("QuizRecord");
@@ -240,6 +243,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<string>("NumberOfQuestions")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("PassingPercentage")
+                        .HasColumnType("int");
 
                     b.Property<string>("QuizUniqueId")
                         .HasColumnType("nvarchar(max)");

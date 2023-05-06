@@ -50,6 +50,7 @@ namespace BHW.Client.Services
                         ReleaseGrade = adminQuiz.Data.ReleaseGrade,
                         RequiredQuestions = adminQuiz.Data.RequiredQuestions,
                         SubmitMessage = adminQuiz.Data.SubmitMessage,
+                        PassingPercentage = adminQuiz.Data.PassingPercentage
 
                     };
 
