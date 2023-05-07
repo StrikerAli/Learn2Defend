@@ -202,6 +202,7 @@
                     int index = questionsVM.QuizQuestionsList.Count();
 
                 }
+                isLoading = false;
             }
             else
             {
@@ -289,46 +290,58 @@
     async Task SubmitQuiz()
     {
         isLoading = true;
-            int totalQuestion = questionsVM.QuizQuestionsList.Count();
-            int totalAttempted = attemptedQuestions.Count();
-            if (totalAttempted == totalQuestion)
+        int totalQuestion = questionsVM.QuizQuestionsList.Count();
+        int totalAttempted = attemptedQuestions.Count();
+        if (totalAttempted == totalQuestion)
+        {
+            quizRecord.ObtainScore = CorrectOptionsList.Count();
+            quizRecord.TotalScore = totalQuestion;
+            quizRecord.IsSubmitted = true;
+            quizRecord.EmployeeEmail = email;
+            quizRecord.QuizUniqueId = qid;
+            quizRecord.UserUniqueId = uid;
+            var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
+            if (result.Success)
             {
-                quizRecord.ObtainScore = CorrectOptionsList.Count();
-                quizRecord.TotalScore = totalQuestion;
-                quizRecord.IsSubmitted = true;
-                quizRecord.EmployeeEmail = email;
-                quizRecord.QuizUniqueId = qid;
-                var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
-                if (result.Success)
+                isLoading = false;
+                if (questionsVM.AdminQuizDto.ReleaseGrade)
                 {
-                    _navigation.NavigateTo("/submitquiz/1");
-                    isLoading = false;
+                 await  CalculateResult();
                 }
+                _navigation.NavigateTo("/submitquiz/1");
+
+            }
+        }
+        else
+        {
+            if (questionsVM.AdminQuizDto.RequiredQuestions)
+            {
+               await  ShowWarningAlert("Warning", "There are pending questions, please answer before submit.");
             }
             else
             {
-                if (questionsVM.AdminQuizDto.RequiredQuestions)
+                var confirm = await ConfirmBox("Warning", "There are pending questions, do you want to submit without filling them?");
+                if (confirm)
                 {
-                    ShowWarningAlert("Warning", "There are pending questions, please answer before submit.");
-                }
-                else
-                {
-                    var confirm = await ConfirmBox("Warning", "There are pending questions, do you want to submit without filling them?");
-                    if (confirm)
+                    quizRecord.ObtainScore = CorrectOptionsList.Count();
+                    quizRecord.TotalScore = totalQuestion;
+                    quizRecord.IsSubmitted = true;
+                    quizRecord.EmployeeEmail = email;
+                    var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
+                    if (result.Success)
                     {
-                        quizRecord.ObtainScore = CorrectOptionsList.Count();
-                        quizRecord.TotalScore = totalQuestion;
-                        quizRecord.IsSubmitted = true;
-                        quizRecord.EmployeeEmail = email;
-                        var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
-                        if (result.Success)
+                        isLoading = false;
+                        if (questionsVM.AdminQuizDto.ReleaseGrade)
                         {
-                            _navigation.NavigateTo("/submitquiz/1");
-                            isLoading = false;
+                          await  CalculateResult();
                         }
+                        _navigation.NavigateTo("/submitquiz/1");
+                        
                     }
                 }
             }
+        }
+        isLoading = false;
     }
     public async Task ShowWarningAlert(string title, string message)
     {
@@ -346,6 +359,28 @@
     public async Task AllowReoladPage()
     {
         await jsRuntime.InvokeVoidAsync("allowReload");
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    public async Task CalculateResult()
+    {
+        int correctOptions = CorrectOptionsList.Count();
+        int totalQuestion = questionsVM.QuizQuestionsList.Count();
+        float marksObtain = (correctOptions * 100) / totalQuestion;
+        if (marksObtain >= questionsVM.AdminQuizDto.PassingPercentage)
+        {
+           await ShowSuccessAlert("Congratulations!", "You have passed the quiz with a score of " + marksObtain.ToString("0.00") + "%. Well done!");
+        }
+        else
+        {
+             await ShowErrorAlert("Sorry!", "you have failed the quiz with a score of " + marksObtain.ToString("0.00") + "%. Please try again.");
+        }
     }
 }
 

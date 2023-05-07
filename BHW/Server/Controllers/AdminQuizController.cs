@@ -55,6 +55,7 @@ namespace BHW.Server.Controllers
                         ShuffleQuestions = data.ShuffleQuestions,
                         SubmitMessage = data.SubmitMessage,
                         RequiredQuestions = data.RequiredQuestions,
+                        PassingPercentage = data.PassingPercentage
                     };
                     //Create Quiz link
                     quizLink = APIURL.BaseUrl + "takequiz/" + guid.ToString() + "/";
@@ -69,6 +70,7 @@ namespace BHW.Server.Controllers
                         var emailsList = emails.Split(',');
                         foreach (var email in emailsList)
                         {
+                            string linkUrl = string.Empty;
                             Guid uid = Guid.NewGuid();
                             QuizRecord employee = new QuizRecord()
                             {
@@ -76,9 +78,9 @@ namespace BHW.Server.Controllers
                                 UserUniqueId = uid.ToString()
                             };                                                   
                             var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                            link = link + uid.ToString();
+                            linkUrl = link + uid.ToString();
 
-                            EmailServices.SendEmail(_config, link, email, "Quiz Link");
+                            EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
 
                         }
                         response.Message = "Quiz link has sent to all emails.";
@@ -92,6 +94,7 @@ namespace BHW.Server.Controllers
                             bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
                             if (isEmail)
                             {
+                                string linkUrl = string.Empty;
                                 Guid uid = Guid.NewGuid();
                                 QuizRecord employee = new QuizRecord()
                                 {
@@ -99,8 +102,8 @@ namespace BHW.Server.Controllers
                                     UserUniqueId = uid.ToString()
                                 };
                                 var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                                link = link + uid.ToString();
-                                EmailServices.SendEmail(_config, link, email, "Quiz Link");
+                                linkUrl = link + uid.ToString();
+                                EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
 
                             }
                         }
@@ -156,7 +159,7 @@ namespace BHW.Server.Controllers
             {
                 if (recordDTO != null)
                 {
-                    var quiz = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.EmployeeEmail == recordDTO.EmployeeEmail).FirstOrDefault();
+                    var quiz = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.UserUniqueId == recordDTO.UserUniqueId).FirstOrDefault();
                     if (quiz != null)
                     {
                         quiz.QuizSubmitDate = DateTime.Now;
