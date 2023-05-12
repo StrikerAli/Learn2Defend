@@ -1,0 +1,10 @@
+﻿@page "/Admin/QuizRercords"
+@page "/Admin/QuizRercords/{qId?}"
+@using Microsoft.AspNetCore.Components
+@layout AdminLayout
+@attribute [Authorize]
+
+@code {
+    [Parameter]
+    public string? qId { get; set; }
+}

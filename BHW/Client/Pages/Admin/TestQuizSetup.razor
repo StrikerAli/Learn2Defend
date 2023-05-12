@@ -363,9 +363,9 @@
         <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@CopyToClipBoard" data-clipboard-action="copy">
             Copy
         </button>
-    </div>
+        </div>
     , new DialogOptions() { CloseDialogOnOverlayClick = true });
-        await ShowSuccessAlert("Success", "Quiz Link has sent to your email.");
+        await ShowSuccessAlert("Success", "Quiz Link has been sent to your email.");
     }
     protected async Task CopyToClipBoard()
     {
@@ -438,13 +438,13 @@
             }
             else if (response.Success)
             {
-                await ShowSuccessAlert("Success", "Quiz Link has sent to your email.");
+                await ShowSuccessAlert("Success", "Quiz Link has been sent to your email.");
                 btn = false;
             }
             else
             {
                 ShowErrorAlert("Failed", response.Message);
-                btn = false; ;
+                btn = false;
             }
             isLoading = false;
             isLoading2 = false;
@@ -452,6 +452,19 @@
     }
     void OnChange(int index)
     {
+        if (data.CategoryId == 0)
+        {
+            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select quiz category!");
+            
+        }
+        else if (string.IsNullOrEmpty(data.NumberOfQuestions))
+        {
+            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select number of questions!");
+        }
+        else if (data.PassingPercentage == 0)
+        {
+            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select passing criteria!");
+        }
     }
     void LaunchQuiz()
     {
