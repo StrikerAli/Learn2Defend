@@ -12,6 +12,7 @@ using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -37,7 +38,7 @@ namespace BHW.Server.Controllers
         public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
-
+            int userId =Convert.ToInt32( User.FindFirstValue(ClaimTypes.NameIdentifier));    
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
             try
@@ -47,7 +48,7 @@ namespace BHW.Server.Controllers
                     CreateQuiz obj = new CreateQuiz()
                     {
                         QuizUniqueId = guid.ToString(),
-                        AdminUserID = data.AdminUserID,
+                        AdminUserID = userId,
                         CategoryId = data.CategoryId,
                         ExpiryDate = data.ExpiryDate,
                         NumberOfQuestions = data.NumberOfQuestions,
@@ -83,7 +84,7 @@ namespace BHW.Server.Controllers
                             EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
 
                         }
-                        response.Message = "Quiz link has sent to all emails.";
+                        response.Message = "Quiz link has been sent.";
                         response.Success = true;
                     }
                     else if (result.Success && data.CSVFILE.Any())
@@ -265,6 +266,53 @@ namespace BHW.Server.Controllers
                 response.Success = false;
             }
 
+            return response;
+        }
+        [HttpGet("GetAllCreatedQuizListByAdminId")]
+        public async Task<ActionResult<ServiceResponse<List<CreateQuiz>>>> GetAllCreatedQuizListByAdminId()
+        {
+            ServiceResponse<List<CreateQuiz>> response = new ServiceResponse<List<CreateQuiz>>();
+            try
+            {
+                int userId = Convert.ToInt32(Request.HttpContext.User.Claims.Where(x => x.Type.Equals("NameIdentifier")).Select(x => x.Value).FirstOrDefault());
+                var quizList = _unitOfWork.CreateQuizRepository.GetAll().ToList();
+                var createQuizList = quizList.Where(x => x.AdminUserID == userId).ToList();
+                response.Message = "Record not found";
+                if (createQuizList.Count() > 0)
+                {
+                    response.Data = createQuizList;
+                    response.Success = true;
+                    response.Message = "Admin created quiz list";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Error! something went wrong";
+            }
+            return response;
+        }
+        [HttpGet("GetAllQuizRecordsByQuizUniqId")]
+        public async Task<ActionResult<ServiceResponse<List<QuizRecord>>>> GetAllQuizRecordsByQuizUniqId(string quizUniqueId)
+        {
+            ServiceResponse<List<QuizRecord>> response = new ServiceResponse<List<QuizRecord>>();
+            try
+            {
+                var quizList = _unitOfWork.QuizRecordRepository.GetAll().ToList();
+                var createQuizList = quizList.Where(x => x.QuizUniqueId == quizUniqueId).ToList();
+                response.Message = "Record not found";
+                if (createQuizList.Count() > 0)
+                {
+                    response.Data = createQuizList;
+                    response.Success = true;
+                    response.Message = "Employee quiz record list";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Error! something went wrong";
+            }
             return response;
         }
     }

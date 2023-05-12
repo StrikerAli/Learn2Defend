@@ -85,7 +85,14 @@
                     <RadzenText TextStyle="TextStyle.H4">@questionsVM.QuizDto.Title</RadzenText>
                     <RadzenCard>
                         <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email</RadzenText>
-                        <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email />
+                        @if (checkEmail)
+                        {
+                            <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email ReadOnly/>
+                        }
+                        else
+                        {
+                            <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email />
+                        }
                     </RadzenCard>
                 </RadzenCard>
             }
@@ -162,6 +169,7 @@
     int correctAnswerCount = 0;
     int questionAttempts = 0;
     string email;
+    bool checkEmail = false;
     List<SelectedQuestion> selectedOptionsList = new List<SelectedQuestion>();
     List<int> CorrectOptionsList = new List<int>();
     List<int> attemptedQuestions = new List<int>();
@@ -181,6 +189,10 @@
             {
                 quizRecord = emp.Data;
                 email = emp.Data.EmployeeEmail;
+                if (emp.Data.EmployeeEmail.Any())
+                {
+                    checkEmail = true;
+                }
             }
         }
 

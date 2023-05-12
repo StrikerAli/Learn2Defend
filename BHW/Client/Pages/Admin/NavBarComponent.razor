@@ -6,46 +6,77 @@
 <style>
     @@media only screen and (max-width: 600px) {
         .main-nav{
-        position:absolute;
+            margin: 4px 46px 2px -46px !important;
         }
 
         .email {
-            display: none;
+            display: none !important;
         }
 
-        .home-nav{
-        margin-left:40px;
-        font-size:13px;
+        .home-nav {
+             display:none !important;
         }
 
         .logout-btn {
-            width: 67px;
-            margin-left: -23px;
-            font-size: 9px;
+            margin-left: 334px !important;
+            font-size: 12px !important;
+        }
+        .right-bar {
+        position:absolute;        
         }
     }
-</style>
+      .main-nav {
+        position: relative !important;
+        margin-right: 605px !important;
+        margin-top: -8px !important;
+    }
 
-<div class="d-flex main-bar">
+    .home-nav {
+        display: inline-flex;
+    }
+
+        .home-nav img {
+            width: 37%;
+        }
+
+    .main-bar {
+        position: absolute;
+        display: inline-flex;
+    }
+
+    .logout-btn {
+        height: 25px !important;
+        bottom: 3px !important;
+    }
+
+    .main-nav {
+        left: 37px !important;
+    }
+
+    .right-bar{
+    display:flex !important;
+    }
+</style>
+<div class="main-bar">
     <div class="d-flex">
         <div class="home-nav">
-            <img src="appImages/white-logo2.png" style="width:20%" />
-            <RadzenLabel Text="Learn2Defend" style="overflow: hidden; white-space: nowrap; text-overflow: ellipsis;">
+            <img src="appImages/white-logo2.png" />&nbsp;
+            <RadzenLabel Text="Learn2Defend" style="white-space: nowrap; text-overflow: ellipsis;">
 
-            </RadzenLabel>
+            </RadzenLabel>&nbsp;|
         </div>
       
     </div>
     <div class="main-nav">
         <RadzenMenu>
             <RadzenMenuItem Text="Home" Path="Admin/Home"></RadzenMenuItem>
-            <RadzenMenuItem Text="About"></RadzenMenuItem>
+            <RadzenMenuItem Text="Quiz Record" Path="Admin/QuizRecords"></RadzenMenuItem>
             <RadzenMenuItem Text="Contact"></RadzenMenuItem>
         </RadzenMenu>
     </div>
-    <div class="right-bar d-flex">
+    <div class="right-bar">
         <RadzenText class="email">kaleem.rehman.7007@gmail.com</RadzenText>
-        <RadzenButton Text="Logout" Click="Logout" class="logout-btn" />
+        <RadzenButton Text="Logout" Click="Logout" class="logout-btn" ButtonStyle="ButtonStyle.Light" />
     </div>
 
 
