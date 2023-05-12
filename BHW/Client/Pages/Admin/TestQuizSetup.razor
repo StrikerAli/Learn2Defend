@@ -75,7 +75,7 @@
     }
 }
 <RadzenTemplateForm Data="@data" Submit="@(async (CreateQuizDTO args) => {await Submit(args); })">
-    <RadzenSteps Change=@OnChange Style="background-color:white;padding:15px;border-radius:14px" class="radzen-steps">
+    <RadzenSteps Change=@OnChange Style="background-color:white;padding:15px;border-radius:14px" class="radzen-steps" @ref="stepsRef">
         <Steps>
             <RadzenStepsItem Text="Category">
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">1. Select category to continue</RadzenText>
@@ -90,7 +90,7 @@
                         <p> See how your company's performance stacks up with your industry average   </p>
                         <div class="row d-flex category-dropdown">
                             <div class="col-6 d-block ">
-                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Category</RadzenText>
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Category &nbsp<span style="color:red">*</span></RadzenText>
                                 <RadzenDropDown TValue="string" Class="w-100"
                                                 AllowFiltering="true"
                                                 Placeholder="Select..." Data=@quizCategoriesDto
@@ -109,20 +109,20 @@
                     </div>
                 </div>
             </RadzenStepsItem>
-            <RadzenStepsItem Text="Settings">
+            <RadzenStepsItem Text="Settings" Disabled="@(data.CategoryId == 0)">
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Setup quiz settings to continue</RadzenText>
                 <RadzenFieldset Text="Settings">
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Quiz Expiry Date" />
+                            <RadzenLabel Text="Quiz Expiry Date" /><span style="color:red">*</span>
                         </div>
                         <div class="col-md-8">
-                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
+                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
                         </div>
                     </div>
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Select Number Of Questions" />
+                            <RadzenLabel Text="Select Number Of Questions" /><span style="color:red">*</span>
                         </div>
                         <div class="col-md-8">
                             <RadzenDropDown TValue="string" AllowClear=true Placeholder="Select questions per quiz" Data="@questionsCount" style="width: 100%;" TextProperty="Value" ValueProperty="Id" Name="SelectQuestion" Change="@SelectQuestionsNumber">
@@ -131,7 +131,7 @@
                     </div>
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Select Passing Criteria" />
+                            <RadzenLabel Text="Select Passing Criteria" /><span style="color:red">*</span>
                         </div>
                         <div class="col-md-8">
                             <RadzenDropDown TValue="string" AllowClear=true Placeholder="Select passing percentage"  Data="@passingDropDowns" style="width: 100%;" TextProperty="Name" ValueProperty="Id" Name="PassingMarks" Change="@SelectPassingMarks">
@@ -186,14 +186,13 @@
                                 <RadzenLabel Text="Required All Questions" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
                             </div>
                             <div class="col-6 link-btn-gene">
-                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Quiz Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
-                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />
+                               
                             </div>
                         </div>
                     </RadzenCard>
                 </RadzenFieldset>
             </RadzenStepsItem>
-            <RadzenStepsItem Text="Emails">
+            <RadzenStepsItem Text="Emails" Disabled="@(string.IsNullOrEmpty(data.NumberOfQuestions) || data.PassingPercentage == 0)">
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">2. Collect emails to continue</RadzenText>
                 <div class="email-card">
                     <div class="email-header">
@@ -209,6 +208,8 @@
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
 
                                 <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Quiz Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
+                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />
                             </RadzenCard>
                         </div>
                         <div class="col-4 mt-2 email-text">
@@ -244,8 +245,15 @@
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Launch</RadzenText>
                 <div class="launch-card">
                     <div class="launch-header">
-                        <h2>Review and Launch Your Phishing Security Test</h2>
-                        <RadzenText TextStyle="TextStyle.Subtitle1">Please review all of the information below before you start your Free PST campaign.</RadzenText>
+                        @if (launchText)
+                        {
+                            <h2>Review and Launch Your Security Test</h2>
+                            <RadzenText TextStyle="TextStyle.Subtitle1">Please review all of the information below before you start your Free PST campaign.</RadzenText>
+                        }
+                        else
+                        {
+                            <h2>Your Security Test Has Been Launched.</h2>
+                        }
                     </div>
                     <div class="launch-content">
                     </div>
@@ -293,6 +301,11 @@
     bool btn = true;
     bool isLoading = false;
     bool isLoading2 = false;
+    bool launchText = true;
+    //Razden Steps
+    private RadzenSteps stepsRef;
+    int activeStepIndex;
+
     public class DropDown
     {
         public int Id { get; set; }
@@ -360,17 +373,18 @@
         await DialogService.OpenAsync("Copy The Quiz Link.", ds =>
     @<div class="input-group">
         <input type="text" value="@QuizLink" class="form-control" id="copLink">
-        <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@CopyToClipBoard" data-clipboard-action="copy">
+        <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@(CopyToClipBoard)" data-clipboard-action="copy">
             Copy
         </button>
         </div>
     , new DialogOptions() { CloseDialogOnOverlayClick = true });
         await ShowSuccessAlert("Success", "Quiz Link has been sent to your email.");
+       await stepsRef.NextStep();
     }
     protected async Task CopyToClipBoard()
     {
         await JSRuntime.InvokeVoidAsync("copyToClipBoard");
-        _navigation.NavigateTo("/Admin/Home");
+        DialogService.Close();
     }
     public async Task ShowAlertWindow()
     {
@@ -434,37 +448,25 @@
             if (response.Success && response.Message.Equals("QuizLink"))
             {
                 ShowCloseableFromOverlayDialog(response.Data);
-                btn = false;
             }
             else if (response.Success)
             {
                 await ShowSuccessAlert("Success", "Quiz Link has been sent to your email.");
-                btn = false;
             }
             else
             {
                 ShowErrorAlert("Failed", response.Message);
-                btn = false;
+
             }
+            btn = false;
+            launchText = false;
             isLoading = false;
             isLoading2 = false;
         }
     }
     void OnChange(int index)
     {
-        if (data.CategoryId == 0)
-        {
-            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select quiz category!");
-            
-        }
-        else if (string.IsNullOrEmpty(data.NumberOfQuestions))
-        {
-            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select number of questions!");
-        }
-        else if (data.PassingPercentage == 0)
-        {
-            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select passing criteria!");
-        }
+
     }
     void LaunchQuiz()
     {
@@ -494,17 +496,17 @@
         bool result = true;
         if (data.CategoryId == 0)
         {
-            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select quiz category!");
+            NotificationService.Notify(NotificationSeverity.Warning, "Warning", "Please select quiz category!");
             return false;
         }
         else if (string.IsNullOrEmpty(data.NumberOfQuestions))
         {
-            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select number of questions!");
+            NotificationService.Notify(NotificationSeverity.Warning, "Warning", "Please select number of questions!");
             return false;
         }
         else if (data.PassingPercentage == 0)
         {
-            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please select passing criteria!");
+            NotificationService.Notify(NotificationSeverity.Warning, "Warning", "Please select passing criteria!");
             return false;
         }
 
