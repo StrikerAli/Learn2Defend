@@ -12,6 +12,7 @@ using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -37,7 +38,7 @@ namespace BHW.Server.Controllers
         public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
-              int userId =Convert.ToInt32( Request.HttpContext.User.Claims.Where(x=> x.Type.Equals("NameIdentifier")).Select(x => x.Value).FirstOrDefault());    
+            int userId =Convert.ToInt32( User.FindFirstValue(ClaimTypes.NameIdentifier));    
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
             try
