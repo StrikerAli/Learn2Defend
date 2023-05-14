@@ -124,6 +124,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/GetAlladminQuizList.
+        /// </summary>
+        public static string GetAllAdminQuizes {
+            get {
+                return ResourceManager.GetString("GetAllAdminQuizes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/v1/Quiz/All/Correct-Answers?PageNumber=1&amp;PageSize=10.
         /// </summary>
         public static string GetAllAnswers {
@@ -259,6 +268,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/GetAllEmployeesListByUniqueId?quizUniqueId=.
+        /// </summary>
+        public static string GetQuizReportDetails {
+            get {
+                return ResourceManager.GetString("GetQuizReportDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Auth/SystemUsers/Login.
         /// </summary>
         public static string LoginEndPoint {
@@ -282,6 +300,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string SaveEmployeeQuiz {
             get {
                 return ResourceManager.GetString("SaveEmployeeQuiz", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        public static string String1 {
+            get {
+                return ResourceManager.GetString("String1", resourceCulture);
             }
         }
         

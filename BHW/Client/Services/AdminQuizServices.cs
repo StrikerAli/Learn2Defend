@@ -3,6 +3,7 @@ using BHW.Client.Services.Interface;
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.EmployeeQuizDTO;
 using BHW.Common.DTO.QuizDTO;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Common.VM;
 using BHW.Data.Infrastructure.Entities;
@@ -141,6 +142,16 @@ namespace BHW.Client.Services
             string url = APIURL.GetEmployeeRecordByEmail + email;
             var result = await _httpService.Get<ServiceResponse<QuizRecordDTO>>(url);
             return result;
+        }
+        public async Task<ServiceResponse<List<CreateQuizDTO>>> GetAllAdminQuizList()
+        {
+            string url = APIURL.GetAllAdminQuizes;
+            return await _httpService.Get<ServiceResponse<List<CreateQuizDTO>>>(url);
+        }
+        public async Task<ServiceResponse<List<QuizRecord>>> GetQuizReportDetails(string uniqueId)
+        {
+            string url = APIURL.GetQuizReportDetails + uniqueId;
+            return await _httpService.Get<ServiceResponse<List<QuizRecord>>>(url);
         }
     }
 }

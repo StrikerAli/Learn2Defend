@@ -268,19 +268,34 @@ namespace BHW.Server.Controllers
 
             return response;
         }
-        [HttpGet("GetAllCreatedQuizListByAdminId")]
-        public async Task<ActionResult<ServiceResponse<List<CreateQuiz>>>> GetAllCreatedQuizListByAdminId()
+        [HttpGet("GetAlladminQuizList")]
+        public async Task<ActionResult<ServiceResponse<List<CreateQuizDTO>>>> GetAllAdminQuizList()
         {
-            ServiceResponse<List<CreateQuiz>> response = new ServiceResponse<List<CreateQuiz>>();
+            ServiceResponse<List<CreateQuizDTO>> response = new ServiceResponse<List<CreateQuizDTO>>();
             try
             {
-                int userId = Convert.ToInt32(Request.HttpContext.User.Claims.Where(x => x.Type.Equals("NameIdentifier")).Select(x => x.Value).FirstOrDefault());
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
                 var quizList = _unitOfWork.CreateQuizRepository.GetAll().ToList();
+                var categories = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
                 var createQuizList = quizList.Where(x => x.AdminUserID == userId).ToList();
                 response.Message = "Record not found";
                 if (createQuizList.Count() > 0)
                 {
-                    response.Data = createQuizList;
+                    response.Data = (from q in createQuizList
+                                     join c in categories
+                                     on q.CategoryId equals c.Id
+                                     select new CreateQuizDTO
+                                     {
+                                         QuizUniqueId = q.QuizUniqueId,
+                                         CategoryName = c.Title,
+                                         ExpiryDate = q.ExpiryDate,
+                                         NumberOfQuestions = q.NumberOfQuestions,
+                                         ReleaseGrade = q.ReleaseGrade,
+                                         ShuffleQuestions  = q.ShuffleQuestions,
+                                         SubmitMessage = q.SubmitMessage,
+                                         RequiredQuestions = q.RequiredQuestions,
+                                         PassingPercentage = q.PassingPercentage
+                                     }).ToList();
                     response.Success = true;
                     response.Message = "Admin created quiz list";
                 }
@@ -292,8 +307,8 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        [HttpGet("GetAllQuizRecordsByQuizUniqId")]
-        public async Task<ActionResult<ServiceResponse<List<QuizRecord>>>> GetAllQuizRecordsByQuizUniqId(string quizUniqueId)
+        [HttpGet("GetAllEmployeesListByUniqueId")]
+        public async Task<ActionResult<ServiceResponse<List<QuizRecord>>>> GetAllEmployeesListByUniqueId(string quizUniqueId)
         {
             ServiceResponse<List<QuizRecord>> response = new ServiceResponse<List<QuizRecord>>();
             try
