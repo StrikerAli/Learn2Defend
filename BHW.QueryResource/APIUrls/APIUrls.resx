@@ -143,6 +143,10 @@
     <value>Auth/SystemUsers/DeleteUser</value>
     <comment>For Deleting users</comment>
   </data>
+  <data name="GetAllAdminQuizes" xml:space="preserve">
+    <value>/api/AdminQuiz/GetAlladminQuizList</value>
+    <comment>For getting all admin quizes list</comment>
+  </data>
   <data name="GetAllAnswers" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers?PageNumber=1&amp;PageSize=10</value>
   </data>
@@ -189,6 +193,10 @@
   <data name="GetQuizQuestionTypesUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Quiz-Types</value>
   </data>
+  <data name="GetQuizReportDetails" xml:space="preserve">
+    <value>/api/AdminQuiz/GetAllEmployeesListByUniqueId?quizUniqueId=</value>
+    <comment>for getting list of all employees by quiz unique id</comment>
+  </data>
   <data name="LoginEndPoint" xml:space="preserve">
     <value>/api/Auth/SystemUsers/Login</value>
     <comment>Login </comment>
@@ -199,6 +207,9 @@
   </data>
   <data name="SaveEmployeeQuiz" xml:space="preserve">
     <value>/api/AdminQuiz/SaveEmployeeQuiz</value>
+  </data>
+  <data name="String1" xml:space="preserve">
+    <value />
   </data>
   <data name="UpdateUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/UpdateUser</value>

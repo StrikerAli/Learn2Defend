@@ -9,7 +9,9 @@ namespace BHW.Common.DTO.AdminDTO
     public class CreateQuizDTO
     {
         public int AdminUserID { get; set; }
+        public string? QuizUniqueId { get; set; }
         public int CategoryId { get; set; }
+        public string? CategoryName { get; set; }
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public string? NumberOfQuestions { get; set; } = string.Empty;
         public bool ReleaseGrade { get; set; } = true;

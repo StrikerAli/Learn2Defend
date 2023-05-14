@@ -1,14 +1,16 @@
-﻿@page "/Admin/QuizRecords"
+﻿@page "/Admin/QuizReport"
 @using Microsoft.AspNetCore.Components
+@inject IAdminQuiz _adminServices
+@using BHW.Common.DTO.AdminDTO
 @layout AdminLayout
 @attribute [Authorize]
 @inject NavigationManager _navigationManager;
 
 
-
+<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Reports</RadzenText>
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
-                TItem="BHW.Data.Infrastructure.Entities.CreateQuiz"
+                TItem="CreateQuizDTO"
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
@@ -18,26 +20,36 @@
                 Page="@OnPage">
 
     <Columns>
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="ExpiryDate" Title="Expiry Date" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="NumberOfQuestions" Title="Number Of Questions" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="ReleaseGrade" Title="Release Grade" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="ShuffleQuestions" Title="Shuffle Questions" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="SubmitMessage" Title="Submit Message" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="RequiredQuestions" Title="Required Questions" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="PassingPercentage" Title="Passing Percentage %" />
-        <RadzenDataGridColumn Width="160px" TItem="BHW.Data.Infrastructure.Entities.CreateQuiz" Property="QuizUniqueId" Title="Actions">
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="CategoryName" Title="Category" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="ExpiryDate" Title="Expiry Date" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="NumberOfQuestions" Title="Questions" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="ReleaseGrade" Title="Release Grade" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="ShuffleQuestions" Title="Shuffle" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="SubmitMessage" Title="Submit Message" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="RequiredQuestions" Title="Required" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="PassingPercentage" Title="Passing %" />
+        <RadzenDataGridColumn Width="160px" TItem="CreateQuizDTO" Property="QuizUniqueId" Title="Actions">
             <Template Context="data">
-                <RadzenButton Variant="Variant.Flat" Shade="Shade.Lighter" Class="m-1" Click=@(() => GetQuizRecordList(data.QuizUniqueId)) Text="View Quiz" />
+                <RadzenButton Variant="Variant.Flat" ButtonStyle="ButtonStyle.Secondary" Class="m-1" Click=@(() => GetQuizRecordList(data.QuizUniqueId)) Text="View Detail" />
             </Template>
         </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
 @code {
-   
-    RadzenDataGrid<BHW.Data.Infrastructure.Entities.CreateQuiz>? dataGrid;
+
+    RadzenDataGrid<CreateQuizDTO>? dataGrid;
     Pagination page;
-    IEnumerable<BHW.Data.Infrastructure.Entities.CreateQuiz>? ResultData;
+    IEnumerable<CreateQuizDTO>? ResultData;
     bool render = true;
+    protected override async Task OnInitializedAsync()
+    {
+        var quizList =await _adminServices.GetAllAdminQuizList();
+        if (quizList != null)
+        {
+            ResultData = quizList.Data;
+        }
+        await base.OnInitializedAsync();
+    }
     async Task OnPage(PagerEventArgs args)
     {
         page = new Pagination();
@@ -48,7 +60,7 @@
     }
     void GetQuizRecordList(string quizUniqueId)
     {
-        _navigationManager.NavigateTo($"/Admin/QuizRercords/{quizUniqueId}");
+        _navigationManager.NavigateTo($"/Admin/QuizReportDetails/{quizUniqueId}");
 
     }
 }
