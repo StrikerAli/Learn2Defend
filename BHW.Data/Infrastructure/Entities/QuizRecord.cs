@@ -21,6 +21,7 @@ namespace BHW.Common.Models
         public int ObtainScore { get; set; }
         public DateTime QuizSubmitDate { get; set; }
         public bool IsSubmitted { get; set; }
+        public string? Remarks { get; set; }
         public bool Status { get; set; }
     }
 }

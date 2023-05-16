@@ -153,5 +153,15 @@ namespace BHW.Client.Services
             string url = APIURL.GetQuizReportDetails + uniqueId;
             return await _httpService.Get<ServiceResponse<List<QuizRecord>>>(url);
         }
+        public async Task<ServiceResponse<string>> SendReportEmail(string email,string quizUniqueId)
+        {
+            SendEmailDTO emailDTO = new SendEmailDTO()
+            {
+                Email = email,
+                QuizUniqueId = quizUniqueId
+            };
+            string url = APIURL.SendEmployeeReportEmailUrl;
+            return await _httpService.Post<ServiceResponse<string>>(url, emailDTO);
+        }
     }
 }

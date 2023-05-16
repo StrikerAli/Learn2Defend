@@ -17,5 +17,6 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<QuizRecordDTO>> GetEmployeeRecordByEmail(string email);
         Task<ServiceResponse<List<CreateQuizDTO>>> GetAllAdminQuizList();
         Task<ServiceResponse<List<QuizRecord>>> GetQuizReportDetails(string uniqueId);
+        Task<ServiceResponse<string>> SendReportEmail(string email, string quizUniqueId);
     }
 }

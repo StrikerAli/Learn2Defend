@@ -18,6 +18,7 @@ namespace BHW.Server.Utility
                 msg.ReplyToList.Add(new MailAddress(config.GetSection("SMTPConfig:ReplyTo").Value.ToString(), config.GetSection("SMTPConfig:ReplyToName").Value.ToString()));
                 msg.Subject = subject;
                 msg.Body = template;
+                msg.IsBodyHtml = true; 
                 //msg.Priority = MailPriority.High;
                 using (SmtpClient client = new SmtpClient())
                 {

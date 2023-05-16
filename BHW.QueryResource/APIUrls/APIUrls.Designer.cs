@@ -304,11 +304,11 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to .
+        ///   Looks up a localized string similar to /api/AdminQuiz/SendEmployeeReportEmail.
         /// </summary>
-        public static string String1 {
+        public static string SendEmployeeReportEmailUrl {
             get {
-                return ResourceManager.GetString("String1", resourceCulture);
+                return ResourceManager.GetString("SendEmployeeReportEmailUrl", resourceCulture);
             }
         }
         
