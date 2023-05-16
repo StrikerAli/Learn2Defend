@@ -17,6 +17,7 @@ namespace BHW.Common.DTO.EmployeeQuizDTO
         public int ObtainScore { get; set; }
         public DateTime QuizSubmitDate { get; set; }
         public bool IsSubmitted { get; set; }
+        public string Remarks { get; set; }
         public bool Status { get; set; }
     }
 }

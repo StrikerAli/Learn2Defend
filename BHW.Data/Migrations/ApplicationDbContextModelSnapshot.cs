@@ -159,7 +159,6 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("EmployeeEmail")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("EmployeeId")
@@ -181,6 +180,9 @@ namespace BHW.Data.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("QuizUniqueId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<Guid>("RowId")

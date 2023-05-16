@@ -12,6 +12,8 @@ using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System;
+using System.IO;
 using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -28,17 +30,19 @@ namespace BHW.Server.Controllers
         private readonly ILogger<QuizController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IConfiguration _config;
+        private readonly string rootDirectory;
         public AdminQuizController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _config = config;
+            rootDirectory = @"C:\Learn2DefendData\";
         }
         [HttpPost("SaveQuiz")]
         public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
-            int userId =Convert.ToInt32( User.FindFirstValue(ClaimTypes.NameIdentifier));    
+            int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
             try
@@ -77,7 +81,7 @@ namespace BHW.Server.Controllers
                             {
                                 EmployeeEmail = email,
                                 UserUniqueId = uid.ToString()
-                            };                                                   
+                            };
                             var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
                             linkUrl = link + uid.ToString();
 
@@ -291,7 +295,7 @@ namespace BHW.Server.Controllers
                                          ExpiryDate = q.ExpiryDate,
                                          NumberOfQuestions = q.NumberOfQuestions,
                                          ReleaseGrade = q.ReleaseGrade,
-                                         ShuffleQuestions  = q.ShuffleQuestions,
+                                         ShuffleQuestions = q.ShuffleQuestions,
                                          SubmitMessage = q.SubmitMessage,
                                          RequiredQuestions = q.RequiredQuestions,
                                          PassingPercentage = q.PassingPercentage
@@ -327,6 +331,38 @@ namespace BHW.Server.Controllers
             {
                 response.Exception = ex.Message;
                 response.Message = "Error! something went wrong";
+            }
+            return response;
+        }
+        [HttpPost("SendEmployeeReportEmail")]
+        public async Task<ActionResult<ServiceResponse<string>>> SendEmployeeReportEmail(SendEmailDTO req) 
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                var empReportList = _unitOfWork.QuizRecordRepository.GetAll().ToList();
+                var report = empReportList.FirstOrDefault(x => x.EmployeeEmail == req.Email && x.QuizUniqueId == req.QuizUniqueId);
+                if (report != null)
+                {
+                    string textFile =Path.Combine( rootDirectory ,"ReportTemplate.txt");
+                    string template = System.IO.File.ReadAllText(textFile);
+                    string passingStatus = report.Remarks == "Passed" ? "Congratulations" : "We are Sorry";
+                    string remarks = report.Remarks == "Passed" ? "passed" : "failed";
+                    template = template.Replace("{PassingStatus}", passingStatus);
+                    template = template.Replace("{Remarks}", remarks);
+                    template = template.Replace("{Obtained}", report.ObtainScore.ToString());
+                    template = template.Replace("{Total}", report.TotalScore.ToString());
+                    EmailServices.SendEmail(_config, template, req.Email, "Quiz Report");
+                    response.Success = true;
+                    response.Message = "The quiz report has been sent to this email " + req.Email;
+                    response.Data = "Email Sent";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Error! something went wrong on sending email." + ex.Message;
+                response.Data = ex.Message;
             }
             return response;
         }

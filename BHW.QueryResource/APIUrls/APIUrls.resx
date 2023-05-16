@@ -208,8 +208,8 @@
   <data name="SaveEmployeeQuiz" xml:space="preserve">
     <value>/api/AdminQuiz/SaveEmployeeQuiz</value>
   </data>
-  <data name="String1" xml:space="preserve">
-    <value />
+  <data name="SendEmployeeReportEmailUrl" xml:space="preserve">
+    <value>/api/AdminQuiz/SendEmployeeReportEmail</value>
   </data>
   <data name="UpdateUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/UpdateUser</value>
