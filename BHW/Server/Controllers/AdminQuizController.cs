@@ -344,12 +344,13 @@ namespace BHW.Server.Controllers
                 var report = empReportList.FirstOrDefault(x => x.EmployeeEmail == req.Email && x.QuizUniqueId == req.QuizUniqueId);
                 if (report != null)
                 {
+                    string link = APIURL.BaseUrl + "quizanswers/" + report.QuizUniqueId;
                     string textFile =Path.Combine( rootDirectory ,"ReportTemplate.txt");
                     string template = System.IO.File.ReadAllText(textFile);
-                    string passingStatus = report.Remarks == "Passed" ? "Congratulations" : "We are Sorry";
                     string remarks = report.Remarks == "Passed" ? "passed" : "failed";
-                    template = template.Replace("{PassingStatus}", passingStatus);
+                    template = template.Replace("{FirstName}", report.FullName);
                     template = template.Replace("{Remarks}", remarks);
+                    template = template.Replace("{Link}", link);
                     template = template.Replace("{Obtained}", report.ObtainScore.ToString());
                     template = template.Replace("{Total}", report.TotalScore.ToString());
                     EmailServices.SendEmail(_config, template, req.Email, "Quiz Report");
