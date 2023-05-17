@@ -10,6 +10,7 @@
 @inject IJSRuntime jsRuntime
 @inject IAdminQuiz _adminServices
 @inject NavigationManager _navigation
+@inject NotificationService NotificationService
 @attribute [AllowAnonymous]
 
 <style>
@@ -84,15 +85,19 @@
                 <RadzenCard class="mt-1">
                     <RadzenText TextStyle="TextStyle.H4">@questionsVM.QuizDto.Title</RadzenText>
                     <RadzenCard>
-                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email&nbsp<span style="color:red">*</span></RadzenText>
                         @if (checkEmail)
                         {
-                            <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email ReadOnly/>
+                            <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email ReadOnly />
                         }
                         else
                         {
                             <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email />
                         }
+                    </RadzenCard>
+                    <RadzenCard>
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Full Name&nbsp<span style="color:red">*</span></RadzenText>
+                        <RadzenTextBox class="w-100" Placeholder="Enter your full name..." @bind-Value=@fullName />
                     </RadzenCard>
                 </RadzenCard>
             }
@@ -168,7 +173,8 @@
     int questionIndex = 0;
     int correctAnswerCount = 0;
     int questionAttempts = 0;
-    string email;
+    string? email;
+    string? fullName;
     bool checkEmail = false;
     List<SelectedQuestion> selectedOptionsList = new List<SelectedQuestion>();
     List<int> CorrectOptionsList = new List<int>();
@@ -304,51 +310,53 @@
         isLoading = true;
         int totalQuestion = questionsVM.QuizQuestionsList.Count();
         int totalAttempted = attemptedQuestions.Count();
-        if (totalAttempted == totalQuestion)
+        if (RequiredFields())
         {
-            quizRecord.ObtainScore = CorrectOptionsList.Count();
-            quizRecord.TotalScore = totalQuestion;
-            quizRecord.IsSubmitted = true;
-            quizRecord.EmployeeEmail = email;
-            quizRecord.QuizUniqueId = qid;
-            quizRecord.UserUniqueId = uid;
-            var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
-            if (result.Success)
+            if (totalAttempted == totalQuestion)
             {
-                isLoading = false;
-                if (questionsVM.AdminQuizDto.ReleaseGrade)
+                quizRecord.ObtainScore = CorrectOptionsList.Count();
+                quizRecord.TotalScore = totalQuestion;
+                quizRecord.IsSubmitted = true;
+                quizRecord.EmployeeEmail = email;
+                quizRecord.FullName = fullName;
+                quizRecord.QuizUniqueId = qid;
+                quizRecord.UserUniqueId = uid;
+                var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
+                if (result.Success)
                 {
-                 await  CalculateResult();
+                    isLoading = false;
+                    if (questionsVM.AdminQuizDto.ReleaseGrade)
+                    {
+                        await CalculateResult();
+                    }
+                    _navigation.NavigateTo("/submitquiz/1");
                 }
-                _navigation.NavigateTo("/submitquiz/1");
-
-            }
-        }
-        else
-        {
-            if (questionsVM.AdminQuizDto.RequiredQuestions)
-            {
-               await  ShowWarningAlert("Warning", "There are pending questions, please answer before submit.");
             }
             else
             {
-                var confirm = await ConfirmBox("Warning", "There are pending questions, do you want to submit without filling them?");
-                if (confirm)
+                if (questionsVM.AdminQuizDto.RequiredQuestions)
                 {
-                    quizRecord.ObtainScore = CorrectOptionsList.Count();
-                    quizRecord.TotalScore = totalQuestion;
-                    quizRecord.IsSubmitted = true;
-                    quizRecord.EmployeeEmail = email;
-                    var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
-                    if (result.Success)
+                    await ShowWarningAlert("Warning", "There are pending questions, please answer before submit.");
+                }
+                else
+                {
+                    var confirm = await ConfirmBox("Warning", "There are pending questions, do you want to submit without filling them?");
+                    if (confirm)
                     {
-                        isLoading = false;
-                        if (questionsVM.AdminQuizDto.ReleaseGrade)
+                        quizRecord.ObtainScore = CorrectOptionsList.Count();
+                        quizRecord.TotalScore = totalQuestion;
+                        quizRecord.IsSubmitted = true;
+                        quizRecord.EmployeeEmail = email;
+                        var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
+                        if (result.Success)
                         {
-                          await  CalculateResult();
+                            isLoading = false;
+                            if (questionsVM.AdminQuizDto.ReleaseGrade)
+                            {
+                                await CalculateResult();
+                            }
+                            _navigation.NavigateTo("/submitquiz/1");
                         }
-                        _navigation.NavigateTo("/submitquiz/1");
-                        
                     }
                 }
             }
@@ -387,12 +395,27 @@
         float marksObtain = (correctOptions * 100) / totalQuestion;
         if (marksObtain >= questionsVM.AdminQuizDto.PassingPercentage)
         {
-           await ShowSuccessAlert("Congratulations!", "You have passed the quiz with a score of " + marksObtain.ToString("0.00") + "%. Well done!");
+            await ShowSuccessAlert("Congratulations!", "You have passed the quiz with a score of " + marksObtain.ToString("0.00") + "%. Well done!");
         }
         else
         {
-             await ShowErrorAlert("Sorry!", "you have failed the quiz with a score of " + marksObtain.ToString("0.00") + "%. Please try again.");
+            await ShowErrorAlert("Sorry!", "you have failed the quiz with a score of " + marksObtain.ToString("0.00") + "%. Please try again.");
         }
+    }
+    public bool RequiredFields()
+    {
+        bool result = true;
+        if (string.IsNullOrEmpty(email))
+        {
+            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please enter email.");
+            return false;
+        }
+        else if (string.IsNullOrEmpty(fullName))
+        {
+            NotificationService.Notify(NotificationSeverity.Error, "Error", "Please enter full name.");
+            return false;
+        }
+        return result;
     }
 }
 

@@ -14,6 +14,7 @@ namespace BHW.Common.Models
     {
         public int EmployeeId { get; set; }
         public string? EmployeeEmail { get; set; }
+        public string? FullName { get; set; }
         public string? QuizUniqueId { get; set; }
         public string? UserUniqueId { get; set; }
         public Int64 AdminId { get; set; }
