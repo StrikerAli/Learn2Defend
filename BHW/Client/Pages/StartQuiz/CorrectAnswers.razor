@@ -1,5 +1,5 @@
-﻿@page "/quizanswers"
-@page "/quizanswers/{qid?}"
+﻿@page "/correctanswers"
+@page "/correctanswers/{qid?}"
 @using BHW.Common.VM;
 @layout EmptyLayout
 @inject IAdminQuiz _adminServices
@@ -89,15 +89,18 @@
                                 <img src="@question.Base64Image" />
                             </div>
                         }
-
-                        <RadzenRadioButtonList @bind-Value=@question.SelectedAnswerId TValue="int" Orientation=Orientation.Vertical class="mb-5">
+                        @{
+                            var correct = question.AnserAnswers.FirstOrDefault(x => x.IsCorrectAnswer == true);
+                            <RadzenRadioButtonList @bind-Value=@correct.IsCorrectAnswer TValue="bool" Orientation=Orientation.Vertical class="mb-5">
                             <Items>
                                 @foreach (var answer in question.AnserAnswers.ToList())
                                 {
-                                    <RadzenRadioButtonListItem Text="@answer.Answer" Value="@answer.Id" Selected="@answer.IsCorrectAnswer" />
+                                    
+                                    <RadzenRadioButtonListItem Text="@answer.Answer" Value="@answer.IsCorrectAnswer" Selected="@answer.IsCorrectAnswer" />
                                 }
                             </Items>
                         </RadzenRadioButtonList>
+                        }
                     </RadzenCard>
                 }
             }
@@ -115,6 +118,7 @@
     public string? uid { get; set; }
     QuestionsVM questionsVM = new QuestionsVM();
     bool isLoading = false;
+    bool value;
     //OnLoad Function
     protected override async Task OnInitializedAsync()
     {
