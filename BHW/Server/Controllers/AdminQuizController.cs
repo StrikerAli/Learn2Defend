@@ -172,6 +172,8 @@ namespace BHW.Server.Controllers
                         quiz.IsSubmitted = recordDTO.IsSubmitted;
                         quiz.TotalScore = recordDTO.TotalScore;
                         quiz.QuizUniqueId = recordDTO.QuizUniqueId;
+                        quiz.Remarks = recordDTO.Remarks;
+                        quiz.FullName = recordDTO.FullName;
                         var result = await _unitOfWork.QuizRecordRepository.Update(quiz);
                         if (result.Data != null)
                         {
@@ -188,8 +190,10 @@ namespace BHW.Server.Controllers
                             ObtainScore = recordDTO.ObtainScore,
                             IsSubmitted = recordDTO.IsSubmitted,
                             TotalScore = recordDTO.TotalScore,
-                            QuizUniqueId = recordDTO.QuizUniqueId
-                        };
+                            QuizUniqueId = recordDTO.QuizUniqueId,
+                            Remarks = recordDTO.Remarks,
+                            FullName = recordDTO.FullName
+                    };
                         var result = await _unitOfWork.QuizRecordRepository.Add(quizRecord);
                         if (result.Data != null)
                         {
@@ -219,6 +223,7 @@ namespace BHW.Server.Controllers
                     response.Data = new QuizRecordDTO()
                     {
                         EmployeeEmail = quizRecord.EmployeeEmail,
+                        FullName = quizRecord.FullName,
                         IsSubmitted = quizRecord.IsSubmitted,
                     };
                     response.Success = true;
@@ -342,15 +347,17 @@ namespace BHW.Server.Controllers
             {
                 var empReportList = _unitOfWork.QuizRecordRepository.GetAll().ToList();
                 var report = empReportList.FirstOrDefault(x => x.EmployeeEmail == req.Email && x.QuizUniqueId == req.QuizUniqueId);
+                var createQuiz = _unitOfWork.CreateQuizRepository.GetAll().FirstOrDefault(x => x.QuizUniqueId == req.QuizUniqueId);
+                var quizCategory = _unitOfWork.QuizRepository.GetAll().FirstOrDefault(x => x.CategoryId == createQuiz.CategoryId);
                 if (report != null)
                 {
-                    string link = APIURL.BaseUrl + "quizanswers/" + report.QuizUniqueId;
+                    string link = APIURL.BaseUrl + "correctanswers/" + report.QuizUniqueId;
                     string textFile =Path.Combine( rootDirectory ,"ReportTemplate.txt");
                     string template = System.IO.File.ReadAllText(textFile);
-                    string remarks = report.Remarks == "Passed" ? "passed" : "failed";
                     template = template.Replace("{FirstName}", report.FullName);
-                    template = template.Replace("{Remarks}", remarks);
+                    template = template.Replace("{Remarks}", report.Remarks.ToLower());
                     template = template.Replace("{Link}", link);
+                    template = template.Replace("{QuizName}", quizCategory.Title);
                     template = template.Replace("{Obtained}", report.ObtainScore.ToString());
                     template = template.Replace("{Total}", report.TotalScore.ToString());
                     EmailServices.SendEmail(_config, template, req.Email, "Quiz Report");
