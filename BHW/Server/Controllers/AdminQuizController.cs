@@ -374,5 +374,28 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
+        [HttpDelete("DeleteAdminQuizById")]
+        public async Task<ServiceResponse<string>> DeleteAdminQuizById(string id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                var adminQuiz = _unitOfWork.CreateQuizRepository.GetAll().FirstOrDefault(x=> x.QuizUniqueId == id);
+                var result =await _unitOfWork.CreateQuizRepository.Delete(adminQuiz.Id);
+
+                if (result != null)
+                {
+                    response.Success = true;
+                    response.Message = "Wizard has been deleted successfully.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Error!" + ex.Message;
+                response.Exception = ex.Message;
+            }
+            return response;
+        }
     }
 }

@@ -1,16 +1,22 @@
 ﻿@page "/QuizComponent/Quiz"
 @inject Services.IQuizServices quizeService
 @inject NavigationManager _navigationManager;
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
 @attribute [Authorize]
 
-
+<style>
+    thead th > div:not(.rz-cell-filter){
+    width:78%  !important;
+    }
+</style>
 <PageTitle>Quiz</PageTitle>
 <RadzenText TextStyle="TextStyle.H3" TagName="TagName.H1" Class="my-4">
-    <strong>Quiz</strong> Data
+    <strong>Quiz</strong> List
 </RadzenText>
-<RadzenText TextStyle="TextStyle.Body1" Class="my-4">
+@*<RadzenText TextStyle="TextStyle.Body1" Class="my-4">
     Sometimes your data comes from external API and you don't have a C# model for it. This demo shows how to implement such a scenario.
-</RadzenText>
+</RadzenText>*@
 <RadzenButton Click="@AddQuiz"  Text="Add Quiz"></RadzenButton>
 
 @*@if (render)
@@ -50,11 +56,19 @@
     <Columns>
         <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Title" Title="Quiz Title" />
         <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Description" Title="Description" />
-        @*<RadzenDataGridColumn Width="160px" TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Id" Title="Actions">*@
-            @*<Template Context="data">*@
-                @*<RadzenButton  Variant="Variant.Flat" Shade="Shade.Lighter"  Class="m-1" Click=@(() => EditQuiz(data.Id)) Text="Edit" />*@
-            @*</Template>*@
-        @*</RadzenDataGridColumn>*@
+        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Right" Width="156px" Title="Actions">
+          
+            <Template Context="data">
+                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditQuiz(data.Id))" @onclick:stopPropagation="true">
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Info"  MouseEnter="@(args => ShowTooltipView(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DisplayQuiz(data.Id))" @onclick:stopPropagation="false">
+                    <RadzenIcon Icon="description" />
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" MouseEnter="@(args => ShowTooltipDelete(args) )" Icon="delete" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteQuiz(data.Id))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+         
+        </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
 
@@ -120,6 +134,45 @@
     void EditQuiz(Int64 Id)
     {
         _navigationManager.NavigateTo($"/QuizComponent/EditQuiz/{Id}");
-        
+
+    }
+    void DisplayQuiz(Int64 Id)
+    {
+        _navigationManager.NavigateTo($"/QuizComponent/DisplayQuiz/{Id}");
+
+    }
+    async void DeleteQuiz(Int64 Id)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await quizeService.DeleteQuizById((int)Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+               await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowErrorAlert("Error!", response.Message);
+            }
+        }
+
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Quiz!", options);
+    void ShowTooltipView(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "View Quiz Form!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Quiz!", options);
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
     }
 }

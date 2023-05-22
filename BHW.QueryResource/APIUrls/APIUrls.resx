@@ -139,6 +139,9 @@
     <value>/api/AdminQuiz/SaveQuiz</value>
     <comment>For Saving admin quiz</comment>
   </data>
+  <data name="DeleteAdminQuizById" xml:space="preserve">
+    <value>/api/AdminQuiz/DeleteAdminQuizById?id=</value>
+  </data>
   <data name="DeleteUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/DeleteUser</value>
     <comment>For Deleting users</comment>
@@ -161,6 +164,9 @@
   </data>
   <data name="GetAllQuizCategoriesUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Quiz-Categories</value>
+  </data>
+  <data name="GetAllQuizQuestionsDisplay" xml:space="preserve">
+    <value>/api/v1/Quiz/GetAllQuizQuestions</value>
   </data>
   <data name="GetAllUsersEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/All</value>

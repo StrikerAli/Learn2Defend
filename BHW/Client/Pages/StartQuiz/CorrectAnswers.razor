@@ -115,6 +115,8 @@
     [Parameter]
     public string? qid { get; set; }
     [Parameter]
+    public string? id { get; set; }
+    [Parameter]
     public string? uid { get; set; }
     QuestionsVM questionsVM = new QuestionsVM();
     bool isLoading = false;
@@ -123,6 +125,7 @@
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
+
         var response = await _adminServices.GetAllQuestions(qid);
         if (response.Success)
         {

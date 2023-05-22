@@ -2,6 +2,8 @@
 @using Microsoft.AspNetCore.Components
 @inject IAdminQuiz _adminServices
 @using BHW.Common.DTO.AdminDTO
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
 @layout AdminLayout
 @attribute [Authorize]
 @inject NavigationManager _navigationManager;
@@ -30,7 +32,11 @@
         <RadzenDataGridColumn TItem="CreateQuizDTO" Property="PassingPercentage" Title="Passing %" />
         <RadzenDataGridColumn Width="160px" TItem="CreateQuizDTO" Property="QuizUniqueId" Title="Actions">
             <Template Context="data">
-                <RadzenButton Variant="Variant.Flat" ButtonStyle="ButtonStyle.Secondary" Class="m-1" Click=@(() => GetQuizRecordList(data.QuizUniqueId)) Text="View Detail" />
+                <RadzenButton ButtonStyle="ButtonStyle.Success" MouseEnter="@(args => ShowTooltipView(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click=@(() => GetQuizRecordList(data.QuizUniqueId)) @onclick:stopPropagation="false" Icon="list">
+
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" MouseEnter="@(args => ShowTooltipDelete(args) )" Icon="delete" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteCreateQuiz(data.QuizUniqueId))" @onclick:stopPropagation="true">
+                </RadzenButton>
             </Template>
         </RadzenDataGridColumn>
     </Columns>
@@ -62,5 +68,35 @@
     {
         _navigationManager.NavigateTo($"/Admin/QuizReportDetails/{quizUniqueId}");
 
+    }
+    async void DeleteCreateQuiz(string Id)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _adminServices.DeleteAdminQuizById(Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowSuccessAlert("Error!", response.Message);
+            }
+        }
+
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Quiz!", options);
+    void ShowTooltipView(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Employee Reports!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Quiz!", options);
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
     }
 }

@@ -13,7 +13,7 @@ function confirmBox(title, message) {
         title: title,
         text: message,
         icon: "warning",
-        buttons: ["No", "Submit"],
+        buttons: ["No", "Yes"],
         dangerMode: true,
     })
         .then((value) => {

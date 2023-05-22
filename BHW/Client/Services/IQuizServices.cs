@@ -19,5 +19,7 @@ namespace BHW.Client.Services
         Task<QuizQuestionTypes> AddQuizType(QuizTypeDto quizCategory);
         Task<List<QuizCategories>> GetAllQuizCategories(string input);
         Task<List<QuizQuestionTypes>> GetAllQuizTypes(string input);
+        Task<ServiceResponse<string>> UpdateQuizQuestions(QuizQuestionDTO quizQuestion);
+        Task<ServiceResponse<string>> DeleteQuizById(int id);
     }
 }

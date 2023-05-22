@@ -31,7 +31,7 @@
 
     .progressBar {
         position: fixed;
-        width: 57.2rem;
+        width: 51.2rem;
         z-index: 999;
         top: auto;
     }
@@ -74,7 +74,7 @@
         <div class="col-12 col-lg-10 col-xl-8 mx-auto">
             <RadzenCard class="progressBar">
                 <RadzenText Text="Quiz Completion Status"></RadzenText>
-                <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Secondary" @bind-Value="@value" />
+                <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Secondary" @bind-Value="@progress" />
             </RadzenCard>
             <RadzenCard Style="margin-top:64px">
                 <div class="headerImage">
@@ -157,7 +157,8 @@
     </div>
 </div>
 @code {
-    double value = 50;
+    double progress = 0;
+    double progressValue;
     int value1 = 0;
     [Parameter]
     public string qid { get; set; }
@@ -214,7 +215,8 @@
             if (response.Success && response.Data.AdminQuizDto.ExpiryDate > DateTime.Now)
             {
                 questionsVM = response.Data;
-
+                int questionsCount = questionsVM.QuizQuestionsList.Count();
+                CalculateProgressBar(questionsCount);
                 foreach (var item in questionsVM.QuizQuestionsList)
                 {
                     int index = questionsVM.QuizQuestionsList.Count();
@@ -266,6 +268,7 @@
                     selectedQuestion.SelectedId = value;
                     selectedOptionsList.Add(selectedQuestion);
                     var answer = question.AnserAnswers.Any(x => x.Id == value && x.IsCorrectAnswer == true);
+                    progress += progressValue;
                     if (answer && !CorrectOptionsList.Contains(value))
                     {
                         correctAnswerCount++;
@@ -433,6 +436,11 @@
             return false;
         }
         return result;
+    }
+    public void CalculateProgressBar(int value)
+    {
+        progressValue = (100 / value);
+
     }
 }
 

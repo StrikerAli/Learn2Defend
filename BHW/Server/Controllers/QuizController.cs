@@ -1,4 +1,5 @@
-﻿using BHW.Client.Pages.QuizComponent.QuizAnswer;
+﻿using Azure.Core;
+using BHW.Client.Pages.QuizComponent.QuizAnswer;
 using BHW.Client.Pages.QuizComponent.Quizes;
 using BHW.Client.Pages.QuizComponent.QuizType;
 using BHW.Common.DTO.AuthDTO;
@@ -150,10 +151,10 @@ namespace BHW.Server.Controllers
         #endregion
 
         #region Update Quiz
-        [HttpPut("Update-Quiz/{Id}")]
-        public async Task<ServiceResponse<Quiz>> UpdateQuiz(QuizDTO request, string Id)
+        [HttpPut("Update-Quiz")]
+        public async Task<ServiceResponse<Quiz>> UpdateQuiz(Quiz request)
         {
-            var getExisting = _unitOfWork.QuizRepository.GetById(Convert.ToInt64(Id));
+            var getExisting = _unitOfWork.QuizRepository.GetById(Convert.ToInt64(request.Id));
             if (getExisting != null)
             {
                 getExisting.Title = request.Title ?? getExisting.Title;
@@ -219,6 +220,28 @@ namespace BHW.Server.Controllers
                 Message = "Quizes Questions Not Found!",
                 Success = false
             };
+        }
+        [HttpGet("GetAllQuizQuestions")]
+        public ServiceResponse<List<QuizQuestions>> GetAllQuizQuestions()
+        {
+            ServiceResponse<List<QuizQuestions>> response = new ServiceResponse<List<QuizQuestions>>();
+            try
+            {
+                response.Data = _unitOfWork.QuizQuestionRepository.GetAll().ToList();
+                if (response.Data.Count != 0)
+                {
+                    response.Success = true;
+                    response.Message = "Quize Questions Fetched Successfully!";
+
+                }
+            }
+            catch (Exception ex)
+            {
+
+                response.Success = false;
+                response.Message = "Error!" + ex.Message;
+            }
+            return response;
         }
         #endregion
 
@@ -346,6 +369,76 @@ namespace BHW.Server.Controllers
                 Message = "Quizes Categories Not Found!",
                 Success = false
             };
+        }
+
+        [HttpPost("UpdateQuizQuiestions")]
+        public async Task<ServiceResponse<string>> UpdateQuizQuiestions(QuizQuestionDTO req)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (req != null)
+                {
+                    QuizQuestions quizesAnswer = new()
+                    {
+                        QuizId = req.QuizId,
+                        QuizQuestionImageId = req.ImageId != null ? req.ImageId : 0,
+                        VideoUrl = !string.IsNullOrEmpty(req.YouTubeVideoLink) ? req.YouTubeVideoLink : "",
+                        Questions = req.Question,
+                    };
+                    var QuizQuestionResponse = await _unitOfWork.QuizQuestionRepository.Add(quizesAnswer);
+                    if (QuizQuestionResponse.Success)
+                    {
+
+                        List<QuizesAnswers> quizesAnswers = new List<QuizesAnswers>();
+                        foreach (var OptionsDTO in req.AnserAnswers)
+                        {
+                            QuizesAnswers quizesAnswerDto = new()
+                            {
+                                QuizQuestionId = QuizQuestionResponse.Data.Id,
+                                IsCorrectAnswer = OptionsDTO.IsCorrectAnswer,
+                                Answer = OptionsDTO.Answer,
+                            };
+                            quizesAnswers.Add(quizesAnswerDto);
+                        }
+
+                        var quizAnswersResponse = await _unitOfWork.QuizAnswersRepository.AddMultiple(quizesAnswers);
+                        if (quizAnswersResponse != null)
+                        {
+                            response.Success = true;
+                            response.Message = "Quiz questions added successfully.";
+                        }
+
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Error!" + ex.Message;
+            }
+              return response;
+        }
+        [HttpDelete("DeleteQuizById")]
+        public async Task<ServiceResponse<string>> DeleteQuizById(int id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                var result =await _unitOfWork.QuizRepository.Delete(id);
+                if (result != null)
+                {
+                    response.Success = true;
+                    response.Message = "Quiz has been deleted successfully.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Error!" + ex.Message;
+                response.Exception = ex.Message;
+            }
+            return response;
         }
         #endregion
 
