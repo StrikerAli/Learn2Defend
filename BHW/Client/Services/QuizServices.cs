@@ -81,8 +81,14 @@ namespace BHW.Client.Services
         public async Task<Quiz> UpdateQuiz(QuizDTO args, Int64 id)
         {
             //Update-Quiz/{Id}
-            string uri = "api/v1/Quiz/Update-Quiz/" + Convert.ToString(id);
-            var quizData = await _httpService.Put<ServiceResponse<Quiz>>(uri, args);
+            Quiz quiz = new Quiz()
+            {
+                Id = id,
+                Title = args.Title,
+                Description = args.Description
+            };
+            string uri = "api/v1/Quiz/Update-Quiz";
+            var quizData = await _httpService.Put<ServiceResponse<Quiz>>(uri, quiz);
             return quizData.Data;
         }
 
@@ -131,6 +137,18 @@ namespace BHW.Client.Services
                 throw ex;
             }
 
+        }
+        public async Task<ServiceResponse<string>> UpdateQuizQuestions(QuizQuestionDTO quizQuestion)
+        {
+            string uri = "api/v1/Quiz/UpdateQuizQuiestions";
+            var response = await _httpService.Post<ServiceResponse<string>>(uri, quizQuestion);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> DeleteQuizById(int id)
+        {
+            string uri = "api/v1/Quiz/DeleteQuizById?id="+id;
+            var response = await _httpService.Delete<ServiceResponse<string>>(uri);
+            return response;
         }
     }
 }

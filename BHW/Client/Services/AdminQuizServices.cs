@@ -64,7 +64,7 @@ namespace BHW.Client.Services
                         Description = quizObj.Data.Description,
                         Icon = quizObj.Data.Icon,
                     };
-                    string url3 = APIURL.GetAllQuestionsById + adminQuiz.Data.NumberOfQuestions;
+                    string url3 = APIURL.GetAllQuestionsById + adminQuiz.Data;
                     var questionsList = await _httpService.Get<ServiceResponse<List<QuizQuestions>>>(url3);
                     var questions = questionsList.Data.Where(x => x.QuizId == quizObj.Data.Id).ToList();
                     if (adminQuiz.Data.ShuffleQuestions)
@@ -162,6 +162,59 @@ namespace BHW.Client.Services
             };
             string url = APIURL.SendEmployeeReportEmailUrl;
             return await _httpService.Post<ServiceResponse<string>>(url, emailDTO);
+        }
+        public async Task<ServiceResponse<QuestionsVM>> DisplayQuizQuestions(int Id)
+        {
+            ServiceResponse<QuestionsVM> response = new ServiceResponse<QuestionsVM>();
+            response.Data = new QuestionsVM();
+            QuizQuestionDTO questionDTO = new QuizQuestionDTO();
+            try
+            {
+                    string url3 = APIURL.GetAllQuizQuestionsDisplay;
+                    var questionsList = await _httpService.Get<ServiceResponse<List<QuizQuestions>>>(url3);
+                    var questions = questionsList.Data.Where(x => x.QuizId == Id).ToList();
+                    string url4 = APIURL.GetAllAnswers;
+                    var getAnswers = await _httpService.Get<ServiceResponse<List<QuizesAnswers>>>(url4);
+                    foreach (var question in questions)
+                    {
+                        string base64Image = string.Empty;
+                        if (question.QuizQuestionImageId != 0 && question.QuizQuestionImageId != null)
+                        {
+                            string getImagrUrl = APIURL.GetImageById + question.QuizQuestionImageId;
+                            var imgResponse = await _httpService.Get<ServiceResponse<string>>(getImagrUrl);
+                            if (imgResponse.Success)
+                            {
+                                base64Image = "data:image/png;base64," + imgResponse.Data;
+                            }
+                        }
+                        questionDTO = new QuizQuestionDTO();
+                        var answers = getAnswers.Data.Where(x => x.QuizQuestionId == question.Id).ToList();
+                        questionDTO.Question = question.Questions;
+                        questionDTO.QuestionId = (int)question.Id;
+                        questionDTO.Base64Image = base64Image;
+                        questionDTO.YouTubeVideoLink = question.VideoUrl;
+                        questionDTO.AnserAnswers = answers.Select(x => new OptionsDTO
+                        {
+                            Id = (int)x.Id,
+                            Answer = x.Answer,
+                            IsCorrectAnswer = x.IsCorrectAnswer
+                        }).ToList();
+                        response.Data.QuizQuestionsList.Add(questionDTO);
+                    }
+                
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine(ex.Message);
+            }
+
+            return response;
+        }
+        public async Task<ServiceResponse<string>> DeleteAdminQuizById(string id)
+        {
+            string uri = APIURL.DeleteAdminQuizById+ id;
+            var response = await _httpService.Delete<ServiceResponse<string>>(uri);
+            return response;
         }
     }
 }

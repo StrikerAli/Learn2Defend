@@ -115,6 +115,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/DeleteAdminQuizById?id=.
+        /// </summary>
+        public static string DeleteAdminQuizById {
+            get {
+                return ResourceManager.GetString("DeleteAdminQuizById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/DeleteUser.
         /// </summary>
         public static string DeleteUserEndPoint {
@@ -174,6 +183,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllQuizCategoriesUrl {
             get {
                 return ResourceManager.GetString("GetAllQuizCategoriesUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/v1/Quiz/GetAllQuizQuestions.
+        /// </summary>
+        public static string GetAllQuizQuestionsDisplay {
+            get {
+                return ResourceManager.GetString("GetAllQuizQuestionsDisplay", resourceCulture);
             }
         }
         
