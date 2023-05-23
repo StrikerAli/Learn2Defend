@@ -56,7 +56,7 @@
     <Columns>
         <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Title" Title="Quiz Title" />
         <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Description" Title="Description" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Right" Width="156px" Title="Actions">
+        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.Quiz" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
           
             <Template Context="data">
                 <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditQuiz(data.Id))" @onclick:stopPropagation="true">

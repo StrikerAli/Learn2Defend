@@ -9,6 +9,8 @@ using BHW.QueryResource.APIUrls;
 using Microsoft.AspNetCore.Components;
 using QuizQuestions = BHW.Data.Infrastructure.Entities.QuizQuestions;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using System;
+using BHW.Common.DTO.QuizDTO;
 
 namespace BHW.Client.Services
 {
@@ -34,9 +36,11 @@ namespace BHW.Client.Services
             throw new NotImplementedException();
         }
 
-        public Task Delete(int id)
+        public async Task<ServiceResponse<string>> Delete(int id)
         {
-            throw new NotImplementedException();
+            string url = "/api/v1/Quiz/DeleteSingleQuestionById?Id=" + id;
+            var response = await _httpService.Delete<ServiceResponse<string>>(url);
+            return response;
         }
 
         public async Task<List<QuizQuestions>> Get(Pagination page)
@@ -65,9 +69,21 @@ namespace BHW.Client.Services
             throw new NotImplementedException();
         }
 
-        public Task Update(QuizQuestions quizQuestions)
+        public async Task<ServiceResponse<string>> Update(QuizQuestions quizQuestions)
         {
-            throw new NotImplementedException();
+            QuizQuestionDTO questionDTO = new QuizQuestionDTO()
+            {
+                QuestionId = (int)quizQuestions.Id,
+                Question = quizQuestions.Questions,
+                ImageId = quizQuestions.QuizQuestionImageId,
+                AnserAnswers = new List<OptionsDTO>(),
+                Base64Image = "",
+                YouTubeVideoLink = ""
+                
+            };
+            string url = "/api/v1/Quiz/UpdateSingleQuestion";
+            var response =await  _httpService.Post<ServiceResponse<string>>(url, questionDTO);
+            return response;
         }
     }
 }
