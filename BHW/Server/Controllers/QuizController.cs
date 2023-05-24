@@ -486,5 +486,51 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
+        [HttpPost("UpdateSingleAnswer")]
+        public async Task<ServiceResponse<string>> UpdateSingleAnswer(OptionsDTO answerDTO)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                var answer = _unitOfWork.QuizAnswersRepository.GetFirst(x => x.Id == answerDTO.Id);
+                if (answer != null)
+                {
+                    answer.Answer = answerDTO.Answer;
+                    answer.IsCorrectAnswer = answerDTO.IsCorrectAnswer;
+                    var result = await _unitOfWork.QuizAnswersRepository.Update(answer);
+                    if (result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Answer updated.";
+                    }
+                }
+
+            }
+            catch (Exception ex)
+            {
+                response.Message = "Error!" + ex.Message;
+            }
+            return response;
+        }
+        [HttpDelete("DeleteSingleAnswerById")]
+        public async Task<ServiceResponse<string>> DeleteSingleAnswerById(int Id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                var result = await _unitOfWork.QuizAnswersRepository.Delete(Id);
+                if (result.Success)
+                {
+                    response.Success = true;
+                    response.Message = "Answer deleted successfully.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Error!" + ex.Message;
+            }
+            return response;
+        }
     }
 }

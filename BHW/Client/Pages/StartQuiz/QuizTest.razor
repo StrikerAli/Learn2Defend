@@ -318,6 +318,7 @@
         {
             if (totalAttempted == totalQuestion)
             {
+                CalculateResultForRemarks();
                 quizRecord.ObtainScore = CorrectOptionsList.Count();
                 quizRecord.TotalScore = totalQuestion;
                 quizRecord.IsSubmitted = true;
@@ -325,6 +326,7 @@
                 quizRecord.FullName = fullName;
                 quizRecord.QuizUniqueId = qid;
                 quizRecord.UserUniqueId = uid;
+                quizRecord.Remarks = remarks;
                 var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
                 if (result.Success)
                 {
@@ -352,6 +354,9 @@
                         quizRecord.TotalScore = totalQuestion;
                         quizRecord.IsSubmitted = true;
                         quizRecord.EmployeeEmail = email;
+                        quizRecord.FullName = fullName;
+                        quizRecord.QuizUniqueId = qid;
+                        quizRecord.UserUniqueId = uid;
                         quizRecord.Remarks = remarks;
                         var result = await _adminServices.SaveEmployeeQuiz(quizRecord);
                         if (result.Success)
@@ -439,7 +444,11 @@
     }
     public void CalculateProgressBar(int value)
     {
-        progressValue = (100 / value);
+        if (value != 0)
+        {
+            progressValue = (100 / value);
+        }
+     
 
     }
 }

@@ -12,12 +12,21 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>APIUrls.resx</DependentUpon>
     </Compile>
+    <Compile Update="Common\Templates.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>Templates.resx</DependentUpon>
+    </Compile>
   </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Update="APIUrls\APIUrls.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>APIUrls.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="Common\Templates.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>Templates.Designer.cs</LastGenOutput>
     </EmbeddedResource>
   </ItemGroup>
 
