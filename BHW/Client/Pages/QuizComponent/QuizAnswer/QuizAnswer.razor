@@ -1,4 +1,5 @@
 ﻿@page "/QuizComponent/QuizAnswer"
+@page "/QuizComponent/QuizAnswer/{qId:int?}"
 @inject Services.Interface.IQuizAnswerService _serviceQuizAnswer;
 @attribute [Authorize]
 
@@ -55,21 +56,22 @@
     RadzenDataGrid<BHW.Data.Infrastructure.Entities.QuizesAnswers>? dataGrid;
     Pagination page;
     IEnumerable<BHW.Data.Infrastructure.Entities.QuizesAnswers>? ResultData;
-
+    [Parameter]
+    public int qId { get; set; }
     async Task FirstPage()
     {
         if (dataGrid != null)
-        await dataGrid.FirstPage();
+            await dataGrid.FirstPage();
     }
     async Task TenthPage()
     {
         if (dataGrid != null)
-        await dataGrid.GoToPage(9);
+            await dataGrid.GoToPage(9);
     }
     async Task LastPage()
     {
         if (dataGrid != null)
-        await dataGrid.LastPage();
+            await dataGrid.LastPage();
     }
 
     async Task OnPage(PagerEventArgs args)
@@ -93,7 +95,15 @@
     }
     protected async Task GetQuizesAnswers(Pagination page)
     {
-        ResultData = await _serviceQuizAnswer.GetQuizesAnswers(page);
+        var questionsList = await _serviceQuizAnswer.GetQuizesAnswers(page);
+        if (qId != 0)
+        {
+            ResultData = questionsList.Where(x => x.QuizQuestionId == qId).ToList();
+        }
+        else
+        {
+            ResultData = questionsList;
+        }
     }
     void OnChange(string arg, string value)
     {
