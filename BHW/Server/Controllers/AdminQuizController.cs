@@ -19,6 +19,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using Template = BHW.QueryResource.Common.Templates;
 
 namespace BHW.Server.Controllers
 {
@@ -352,8 +353,9 @@ namespace BHW.Server.Controllers
                 if (report != null)
                 {
                     string link = APIURL.BaseUrl + "correctanswers/" + report.QuizUniqueId;
-                    string textFile =Path.Combine( rootDirectory ,"ReportTemplate.txt");
-                    string template = System.IO.File.ReadAllText(textFile);
+                    //string textFile =Path.Combine( rootDirectory ,"ReportTemplate.txt");
+                    //string template = System.IO.File.ReadAllText(textFile);
+                    string template = Template.ReportTemplate;
                     template = template.Replace("{FirstName}", report.FullName);
                     template = template.Replace("{Remarks}", report.Remarks.ToLower());
                     template = template.Replace("{Link}", link);

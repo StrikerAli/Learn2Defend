@@ -64,7 +64,7 @@ namespace BHW.Client.Services
                         Description = quizObj.Data.Description,
                         Icon = quizObj.Data.Icon,
                     };
-                    string url3 = APIURL.GetAllQuestionsById + adminQuiz.Data;
+                    string url3 = APIURL.GetAllQuestionsById + adminQuiz.Data.NumberOfQuestions;
                     var questionsList = await _httpService.Get<ServiceResponse<List<QuizQuestions>>>(url3);
                     var questions = questionsList.Data.Where(x => x.QuizId == quizObj.Data.Id).ToList();
                     if (adminQuiz.Data.ShuffleQuestions)

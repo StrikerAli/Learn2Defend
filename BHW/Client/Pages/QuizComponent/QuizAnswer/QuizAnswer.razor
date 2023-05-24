@@ -1,6 +1,8 @@
 ﻿@page "/QuizComponent/QuizAnswer"
 @page "/QuizComponent/QuizAnswer/{qId:int?}"
 @inject Services.Interface.IQuizAnswerService _serviceQuizAnswer;
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
 @attribute [Authorize]
 
 
@@ -37,8 +39,32 @@
                 Page="@OnPage">
 
     <Columns>
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizesAnswers" Property="Answer" Title="Answer" />
-        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizesAnswers" Property="IsCorrectAnswer" Title="Correct" />
+        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizesAnswers" Context="data" Property="Answer" Title="Answer" >
+          <EditTemplate>
+                <RadzenTextBox @bind-Value="@data.Answer" Style="width:100%; display: block" Name="Question" />
+          </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizesAnswers" Context="data" Property="IsCorrectAnswer" Title="Correct" >
+           <EditTemplate>
+                <RadzenDropDown @bind-Value=@dropValue Placeholder="Select Option" Data=@selectDropDowns TextProperty="Option" TValue="int" ValueProperty="Id" Style="width: 100%; max-width: 400px;" />
+           </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="BHW.Data.Infrastructure.Entities.QuizesAnswers" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
+
+            <Template Context="data">
+                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+            <EditTemplate>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => SaveRow(data))">
+                </RadzenButton>
+                <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@((args) => CancelEdit(data))">
+                </RadzenButton>
+            </EditTemplate>
+
+        </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
 
@@ -58,6 +84,13 @@
     IEnumerable<BHW.Data.Infrastructure.Entities.QuizesAnswers>? ResultData;
     [Parameter]
     public int qId { get; set; }
+    int dropValue;
+    public class SelectDropDown
+    {
+        public int Id { get; set; }
+        public bool Option { get; set; }
+    }
+    List<SelectDropDown> selectDropDowns = new List<SelectDropDown>();
     async Task FirstPage()
     {
         if (dataGrid != null)
@@ -91,7 +124,9 @@
         page.skip = 0;
         page.take = 10;
         await GetQuizesAnswers(page);
-
+        var option1 = new SelectDropDown(){ Id = 1, Option = true };
+        var option2= new SelectDropDown(){ Id = 2, Option = false };
+        selectDropDowns.AddRange(new List<SelectDropDown> { option1, option2 });
     }
     protected async Task GetQuizesAnswers(Pagination page)
     {
@@ -109,4 +144,61 @@
     {
         Console.WriteLine($"Value changed to {value}");
     }
+    async Task SaveRow(BHW.Data.Infrastructure.Entities.QuizesAnswers answer)
+    {
+        if (dropValue != 0)
+        {
+            bool val = selectDropDowns.FirstOrDefault(x => x.Id == dropValue).Option;
+            answer.IsCorrectAnswer = val;
+        }
+        var response = await _serviceQuizAnswer.UpdateQuizesAnswers(answer);
+        if (response.Success)
+        {
+            dataGrid.CancelEditRow(answer);
+        }
+    }
+    async Task EditRow(BHW.Data.Infrastructure.Entities.QuizesAnswers question)
+    {
+        await dataGrid.EditRow(question);
+    }
+    async Task CancelEdit(BHW.Data.Infrastructure.Entities.QuizesAnswers answer)
+    {
+        dataGrid.CancelEditRow(answer);
+    }
+    async Task DeleteRow(BHW.Data.Infrastructure.Entities.QuizesAnswers answer)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _serviceQuizAnswer.DeleteQuizesAnswers((int)answer.Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                page = new Pagination();
+                page.index = 1;
+                page.skip = 0;
+                page.take = 10;
+                await GetQuizesAnswers(page);
+            }
+            else
+            {
+                await ShowErrorAlert("Error!", response.Message);
+            }
+        }
+    }
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Answer!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Answer!", options);
 }

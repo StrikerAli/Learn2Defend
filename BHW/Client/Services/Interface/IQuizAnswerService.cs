@@ -1,4 +1,5 @@
 ﻿using BHW.Client.PaginationModels;
+using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 
 namespace BHW.Client.Services.Interface
@@ -9,8 +10,8 @@ namespace BHW.Client.Services.Interface
         Task Initialize();
         Task<List<QuizesAnswers>> GetQuizesAnswers(Pagination page);
         Task<QuizesAnswers> GetQuizesAnswers(int id);
-        Task DeleteQuizesAnswers(int id);
+        Task<ServiceResponse<string>> DeleteQuizesAnswers(int id);
         Task AddQuizesAnswers(QuizesAnswers quizesAnswers);
-        Task UpdateQuizesAnswers(QuizesAnswers quizesAnswers);
+        Task<ServiceResponse<string>> UpdateQuizesAnswers(QuizesAnswers quizesAnswers);
     }
 }

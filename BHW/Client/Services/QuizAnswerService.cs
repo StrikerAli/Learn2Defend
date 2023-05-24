@@ -1,6 +1,7 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.PaginationModels;
 using BHW.Client.Services.Interface;
+using BHW.Common.DTO.QuizDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.QueryResource.APIUrls;
@@ -30,9 +31,11 @@ namespace BHW.Client.Services
             throw new NotImplementedException();
         }
 
-        public Task DeleteQuizesAnswers(int id)
+        public async Task<ServiceResponse<string>> DeleteQuizesAnswers(int id)
         {
-            throw new NotImplementedException();
+            string url = "/api/v1/Quiz/DeleteSingleAnswerById?Id="+id;
+            var response =await _httpService.Delete<ServiceResponse<string>>(url);
+            return response;
         }
 
         public async Task<List<QuizesAnswers>> GetQuizesAnswers(Pagination page)
@@ -61,9 +64,17 @@ namespace BHW.Client.Services
             throw new NotImplementedException();
         }
 
-        public Task UpdateQuizesAnswers(QuizesAnswers quizesAnswers)
+        public async Task<ServiceResponse<string>> UpdateQuizesAnswers(QuizesAnswers quizesAnswers)
         {
-            throw new NotImplementedException();
+            OptionsDTO options = new OptionsDTO()
+            {
+                Id = (int)quizesAnswers.Id,
+                Answer = quizesAnswers.Answer,
+                IsCorrectAnswer = quizesAnswers.IsCorrectAnswer,
+            };
+            string url = "/api/v1/Quiz/UpdateSingleAnswer";
+            var response = await _httpService.Post<ServiceResponse<string>>(url, options);
+            return response;
         }
     }
 }
