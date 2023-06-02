@@ -142,9 +142,15 @@
   <data name="DeleteAdminQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/DeleteAdminQuizById?id=</value>
   </data>
+  <data name="DeleteTrainingVideoByIdUrl" xml:space="preserve">
+    <value>/api/Training/DeleteTrainingVideoById?Id=</value>
+  </data>
   <data name="DeleteUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/DeleteUser</value>
     <comment>For Deleting users</comment>
+  </data>
+  <data name="DeleteVideoCategoryByIdUrl" xml:space="preserve">
+    <value>/api/Training/DeleteVideoCategoryById?Id=</value>
   </data>
   <data name="GetAllAdminQuizes" xml:space="preserve">
     <value>/api/AdminQuiz/GetAlladminQuizList</value>
@@ -168,9 +174,15 @@
   <data name="GetAllQuizQuestionsDisplay" xml:space="preserve">
     <value>/api/v1/Quiz/GetAllQuizQuestions</value>
   </data>
+  <data name="GetAllTrainingVideosList" xml:space="preserve">
+    <value>/api/Training/GetAllTrainingVideosList</value>
+  </data>
   <data name="GetAllUsersEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/All</value>
     <comment>Getting list of all users</comment>
+  </data>
+  <data name="GetAllVideoCategoriesListUrl" xml:space="preserve">
+    <value>/api/Training/GetAllVideoCategoriesList</value>
   </data>
   <data name="GetCreateQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/GetAdminQuizById?id=</value>
@@ -203,6 +215,9 @@
     <value>/api/AdminQuiz/GetAllEmployeesListByUniqueId?quizUniqueId=</value>
     <comment>for getting list of all employees by quiz unique id</comment>
   </data>
+  <data name="GetVimeoVideoDetailById" xml:space="preserve">
+    <value>/api/Training/GetVideoDetailsByVideoId?Id=</value>
+  </data>
   <data name="LoginEndPoint" xml:space="preserve">
     <value>/api/Auth/SystemUsers/Login</value>
     <comment>Login </comment>
@@ -214,11 +229,23 @@
   <data name="SaveEmployeeQuiz" xml:space="preserve">
     <value>/api/AdminQuiz/SaveEmployeeQuiz</value>
   </data>
+  <data name="SaveTrainingVideoUrl" xml:space="preserve">
+    <value>/api/Training/SaveTrainingVideo</value>
+  </data>
+  <data name="SaveVideoCategoryUrl" xml:space="preserve">
+    <value>/api/Training/SaveVideoCategory</value>
+  </data>
   <data name="SendEmployeeReportEmailUrl" xml:space="preserve">
     <value>/api/AdminQuiz/SendEmployeeReportEmail</value>
+  </data>
+  <data name="UpdateTrainingVideoUrl" xml:space="preserve">
+    <value>/api/Training/UpdateTrainingVideo</value>
   </data>
   <data name="UpdateUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/UpdateUser</value>
     <comment>For updating users</comment>
+  </data>
+  <data name="UpdateVideoCategoryUrl" xml:space="preserve">
+    <value>/api/Training/UpdateVideoCategory</value>
   </data>
 </root>

@@ -38,6 +38,8 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             CreateQuizRepository = new CreateQuizRepository(_context, _configuration, _httpContextAccessor);
             EmployeeRepository = new EmployeeRepository(_context, _configuration, _httpContextAccessor);
             QuizRecordRepository = new QuizRecordRepository(_context, _configuration, _httpContextAccessor);
+            VideoCategoryRepository = new VideoCategoryRepository(_context, _configuration, _httpContextAccessor);
+            TrainingVideoRepository = new TrainingVideoRepository(_context, _configuration, _httpContextAccessor);
 
         }
        
@@ -52,6 +54,8 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public ICreateQuizRepository CreateQuizRepository { get; private set; }
         public IEmployeeRepository EmployeeRepository { get; private set; }
         public IQuizRecordRepository QuizRecordRepository { get; private set; } 
+        public IVideoCategoryRepository VideoCategoryRepository { get; private set; } 
+        public ITrainingVideoRepository TrainingVideoRepository { get; private set; } 
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

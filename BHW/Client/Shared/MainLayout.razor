@@ -78,14 +78,18 @@
         <div style="flex: 1; overflow: auto">
             <RadzenPanelMenu Match="NavLinkMatch.Prefix">
                 <ChildContent>
-                    <RadzenPanelMenuItem Text="Dashboard" Path="/" Icon="home" />
-                        <RadzenPanelMenuItem Text="Quiz"  Icon="perm_media">
+                    <RadzenPanelMenuItem Text="Dashboard" Path="/" Icon="dashboard" />
+                    <RadzenPanelMenuItem Text="Quiz" Icon="assessment">
                             <RadzenPanelMenuItem Text="Quiz" Path="QuizComponent/Quiz"></RadzenPanelMenuItem>
                             <RadzenPanelMenuItem Text="Quiz Categories" Path="QuizComponent/QuizCategories"></RadzenPanelMenuItem>
                             <RadzenPanelMenuItem Text="Quiz Question Types" Path="QuizComponent/QuizQuestionTypes"></RadzenPanelMenuItem>
                             <RadzenPanelMenuItem Text="Quiz Questions" Path="QuizComponent/QuizQuestions"></RadzenPanelMenuItem>
                             <RadzenPanelMenuItem Text="Quiz Answer" Path="QuizComponent/QuizAnswer"></RadzenPanelMenuItem>
                         </RadzenPanelMenuItem>
+                    <RadzenPanelMenuItem Text="Training Videos" Icon="assignment">
+                        <RadzenPanelMenuItem Text="Video Category" Path="TrainingVideos/VideoCategory"></RadzenPanelMenuItem>
+                        <RadzenPanelMenuItem Text="Videos" Path="TrainingVideos/Videos"></RadzenPanelMenuItem>
+                    </RadzenPanelMenuItem>
                 </ChildContent>
             </RadzenPanelMenu>
         </div>

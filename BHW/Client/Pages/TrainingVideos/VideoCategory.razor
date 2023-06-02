@@ -1,0 +1,164 @@
+﻿@page "/TrainingVideos/VideoCategory"
+@using BHW.Common.DTO.TrainingDTO
+@inject Services.Interface.ITrainingVideoService _trainingServices
+@inject NavigationManager _navigationManager
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
+@attribute [Authorize]
+<h3>Video Category</h3>
+<RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add New Category" Click="@InsertNewRow" />
+<RadzenDataGrid @ref=@dataQuestionGrid
+                Data="@resultData"
+                TItem="VideoCategoryDTO"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                Page="@OnPage">
+
+    <Columns>
+        <RadzenDataGridColumn TItem="VideoCategoryDTO" Context="data" Property="Title" Title="Title">
+            <EditTemplate>
+                <RadzenTextBox @bind-Value="@data.Title" Style="width:100%; display: block" Name="Question" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="VideoCategoryDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
+
+            <Template Context="data">
+                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+            <EditTemplate>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => SaveRow(data))" hidden=@hideUpdate>
+                </RadzenButton>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => AddNewRow(data))" hidden=@hideAdd>
+                </RadzenButton>
+                <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@((args) => CancelEdit(data))">
+                </RadzenButton>
+            </EditTemplate>
+
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+@code {
+
+    RadzenDataGrid<VideoCategoryDTO>? dataQuestionGrid;
+    Pagination? page;
+    IEnumerable<VideoCategoryDTO>? resultData;
+    VideoCategoryDTO videoCategory;
+    bool hideUpdate = false;
+    bool hideAdd = true;
+    async Task FirstPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.FirstPage();
+    }
+    async Task TenthPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.GoToPage(9);
+    }
+    async Task LastPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.LastPage();
+    }
+
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+        await GetCategoryList(page);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await base.OnInitializedAsync();
+        page = new Pagination();
+        page.index = 1;
+        page.skip = 0;
+        page.take = 10;
+        await GetCategoryList(page);
+
+    }
+    protected async Task GetCategoryList(Pagination page)
+    {
+        resultData = await _trainingServices.GetVideoCategoryList();
+    }
+    void OnChange(string arg, string value)
+    {
+        Console.WriteLine($"Value changed to {value}");
+    }
+    async Task SaveRow(VideoCategoryDTO category)
+    {
+        var response = await _trainingServices.UpdateVideoCategory(category);
+        if (response.Success)
+        {
+            dataQuestionGrid.CancelEditRow(category);
+        }
+    }
+    async Task AddNewRow(VideoCategoryDTO category)
+    {
+        var response = await _trainingServices.SaveVideoCategory(category);
+        if (response.Success)
+        {
+            dataQuestionGrid.CancelEditRow(category);
+            await OnInitializedAsync();
+        }
+    }
+    async Task CancelEdit(VideoCategoryDTO category)
+    {
+        dataQuestionGrid.CancelEditRow(category);
+    }
+    async Task DeleteRow(VideoCategoryDTO category)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _trainingServices.DeleteVideoCategory(category.Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowErrorAlert("Error!", response.Message);
+            }
+        }
+    }
+    async Task EditRow(VideoCategoryDTO category)
+    {
+        hideUpdate = false;
+        hideAdd = true;
+        await dataQuestionGrid.EditRow(category);
+    }
+    async Task InsertNewRow()
+    {
+        hideUpdate = true;
+        hideAdd = false;
+        videoCategory = new VideoCategoryDTO();
+        await dataQuestionGrid.InsertRow(videoCategory);
+    }
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Category!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Category!", options);
+}
