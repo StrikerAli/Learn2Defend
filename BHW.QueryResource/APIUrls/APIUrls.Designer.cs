@@ -358,6 +358,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/SaveAdminCourse.
+        /// </summary>
+        public static string SaveAdminTrainingCourse {
+            get {
+                return ResourceManager.GetString("SaveAdminTrainingCourse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/AdminQuiz/SaveEmployeeQuiz.
         /// </summary>
         public static string SaveEmployeeQuiz {

@@ -226,6 +226,9 @@
     <value>Auth/SystemUsers/Register</value>
     <comment>Regsitration opf new users</comment>
   </data>
+  <data name="SaveAdminTrainingCourse" xml:space="preserve">
+    <value>/api/AdminQuiz/SaveAdminCourse</value>
+  </data>
   <data name="SaveEmployeeQuiz" xml:space="preserve">
     <value>/api/AdminQuiz/SaveEmployeeQuiz</value>
   </data>

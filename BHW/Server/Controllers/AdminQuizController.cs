@@ -18,6 +18,7 @@ using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 using Template = BHW.QueryResource.Common.Templates;
 
@@ -39,6 +40,8 @@ namespace BHW.Server.Controllers
             _config = config;
             rootDirectory = @"C:\Learn2DefendData\";
         }
+        #region Admin Create Quiz
+
         [HttpPost("SaveQuiz")]
         public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
         {
@@ -399,5 +402,98 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
+        #endregion
+
+        #region Admin Training Course
+        [HttpPost("SaveAdminCourse")]
+        public async Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO data)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            Guid guid = Guid.NewGuid();
+            string quizLink = string.Empty;
+            try
+            {
+                if (data != null)
+                {
+                    AdminCourse obj = new AdminCourse()
+                    {
+                        CourseUniqueId = guid.ToString(),
+                        AdminUserID = userId,
+                        CategoryId = data.CategoryId,
+                        ExpiryDate = data.ExpiryDate,
+                    };
+                    //Create Quiz link
+                    quizLink = APIURL.BaseUrl + "taketraining/" + guid.ToString() + "/";
+                    string link = "Click the below link to start training \n" + quizLink;
+                    //Save admin setup course in Database
+                    var result = await _unitOfWork.AdminCourseRepository.Add(obj);
+                    //send Emails To Employees
+                    if (result.Success && data.Emails.Any())
+                    {
+                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
+                        var emailsList = emails.Split(',');
+                        foreach (var email in emailsList)
+                        {
+                            string linkUrl = string.Empty;
+                            Guid uid = Guid.NewGuid();
+                            TrainingRecord employee = new TrainingRecord()
+                            {
+                                EmployeeEmail = email,
+                                UserUniqueId = uid.ToString()
+                            };
+                            var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
+                            linkUrl = link + uid.ToString();
+
+                            EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
+
+                        }
+                        response.Message = "Training link has been sent.";
+                        response.Success = true;
+                    }
+                    else if (result.Success && data.CSVFILE.Any())
+                    {
+                        var fileLines = data.CSVFILE.Split(',');
+                        foreach (var email in fileLines)
+                        {
+                            bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
+                            if (isEmail)
+                            {
+                                string linkUrl = string.Empty;
+                                Guid uid = Guid.NewGuid();
+                                TrainingRecord employee = new TrainingRecord()
+                                {
+                                    EmployeeEmail = email,
+                                    UserUniqueId = uid.ToString()
+                                };
+                                var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
+                                linkUrl = link + uid.ToString();
+                                EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
+
+                            }
+                        }
+                        response.Message = "Training link has sent to all emails.";
+                        response.Success = true;
+                    }
+                    else if (string.IsNullOrWhiteSpace(data.CSVFILE) && string.IsNullOrWhiteSpace(data.Emails))
+                    {
+                        link = "Here is the training link copy and share to respective members \n" + quizLink;
+                        EmailServices.SendEmail(_config, link, "anwarlord@hotmail.com", "Quiz Link");
+                        response.Data = quizLink;
+                        response.Message = "QuizLink";
+                        response.Success = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+                response.Message = "Error! Something went wrong.";
+            }
+
+            return response;
+        }
+        #endregion
     }
 }

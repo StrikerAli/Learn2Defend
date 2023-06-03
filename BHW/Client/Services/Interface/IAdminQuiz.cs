@@ -20,5 +20,6 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> SendReportEmail(string email, string quizUniqueId);
         Task<ServiceResponse<QuestionsVM>> DisplayQuizQuestions(int Id);
         Task<ServiceResponse<string>> DeleteAdminQuizById(string id);
+        Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO req);
     }
 }

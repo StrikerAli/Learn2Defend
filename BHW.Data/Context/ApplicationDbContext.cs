@@ -30,6 +30,8 @@ namespace BHW.Data.Context
         public DbSet<UserRoles> UserRoles { get; set; }
         public DbSet<Video> Videos { get; set; }
         public DbSet<VideoCategory> VideoCategory { get; set; }
+        public DbSet<TrainingRecord> EmployeeTrainingRecord { get; set; }
+        public DbSet<AdminCourse> AdminCourse { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

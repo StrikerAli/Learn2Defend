@@ -216,5 +216,14 @@ namespace BHW.Client.Services
             var response = await _httpService.Delete<ServiceResponse<string>>(uri);
             return response;
         }
+        public async Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO req)
+        {
+            string url = APIURL.SaveAdminTrainingCourse;
+            req.CSVFILE = req.CSVFILE ?? "";
+            req.Emails = req.Emails ?? "";
+            req.CategoryName = req.CategoryName ?? "";
+            req.CourseUniqueId = req.CourseUniqueId ?? "";
+            return await _httpService.Post<ServiceResponse<string>>(url,req);
+        }
     }
 }
