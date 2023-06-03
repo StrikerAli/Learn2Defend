@@ -124,11 +124,29 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/DeleteTrainingVideoById?Id=.
+        /// </summary>
+        public static string DeleteTrainingVideoByIdUrl {
+            get {
+                return ResourceManager.GetString("DeleteTrainingVideoByIdUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/DeleteUser.
         /// </summary>
         public static string DeleteUserEndPoint {
             get {
                 return ResourceManager.GetString("DeleteUserEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/DeleteVideoCategoryById?Id=.
+        /// </summary>
+        public static string DeleteVideoCategoryByIdUrl {
+            get {
+                return ResourceManager.GetString("DeleteVideoCategoryByIdUrl", resourceCulture);
             }
         }
         
@@ -196,11 +214,29 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetAllTrainingVideosList.
+        /// </summary>
+        public static string GetAllTrainingVideosList {
+            get {
+                return ResourceManager.GetString("GetAllTrainingVideosList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/All.
         /// </summary>
         public static string GetAllUsersEndPoint {
             get {
                 return ResourceManager.GetString("GetAllUsersEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetAllVideoCategoriesList.
+        /// </summary>
+        public static string GetAllVideoCategoriesListUrl {
+            get {
+                return ResourceManager.GetString("GetAllVideoCategoriesListUrl", resourceCulture);
             }
         }
         
@@ -295,6 +331,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetVideoDetailsByVideoId?Id=.
+        /// </summary>
+        public static string GetVimeoVideoDetailById {
+            get {
+                return ResourceManager.GetString("GetVimeoVideoDetailById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Auth/SystemUsers/Login.
         /// </summary>
         public static string LoginEndPoint {
@@ -322,6 +367,24 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/SaveTrainingVideo.
+        /// </summary>
+        public static string SaveTrainingVideoUrl {
+            get {
+                return ResourceManager.GetString("SaveTrainingVideoUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/SaveVideoCategory.
+        /// </summary>
+        public static string SaveVideoCategoryUrl {
+            get {
+                return ResourceManager.GetString("SaveVideoCategoryUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/AdminQuiz/SendEmployeeReportEmail.
         /// </summary>
         public static string SendEmployeeReportEmailUrl {
@@ -331,11 +394,29 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/UpdateTrainingVideo.
+        /// </summary>
+        public static string UpdateTrainingVideoUrl {
+            get {
+                return ResourceManager.GetString("UpdateTrainingVideoUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/UpdateUser.
         /// </summary>
         public static string UpdateUserEndPoint {
             get {
                 return ResourceManager.GetString("UpdateUserEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/UpdateVideoCategory.
+        /// </summary>
+        public static string UpdateVideoCategoryUrl {
+            get {
+                return ResourceManager.GetString("UpdateVideoCategoryUrl", resourceCulture);
             }
         }
     }

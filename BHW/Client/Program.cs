@@ -25,6 +25,7 @@ builder.Services.AddScoped<ILocalStorageServices, LocalStorageService>();
 builder.Services.AddScoped<IAuthServices, AuthServices>();
 builder.Services.AddScoped<AuthenticationStateProvider, AuthProvider>();
 builder.Services.AddScoped<IAdminQuiz, AdminQuizServices>();
+builder.Services.AddScoped<ITrainingVideoService, TrainingVideoService>();
 //builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddBlazoredLocalStorage();
 

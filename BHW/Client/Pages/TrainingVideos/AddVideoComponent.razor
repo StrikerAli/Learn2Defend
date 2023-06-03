@@ -1,0 +1,146 @@
+﻿@using BHW.Common.DTO.TrainingDTO
+@inject IJSRuntime jsRuntime
+@inject DialogService DialogService
+@inject Services.Interface.ITrainingVideoService _trainingServices
+
+
+<style>
+    .spinner img {
+        position: absolute;
+        width: 42% !important;
+        margin: 100px 0px 56px 394px !important;
+    }
+</style>
+@{
+    if (isLoading)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;right:245px">
+            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 64px 0px 56px 446px;" />
+        </div>
+    }
+}
+<RadzenTemplateForm Data="@videoDTO" Submit="@((VideoDTO args) => { SubmitVideo(args); })">
+    <RadzenFieldset Text="Video Detail">
+        <div class="row mb-1">
+            <div class="col-6">
+                <RadzenLabel Text="Vimeo Video Id" /><span style="color:red">*</span>
+                <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value=@videoDTO.VimeoId />
+            </div>
+            <div class="col-6">
+                <RadzenButton Text="Get Video Detail" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Button" Style="margin:41px 0px 0px 2px" Click=@GetVimeoVideoDetail />
+            </div>
+         
+        </div> 
+        
+        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Category &nbsp<span style="color:red">*</span></RadzenText>
+        <RadzenDropDown TValue="string" Class="w-100"
+                        AllowFiltering="true"
+                        Placeholder="Select..." Data=@categoryList
+                        TextProperty="Title" Change="@SelectCategory"
+                        Name="VideoCategory" />
+        <RadzenLabel Text="Title" /><span style="color:red">*</span>
+        <RadzenTextBox style="width: 100%;" Name="Title" @bind-Value=@videoDTO.VideoTitle />
+        <RadzenLabel Text="Description" /><span style="color:red">*</span>
+        <RadzenTextBox style="width: 100%;" Name="Description" @bind-Value=@videoDTO.VideoDescription />
+        <RadzenLabel Text="PlanType" /><span style="color:red">*</span>
+        <RadzenTextBox style="width: 100%;" Name="Description" @bind-Value=@videoDTO.PlanType />
+      @*  <RadzenLabel Text="Upload Thumbnail" /><span style="color:red">*</span>
+        <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
+        <div class="d-block">
+            <div><RadzenLabel Text="Upload Video" /><span style="color:red">*</span></div>
+            <div><InputFile OnChange="OnChooseFile" /></div>
+            
+        </div>*@
+        <br>
+        <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+    </RadzenFieldset>
+     </RadzenTemplateForm>
+
+@code {
+    VideoDTO videoDTO = new VideoDTO();
+    IEnumerable<VideoCategoryDTO>? categoryList;
+    public string? CSVFILE { get; set; }
+    string? fileName;
+    long? fileSize;
+    bool isLoading = false;
+    protected override async Task OnInitializedAsync()
+    {
+        categoryList = await _trainingServices.GetVideoCategoryList();
+
+    }
+
+    async Task SubmitVideo(VideoDTO video)
+    {
+
+        var response = await _trainingServices.SaveTrainingVideo(video);
+        if (response.Success)
+        {
+            videoDTO = new VideoDTO();
+            await ShowSuccessAlert("Success!", response.Message);
+            DialogService.Close();
+
+        }
+        else
+        {
+           
+            await ShowErrorAlert("Error!", response.Message);
+        }
+
+    }
+    void SelectCategory(object value)
+    {
+        var drop = categoryList.FirstOrDefault(x => x == value);
+        videoDTO.VideoCategoryId = (int)drop.Id;
+    }
+    async Task GetVimeoVideoDetail()
+    {
+        isLoading = true;
+        var result = await _trainingServices.GetVimeoVideoDetailById(Convert.ToInt64(videoDTO.VimeoId));    
+        if (result.Success)
+        {
+            isLoading = false;
+            videoDTO = result.Data;
+        }
+        else
+        {
+            isLoading = false;
+            await ShowErrorAlert("Error!", result.Message);
+        }
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    //void OnFileChange(string value, string name)
+    //{
+
+    //}
+    //public async Task OnChooseFile(InputFileChangeEventArgs e)
+    //{
+    //    byte[] bytes;
+    //    string base64 = string.Empty;
+    //    isLoading = true;
+    //    try
+    //    {
+    //        using (var stream = new MemoryStream())
+    //        {
+
+    //            await e.File.OpenReadStream(100768740).CopyToAsync(stream);
+    //            bytes = stream.ToArray();
+    //            base64 = Convert.ToBase64String(bytes);
+    //        }
+    //        videoDTO.Base64Video = base64;
+    //    }
+    //    catch (Exception ex)
+    //    {
+
+    //        throw;
+    //    }
+    //    isLoading = false;
+    //}
+
+}

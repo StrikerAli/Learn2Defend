@@ -28,6 +28,8 @@ namespace BHW.Data.Context
         public DbSet<QuizRecord> QuizRecord { get; set; }
         public DbSet<DeliveryStatus> DeliveryStatus { get; set; }
         public DbSet<UserRoles> UserRoles { get; set; }
+        public DbSet<Video> Videos { get; set; }
+        public DbSet<VideoCategory> VideoCategory { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
