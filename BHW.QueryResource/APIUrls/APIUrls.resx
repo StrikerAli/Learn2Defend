@@ -152,6 +152,9 @@
   <data name="DeleteVideoCategoryByIdUrl" xml:space="preserve">
     <value>/api/Training/DeleteVideoCategoryById?Id=</value>
   </data>
+  <data name="GetAdminCourseByUniqueId" xml:space="preserve">
+    <value>/api/Training/GetAdminCourseByUniqueId?uniqueId=</value>
+  </data>
   <data name="GetAllAdminQuizes" xml:space="preserve">
     <value>/api/AdminQuiz/GetAlladminQuizList</value>
     <comment>For getting all admin quizes list</comment>
@@ -173,6 +176,9 @@
   </data>
   <data name="GetAllQuizQuestionsDisplay" xml:space="preserve">
     <value>/api/v1/Quiz/GetAllQuizQuestions</value>
+  </data>
+  <data name="GetAllTrainingVideosByUniqueId" xml:space="preserve">
+    <value>/api/Training/GetAllTrainingVideosByUniqueId?uniqueId=</value>
   </data>
   <data name="GetAllTrainingVideosList" xml:space="preserve">
     <value>/api/Training/GetAllTrainingVideosList</value>
@@ -215,6 +221,9 @@
     <value>/api/AdminQuiz/GetAllEmployeesListByUniqueId?quizUniqueId=</value>
     <comment>for getting list of all employees by quiz unique id</comment>
   </data>
+  <data name="GetUserCourseRecordByUniqueId" xml:space="preserve">
+    <value>/api/Training/GetUserCourseRecordByUniqueId?uniqueId=</value>
+  </data>
   <data name="GetVimeoVideoDetailById" xml:space="preserve">
     <value>/api/Training/GetVideoDetailsByVideoId?Id=</value>
   </data>
@@ -228,6 +237,9 @@
   </data>
   <data name="SaveAdminTrainingCourse" xml:space="preserve">
     <value>/api/AdminQuiz/SaveAdminCourse</value>
+  </data>
+  <data name="SaveEmployeeCourseRecord" xml:space="preserve">
+    <value>/api/Training/SaveEmployeeCourseRecord</value>
   </data>
   <data name="SaveEmployeeQuiz" xml:space="preserve">
     <value>/api/AdminQuiz/SaveEmployeeQuiz</value>

@@ -1,7 +1,9 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
+using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.ResponseModel;
+using BHW.Data.Infrastructure.Entities;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 namespace BHW.Client.Services
 {
@@ -66,5 +68,31 @@ namespace BHW.Client.Services
             ServiceResponse<VideoDTO> response = await _httpService.Get<ServiceResponse<VideoDTO>>(url);
             return response;
         }
+        #region Employee Training Portal
+        public async Task<ServiceResponse<List<VideoDTO>>> GetAllTrainingVideosByUniqueId(string uniqueId)
+        {
+            string url = APIURL.GetAllTrainingVideosByUniqueId + uniqueId;
+            ServiceResponse<List<VideoDTO>> response = await _httpService.Get<ServiceResponse<List<VideoDTO>>>(url);
+            return response;
+        }
+        public async Task<ServiceResponse<AdminCourseDTO>> GetAdminCourseByUniqueId(string uniqueId)
+        {
+            string url = APIURL.GetAdminCourseByUniqueId + uniqueId;
+            ServiceResponse<AdminCourseDTO> response = await _httpService.Get<ServiceResponse<AdminCourseDTO>>(url);
+            return response;
+        }
+        public async Task<ServiceResponse<TrainingRecord>> GetUserCourseRecordByUniqueId(string uniqueId)
+        {
+            string url = APIURL.GetUserCourseRecordByUniqueId + uniqueId;
+            ServiceResponse<TrainingRecord> response = await _httpService.Get<ServiceResponse<TrainingRecord>>(url);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> SaveEmployeeCourseRecord(TrainingRecord record)
+        {
+            string url = APIURL.SaveEmployeeCourseRecord;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url,record);
+            return response;
+        }
+        #endregion
     }
 }
