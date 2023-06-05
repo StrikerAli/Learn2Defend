@@ -1,5 +1,7 @@
-﻿using BHW.Common.DTO.TrainingDTO;
+﻿using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.ResponseModel;
+using BHW.Data.Infrastructure.Entities;
 
 namespace BHW.Client.Services.Interface
 {
@@ -14,5 +16,9 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> DeleteTrainingVideo(int Id);
         Task<List<VideoDTO>> GetTrainingVideoList();
         Task<ServiceResponse<VideoDTO>> GetVimeoVideoDetailById(long Id);
+        Task<ServiceResponse<List<VideoDTO>>> GetAllTrainingVideosByUniqueId(string uniqueId);
+        Task<ServiceResponse<AdminCourseDTO>> GetAdminCourseByUniqueId(string uniqueId);
+        Task<ServiceResponse<TrainingRecord>> GetUserCourseRecordByUniqueId(string uniqueId);
+        Task<ServiceResponse<string>> SaveEmployeeCourseRecord(TrainingRecord record);
     }
 }

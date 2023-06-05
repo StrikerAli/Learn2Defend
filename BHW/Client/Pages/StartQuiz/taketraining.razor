@@ -1,0 +1,265 @@
+﻿@page "/taketraining"
+@page "/taketraining/{qid?}"
+@page "/taketraining/{qid?}/{uid?}"
+@using BHW.Common.DTO.AdminDTO;
+@using BHW.Common.DTO.EmployeeQuizDTO;
+@using BHW.Common.DTO.TrainingDTO;
+@using BHW.Common.VM;
+@using Microsoft.AspNetCore.Components
+@inject IJSRuntime JSRuntime
+@layout EmptyLayout
+@inject DialogService DialogService
+@inject IJSRuntime jsRuntime
+@inject IAdminQuiz _adminServices
+@inject ITrainingVideoService _trainingServices;
+@inject NavigationManager _navigation
+@inject NotificationService NotificationService
+@attribute [AllowAnonymous]
+
+<style>
+    body {
+        background-color: #E8E8E8 !important;
+    }
+
+    html {
+        scroll-padding-top: 70px;
+    }
+
+    .headerImage img {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        width: 25%;
+    }
+
+    .progressBar {
+        position: fixed;
+        width: 51.2rem;
+        z-index: 999;
+        top: auto;
+    }
+
+    .container {
+        position: absolute;
+    }
+
+    .spinner img {
+        position: absolute;
+        width: 42% !important;
+        margin: 100px 0px 56px 394px !important;
+    }
+
+    @@media only screen and (max-width: 600px) {
+
+        .main-page {
+            margin: 0px 2px 0px -47px;
+        }
+
+        .progressBar {
+            width: inherit;
+        }
+
+        .videoLink {
+            width: 333px;
+        }
+    }
+</style>
+@{
+    if (isLoading)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 64px 0px 56px 446px;" />
+        </div>
+    }
+}
+<div class="container">
+    <div class="row justify-content-center main-page">
+        <div class="col-12 col-lg-10 col-xl-8 mx-auto">
+            <RadzenCard class="progressBar">
+                <RadzenText Text="Quiz Completion Status"></RadzenText>
+                <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Secondary" @bind-Value="@progress" />
+            </RadzenCard>
+            <RadzenCard Style="margin-top:64px">
+                <div class="headerImage">
+                    <img src="appImages/logo.png" />
+                </div>
+            </RadzenCard>
+            @{
+                <RadzenCard class="mt-1">
+                    <RadzenCard>
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email&nbsp<span style="color:red">*</span></RadzenText>
+                        @if (checkEmail)
+                        {
+                            <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email ReadOnly />
+                        }
+                        else
+                        {
+                            <RadzenTextBox class="w-100" Placeholder="Enter your email..." @bind-Value=@email />
+                        }
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Full Name&nbsp<span style="color:red">*</span></RadzenText>
+                        <RadzenTextBox class="w-100" Placeholder="Enter your full name..." @bind-Value=@fullName />
+                    </RadzenCard>
+                </RadzenCard>
+            }
+
+            @{
+                foreach (var video in courseVideos)
+                {
+                    <RadzenCard class="mt-1">
+                        @if (!string.IsNullOrEmpty(video.VideoLink))
+                        {
+                            <RadzenCard Style="justify-content:center;">
+                                <div style="text-align:center;">
+                                    <iframe width="420" height="315" class="videoLink"
+                                            src=@video.VideoLink>
+                                    </iframe>
+                                </div>
+                            </RadzenCard>
+                        }
+                    </RadzenCard>
+                }
+            }
+            @*<RadzenCard class="mt-1">
+            <RadzenText Text="Is the image below of a real email or a phishing email" TextStyle="TextStyle.H6"></RadzenText>
+            <div class="">
+            <img src="https://lh4.googleusercontent.com/J_05u70M5-HkuPAP1nmn96qniW_-uD6wONQuJE-cVjRnlVb3yxxbxc06TPzkaC5uLSOigA1LWSOl1pu7WbZeHKpKmv1h4G__uOvuR2vVFtq6A9rbltvuo5qVVKZXidyH7VsqFytDFQ2P9BBRtGMSZMm202EpXA" />
+            </div>
+            <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
+            <Items>
+            <RadzenRadioButtonListItem Text="Real email" Value="1" />
+            <RadzenRadioButtonListItem Text="Phishing email" Value="2" />
+            <RadzenRadioButtonListItem Text="No answer" Value="3" />
+            </Items>
+            </RadzenRadioButtonList>
+            </RadzenCard>*@
+
+            <RadzenCard class="mt-1" Style="text-align:end">
+
+                <RadzenButton Click=@SubmitQuiz Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
+
+
+            </RadzenCard>
+        </div>
+    </div>
+</div>
+@code {
+    double progress = 0;
+    double progressValue;
+    int value1 = 0;
+    [Parameter]
+    public string qid { get; set; }
+    [Parameter]
+    public string uid { get; set; }
+    List<VideoDTO> courseVideos = new List<VideoDTO>();
+    TrainingRecord empRecord = new TrainingRecord();
+    AdminCourseDTO adminCourse = new AdminCourseDTO();
+    bool isLoading = false;
+    string? email;
+    string? fullName;
+    string? remarks;
+    bool checkEmail = false;
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        if (!string.IsNullOrEmpty(uid))
+        {
+            var emp = await _trainingServices.GetUserCourseRecordByUniqueId(uid);
+            if (emp.Success)
+            {
+                empRecord = emp.Data;
+                email = emp.Data.EmployeeEmail;
+                fullName = emp.Data.FullName;
+                if (emp.Data.EmployeeEmail.Any())
+                {
+                    checkEmail = true;
+                }
+            }
+        }
+
+        if (empRecord.IsWatched)
+        {
+            _navigation.NavigateTo("/submitcourse/3");
+            isLoading = false;
+        }
+        else
+        {
+            email = empRecord.EmployeeEmail;
+            var response = await _trainingServices.GetAdminCourseByUniqueId(qid);
+            if (response.Success && response.Data.ExpiryDate > DateTime.Now)
+            {
+                adminCourse = response.Data;
+                var videos = await _trainingServices.GetAllTrainingVideosByUniqueId(qid);
+                if (videos.Success)
+                {
+                    courseVideos = videos.Data;
+                }
+                isLoading = false;
+            }
+            else
+            {
+                _navigation.NavigateTo("/submitquiz/2");
+                isLoading = false;
+            }
+
+        }
+        isLoading = false;
+        await base.OnInitializedAsync();
+    }
+    private void OnClick(string text)
+    {
+        ShowAlertWindow("Submitted", "Thanks! For participating in the Quiz.");
+    }
+    async Task ShowToaster(string title, string altertMessage)
+    {
+        await DialogService.Alert("Some message!", "MyTitle", new AlertOptions() { OkButtonText = "Yes" });
+    }
+    public async Task ShowAlertWindow(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    async Task SubmitQuiz()
+    {
+        isLoading = true;
+                empRecord.IsWatched = true;
+                empRecord.EmployeeEmail = email;
+                empRecord.FullName = fullName;
+                empRecord.CourseUniqueId = qid;
+                empRecord.UserUniqueId = uid;
+                empRecord.Remarks = remarks;
+                var result = await _trainingServices.SaveEmployeeCourseRecord(empRecord);
+                if (result.Success)
+                {
+                    isLoading = false;
+                    _navigation.NavigateTo("/submitquiz/1");
+                }
+        isLoading = false;
+    }
+    public async Task ShowWarningAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizWarning", title, message);
+    }
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task PreventReoladPage()
+    {
+        await jsRuntime.InvokeVoidAsync("preventReload");
+    }
+    public async Task AllowReoladPage()
+    {
+        await jsRuntime.InvokeVoidAsync("allowReload");
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+}
+
+
+

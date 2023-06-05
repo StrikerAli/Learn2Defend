@@ -1,4 +1,5 @@
-﻿using BHW.Common.DTO.TrainingDTO;
+﻿using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
@@ -317,6 +318,130 @@ namespace BHW.Server.Controllers
                                 CategoryName = c.Title
 
                              }).ToList();
+            
+            return response;
+        }
+        #endregion
+        #region Take Training
+        [AllowAnonymous]
+        [HttpGet("GetAllTrainingVideosByUniqueId")]
+        public ServiceResponse<List<VideoDTO>> GetAllTrainingVideosByUniqueId(string uniqueId)
+        {
+            ServiceResponse<List<VideoDTO>> response = new ServiceResponse<List<VideoDTO>>();
+            try
+            {
+                var course = _unitOfWork.AdminCourseRepository.GetAll().FirstOrDefault(x=> x.CourseUniqueId == uniqueId);
+                if (course != null)
+                {
+                    var list = _unitOfWork.TrainingVideoRepository.GetAll().Where(x=> x.VideoCategoryId == course.CategoryId);
+                    response.Message = "Record not found";
+                    if (list.Count() > 0)
+                    {
+                        var categoryList = _unitOfWork.VideoCategoryRepository.GetAll();
+                        response.Data = (from v in list
+                                         join c in categoryList
+                                         on v.VideoCategoryId equals c.Id
+                                         select new VideoDTO
+                                         {
+                                             Id = (int)v.Id,
+                                             VimeoId = v.VimeoId,
+                                             VideoTitle = v.VideoTitle,
+                                             VideoDescription = v.VideoDescription,
+                                             VideoLink = v.VideoLink,
+                                             TimeDuration = v.TimeDuration,
+                                             PlanType = v.PlanType,
+                                             CategoryName = c.Title
+
+                                         }).ToList();
+                        response.Success = true;
+                        response.Message = "Training videos List.";
+                    }
+                }
+               
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        [AllowAnonymous]
+        [HttpGet("GetAdminCourseByUniqueId")]
+        public ServiceResponse<AdminCourseDTO> GetAdminCourseByUniqueId(string uniqueId)
+        {
+            ServiceResponse<AdminCourseDTO> response = new ServiceResponse<AdminCourseDTO>();
+            try
+            {
+                var course = _unitOfWork.AdminCourseRepository.GetAll().FirstOrDefault(x => x.CourseUniqueId == uniqueId);
+                response.Message = "Record not found";
+                if (course != null)
+                {
+                    response.Success = true;
+                    response.Data = new AdminCourseDTO()
+                    {
+                        CourseUniqueId = course.CourseUniqueId,
+                        AdminUserID = course.AdminUserID,
+                        ExpiryDate = course.ExpiryDate
+                    };
+                }
+
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        [AllowAnonymous]
+        [HttpGet("GetUserCourseRecordByUniqueId")]
+        public ServiceResponse<TrainingRecord> GetUserCourseRecordByUniqueId(string uniqueId)
+        {
+            ServiceResponse<TrainingRecord> response = new ServiceResponse<TrainingRecord>();
+            try
+            {
+                var record = _unitOfWork.TrainingRecordRepository.GetAll().FirstOrDefault(x => x.UserUniqueId == uniqueId);
+                response.Message = "Record not found";
+                if (record != null)
+                {
+                    response.Success = true;
+                    response.Data = record;
+                }
+
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        [AllowAnonymous]
+        [HttpPost("SaveEmployeeCourseRecord")]
+        public async Task<ServiceResponse<string>> SaveEmployeeCourseRecord(TrainingRecord record)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (record != null)
+                {
+                    var result = await _unitOfWork.TrainingRecordRepository.Add(record);
+                    response.Message = "Training record not added.";
+                    if (result.Success)
+                    {
+                        response.Message = "Employee training record added.";
+                        response.Success = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                response.Success = false;
+                response.Message = "Error! Something went wrong";
+                response.Exception = ex.Message;
+            }
             
             return response;
         }

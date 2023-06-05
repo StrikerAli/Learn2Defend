@@ -1,0 +1,125 @@
+﻿@page "/submitcourse/{value:int}"
+@layout EmptyLayout
+
+
+<style>
+    .message-content {
+        top: 35%;
+        margin-left: 31%;
+        text-align: center;
+        position: absolute;
+    }
+
+    .message-content-warning {
+        top: 35%;
+        margin-left: 15%;
+        text-align: center;
+        position: absolute;
+    }
+
+    .message-icon {
+        width: 37%;
+        margin-left: 55px;
+    }
+
+    .message-icon-warning {
+        width: 25%;
+        margin-left: 55px;
+    }
+
+    .message-font {
+        font-size: 23px;
+    }
+
+    @@media only screen and (max-width: 600px) {
+        .message-content {
+            top: 34%;
+            margin-left: -3%;
+            text-align: center;
+        }
+
+        .message-content-warning {
+            top: 34%;
+            margin-left: -3%;
+            text-align: center;
+        }
+
+        .message-icon {
+            width: 40%;
+            margin-left: 25px;
+        }
+
+        .message-icon-warning {
+            width: 40%;
+            margin-left: 25px;
+        }
+
+        .message-font {
+            font-size: 19px;
+        }
+    }
+</style>
+<div class="container">
+    @if (showSucces)
+    {
+        <div class="message-content">
+            <div class="icon-center">
+                <img src="@iconPath" class="message-icon" />
+            </div>
+            <div class="message m-3">
+                <p class="message-font">
+                    @message
+                </p>
+            </div>
+        </div>
+    }
+    @if (showWarning)
+    {
+        <div class="message-content-warning">
+            <div class="icon-center">
+                <img src="@iconPath" class="message-icon-warning" />
+            </div>
+            <div class="message m-3">
+                <p class="message-font">
+                    @message
+                </p>
+            </div>
+        </div>
+    }
+
+
+</div>
+
+
+@code {
+    [Parameter]
+    public int value { get; set; } = 3;
+    [Parameter]
+    public string msg { get; set; }
+    string iconPath;
+    string message;
+    bool showSucces = false;
+    bool showWarning = false;
+    protected override async Task OnInitializedAsync()
+    {
+        switch (value)
+        {
+            case 1:
+                message = "Thanks for watching.";
+                iconPath = "/appImages/success-icon.png";
+                showSucces = true;
+                break;
+            case 2:
+                message = "Sorry! The training link has been expired.";
+                iconPath = "/appImages/error-icon.png";
+                showWarning = true;
+                break;
+            case 3:
+                message = "Sorry! Mutiple attempts are not allowed because you have watched the course already.";
+                iconPath = "/appImages/orange-error-icon.png";
+                showWarning = true;
+                break;
+        }
+    }
+}
+

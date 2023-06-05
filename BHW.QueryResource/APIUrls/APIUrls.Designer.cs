@@ -151,6 +151,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetAdminCourseByUniqueId?uniqueId=.
+        /// </summary>
+        public static string GetAdminCourseByUniqueId {
+            get {
+                return ResourceManager.GetString("GetAdminCourseByUniqueId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/AdminQuiz/GetAlladminQuizList.
         /// </summary>
         public static string GetAllAdminQuizes {
@@ -210,6 +219,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllQuizQuestionsDisplay {
             get {
                 return ResourceManager.GetString("GetAllQuizQuestionsDisplay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetAllTrainingVideosByUniqueId?uniqueId=.
+        /// </summary>
+        public static string GetAllTrainingVideosByUniqueId {
+            get {
+                return ResourceManager.GetString("GetAllTrainingVideosByUniqueId", resourceCulture);
             }
         }
         
@@ -331,6 +349,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetUserCourseRecordByUniqueId?uniqueId=.
+        /// </summary>
+        public static string GetUserCourseRecordByUniqueId {
+            get {
+                return ResourceManager.GetString("GetUserCourseRecordByUniqueId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/GetVideoDetailsByVideoId?Id=.
         /// </summary>
         public static string GetVimeoVideoDetailById {
@@ -363,6 +390,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string SaveAdminTrainingCourse {
             get {
                 return ResourceManager.GetString("SaveAdminTrainingCourse", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/SaveEmployeeCourseRecord.
+        /// </summary>
+        public static string SaveEmployeeCourseRecord {
+            get {
+                return ResourceManager.GetString("SaveEmployeeCourseRecord", resourceCulture);
             }
         }
         
