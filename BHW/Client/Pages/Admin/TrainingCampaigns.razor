@@ -1,0 +1,97 @@
+﻿@page "/Admin/TrainingCampaigns"
+@using Microsoft.AspNetCore.Components
+@inject ITrainingVideoService _trainingVideoService
+@using BHW.Common.DTO.AdminDTO
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
+@layout AdminLayout
+@attribute [Authorize]
+@inject NavigationManager _navigationManager;
+
+
+<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Reports</RadzenText>
+<RadzenDataGrid @ref=@dataGrid
+                Data="@ResultData"
+                TItem="AdminCourseDTO"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                Page="@OnPage">
+
+    <Columns>
+        <RadzenDataGridColumn TItem="AdminCourseDTO" Property="CategoryName" Title="Category" />
+        <RadzenDataGridColumn TItem="AdminCourseDTO" Property="VideoTitle" Title="Video Title" />
+        <RadzenDataGridColumn TItem="AdminCourseDTO" Property="ExpiryDate" Title="Expiry Date" />
+        <RadzenDataGridColumn Width="160px" TItem="AdminCourseDTO" Property="CourseUniqueId" Title="Actions">
+            <Template Context="data">
+                <RadzenButton ButtonStyle="ButtonStyle.Success" MouseEnter="@(args => ShowTooltipView(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click=@(() => GoToTrainingRecords(data.CourseUniqueId)) @onclick:stopPropagation="false" Icon="list">
+
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" MouseEnter="@(args => ShowTooltipDelete(args) )" Icon="delete" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteTrainingCampaign((int)data.Id))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+@code {
+
+    RadzenDataGrid<AdminCourseDTO>? dataGrid;
+    Pagination page;
+    IEnumerable<AdminCourseDTO>? ResultData;
+    bool render = true;
+    protected override async Task OnInitializedAsync()
+    {
+        var campains = await _trainingVideoService.GetAllTrainingCampaigns();
+        if (campains.Count > 0)
+        {
+            ResultData = campains;
+        }
+        await base.OnInitializedAsync();
+    }
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+
+    }
+    void GoToTrainingRecords(string quizUniqueId)
+    {
+        _navigationManager.NavigateTo($"/Admin/TrainingRecords/{quizUniqueId}");
+
+    }
+    async void DeleteTrainingCampaign(int Id)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _trainingVideoService.DeleteAdminTrainingCampaignById(Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowSuccessAlert("Error!", response.Message);
+            }
+        }
+
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Quiz!", options);
+    void ShowTooltipView(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Employee Reports!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Campaign!", options);
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+}

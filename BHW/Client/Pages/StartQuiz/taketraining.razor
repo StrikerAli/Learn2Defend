@@ -5,7 +5,8 @@
 @using BHW.Common.DTO.EmployeeQuizDTO;
 @using BHW.Common.DTO.TrainingDTO;
 @using BHW.Common.VM;
-@using Microsoft.AspNetCore.Components
+@using System.Threading;
+@using Microsoft.AspNetCore.Components;
 @inject IJSRuntime JSRuntime
 @layout EmptyLayout
 @inject DialogService DialogService
@@ -14,15 +15,10 @@
 @inject ITrainingVideoService _trainingServices;
 @inject NavigationManager _navigation
 @inject NotificationService NotificationService
-@attribute [AllowAnonymous]
 
 <style>
     body {
         background-color: #E8E8E8 !important;
-    }
-
-    html {
-        scroll-padding-top: 70px;
     }
 
     .headerImage img {
@@ -32,21 +28,19 @@
         width: 25%;
     }
 
-    .progressBar {
-        position: fixed;
-        width: 51.2rem;
-        z-index: 999;
-        top: auto;
-    }
-
     .container {
         position: absolute;
+        margin-left:80px !important;      
     }
 
     .spinner img {
         position: absolute;
         width: 42% !important;
-        margin: 100px 0px 56px 394px !important;
+        margin: 100px 0px 56px 370px !important;
+    }
+    .videoLink {
+    width:570px !important;
+    height:330px!important
     }
 
     @@media only screen and (max-width: 600px) {
@@ -60,7 +54,12 @@
         }
 
         .videoLink {
-            width: 333px;
+            width: 320px !important;
+        }
+
+        .container {
+            position: absolute;
+            margin-left: 105px !important;
         }
     }
 </style>
@@ -72,14 +71,10 @@
         </div>
     }
 }
-<div class="container">
+<div class="container" >
     <div class="row justify-content-center main-page">
         <div class="col-12 col-lg-10 col-xl-8 mx-auto">
-            <RadzenCard class="progressBar">
-                <RadzenText Text="Quiz Completion Status"></RadzenText>
-                <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Secondary" @bind-Value="@progress" />
-            </RadzenCard>
-            <RadzenCard Style="margin-top:64px">
+            <RadzenCard>
                 <div class="headerImage">
                     <img src="appImages/logo.png" />
                 </div>
@@ -109,9 +104,10 @@
                         @if (!string.IsNullOrEmpty(video.VideoLink))
                         {
                             <RadzenCard Style="justify-content:center;">
-                                <div style="text-align:center;">
-                                    <iframe width="420" height="315" class="videoLink"
-                                            src=@video.VideoLink>
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">@video.VideoTitle</RadzenText>
+                                <div style="text-align:center;" >
+                                    <iframe class="videoLink"
+                                            src=@video.VideoLink id="vimeo-player" >
                                     </iframe>
                                 </div>
                             </RadzenCard>
@@ -119,39 +115,24 @@
                     </RadzenCard>
                 }
             }
-            @*<RadzenCard class="mt-1">
-            <RadzenText Text="Is the image below of a real email or a phishing email" TextStyle="TextStyle.H6"></RadzenText>
-            <div class="">
-            <img src="https://lh4.googleusercontent.com/J_05u70M5-HkuPAP1nmn96qniW_-uD6wONQuJE-cVjRnlVb3yxxbxc06TPzkaC5uLSOigA1LWSOl1pu7WbZeHKpKmv1h4G__uOvuR2vVFtq6A9rbltvuo5qVVKZXidyH7VsqFytDFQ2P9BBRtGMSZMm202EpXA" />
-            </div>
-            <RadzenRadioButtonList @bind-Value=@value1 TValue="int" Orientation=Orientation.Vertical class="mb-5">
-            <Items>
-            <RadzenRadioButtonListItem Text="Real email" Value="1" />
-            <RadzenRadioButtonListItem Text="Phishing email" Value="2" />
-            <RadzenRadioButtonListItem Text="No answer" Value="3" />
-            </Items>
-            </RadzenRadioButtonList>
-            </RadzenCard>*@
-
             <RadzenCard class="mt-1" Style="text-align:end">
-
-                <RadzenButton Click=@SubmitQuiz Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Success" />
-
-
+                <RadzenButton Click=@SubmitQuiz Text="Submit" ButtonType="ButtonType.Button" ButtonStyle="ButtonStyle.Secondary" />
             </RadzenCard>
-        </div>
+        </div> 
     </div>
 </div>
 @code {
     double progress = 0;
     double progressValue;
     int value1 = 0;
+    string watchtime;
     [Parameter]
     public string qid { get; set; }
     [Parameter]
     public string uid { get; set; }
     List<VideoDTO> courseVideos = new List<VideoDTO>();
     TrainingRecord empRecord = new TrainingRecord();
+    TrainingRecordDTO trainingRecordDTO = new TrainingRecordDTO();
     AdminCourseDTO adminCourse = new AdminCourseDTO();
     bool isLoading = false;
     string? email;
@@ -175,7 +156,6 @@
                 }
             }
         }
-
         if (empRecord.IsWatched)
         {
             _navigation.NavigateTo("/submitcourse/3");
@@ -197,7 +177,7 @@
             }
             else
             {
-                _navigation.NavigateTo("/submitquiz/2");
+                _navigation.NavigateTo("/submitcourse/2");
                 isLoading = false;
             }
 
@@ -219,19 +199,31 @@
     }
     async Task SubmitQuiz()
     {
-        isLoading = true;
-                empRecord.IsWatched = true;
-                empRecord.EmployeeEmail = email;
-                empRecord.FullName = fullName;
-                empRecord.CourseUniqueId = qid;
-                empRecord.UserUniqueId = uid;
-                empRecord.Remarks = remarks;
-                var result = await _trainingServices.SaveEmployeeCourseRecord(empRecord);
-                if (result.Success)
-                {
-                    isLoading = false;
-                    _navigation.NavigateTo("/submitquiz/1");
-                }
+        if (!string.IsNullOrEmpty(fullName))
+        {
+            isLoading = true;
+            await GetVimeoCurrentTime();
+            trainingRecordDTO.EmployeeId = empRecord.EmployeeId;
+            trainingRecordDTO.VimeoId = courseVideos[0].VimeoId;
+            trainingRecordDTO.CourseVideoTime = courseVideos[0].TimeDuration;
+            trainingRecordDTO.IsWatched = true;
+            trainingRecordDTO.EmployeeEmail = email;
+            trainingRecordDTO.FullName = fullName;
+            trainingRecordDTO.CourseUniqueId = qid;
+            trainingRecordDTO.UserUniqueId = uid;
+            trainingRecordDTO.WatchedTime = watchtime;
+            trainingRecordDTO.Remarks = courseVideos[0].TimeDuration.Equals(watchtime) ? "Complete" : "Incomplete";
+            var result = await _trainingServices.SaveEmployeeCourseRecord(trainingRecordDTO);
+            if (result.Success)
+            {
+                isLoading = false;
+                _navigation.NavigateTo("/submitcourse/1");
+            }
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", "Full name is required");
+        }
         isLoading = false;
     }
     public async Task ShowWarningAlert(string title, string message)
@@ -243,14 +235,6 @@
         var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
         return confrim;
     }
-    public async Task PreventReoladPage()
-    {
-        await jsRuntime.InvokeVoidAsync("preventReload");
-    }
-    public async Task AllowReoladPage()
-    {
-        await jsRuntime.InvokeVoidAsync("allowReload");
-    }
     public async Task ShowSuccessAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
@@ -258,6 +242,19 @@
     public async Task ShowErrorAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    protected async Task GetVimeoCurrentTime()
+    {
+        int totaSeconds = await JSRuntime.InvokeAsync<int>("getWatchedTime", "vimeo-player");
+        int mintues = totaSeconds / 60;
+        int remainingSeconds = totaSeconds % 60;
+        watchtime = $"{mintues:D2}:{remainingSeconds:D2}";
+
+
+    }
+    protected async Task PauseVideo()
+    {
+        await JSRuntime.InvokeVoidAsync("pauseVideo");
     }
 }
 

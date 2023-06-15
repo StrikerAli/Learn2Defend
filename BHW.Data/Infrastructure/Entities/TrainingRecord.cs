@@ -16,6 +16,7 @@ namespace BHW.Data.Infrastructure.Entities
         public string? CourseUniqueId { get; set; }
         public string? UserUniqueId { get; set; }
         public Int64 AdminId { get; set; }
+        public string? VimeoId { get; set; }
         public string? CourseVideoTime { get; set; }
         public string? WatchedTime { get; set; }
         public DateTime CourseSubmitDate { get; set; }

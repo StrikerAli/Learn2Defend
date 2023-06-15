@@ -142,6 +142,9 @@
   <data name="DeleteAdminQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/DeleteAdminQuizById?id=</value>
   </data>
+  <data name="DeleteAdminTrainingCampaignById" xml:space="preserve">
+    <value>/api/Training/DeleteAdminTrainingCampaignById?Id=</value>
+  </data>
   <data name="DeleteTrainingVideoByIdUrl" xml:space="preserve">
     <value>/api/Training/DeleteTrainingVideoById?Id=</value>
   </data>
@@ -177,6 +180,12 @@
   <data name="GetAllQuizQuestionsDisplay" xml:space="preserve">
     <value>/api/v1/Quiz/GetAllQuizQuestions</value>
   </data>
+  <data name="GetAllTrainingCampaigns" xml:space="preserve">
+    <value>/api/Training/GetAllTrainingCampaigns</value>
+  </data>
+  <data name="GetAllTrainingVideosByCategoryId" xml:space="preserve">
+    <value>/api/Training/GetAllTrainingVideosByCategoryId?id=</value>
+  </data>
   <data name="GetAllTrainingVideosByUniqueId" xml:space="preserve">
     <value>/api/Training/GetAllTrainingVideosByUniqueId?uniqueId=</value>
   </data>
@@ -186,6 +195,9 @@
   <data name="GetAllUsersEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/All</value>
     <comment>Getting list of all users</comment>
+  </data>
+  <data name="GetAllUserTrainingRecordByUniqueId" xml:space="preserve">
+    <value>/api/Training/GetAllUserTrainingRecordByUniqueId?uniqueId=</value>
   </data>
   <data name="GetAllVideoCategoriesListUrl" xml:space="preserve">
     <value>/api/Training/GetAllVideoCategoriesList</value>

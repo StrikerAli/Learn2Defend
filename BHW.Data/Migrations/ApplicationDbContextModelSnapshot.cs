@@ -255,6 +255,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("UpdatedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("VideoId")
+                        .HasColumnType("bigint");
+
                     b.HasKey("Id");
 
                     b.ToTable("AdminCourse");
@@ -328,6 +331,50 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("CreateQuiz");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.PhishingCategory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PhishingCategory");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.Quiz", b =>
@@ -776,6 +823,10 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<string>("UserUniqueId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("VimeoId")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("WatchedTime")

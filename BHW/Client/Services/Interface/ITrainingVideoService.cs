@@ -17,8 +17,12 @@ namespace BHW.Client.Services.Interface
         Task<List<VideoDTO>> GetTrainingVideoList();
         Task<ServiceResponse<VideoDTO>> GetVimeoVideoDetailById(long Id);
         Task<ServiceResponse<List<VideoDTO>>> GetAllTrainingVideosByUniqueId(string uniqueId);
+        Task<List<VideoDTO>> GetAllTrainingVideosByCategoryId(int id);
         Task<ServiceResponse<AdminCourseDTO>> GetAdminCourseByUniqueId(string uniqueId);
         Task<ServiceResponse<TrainingRecord>> GetUserCourseRecordByUniqueId(string uniqueId);
-        Task<ServiceResponse<string>> SaveEmployeeCourseRecord(TrainingRecord record);
+        Task<ServiceResponse<string>> SaveEmployeeCourseRecord(TrainingRecordDTO record);
+        Task<ServiceResponse<List<TrainingRecord>>> GetAllUserTrainingRecordByUniqueId(string uniqueId);
+        Task<List<AdminCourseDTO>> GetAllTrainingCampaigns();
+        Task<ServiceResponse<string>> DeleteAdminTrainingCampaignById(int id);
     }
 }

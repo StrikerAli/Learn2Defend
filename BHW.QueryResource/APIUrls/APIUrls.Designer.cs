@@ -124,6 +124,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/DeleteAdminTrainingCampaignById?Id=.
+        /// </summary>
+        public static string DeleteAdminTrainingCampaignById {
+            get {
+                return ResourceManager.GetString("DeleteAdminTrainingCampaignById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/DeleteTrainingVideoById?Id=.
         /// </summary>
         public static string DeleteTrainingVideoByIdUrl {
@@ -223,6 +232,24 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetAllTrainingCampaigns.
+        /// </summary>
+        public static string GetAllTrainingCampaigns {
+            get {
+                return ResourceManager.GetString("GetAllTrainingCampaigns", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetAllTrainingVideosByCategoryId?id=.
+        /// </summary>
+        public static string GetAllTrainingVideosByCategoryId {
+            get {
+                return ResourceManager.GetString("GetAllTrainingVideosByCategoryId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/GetAllTrainingVideosByUniqueId?uniqueId=.
         /// </summary>
         public static string GetAllTrainingVideosByUniqueId {
@@ -246,6 +273,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllUsersEndPoint {
             get {
                 return ResourceManager.GetString("GetAllUsersEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetAllUserTrainingRecordByUniqueId?uniqueId=.
+        /// </summary>
+        public static string GetAllUserTrainingRecordByUniqueId {
+            get {
+                return ResourceManager.GetString("GetAllUserTrainingRecordByUniqueId", resourceCulture);
             }
         }
         

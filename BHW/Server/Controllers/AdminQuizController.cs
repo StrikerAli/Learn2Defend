@@ -422,6 +422,7 @@ namespace BHW.Server.Controllers
                         AdminUserID = userId,
                         CategoryId = data.CategoryId,
                         ExpiryDate = data.ExpiryDate,
+                        VideoId = data.VideoId
                     };
                     //Create Quiz link
                     quizLink = APIURL.BaseUrl + "taketraining/" + guid.ToString() + "/";
