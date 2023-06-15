@@ -1,6 +1,8 @@
 ﻿using BHW.Common.DTO.TrainingDTO;
 using BHW.Data.Infrastructure.Entities;
 using Newtonsoft.Json;
+using VimeoDotNet;
+using VimeoDotNet.Models;
 
 namespace BHW.Server.Utility
 {
@@ -8,11 +10,13 @@ namespace BHW.Server.Utility
     {
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _config;
+        private readonly VimeoClient _vimeoClient;
         public VimeoServices(IConfiguration config)
         {
             _config = config;
             string baseUrl = _config.GetSection("Vimeo:BaseUrl").Value;
             string token = _config.GetSection("Vimeo:Token").Value;
+            _vimeoClient = new VimeoClient(token);
             _httpClient = new HttpClient()
             {
                 BaseAddress = new Uri(baseUrl)
@@ -108,6 +112,11 @@ namespace BHW.Server.Utility
             }
 
             return videoList;
+        }
+        public async Task<VimeoDotNet.Models.Video> GetVideoWatchedTimeById(long id)
+        {
+           var video = await _vimeoClient.GetVideoAsync(id);
+            return video;
         }
     }
 }

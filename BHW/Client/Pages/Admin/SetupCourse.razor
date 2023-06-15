@@ -100,9 +100,9 @@
                                                 Name="QuizCategory" />
                             </div>
                             <div class="col-6 d-block category-dropdown">
-                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Employee Size</RadzenText>
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Select Training Video</RadzenText>
                                 <RadzenDropDown TValue="string" Class="w-100"
-                                                Placeholder="Select..." Data=@dropDowns TextProperty="Name" ValueProperty="Id" Change="@SelectEmployeeSize" Name="EmployeeSize" />
+                                                Placeholder="Select..." Data=@videoDTOs TextProperty="VideoTitle" ValueProperty="Id" Change="@SelectVideo" Name="Training Video" />
 
                             </div>
                         </div>
@@ -111,7 +111,7 @@
                     </div>
                 </div>
             </RadzenStepsItem>
-            <RadzenStepsItem Text="Settings" Disabled="@(data.CategoryId == 0)">
+            <RadzenStepsItem Text="Settings" Disabled="@(data.CategoryId == 0 || data.VideoId == 0)">
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Setup quiz settings to continue</RadzenText>
                 <RadzenFieldset Text="Settings">
                     <div class="row">
@@ -245,6 +245,7 @@
     }
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
     List<VideoCategoryDTO> categoriesDto;
+    List<VideoDTO> videoDTOs;
 
     protected override async Task OnInitializedAsync()
     {
@@ -263,14 +264,16 @@
         var item7 = new DropDown() { Id = 7, Name = "2000" };
         dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
     }
-    void SelectCategory(object value)
+    async  Task SelectCategory(object value)
     {
         var drop = categoriesDto.FirstOrDefault(x => x == value);
         data.CategoryId = (int)drop.Id;
+        videoDTOs = await _trainingServices.GetAllTrainingVideosByCategoryId(drop.Id);
     }
-    void SelectEmployeeSize(object value)
+    void SelectVideo(object value)
     {
-        var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);
+        var drop = videoDTOs.FirstOrDefault(x => x.Id == (int)value);
+        data.VideoId = drop.Id;
     }
 
     public class QuestionNumbers
@@ -318,6 +321,8 @@
     {
         data.ExpiryDate = value;
     }
+
+
     protected async Task Submit(AdminCourseDTO arg)
     {
             if (arg.Emails.Any() || CSVFILE != null)

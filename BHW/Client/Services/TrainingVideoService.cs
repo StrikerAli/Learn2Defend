@@ -75,6 +75,12 @@ namespace BHW.Client.Services
             ServiceResponse<List<VideoDTO>> response = await _httpService.Get<ServiceResponse<List<VideoDTO>>>(url);
             return response;
         }
+        public async Task<List<VideoDTO>> GetAllTrainingVideosByCategoryId(int id)
+        {
+            string url = APIURL.GetAllTrainingVideosByCategoryId + id;
+            ServiceResponse<List<VideoDTO>> response = await _httpService.Get<ServiceResponse<List<VideoDTO>>>(url);
+            return response.Data;
+        }
         public async Task<ServiceResponse<AdminCourseDTO>> GetAdminCourseByUniqueId(string uniqueId)
         {
             string url = APIURL.GetAdminCourseByUniqueId + uniqueId;
@@ -87,10 +93,32 @@ namespace BHW.Client.Services
             ServiceResponse<TrainingRecord> response = await _httpService.Get<ServiceResponse<TrainingRecord>>(url);
             return response;
         }
-        public async Task<ServiceResponse<string>> SaveEmployeeCourseRecord(TrainingRecord record)
+        public async Task<ServiceResponse<string>> SaveEmployeeCourseRecord(TrainingRecordDTO record)
         {
             string url = APIURL.SaveEmployeeCourseRecord;
             ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url,record);
+            return response;
+        }
+        #endregion
+        #region Admin Training Section
+        public async Task<ServiceResponse<List<TrainingRecord>>> GetAllUserTrainingRecordByUniqueId(string uniqueId)
+        {
+            string url = APIURL.GetAllUserTrainingRecordByUniqueId + uniqueId;
+            ServiceResponse<List<TrainingRecord>> response = await _httpService.Get<ServiceResponse<List<TrainingRecord>>>(url);
+            return response;
+        }
+
+        public async Task<List<AdminCourseDTO>> GetAllTrainingCampaigns()
+        {
+            string url = APIURL.GetAllTrainingCampaigns;
+            ServiceResponse<List<AdminCourseDTO>> response = await _httpService.Get<ServiceResponse<List<AdminCourseDTO>>> (url);
+            return response.Data;
+        }
+
+        public async Task<ServiceResponse<string>> DeleteAdminTrainingCampaignById(int id)
+        {
+            string url = APIURL.DeleteAdminTrainingCampaignById + id;
+            ServiceResponse<string> response = await _httpService.Delete<ServiceResponse<string>>(url);
             return response;
         }
         #endregion
