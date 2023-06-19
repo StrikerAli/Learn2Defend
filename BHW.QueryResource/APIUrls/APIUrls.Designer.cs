@@ -133,6 +133,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/DeletePhishingCategoryById?Id=.
+        /// </summary>
+        public static string DeletePhishingCategoryById {
+            get {
+                return ResourceManager.GetString("DeletePhishingCategoryById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/DeleteTrainingVideoById?Id=.
         /// </summary>
         public static string DeleteTrainingVideoByIdUrl {
@@ -183,6 +192,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllAnswers {
             get {
                 return ResourceManager.GetString("GetAllAnswers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAllPhishingCategoriesList.
+        /// </summary>
+        public static string GetAllPhishingCategoriesList {
+            get {
+                return ResourceManager.GetString("GetAllPhishingCategoriesList", resourceCulture);
             }
         }
         
@@ -448,6 +466,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/SavePhishingCategory.
+        /// </summary>
+        public static string SavePhishingCategory {
+            get {
+                return ResourceManager.GetString("SavePhishingCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/SaveTrainingVideo.
         /// </summary>
         public static string SaveTrainingVideoUrl {
@@ -471,6 +498,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string SendEmployeeReportEmailUrl {
             get {
                 return ResourceManager.GetString("SendEmployeeReportEmailUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/UpdatePhishingCategory.
+        /// </summary>
+        public static string UpdatePhishingCategory {
+            get {
+                return ResourceManager.GetString("UpdatePhishingCategory", resourceCulture);
             }
         }
         

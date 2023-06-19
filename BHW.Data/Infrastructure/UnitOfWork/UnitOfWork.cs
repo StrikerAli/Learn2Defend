@@ -42,6 +42,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             TrainingVideoRepository = new TrainingVideoRepository(_context, _configuration, _httpContextAccessor);
             AdminCourseRepository = new AdminCourseRepository(_context, _configuration, _httpContextAccessor);
             TrainingRecordRepository = new TrainingRecordRepository(_context, _configuration, _httpContextAccessor);
+            PhishingCategoryRepository = new PhishingCategoryRepository(_context, _configuration, _httpContextAccessor);
         }
        
         public IAuthRepository AuthRepository { get; private set; }
@@ -59,6 +60,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public ITrainingVideoRepository TrainingVideoRepository { get; private set; }
         public IAdminCourseRepository AdminCourseRepository { get; private set; }
         public ITrainingRecordRepository TrainingRecordRepository { get; private set; }
+        public IPhishingCategoryRepository PhishingCategoryRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

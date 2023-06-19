@@ -70,6 +70,42 @@ namespace BHW.Server.Controllers
 
             return Ok(uploadResult);
         }
+        [HttpPost("UploadImage")]
+        public async Task<ActionResult<string>> UploadImage(IFormFile file)
+        {
+            var uploadResult = new UploadResult();
+            string fileUrl = string.Empty;
+            string trustedFileNameForFileStorage;
+            var untrustedFileName = file.FileName;
+            uploadResult.FileName = untrustedFileName;
+
+            trustedFileNameForFileStorage = Path.GetRandomFileName();
+
+            var path = Path.Combine("C:\\images\\", trustedFileNameForFileStorage);
+            
+            await using FileStream fs = new(path, FileMode.Create);
+            await file.CopyToAsync(fs);
+
+            uploadResult.StoredFileName = trustedFileNameForFileStorage;
+            uploadResult.ContentType = file.ContentType;
+
+            QuizQuestionImages quizQuestionImages = new QuizQuestionImages()
+            {
+                ContentType = uploadResult.ContentType,
+                FileName = uploadResult.FileName,
+                StoredFileName = uploadResult.StoredFileName,
+                IsActive = true
+            };
+
+            var response = await _unitOfWork.QuizQuestionImagesRepository.Add(quizQuestionImages);
+            if (response.Success)
+            {
+                uploadResult.Id = response.Data.Id;
+                fileUrl = Path.Combine("C:\\images\\", uploadResult.FileName);
+            }
+
+            return Ok(fileUrl);
+        }
         string ChangeFileExtension(ReadOnlySpan<char> path, ReadOnlySpan<char> extension)
         {
             var lastPeriod = path.LastIndexOf('.');

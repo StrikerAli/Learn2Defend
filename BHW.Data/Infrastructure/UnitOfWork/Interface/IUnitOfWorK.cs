@@ -26,6 +26,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         ITrainingVideoRepository TrainingVideoRepository { get; }
         IAdminCourseRepository AdminCourseRepository { get; }
         ITrainingRecordRepository TrainingRecordRepository { get; }
+        IPhishingCategoryRepository PhishingCategoryRepository { get; }
         Task Save();
         Task<int> SaveChanges();
        

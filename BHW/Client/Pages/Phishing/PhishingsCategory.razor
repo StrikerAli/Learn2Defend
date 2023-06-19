@@ -17,12 +17,13 @@
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                ShowEmptyMessage="true"
                 Page="@OnPage">
 
     <Columns>
         <RadzenDataGridColumn TItem="PhishingCategoryDTO" Context="data" Property="Title" Title="Title">
-            <EditTemplate>
-                <RadzenTextBox @bind-Value="@data.Title" Style="width:100%; display: block" Name="Question" />
+            <EditTemplate >
+                <RadzenTextBox @bind-Value="@data.Title" Style="width:100%; display: block;" Name="Title" />
             </EditTemplate>
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="PhishingCategoryDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
@@ -50,7 +51,7 @@
     RadzenDataGrid<PhishingCategoryDTO>? dataQuestionGrid;
     Pagination? page;
     IEnumerable<PhishingCategoryDTO>? resultData;
-    PhishingCategoryDTO phishingCategory;
+    PhishingCategoryDTO phishingCategory = new PhishingCategoryDTO();
     bool hideUpdate = false;
     bool hideAdd = true;
     async Task FirstPage()
@@ -109,7 +110,7 @@
         var response = await _phishingServices.SavePhishingCategory(category);
         if (response.Success)
         {
-            dataQuestionGrid.CancelEditRow(category);
+          dataQuestionGrid.CancelEditRow(category);
             await OnInitializedAsync();
         }
     }
@@ -145,7 +146,7 @@
         hideUpdate = true;
         hideAdd = false;
         phishingCategory = new PhishingCategoryDTO();
-        await dataQuestionGrid.InsertRow(phishingCategory);
+         dataQuestionGrid.InsertRow(phishingCategory);
     }
     public async Task<bool> ConfirmBox(string title, string message)
     {

@@ -17,25 +17,25 @@ namespace BHW.Client.Services
         }
         public async Task<ServiceResponse<string>> SavePhishingCategory(PhishingCategoryDTO categoryDTO)
         {
-            string url = APIURL.SaveVideoCategoryUrl;
+            string url = APIURL.SavePhishingCategory;
             ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, categoryDTO);
             return response;
         }
         public async Task<ServiceResponse<string>> UpdatePhishingCategory(PhishingCategoryDTO categoryDTO)
         {
-            string url = APIURL.UpdateVideoCategoryUrl;
+            string url = APIURL.UpdatePhishingCategory;
             ServiceResponse<string> response = await _httpService.Put<ServiceResponse<string>>(url, categoryDTO);
             return response;
         }
         public async Task<ServiceResponse<string>> DeletePhishingCategory(int Id)
         {
-            string url = APIURL.DeleteVideoCategoryByIdUrl + Id;
+            string url = APIURL.DeletePhishingCategoryById + Id;
             ServiceResponse<string> response = await _httpService.Delete<ServiceResponse<string>>(url);
             return response;
         }
         public async Task<List<PhishingCategoryDTO>> GetPhishingCategoryList()
         {
-            string url = APIURL.GetAllVideoCategoriesListUrl;
+            string url = APIURL.GetAllPhishingCategoriesList;
             ServiceResponse<List<PhishingCategoryDTO>> response = await _httpService.Get<ServiceResponse<List<PhishingCategoryDTO>>>(url);
             return response.Data;
         }
