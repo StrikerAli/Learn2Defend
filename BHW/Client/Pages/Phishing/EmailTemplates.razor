@@ -52,7 +52,7 @@
                 <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
                 </RadzenButton>
                 <RadzenButton ButtonStyle="ButtonStyle.Secondary" MouseEnter="@(args => ShowTooltipView(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => ViewTemplate(data.TemplateString))" @onclick:stopPropagation="true">
-                    <img src="icons/icons8-play-24.png" style="width:20px" />
+                    <img src="icons/icon-view.png" style="width:20px" />
                 </RadzenButton>
                 <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
                 </RadzenButton>
