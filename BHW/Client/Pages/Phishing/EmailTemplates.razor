@@ -1,0 +1,202 @@
+﻿@page "/Phishing/EmailTemplates"
+@using BHW.Common.DTO.PhishingDTO;
+@using BHW.Common.DTO.TrainingDTO
+@inject Services.Interface.IPhishingServices _phishingServices
+@inject NavigationManager _navigationManager
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
+@inject DialogService DialogService
+@attribute [Authorize]
+
+
+<style>
+    .custom-play-class {
+        width: 950px !important;
+        height: 555px !important;
+    }
+
+    .custom-add-class {
+    }
+</style>
+
+
+<h3>Email Templates</h3>
+
+<RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add New Template" Click="@InsertNewRow" />
+<RadzenDataGrid @ref=@dataQuestionGrid
+                Data="@resultData"
+                TItem="EmailTemplateDTO"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                ShowEmptyMessage="true"
+                Page="@OnPage">
+
+    <Columns>
+        <RadzenDataGridColumn TItem="EmailTemplateDTO" Context="data" Property="Title" Title="Title">
+            <EditTemplate>
+                <RadzenTextBox @bind-Value="@data.Title" Style="width:100%; display: block;" Name="Title" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="EmailTemplateDTO" Context="data" Property="CategoryName" Title="Category Name">
+            <EditTemplate>
+                <RadzenDropDown @bind-Value=@data.CategoryId Placeholder="Select Option" Data=@categoryList TextProperty="Title" TValue="int" ValueProperty="Id" Style="width: 100%; max-width: 400px;" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="EmailTemplateDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
+
+            <Template Context="data">
+                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Secondary" MouseEnter="@(args => ShowTooltipView(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => ViewTemplate(data.TemplateString))" @onclick:stopPropagation="true">
+                    <img src="icons/icons8-play-24.png" style="width:20px" />
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+            <EditTemplate>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => SaveRow(data))" hidden=@hideUpdate>
+                </RadzenButton>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => AddNewRow(data))" hidden=@hideAdd>
+                </RadzenButton>
+                <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@((args) => CancelEdit(data))">
+                </RadzenButton>
+            </EditTemplate>
+
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+@code {
+
+    RadzenDataGrid<EmailTemplateDTO>? dataQuestionGrid;
+    Pagination? page;
+    IEnumerable<EmailTemplateDTO>? resultData;
+    EmailTemplateDTO emailTemplateDTO = new EmailTemplateDTO();
+    List<PhishingCategoryDTO> categoryList;
+    bool hideUpdate = false;
+    bool hideAdd = true;
+    async Task FirstPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.FirstPage();
+    }
+    async Task TenthPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.GoToPage(9);
+    }
+    async Task LastPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.LastPage();
+    }
+
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+        await GetEmailTemplatesList(page);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await base.OnInitializedAsync();
+        categoryList = await _phishingServices.GetPhishingCategoryList();
+        page = new Pagination();
+        page.index = 1;
+        page.skip = 0;
+        page.take = 10;
+        await GetEmailTemplatesList(page);
+
+    }
+    protected async Task GetEmailTemplatesList(Pagination page)
+    {
+        resultData = await _phishingServices.GetEmailTemplateList();
+    }
+    void OnChange(string arg, string value)
+    {
+        Console.WriteLine($"Value changed to {value}");
+    }
+    async Task SaveRow(EmailTemplateDTO template)
+    {
+        var response = await _phishingServices.UpdateEmailTemplate(template);
+        if (response.Success)
+        {
+            dataQuestionGrid.CancelEditRow(template);
+        }
+    }
+    async Task AddNewRow(EmailTemplateDTO template)
+    {
+        var response = await _phishingServices.SaveEmailTemplate(template);
+        if (response.Success)
+        {
+            dataQuestionGrid.CancelEditRow(template);
+            await OnInitializedAsync();
+        }
+    }
+    async Task CancelEdit(EmailTemplateDTO template)
+    {
+        dataQuestionGrid.CancelEditRow(template);
+    }
+    async Task DeleteRow(EmailTemplateDTO template)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _phishingServices.DeleteEmailTemplate((int)template.Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowErrorAlert("Error!", response.Message);
+            }
+        }
+    }
+    async Task EditRow(EmailTemplateDTO template)
+    {
+        hideUpdate = false;
+        hideAdd = true;
+        await dataQuestionGrid.EditRow(template);
+    }
+    async Task InsertNewRow()
+    {
+        _navigationManager.NavigateTo("/Phishing/CreateTemplates");
+    }
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Category!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Category!", options);
+    void ShowTooltipView(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "View Template!", options);
+
+    async Task ViewTemplate(string templateString)
+    {
+        await DialogService.OpenAsync("Email Template", ds =>
+    @<div id="viewId">
+       
+    </div>, new DialogOptions()
+          {
+              CssClass = "custom-play-class",
+          });
+
+        await jsRuntime.InvokeVoidAsync("viewTemplate",templateString);
+    }
+}

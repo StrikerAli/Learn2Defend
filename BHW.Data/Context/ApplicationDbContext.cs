@@ -33,6 +33,7 @@ namespace BHW.Data.Context
         public DbSet<TrainingRecord> EmployeeTrainingRecord { get; set; }
         public DbSet<AdminCourse> AdminCourse { get; set; }
         public DbSet<PhishingCategory>  PhishingCategories { get; set; }
+        public DbSet<EmailTemplate> EmailTemplate { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

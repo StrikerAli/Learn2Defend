@@ -145,6 +145,9 @@
   <data name="DeleteAdminTrainingCampaignById" xml:space="preserve">
     <value>/api/Training/DeleteAdminTrainingCampaignById?Id=</value>
   </data>
+  <data name="DeleteEmailTemplate" xml:space="preserve">
+    <value>/api/Phishing/DeleteEmailTemplateById?Id=</value>
+  </data>
   <data name="DeletePhishingCategoryById" xml:space="preserve">
     <value>/api/Phishing/DeletePhishingCategoryById?Id=</value>
   </data>
@@ -211,6 +214,9 @@
   <data name="GetCreateQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/GetAdminQuizById?id=</value>
   </data>
+  <data name="GetEmailTemplateList" xml:space="preserve">
+    <value>/api/Phishing/GetAllEmailTemplateList</value>
+  </data>
   <data name="GetEmployeeRecordByEmail" xml:space="preserve">
     <value>/api/AdminQuiz/GetEmployeeRecordByEmail?email=</value>
   </data>
@@ -256,6 +262,9 @@
   <data name="SaveAdminTrainingCourse" xml:space="preserve">
     <value>/api/AdminQuiz/SaveAdminCourse</value>
   </data>
+  <data name="SaveEmailTemplate" xml:space="preserve">
+    <value>/api/Phishing/SaveEmailTemplateCategory</value>
+  </data>
   <data name="SaveEmployeeCourseRecord" xml:space="preserve">
     <value>/api/Training/SaveEmployeeCourseRecord</value>
   </data>
@@ -273,6 +282,9 @@
   </data>
   <data name="SendEmployeeReportEmailUrl" xml:space="preserve">
     <value>/api/AdminQuiz/SendEmployeeReportEmail</value>
+  </data>
+  <data name="UpdateEmailTmplate" xml:space="preserve">
+    <value>/api/Phishing/UpdateEmailTemplate</value>
   </data>
   <data name="UpdatePhishingCategory" xml:space="preserve">
     <value>/api/Phishing/UpdatePhishingCategory</value>
