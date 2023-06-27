@@ -10,5 +10,9 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> UpdatePhishingCategory(PhishingCategoryDTO categoryDTO);
         Task<ServiceResponse<string>> DeletePhishingCategory(int Id);
         Task<List<PhishingCategoryDTO>> GetPhishingCategoryList();
+        Task<ServiceResponse<string>> SaveEmailTemplate(EmailTemplateDTO categoryDTO);
+        Task<ServiceResponse<string>> UpdateEmailTemplate(EmailTemplateDTO categoryDTO);
+        Task<ServiceResponse<string>> DeleteEmailTemplate(int Id);
+        Task<List<EmailTemplateDTO>> GetEmailTemplateList();
     }
 }

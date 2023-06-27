@@ -1,0 +1,90 @@
+﻿@page "/Phishing/CreateTemplates"
+@using BHW.Common.DTO.PhishingDTO 
+@inject IPhishingServices _phishingServices
+@inject NavigationManager _navigationManager
+@inject IJSRuntime jsRuntime
+
+
+
+<h3>Create Phishing Templates</h3>
+
+<RadzenTemplateForm Data="@template" Submit="@((EmailTemplateDTO args) => { SaveTemplate(args); })">
+    <RadzenFieldset Text="Email Template">
+        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Title &nbsp<span style="color:red">*</span></RadzenText>
+        <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@template.Title />
+        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Category &nbsp<span style="color:red">*</span></RadzenText>
+        <RadzenDropDown TValue="string" Class="w-100"
+                        AllowFiltering="true"
+                        Placeholder="Select..." Data=@categoryList
+                        TextProperty="Title" Change="@SelectCategory"
+                        Name="VideoCategory" />
+                        <RadzenCard class="mt-1">
+            <RadzenHtmlEditor @bind-Value=@value style="height: 300px;" Change=@OnChange Paste=@OnPaste Execute=@OnExecute UploadUrl="https://www.learn2defend.com/api/File/UploadImage" />
+                        </RadzenCard>
+        <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+    </RadzenFieldset>
+</RadzenTemplateForm>
+@code {
+    string value = string.Empty;
+    EmailTemplateDTO template = new EmailTemplateDTO();
+    IEnumerable<PhishingCategoryDTO>? categoryList;
+    public async Task SaveTemplate(EmailTemplateDTO args)
+    {
+        args.TemplateString = value;
+        var response = await _phishingServices.SaveEmailTemplate(args);
+        if (response.Success)
+        {
+            template = new EmailTemplateDTO();
+            await ShowSuccessAlert("Success!", response.Message);
+            GoBack();
+        }
+        else
+        {
+
+            await ShowErrorAlert("Error!", response.Message);
+            GoBack();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        categoryList = await _phishingServices.GetPhishingCategoryList();
+
+    }
+
+    void SelectCategory(object value)
+    {
+        var drop = categoryList.FirstOrDefault(x => x == value);
+        template.CategoryId = (int)drop.Id;
+    }
+    string htmlValue = "<h1>Hello World!</h1>";
+
+
+    void OnPaste(HtmlEditorPasteEventArgs args)
+    {
+        var r = args;
+    }
+
+    void OnChange(string html)
+    {
+        var r = html;
+    }
+
+    void OnExecute(HtmlEditorExecuteEventArgs args)
+    {
+        var r = args;
+    }
+    void GoBack()
+    {
+         _navigationManager.NavigateTo("/Phishing/EmailTemplates");
+
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+}
