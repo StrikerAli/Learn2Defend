@@ -47,6 +47,28 @@
 
     </div>
 </div>
+
+<div class="wizard">
+    <div class="wizard-card">
+        <div class="wizard-header">
+            <h2> Phishing Email</h2>
+            <hr>
+        </div>
+        <div class="wizard-body">
+            <div class="wizard-content">
+                An unknown email sender sound vague or generic, and is threatening something about one of your online accounts? Report it as phising.
+                An alert email comes from PayPal or your bank. Open a new browser window and go to your account to see if anything is happening with your account.
+                An offer appears to be form Amazon, but upon closer inspection it's actually from Amazon.com. You should report and delete the email.
+                All of the above
+            </div>
+        </div>
+        <div class="wizard-footer">
+            <RadzenButton Text="Get Started" ButtonStyle="ButtonStyle.Dark" Click="@GoToPhishingSetup" />
+        </div>
+
+
+    </div>
+</div>
 @code {
 
     protected void GoToQuizSetup()
@@ -56,6 +78,10 @@
     protected void GoToTrainingSetup()
     {
         _navigationManager.NavigateTo("/Admin/SetupCourse");
+    }
+    protected void GoToPhishingSetup()
+    {
+        _navigationManager.NavigateTo("/Admin/SetupPhishing");
     }
 
 }

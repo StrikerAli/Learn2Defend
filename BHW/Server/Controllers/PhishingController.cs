@@ -1,15 +1,21 @@
 ﻿using BHW.Client.Pages.Phishing;
+using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
+using BHW.QueryResource.APIUrls;
 using BHW.QueryResource.Common;
+using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Security.Claims;
+using System.Text.RegularExpressions;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Server.Controllers
 {
@@ -245,6 +251,134 @@ namespace BHW.Server.Controllers
                 response.Success = false;
                 response.Message = ex.Message;
             }
+            return response;
+        }
+        #endregion
+
+        #region Admin Phishing 
+        [HttpGet("GetAllEmailTemplatesByCategoryId")]
+        public ServiceResponse<List<EmailTemplateDTO>> GetAllEmailTemplatesByCategoryId(int id)
+        {
+            ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
+            try
+            {
+                var categories = _unitOfWork.PhishingCategoryRepository.GetAll();
+                var result = _unitOfWork.EmailTemplateRepository.GetAll().Where(x => x.CategoryId == id).ToList();
+                response.Message = "Record not found";
+                if (result.Count() > 0)
+                {
+                    response.Data = (from t in result
+                                     join c in categories
+                                     on t.CategoryId equals c.Id
+                                     select new EmailTemplateDTO
+                                     {
+                                         Id = t.Id,
+                                         Title = t.Title,
+                                         TemplateString = t.TemplateString,
+                                         CategoryId = t.CategoryId,
+                                         CategoryName = c.Title
+                                     }).ToList();
+                    response.Success = true;
+                    response.Message = " List of Email Templates";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpPost("SaveAdminPhishing")]
+        public async Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO data)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            Guid guid = Guid.NewGuid();
+            string quizLink = string.Empty;
+            try
+            {
+                if (data != null)
+                {
+                    AdminPhishing obj = new AdminPhishing()
+                    {
+                        PhishingUniqueId = guid.ToString(),
+                        AdminUserID = userId,
+                        CategoryId = data.CategoryId,
+                        ExpiryDate = data.ExpiryDate,
+                        TemplateId = data.TemplateId,
+                        Random = data.Random,
+                    };
+                    //Create Quiz link
+                    quizLink = APIURL.BaseUrl + "taketraining/" + guid.ToString() + "/";
+                    string link = "Click the below link to start training \n" + quizLink;
+                    //Save admin setup course in Database
+                    var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
+                    //send Emails To Employees
+                    if (result.Success && data.Emails.Any())
+                    {
+                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
+                        var emailsList = emails.Split(',');
+                        foreach (var email in emailsList)
+                        {
+                            string linkUrl = string.Empty;
+                            Guid uid = Guid.NewGuid();
+                            PhishingRecord employee = new PhishingRecord()
+                            {
+                                EmployeeEmail = email,
+                                UserUniqueId = uid.ToString()
+                            };
+                            var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
+                            linkUrl = link + uid.ToString();
+
+                            EmailServices.SendEmail(_config, linkUrl, email, "Phishing Link");
+
+                        }
+                        response.Message = "Phishing link has been sent.";
+                        response.Success = true;
+                    }
+                    else if (result.Success && data.CSVFILE.Any())
+                    {
+                        var fileLines = data.CSVFILE.Split(',');
+                        foreach (var email in fileLines)
+                        {
+                            bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
+                            if (isEmail)
+                            {
+                                string linkUrl = string.Empty;
+                                Guid uid = Guid.NewGuid();
+                                TrainingRecord employee = new TrainingRecord()
+                                {
+                                    EmployeeEmail = email,
+                                    UserUniqueId = uid.ToString()
+                                };
+                                var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
+                                linkUrl = link + uid.ToString();
+                                EmailServices.SendEmail(_config, linkUrl, email, "Phishing Link");
+
+                            }
+                        }
+                        response.Message = "Phishing link has sent to all emails.";
+                        response.Success = true;
+                    }
+                    else if (string.IsNullOrWhiteSpace(data.CSVFILE) && string.IsNullOrWhiteSpace(data.Emails))
+                    {
+                        link = "Here is the phishing link copy and share to respective members \n" + quizLink;
+                        EmailServices.SendEmail(_config, link, "anwarlord@hotmail.com", "Phishing Link");
+                        response.Data = quizLink;
+                        response.Message = "Phishing Link";
+                        response.Success = true;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+                response.Message = "Error! Something went wrong.";
+            }
+
             return response;
         }
         #endregion

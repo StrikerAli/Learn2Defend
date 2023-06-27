@@ -205,6 +205,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAllEmailTemplatesByCategoryId?id=.
+        /// </summary>
+        public static string GetAllEmailTemplatesByCategoryId {
+            get {
+                return ResourceManager.GetString("GetAllEmailTemplatesByCategoryId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/GetAllPhishingCategoriesList.
         /// </summary>
         public static string GetAllPhishingCategoriesList {

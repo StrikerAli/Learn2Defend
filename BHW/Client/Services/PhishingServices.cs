@@ -69,5 +69,20 @@ namespace BHW.Client.Services
         }
         #endregion
 
+        #region Admin Phishing Setup
+        public async Task<List<EmailTemplateDTO>> GetEmailTemplatesByCategoryId(int id)
+        {
+            string url = APIURL.GetAllEmailTemplatesByCategoryId+id;
+            ServiceResponse<List<EmailTemplateDTO>> response = await _httpService.Get<ServiceResponse<List<EmailTemplateDTO>>>(url);
+            return response.Data;
+        }
+
+        public async Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO phishingDTO)
+        {
+            string url = APIURL.SavePhishingCategory;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, phishingDTO);
+            return response;
+        }
+        #endregion
     }
 }

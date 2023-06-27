@@ -1,0 +1,20 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BHW.Data.Infrastructure.Entities
+{
+    [Table("AdminPhishing")]
+    public class AdminPhishing : BaseEntity
+    {
+        public string? PhishingUniqueId { get; set; }
+        public Int64 AdminUserID { get; set; }
+        public Int64 CategoryId { get; set; }
+        public Int64 TemplateId { get; set; }
+        public bool Random { get; set; }
+        public DateTime? ExpiryDate { get; set; } = DateTime.Now;
+    }
+}
