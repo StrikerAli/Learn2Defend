@@ -1,0 +1,393 @@
+﻿@page "/Admin/SetupPhishing"
+@using Microsoft.AspNetCore.Components
+@using BHW.Client.Pages.Admin
+@using BHW.Common.DTO.AdminDTO
+@using BHW.Common.DTO.PhishingDTO
+@using System.Text;
+@using BHW.Data.Infrastructure.Entities;
+@layout AdminLayout
+@inject NavigationManager _navigation
+@inject DialogService DialogService
+@inject IJSRuntime JSRuntime
+@inject IAdminQuiz _adminServices
+@inject IPhishingServices _phishingServices
+@inject Services.Interface.ITrainingVideoService _trainingServices
+@inject Services.IQuizServices quizeService
+@inject NotificationService NotificationService
+@attribute [Authorize]
+
+<PageTitle>Admin Phishing Setup</PageTitle>
+
+<style>
+    @@media only screen and (max-width: 600px) {
+        .radzen-steps {
+            width: 145%;
+        }
+
+        .radio-1 {
+            width: 206%;
+        }
+
+        .radio-2 {
+            width: 137%;
+        }
+
+        .required-btn {
+            width: 106%;
+        }
+
+        .email-content {
+            display: block;
+            width: 174%;
+            margin: 10px -20px 13px -51px;
+        }
+
+        .link-btn-gene {
+            width: 100%;
+        }
+
+        .info-width {
+            width: 211%;
+        }
+
+        .spinner img {
+            position: absolute;
+            width: 75% !important;
+            margin: 276px 0px 56px 47px !important;
+        }
+    }
+</style>
+
+
+
+
+
+
+@{
+    if (isLoading)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 173px 0px 56px 385px;" />
+        </div>
+    }
+    if (isLoading2)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 173px 0px 56px 385px;" />
+        </div>
+    }
+}
+<RadzenTemplateForm Data="@data" Submit="@(async (AdminPhishingDTO args) => {await Submit(args); })">
+    <RadzenSteps Change=@OnChange Style="background-color:white;padding:15px;border-radius:14px" class="radzen-steps" @ref="stepsRef">
+        <Steps>
+            <RadzenStepsItem Text="Category">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4"> Select category to continue</RadzenText>
+                <div class="category-card">
+                    <div class="category-header">
+                    </div>
+                    <div class="category-body">
+                        <h1>Let's Get Started</h1>
+                        <br />
+                        <br />
+                        <h4>    Choose your phishing category</h4>
+                        <p> See how your company's performance stacks up with your industry average   </p>
+                        <div class="row d-flex category-dropdown">
+                            <div class="col-6 d-block ">
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Phishing Category &nbsp<span style="color:red">*</span></RadzenText>
+                                <RadzenDropDown TValue="string" Class="w-100"
+                                                AllowFiltering="true"
+                                                Placeholder="Select..." Data=@categoriesDto
+                                                TextProperty="Title" Change="@SelectCategory"
+                                                Name="QuizCategory" />
+                            </div>
+                            <div class="col-6 d-block category-dropdown">
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Select Phishing Template</RadzenText>
+                                <RadzenDropDown TValue="string" Class="w-100"
+                                                Placeholder="Select..." Data=@templateDTO TextProperty="Title" ValueProperty="Id" Change="@SelectTemplate" Name="Templates" />
+
+                            </div>
+                        </div>
+                    </div>
+                    <div class="category-footer">
+                    </div>
+                </div>
+            </RadzenStepsItem>
+            <RadzenStepsItem Text="Settings" Disabled="@(data.CategoryId == 0 || data.TemplateId == 0)">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">Setup phishing settings to continue</RadzenText>
+                <RadzenFieldset Text="Settings">
+                    <div class="row">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Training Expiry Date" /><span style="color:red">*</span>
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
+                        </div>
+                    </div>
+                    <div class="row m-2 d-flex">
+                        <div class="col-6 required-btn">
+
+                            <RadzenCheckBox @bind-Value=@data.Random Name="CheckBox1" TValue="bool" Change=@(args => OnChangeValue(args, "Required")) />
+                            <RadzenLabel Text="Random Template" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
+                        </div>
+                        <div class="col-6 link-btn-gene">
+                        </div>
+                    </div>
+                </RadzenFieldset>
+            </RadzenStepsItem>
+            <RadzenStepsItem Text="Emails">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">Collect emails to continue</RadzenText>
+                <div class="email-card">
+                    <div class="email-header">
+                        <h2>Choose Recipients of the Phishing Email</h2>
+                    </div>
+                    <div class="text-line">
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Please enter email recipients below, one per line:</RadzenText>
+                    </div>
+                    <div class="email-content row">
+                        <div class="email-body col-8">
+                            <RadzenTextArea Placeholder="Enter emails here..." Class="textarea-input" @bind-Value="@data.Emails" />
+                            <RadzenCard>
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
+
+                                <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
+                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Phishing Campaign Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
+                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />
+                            </RadzenCard>
+                        </div>
+                        <div class="col-4 mt-2 email-text">
+                            <div class="email-info info-width">
+                                <p>
+                                    You can enter up to 100 of your organization's email addresses. If you need to run the test on more than 100 users, contact us to help you set this up.
+                                    <strong>Email addresses should follow this format:</strong>
+                                    user1@allshorestaffing.com
+                                    user2@allshorestaffing.com
+                                    user3@allshorestaffing.com
+                                </p>
+                            </div>
+                            <div class="email-faqs info-width">
+                                <p>
+                                    <span>FAQ</span>
+                                    <br>
+                                    Q:Are the email addresses that I enter here safe?
+                                    <br>
+                                    A:YES. This list of email addresses is only used for the PST and nothing else. They are not added to any mailing list,
+                                    never used for marketing purposes, and can be anonymized after a limited amount of days at your request. Please read more about this at our privacy policy:
+                                    <a href="http://www.knowbe4.com/privacy-policy" target="_blank">http://www.knowbe4.com/privacy-policy/</a>.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="import-file">
+                    </div>
+                    <div class="category-footer">
+                    </div>
+                </div>
+            </RadzenStepsItem>
+            <RadzenStepsItem Text="Launch">
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4"> Launch</RadzenText>
+                <div class="launch-card">
+                    <div class="launch-header">
+                        @if (launchText)
+                        {
+                            <h2>Review and Launch Your Training Course</h2>
+                            <RadzenText TextStyle="TextStyle.Subtitle1">Please review all of the information below before you start your Free PST campaign.</RadzenText>
+                        }
+                        else
+                        {
+                            <h2>Your Phishing Campaign Has Been Launched.</h2>
+                        }
+                    </div>
+                    <div class="launch-content">
+                    </div>
+                    <div class="launch-footer">
+                        @{
+                            if (btn)
+                            {
+                                <RadzenButton Text="Launch Phishing Campaign" ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" Icon="launch" />
+                            }
+                            else
+                            {
+                                <RadzenButton Text="Go Back To Home" ButtonStyle="ButtonStyle.Success" Click="GoBackHome" Icon="home" />
+                            }
+
+                        }
+
+                    </div>
+                    <div class="response-table">
+                        <EmailResponseComponent />
+                    </div>
+                </div>
+            </RadzenStepsItem>
+        </Steps>
+    </RadzenSteps>
+</RadzenTemplateForm>
+
+@code {
+
+    public AdminPhishingDTO data { get; set; } = new AdminPhishingDTO();
+    public string? QuizLink { get; set; }
+    [Parameter]
+    public string? Emails { get; set; }
+    [Parameter]
+    public string? CSVFILE { get; set; }
+    string? fileName;
+    long? fileSize;
+    [Parameter]
+    public int CategoryId { get; set; }
+    DateTime today = DateTime.Now;
+    //public CreateQuiz data { get; set; } = new CreateQuiz();
+    public string Link { get; set; } = string.Empty;
+    string? message = "Thanks! For participating in the Quiz";
+    //public EventCallback GenerateQuizLink { get; set; }
+    string? value;
+    bool btn = true;
+    bool isLoading = false;
+    bool isLoading2 = false;
+    bool launchText = true;
+    //Razden Steps
+    private RadzenSteps stepsRef;
+    int activeStepIndex;
+
+    public class DropDown
+    {
+        public int Id { get; set; }
+        public string? Name { get; set; }
+    }
+    public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
+    List<PhishingCategoryDTO> categoriesDto;
+    List<EmailTemplateDTO> templateDTO;
+
+    protected override async Task OnInitializedAsync()
+    {
+        categoriesDto = await _phishingServices.GetPhishingCategoryList();
+        LoadDropDown();
+        await base.OnInitializedAsync();
+    }
+    void LoadDropDown()
+    {
+        var item1 = new DropDown() { Id = 1, Name = "25" };
+        var item2 = new DropDown() { Id = 2, Name = "50" };
+        var item3 = new DropDown() { Id = 3, Name = "100" };
+        var item4 = new DropDown() { Id = 4, Name = "200" };
+        var item5 = new DropDown() { Id = 5, Name = "500" };
+        var item6 = new DropDown() { Id = 6, Name = "1000" };
+        var item7 = new DropDown() { Id = 7, Name = "2000" };
+        dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
+    }
+    async Task SelectCategory(object value)
+    {
+        var drop = categoriesDto.FirstOrDefault(x => x == value);
+        data.CategoryId = (int)drop.Id;
+        templateDTO = await _phishingServices.GetEmailTemplatesByCategoryId(drop.Id);
+    }
+    void SelectTemplate(object value)
+    {
+        var drop = templateDTO.FirstOrDefault(x => x.Id == (long)value);
+        data.TemplateId= drop.Id;
+    }
+
+    async Task ShowCloseableFromOverlayDialog(string quizLink)
+    {
+
+        GenerateLink(quizLink);
+        await DialogService.OpenAsync("Copy The Training Link.", ds =>
+    @<div class="input-group">
+        <input type="text" value="@QuizLink" class="form-control" id="copLink">
+        <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@(CopyToClipBoard)" data-clipboard-action="copy">
+            Copy
+        </button>
+    </div>
+    , new DialogOptions() { CloseDialogOnOverlayClick = true });
+        await ShowSuccessAlert("Success", "Training Link has been sent to your email.");
+        await stepsRef.NextStep();
+    }
+    protected async Task CopyToClipBoard()
+    {
+        await JSRuntime.InvokeVoidAsync("copyToClipBoard");
+        DialogService.Close();
+    }
+    public async Task ShowAlertWindow()
+    {
+        await JSRuntime.InvokeVoidAsync("showAlert");
+    }
+    void OnChangeValue(bool? value, string name)
+    {
+    }
+    void OnChangeDate(DateTime? value, string name, string format)
+    {
+        data.ExpiryDate = value;
+    }
+
+
+    protected async Task Submit(AdminPhishingDTO arg)
+    {
+        if (arg.Emails.Any() || CSVFILE != null)
+        {
+            isLoading = true;
+        }
+        else
+        {
+            isLoading2 = true;
+
+        }
+        if (CSVFILE != null)
+        {
+            string file = CSVFILE.Split(',')[1];
+            byte[] fileByte = Convert.FromBase64String(file);
+            using (MemoryStream memoryStream = new MemoryStream(fileByte))
+            {
+                using (StreamReader reader = new StreamReader(memoryStream))
+                {
+                    arg.CSVFILE = reader.ReadToEnd();
+                }
+            }
+        }
+        var response = await _phishingServices.SaveAdminPhishing(arg);
+        if (response.Success && response.Message.Equals("QuizLink"))
+        {
+            ShowCloseableFromOverlayDialog(response.Data);
+        }
+        else if (response.Success)
+        {
+            await ShowSuccessAlert("Success", "Training link has been sent to all email.");
+        }
+        else
+        {
+            ShowErrorAlert("Failed", response.Message);
+
+        }
+        btn = false;
+        launchText = false;
+        isLoading = false;
+        isLoading2 = false;
+
+    }
+    void OnChange(int index)
+    {
+
+    }
+    void LaunchQuiz()
+    {
+    }
+    void GenerateLink(string quizLink)
+    {
+        QuizLink = quizLink;
+    }
+    async Task ShowToaster(string title, string altertMessage)
+    {
+        await DialogService.Alert(altertMessage + "!", title, new AlertOptions() { OkButtonText = "Cancel" });
+    }
+    void GoBackHome()
+    {
+        _navigation.NavigateTo("/Admin/Home");
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+}
+

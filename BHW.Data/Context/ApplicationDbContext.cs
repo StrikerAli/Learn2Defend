@@ -34,6 +34,8 @@ namespace BHW.Data.Context
         public DbSet<AdminCourse> AdminCourse { get; set; }
         public DbSet<PhishingCategory>  PhishingCategories { get; set; }
         public DbSet<EmailTemplate> EmailTemplate { get; set; }
+        public DbSet<AdminPhishing> AdminPhishing { get; set; }
+        public DbSet<PhishingRecord> PhishingRecord { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

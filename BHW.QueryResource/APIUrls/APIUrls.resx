@@ -171,6 +171,9 @@
   <data name="GetAllAnswers" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers?PageNumber=1&amp;PageSize=10</value>
   </data>
+  <data name="GetAllEmailTemplatesByCategoryId" xml:space="preserve">
+    <value>/api/Phishing/GetAllEmailTemplatesByCategoryId?id=</value>
+  </data>
   <data name="GetAllPhishingCategoriesList" xml:space="preserve">
     <value>/api/Phishing/GetAllPhishingCategoriesList</value>
   </data>
