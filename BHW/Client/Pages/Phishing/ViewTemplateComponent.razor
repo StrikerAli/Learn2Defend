@@ -1,0 +1,19 @@
+﻿@using Microsoft.AspNetCore.Components
+
+@code {
+    [Parameter]
+    public string? Template { get; set; }
+
+    private MarkupString GetFormattedTemplate()
+    {
+        if (string.IsNullOrEmpty(Template))
+            return new MarkupString(string.Empty);
+
+        return new MarkupString(Template);
+    }
+}
+
+<!-- In your ViewTemplateComponent rendering -->
+<div>
+    <div>@GetFormattedTemplate()</div>
+</div>

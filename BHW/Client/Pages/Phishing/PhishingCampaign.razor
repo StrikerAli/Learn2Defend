@@ -1,0 +1,99 @@
+﻿@page "/Admin/PhishingCampaign"
+@using Microsoft.AspNetCore.Components
+@inject IPhishingServices _phishingServices
+@using BHW.Common.DTO.PhishingDTO
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
+@layout AdminLayout
+@attribute [Authorize]
+@inject NavigationManager _navigationManager;
+
+
+<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Phishing Campaigns</RadzenText>
+<RadzenDataGrid @ref=@dataGrid
+                Data="@ResultData"
+                TItem="AdminPhishingDTO"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                Page="@OnPage">
+
+    <Columns>
+        <RadzenDataGridColumn TItem="AdminPhishingDTO" Property="TemplateTitle" Title="Title" />
+        <RadzenDataGridColumn TItem="AdminPhishingDTO" Property="CategoryName" Title="Category" />
+        <RadzenDataGridColumn TItem="AdminPhishingDTO" Property="Random" Title="Random" />
+        <RadzenDataGridColumn TItem="AdminPhishingDTO" Property="ExpiryDate" Title="Expiry Date" />
+        <RadzenDataGridColumn Width="160px" TItem="AdminPhishingDTO" Property="CourseUniqueId" Title="Actions">
+            <Template Context="data">
+                <RadzenButton ButtonStyle="ButtonStyle.Success" MouseEnter="@(args => ShowTooltipView(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click=@(() => GoToPhishingRecords(data.PhishingUniqueId)) @onclick:stopPropagation="false" Icon="list">
+
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" MouseEnter="@(args => ShowTooltipDelete(args) )" Icon="delete" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteTrainingCampaign((int)data.Id))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+@code {
+
+    RadzenDataGrid<AdminPhishingDTO>? dataGrid;
+    Pagination page;
+    IEnumerable<AdminPhishingDTO>? ResultData;
+    bool render = true;
+    protected override async Task OnInitializedAsync()
+    {
+        var campains = await _phishingServices.GetAdminPhishingCampaignList();
+        if (campains.Count > 0)
+        {
+            ResultData = campains;
+        }
+        await base.OnInitializedAsync();
+    }
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+
+    }
+    void GoToPhishingRecords(string phishingUniqueId)
+    {
+        _navigationManager.NavigateTo($"/Admin/PhishingRecords/{phishingUniqueId}");
+
+    }
+    async void DeleteTrainingCampaign(int Id)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _phishingServices.DeleteAdminPhishingCampaign(Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowSuccessAlert("Error!", response.Message);
+            }
+        }
+
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Campiagn!", options);
+    void ShowTooltipView(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Employee Phishing Records!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Campaign!", options);
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+}
+

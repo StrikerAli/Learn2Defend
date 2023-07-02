@@ -426,6 +426,9 @@ namespace BHW.Data.Migrations
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("Subject")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("TemplateString")
                         .HasColumnType("nvarchar(max)");
 

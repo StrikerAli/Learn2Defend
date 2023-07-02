@@ -1,6 +1,7 @@
 ﻿using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.ResponseModel;
+using BHW.Data.Infrastructure.Entities;
 
 namespace BHW.Client.Services.Interface
 {
@@ -16,5 +17,9 @@ namespace BHW.Client.Services.Interface
         Task<List<EmailTemplateDTO>> GetEmailTemplateList();
         Task<List<EmailTemplateDTO>> GetEmailTemplatesByCategoryId(int id);
         Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO phishingDTO);
+        Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId);
+        Task<List<AdminPhishingDTO>> GetAdminPhishingCampaignList();
+        Task<ServiceResponse<string>> DeleteAdminPhishingCampaign(int id);
+        Task<List<PhishingRecord>> GetPhishingRecordByPhishingId(string id);
     }
 }

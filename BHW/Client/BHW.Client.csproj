@@ -32,6 +32,10 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\assets\NewFolder\" />
+    <Folder Include="wwwroot\emailImages\" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\emailImages\**" CopyToOutputDirectory="Always" />
   </ItemGroup>
 
 </Project>

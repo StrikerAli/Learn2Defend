@@ -11,6 +11,7 @@ namespace BHW.Data.Infrastructure.Entities
     public class EmailTemplate : BaseEntity
     {
         public string? Title { get; set; }
+        public string? Subject { get; set; }
         public int CategoryId { get; set; }
         public string? TemplateString { get; set; }
     }
