@@ -238,6 +238,7 @@ namespace BHW.Server.Controllers
                                      {
                                         Id = t.Id,
                                         Title = t.Title,
+                                        Subject = t.Subject,
                                         TemplateString = t.TemplateString,
                                         CategoryId = t.CategoryId,
                                         CategoryName = c.Title
@@ -294,6 +295,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO data)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
+            EmailTemplate template = new EmailTemplate();
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
@@ -311,10 +313,22 @@ namespace BHW.Server.Controllers
                         Random = data.Random,
                     };
                     //Create Quiz link
-                    quizLink = APIURL.BaseUrl + "taketraining/" + guid.ToString() + "/";
-                    string link = "Click the below link to start training \n" + quizLink;
+                    quizLink = APIURL.BaseUrl + "service/" + guid.ToString() + "/";
+                    string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
+                    if (data.Random)
+                    {
+                        var templateList = _unitOfWork.EmailTemplateRepository.GetAll().ToList();
+                        Random ran = new Random();
+                        int randomIndex = ran.Next(0, templateList.Count());
+                        template = templateList[randomIndex];
+                    }
+                    else
+                    {
+                        template =  _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.CategoryId == data.CategoryId);
+                    }
+                    
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
@@ -327,12 +341,14 @@ namespace BHW.Server.Controllers
                             PhishingRecord employee = new PhishingRecord()
                             {
                                 EmployeeEmail = email,
-                                UserUniqueId = uid.ToString()
+                                UserUniqueId = uid.ToString(),
+                                PhishingUniqueId = obj.PhishingUniqueId
                             };
                             var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
                             linkUrl = link + uid.ToString();
-
-                            EmailServices.SendEmail(_config, linkUrl, email, "Phishing Link");
+                            string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
+                            template.TemplateString = template.TemplateString.Replace("[link]", anchorTag);
+                            EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
 
                         }
                         response.Message = "Phishing link has been sent.";
@@ -348,14 +364,17 @@ namespace BHW.Server.Controllers
                             {
                                 string linkUrl = string.Empty;
                                 Guid uid = Guid.NewGuid();
-                                TrainingRecord employee = new TrainingRecord()
+                                PhishingRecord employee = new PhishingRecord()
                                 {
                                     EmployeeEmail = email,
-                                    UserUniqueId = uid.ToString()
+                                    UserUniqueId = uid.ToString(),
+                                    PhishingUniqueId = obj.PhishingUniqueId
                                 };
-                                var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
+                                var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
                                 linkUrl = link + uid.ToString();
-                                EmailServices.SendEmail(_config, linkUrl, email, "Phishing Link");
+                                string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
+                                 template.TemplateString = template.TemplateString.Replace("[link]", anchorTag );
+                                EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
 
                             }
                         }
@@ -379,6 +398,112 @@ namespace BHW.Server.Controllers
                 response.Message = "Error! Something went wrong.";
             }
 
+            return response;
+        }
+
+        [HttpGet("GetAdminPhishingCampaignList")]
+        public ServiceResponse<List<AdminPhishingDTO>> GetAdminPhishingCampaignList()
+        {
+            ServiceResponse<List<AdminPhishingDTO>> response = new ServiceResponse<List<AdminPhishingDTO>>();
+            try
+            {
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var categories = _unitOfWork.PhishingCategoryRepository.GetAll();
+                var templates = _unitOfWork.EmailTemplateRepository.GetAll();   
+                var result = _unitOfWork.AdminPhishingRepository.GetAll().Where(x => x.AdminUserID == userId).ToList();
+                response.Message = "Record not found";
+                if (result.Count() > 0)
+                {
+                    response.Data = (from t in result
+                                     join c in categories
+                                     on t.CategoryId equals c.Id
+                                     join e in templates 
+                                     on t.TemplateId equals e.Id
+                                     select new AdminPhishingDTO
+                                     {
+                                         Id = t.Id,
+                                         PhishingUniqueId = t.PhishingUniqueId,
+                                         CategoryName = c.Title,
+                                         TemplateTitle = e.Title,
+                                         Random = t.Random,
+                                         ExpiryDate = t.ExpiryDate
+                                     }).ToList();
+                    response.Success = true;
+                    response.Message = " List of admin phishing campaigns";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpDelete("DeleteAdminPhishingCampaignById")]
+        public async Task<ServiceResponse<string>> DeleteAdminPhishingCampaignById(int Id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (Id != 0)
+                {
+                    var result = await _unitOfWork.AdminPhishingRepository.Delete((long)Id);
+                    response.Message = "Record not deleted";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Email template deleted successfully";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpGet("GetPhishingRecordByPhishingId")]
+        public ServiceResponse<List<PhishingRecord>> GetPhishingRecordByPhishingId(string Id)
+        {
+            ServiceResponse<List<PhishingRecord>> response = new ServiceResponse<List<PhishingRecord>>();
+            try
+            {
+                var list = _unitOfWork.PhishingRecordRepository.GetAll().Where(x=> x.PhishingUniqueId == Id).ToList();
+                response.Message = "Record not found";
+                if (list.Count() > 0)
+                {
+                    response.Data = list;
+                    response.Success = true;
+                    response.Message = "Phishing record.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        #endregion
+
+        #region User Phishing Link Tracking
+        [HttpGet("TrackUserPhishingClick")]
+        [AllowAnonymous]
+        public async Task<ServiceResponse<string>> TrackUserPhishingClick(string phishingId, string userId)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            if (phishingId.Any() && userId.Any())
+            {
+                var userRecord = _unitOfWork.PhishingRecordRepository.GetAll().FirstOrDefault(x => x.UserUniqueId == userId && x.PhishingUniqueId == phishingId);
+                if (userRecord != null)
+                {
+                    userRecord.IsClick = true;
+                    var result = _unitOfWork.PhishingRecordRepository.Update(userRecord);
+                }
+            }
             return response;
         }
         #endregion

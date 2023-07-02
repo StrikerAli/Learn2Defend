@@ -139,6 +139,9 @@
     <value>/api/AdminQuiz/SaveQuiz</value>
     <comment>For Saving admin quiz</comment>
   </data>
+  <data name="DeleteAdminPhishingCampaignById" xml:space="preserve">
+    <value>/api/Phishing/DeleteAdminPhishingCampaignById?Id=</value>
+  </data>
   <data name="DeleteAdminQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/DeleteAdminQuizById?id=</value>
   </data>
@@ -163,6 +166,9 @@
   </data>
   <data name="GetAdminCourseByUniqueId" xml:space="preserve">
     <value>/api/Training/GetAdminCourseByUniqueId?uniqueId=</value>
+  </data>
+  <data name="GetAdminPhishingCampaign" xml:space="preserve">
+    <value>/api/Phishing/GetAdminPhishingCampaignList</value>
   </data>
   <data name="GetAllAdminQuizes" xml:space="preserve">
     <value>/api/AdminQuiz/GetAlladminQuizList</value>
@@ -229,6 +235,9 @@
   <data name="GetImageById" xml:space="preserve">
     <value>/api/File/GetImageById?id=</value>
   </data>
+  <data name="GetPhishingRecordByPhishingId" xml:space="preserve">
+    <value>/api/Phishing/GetPhishingRecordByPhishingId?Id=</value>
+  </data>
   <data name="GetQuizAnswerUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers</value>
   </data>
@@ -262,6 +271,9 @@
     <value>Auth/SystemUsers/Register</value>
     <comment>Regsitration opf new users</comment>
   </data>
+  <data name="SaveAdminPhishing" xml:space="preserve">
+    <value>/api/Phishing/SaveAdminPhishing</value>
+  </data>
   <data name="SaveAdminTrainingCourse" xml:space="preserve">
     <value>/api/AdminQuiz/SaveAdminCourse</value>
   </data>
@@ -285,6 +297,9 @@
   </data>
   <data name="SendEmployeeReportEmailUrl" xml:space="preserve">
     <value>/api/AdminQuiz/SendEmployeeReportEmail</value>
+  </data>
+  <data name="TrackUserPhishingClick" xml:space="preserve">
+    <value>/api/Phishing/TrackUserPhishingClick</value>
   </data>
   <data name="UpdateEmailTmplate" xml:space="preserve">
     <value>/api/Phishing/UpdateEmailTemplate</value>

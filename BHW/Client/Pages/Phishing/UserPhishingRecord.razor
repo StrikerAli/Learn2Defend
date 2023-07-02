@@ -1,0 +1,95 @@
+﻿@page "/Admin/PhishingRecords"
+@page "/Admin/PhishingRecords/{pId?}"
+@using Microsoft.AspNetCore.Components
+@using BHW.Common.Models
+@inject IAdminQuiz _adminServices
+@inject IPhishingServices _phishingServices
+@layout AdminLayout
+@inject TooltipService tooltipService
+@inject IJSRuntime jsRuntime
+@attribute [Authorize]
+@inject NavigationManager _navigationManager;
+
+
+@{
+    if (isLoading)
+    {
+        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
+            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 64px 0px 56px 446px;" />
+        </div>
+    }
+}
+<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">User Phishing Email Records</RadzenText>
+<RadzenDataGrid @ref=@dataGrid
+                Data="@ResultData"
+                TItem="PhishingRecord"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                Page="@OnPage">
+
+    <Columns>
+       
+        <RadzenDataGridColumn TItem="PhishingRecord" Property="EmployeeEmail" Title="Email" />
+        <RadzenDataGridColumn TItem="PhishingRecord" Property="IsClick" Title="Link Click" />
+        @*  <RadzenDataGridColumn Width="160px" TItem="TrainingRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
+        <Template Context="data">
+        <RadzenButton Variant="Variant.Flat" MouseEnter="@(args => ShowTooltipEmail(args) )" ButtonStyle="ButtonStyle.Success" Class="m-1" Click=@(() => SendReportEmail(data.EmployeeEmail,data.QuizUniqueId)) Style="right:20px" Text="Mail Report" Icon="assessment" />
+        </Template>
+        </RadzenDataGridColumn>*@
+    </Columns>
+</RadzenDataGrid>
+@code {
+    [Parameter]
+    public string pId { get; set; }
+    RadzenDataGrid<PhishingRecord>? dataGrid;
+    Pagination page;
+    IEnumerable<PhishingRecord>? ResultData;
+    bool render = true;
+    bool isLoading = false;
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        var quizDetails = await _phishingServices.GetPhishingRecordByPhishingId(pId);
+        if (quizDetails != null)
+        {
+            ResultData = quizDetails;
+        }
+        isLoading = false;
+        await base.OnInitializedAsync();
+    }
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+
+    }
+    async void SendReportEmail(string email, string quizId)
+    {
+        isLoading = true;
+        var response = await _adminServices.SendReportEmail(email, quizId);
+        if (response.Success)
+        {
+            await ShowSuccessAlert("Success!", response.Message);
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+        isLoading = false;
+    }
+    void ShowTooltipEmail(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Send Email!", options);
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+}

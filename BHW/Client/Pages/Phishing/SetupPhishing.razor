@@ -150,8 +150,8 @@
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
 
                                 <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
-                                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Phishing Campaign Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
-                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />
+                            @*    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Phishing Campaign Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
+                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />*@
                             </RadzenCard>
                         </div>
                         <div class="col-4 mt-2 email-text">
@@ -296,7 +296,7 @@
         <button class="btn btn-outline-primary" data-clipboard-target="#copLink" @onclick="@(CopyToClipBoard)" data-clipboard-action="copy">
             Copy
         </button>
-    </div>
+        </div>
     , new DialogOptions() { CloseDialogOnOverlayClick = true });
         await ShowSuccessAlert("Success", "Training Link has been sent to your email.");
         await stepsRef.NextStep();
@@ -342,6 +342,7 @@
                 }
             }
         }
+        arg.PhishingUniqueId = "";
         var response = await _phishingServices.SaveAdminPhishing(arg);
         if (response.Success && response.Message.Equals("QuizLink"))
         {

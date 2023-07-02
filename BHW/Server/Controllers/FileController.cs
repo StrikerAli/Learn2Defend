@@ -5,6 +5,7 @@ using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using APIURLs = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Server.Controllers
 {
@@ -71,7 +72,7 @@ namespace BHW.Server.Controllers
             return Ok(uploadResult);
         }
         [HttpPost("UploadImage")]
-        public async Task<ActionResult<string>> UploadImage(IFormFile file)
+        public async Task<ActionResult> UploadImage(IFormFile file)
         {
             var uploadResult = new UploadResult();
             string fileUrl = string.Empty;
@@ -81,7 +82,7 @@ namespace BHW.Server.Controllers
 
             trustedFileNameForFileStorage = Path.GetRandomFileName();
 
-            var path = Path.Combine("C:\\images\\", trustedFileNameForFileStorage);
+            var path = Path.Combine("C:\\UploadIcons\\", trustedFileNameForFileStorage);
             
             await using FileStream fs = new(path, FileMode.Create);
             await file.CopyToAsync(fs);
@@ -130,6 +131,32 @@ namespace BHW.Server.Controllers
             return response;
         }
 
+
+        [HttpPost("UploadImageBase64")]
+        public async Task<ActionResult> UploadImageBase64()
+        {
+            var imageFile = Request.Form.Files[0]; 
+            string imagePath = string.Empty;
+            try
+            {
+                imagePath = Path.Combine("emailImages", imageFile.FileName);
+                var absolutePath = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", imagePath);
+
+                using (var fileStream = new FileStream(absolutePath.Replace("Server","Client"), FileMode.Create))
+                {
+                    await imageFile.CopyToAsync(fileStream);
+                }
+            }
+            catch (Exception ex)
+            {
+                return BadRequest("Failed to upload image.");
+            }
+
+            var baseUrl = $"{APIURLs.BaseUrl}emailImages";
+            string imageUrl = $"{baseUrl}/{imageFile.FileName}"; 
+
+            return Ok(new {Url = imageUrl });
+        }
     }
 }   
     

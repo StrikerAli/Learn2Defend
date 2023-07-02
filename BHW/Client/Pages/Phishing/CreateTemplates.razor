@@ -12,6 +12,8 @@
     <RadzenFieldset Text="Email Template">
         <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Title &nbsp<span style="color:red">*</span></RadzenText>
         <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@template.Title />
+        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Email Subject &nbsp<span style="color:red">*</span></RadzenText>
+        <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@template.Subject />
         <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Category &nbsp<span style="color:red">*</span></RadzenText>
         <RadzenDropDown TValue="string" Class="w-100"
                         AllowFiltering="true"
@@ -19,7 +21,7 @@
                         TextProperty="Title" Change="@SelectCategory"
                         Name="VideoCategory" />
                         <RadzenCard class="mt-1">
-            <RadzenHtmlEditor @bind-Value=@value style="height: 300px;" Change=@OnChange Paste=@OnPaste Execute=@OnExecute UploadUrl="https://www.learn2defend.com/api/File/UploadImage" />
+            <RadzenHtmlEditor @bind-Value=@value style="height: 300px;" Change=@OnChange Paste=@OnPaste Execute=@OnExecute UploadUrl="https://localhost:7061/api/File/UploadImageBase64" />
                         </RadzenCard>
         <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
     </RadzenFieldset>
@@ -28,6 +30,15 @@
     string value = string.Empty;
     EmailTemplateDTO template = new EmailTemplateDTO();
     IEnumerable<PhishingCategoryDTO>? categoryList;
+    private ElementReference editorRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await jsRuntime.InvokeVoidAsync("initializeEditor", editorRef);
+        }
+    }
     public async Task SaveTemplate(EmailTemplateDTO args)
     {
         args.TemplateString = value;
@@ -45,6 +56,7 @@
             GoBack();
         }
     }
+
 
     protected override async Task OnInitializedAsync()
     {

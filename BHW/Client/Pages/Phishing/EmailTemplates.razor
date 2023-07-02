@@ -41,6 +41,11 @@
                 <RadzenTextBox @bind-Value="@data.Title" Style="width:100%; display: block;" Name="Title" />
             </EditTemplate>
         </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="EmailTemplateDTO" Context="data" Property="Subject" Title="Subject">
+            <EditTemplate>
+                <RadzenTextBox @bind-Value="@data.Subject" Style="width:100%; display: block;" Name="Title" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="EmailTemplateDTO" Context="data" Property="CategoryName" Title="Category Name">
             <EditTemplate>
                 <RadzenDropDown @bind-Value=@data.CategoryId Placeholder="Select Option" Data=@categoryList TextProperty="Title" TValue="int" ValueProperty="Id" Style="width: 100%; max-width: 400px;" />
@@ -190,13 +195,13 @@
     async Task ViewTemplate(string templateString)
     {
         await DialogService.OpenAsync("Email Template", ds =>
-    @<div id="viewId">
-       
+    @<div>
+       <ViewTemplateComponent Template="@templateString"/>
     </div>, new DialogOptions()
           {
               CssClass = "custom-play-class",
           });
 
-        await jsRuntime.InvokeVoidAsync("viewTemplate",templateString);
+        
     }
 }

@@ -115,6 +115,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/DeleteAdminPhishingCampaignById?Id=.
+        /// </summary>
+        public static string DeleteAdminPhishingCampaignById {
+            get {
+                return ResourceManager.GetString("DeleteAdminPhishingCampaignById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/AdminQuiz/DeleteAdminQuizById?id=.
         /// </summary>
         public static string DeleteAdminQuizById {
@@ -183,6 +192,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAdminCourseByUniqueId {
             get {
                 return ResourceManager.GetString("GetAdminCourseByUniqueId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAdminPhishingCampaignList.
+        /// </summary>
+        public static string GetAdminPhishingCampaign {
+            get {
+                return ResourceManager.GetString("GetAdminPhishingCampaign", resourceCulture);
             }
         }
         
@@ -376,6 +394,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingRecordByPhishingId?Id=.
+        /// </summary>
+        public static string GetPhishingRecordByPhishingId {
+            get {
+                return ResourceManager.GetString("GetPhishingRecordByPhishingId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/v1/Quiz/All/Correct-Answers.
         /// </summary>
         public static string GetQuizAnswerUrl {
@@ -466,6 +493,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/SaveAdminPhishing.
+        /// </summary>
+        public static string SaveAdminPhishing {
+            get {
+                return ResourceManager.GetString("SaveAdminPhishing", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/AdminQuiz/SaveAdminCourse.
         /// </summary>
         public static string SaveAdminTrainingCourse {
@@ -534,6 +570,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string SendEmployeeReportEmailUrl {
             get {
                 return ResourceManager.GetString("SendEmployeeReportEmailUrl", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/TrackUserPhishingClick.
+        /// </summary>
+        public static string TrackUserPhishingClick {
+            get {
+                return ResourceManager.GetString("TrackUserPhishingClick", resourceCulture);
             }
         }
         
