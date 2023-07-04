@@ -529,7 +529,6 @@ namespace BHW.Server.Controllers
                     response.Success = true;
                     response.Data = record;
                 }
-
             }
             catch (Exception ex)
             {
