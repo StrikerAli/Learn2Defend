@@ -425,7 +425,7 @@ namespace BHW.Server.Controllers
                         VideoId = data.VideoId
                     };
                     //Create Quiz link
-                    quizLink = APIURL.BaseUrl + "taketraining/" + guid.ToString() + "/";
+                    quizLink = APIURL.BaseUrl + "TakeTraining/" + guid.ToString() + "/";
                     string link = "Click the below link to start training \n" + quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminCourseRepository.Add(obj);
