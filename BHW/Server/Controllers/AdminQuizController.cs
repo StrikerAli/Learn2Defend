@@ -67,7 +67,7 @@ namespace BHW.Server.Controllers
                         PassingPercentage = data.PassingPercentage
                     };
                     //Create Quiz link
-                    quizLink = APIURL.BaseUrl + "takequiz/" + guid.ToString() + "/";
+                    quizLink = APIURL.BaseUrl + "TakeQuiz/" + guid.ToString() + "/";
                     string link = "Click the below link to start quiz \n" + quizLink;
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);
