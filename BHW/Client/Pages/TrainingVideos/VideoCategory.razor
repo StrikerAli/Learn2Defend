@@ -3,6 +3,7 @@
 @inject Services.Interface.ITrainingVideoService _trainingServices
 @inject NavigationManager _navigationManager
 @inject TooltipService tooltipService
+@inject DialogService DialogService
 @inject IJSRuntime jsRuntime
 @attribute [Authorize]
 <h3>Video Category</h3>
@@ -49,7 +50,7 @@
     RadzenDataGrid<VideoCategoryDTO>? dataQuestionGrid;
     Pagination? page;
     IEnumerable<VideoCategoryDTO>? resultData;
-    VideoCategoryDTO videoCategory;
+    VideoCategoryDTO videoCategory = new VideoCategoryDTO();
     bool hideUpdate = false;
     bool hideAdd = true;
     async Task FirstPage()
@@ -141,10 +142,41 @@
     }
     async Task InsertNewRow()
     {
-        hideUpdate = true;
-        hideAdd = false;
-        videoCategory = new VideoCategoryDTO();
-        await dataQuestionGrid.InsertRow(videoCategory);
+        await DialogService.OpenAsync("Video Category", ds =>
+    @<div>
+        <RadzenTemplateForm Data="@videoCategory" Submit="@((VideoCategoryDTO args) => { SaveCategory(args); })">
+            <RadzenFieldset Text="Add Video Category">
+                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Domain Link &nbsp<span style="color:red">*</span></RadzenText>
+                <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@videoCategory.Title />
+                <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+            </RadzenFieldset>
+        </RadzenTemplateForm>
+    </div>
+    , new DialogOptions()
+    {
+        CssClass = "custom-play-class",
+    });
+        //hideUpdate = true;
+        //hideAdd = false;
+        //videoCategory = new VideoCategoryDTO();
+        //await dataQuestionGrid.InsertRow(videoCategory);
+    }
+    public async Task SaveCategory(VideoCategoryDTO args)
+    {
+        var response = await _trainingServices.SaveVideoCategory(args);
+        if (response.Success)
+        {
+            videoCategory = new VideoCategoryDTO();
+            await ShowSuccessAlert("Success!", response.Message);
+            await OnInitializedAsync();
+            DialogService.Close();
+            
+        }
+        else
+        {
+
+            await ShowErrorAlert("Error!", response.Message);
+        }
     }
     public async Task<bool> ConfirmBox(string title, string message)
     {

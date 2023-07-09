@@ -87,10 +87,11 @@
 
 
 @code {
-    void Logout()
+    async Task Logout()
     {
-        _authServices.Logout();
+        await _authServices.Logout();
         _navigation.NavigateTo("/");
+        
     }
 
 }

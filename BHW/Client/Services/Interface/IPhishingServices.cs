@@ -21,5 +21,13 @@ namespace BHW.Client.Services.Interface
         Task<List<AdminPhishingDTO>> GetAdminPhishingCampaignList();
         Task<ServiceResponse<string>> DeleteAdminPhishingCampaign(int id);
         Task<List<PhishingRecord>> GetPhishingRecordByPhishingId(string id);
+        Task<ServiceResponse<string>> SavePhishingDomain(PhishingDomainDTO domainDTO);
+        Task<ServiceResponse<string>> UpdatePhishingDomain(PhishingDomainDTO domainDTO);
+        Task<ServiceResponse<string>> DeletePhishingDomain(int Id);
+        Task<List<PhishingDomainDTO>> GetPhishingDomainList();
+        Task<ServiceResponse<string>> SaveRootDomain(RootDomainDTO domainDTO);
+        Task<ServiceResponse<string>> UpdateRootDomain(RootDomainDTO domainDTO);
+        Task<ServiceResponse<string>> DeleteRootDomain(int Id);
+        Task<List<RootDomainDTO>> GetRootDomainList();
     }
 }

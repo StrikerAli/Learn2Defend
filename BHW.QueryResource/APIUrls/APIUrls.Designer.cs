@@ -160,6 +160,24 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/DeletePhishingDomainById?Id=.
+        /// </summary>
+        public static string DeletePhishingDomainById {
+            get {
+                return ResourceManager.GetString("DeletePhishingDomainById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/DeleteRootDomainById?Id=.
+        /// </summary>
+        public static string DeleteRootDomainById {
+            get {
+                return ResourceManager.GetString("DeleteRootDomainById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/DeleteTrainingVideoById?Id=.
         /// </summary>
         public static string DeleteTrainingVideoByIdUrl {
@@ -241,6 +259,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAllPhishingDomainList.
+        /// </summary>
+        public static string GetAllPhishingDomainList {
+            get {
+                return ResourceManager.GetString("GetAllPhishingDomainList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/v1/Quiz/All/QuizQuestion?PageNumber=1&amp;PageSize=.
         /// </summary>
         public static string GetAllQuestionsById {
@@ -282,6 +309,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllQuizQuestionsDisplay {
             get {
                 return ResourceManager.GetString("GetAllQuizQuestionsDisplay", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAllRootDomainList.
+        /// </summary>
+        public static string GetAllRootDomainList {
+            get {
+                return ResourceManager.GetString("GetAllRootDomainList", resourceCulture);
             }
         }
         
@@ -547,6 +583,24 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/SavePhishingDomain.
+        /// </summary>
+        public static string SavePhishingDomain {
+            get {
+                return ResourceManager.GetString("SavePhishingDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/SaveRootDomain.
+        /// </summary>
+        public static string SaveRootDomain {
+            get {
+                return ResourceManager.GetString("SaveRootDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/SaveTrainingVideo.
         /// </summary>
         public static string SaveTrainingVideoUrl {
@@ -597,6 +651,24 @@ namespace BHW.QueryResource.APIUrls {
         public static string UpdatePhishingCategory {
             get {
                 return ResourceManager.GetString("UpdatePhishingCategory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/UpdatePhishingDomain.
+        /// </summary>
+        public static string UpdatePhishingDomain {
+            get {
+                return ResourceManager.GetString("UpdatePhishingDomain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/UpdateRootDomain.
+        /// </summary>
+        public static string UpdateRootDomain {
+            get {
+                return ResourceManager.GetString("UpdateRootDomain", resourceCulture);
             }
         }
         
