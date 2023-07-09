@@ -63,7 +63,12 @@ namespace BHW.Client.Services
         }
         public async Task Logout()
         {
-            await _localStorageService.RemoveItemAsync("accessToken");
+          var contain =  await _localStorageService.ContainKeyAsync("accessToken");
+            if (contain)
+            {
+                 await _localStorageService.RemoveItemAsync("accessToken");
+
+            }
             ((AuthProvider)_authStateProvider).NotifyUserLogout();
             _httpClient.DefaultRequestHeaders.Authorization = null;
         }

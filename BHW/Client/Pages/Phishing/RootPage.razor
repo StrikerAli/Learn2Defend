@@ -1,0 +1,252 @@
+﻿@page "/Phishing/RootPage"
+@using BHW.Common.DTO.PhishingDTO;
+@using BHW.Common.DTO.TrainingDTO
+@inject Services.Interface.IPhishingServices _phishingServices
+@inject NavigationManager _navigationManager
+@inject TooltipService tooltipService
+@inject DialogService DialogService
+@inject IJSRuntime jsRuntime
+@attribute [Authorize]
+<h3>Phishing Root Pages</h3>
+<RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add New Root Page" Click="@InsertNewRow" />
+<RadzenDataGrid @ref=@dataQuestionGrid
+                Data="@resultData"
+                TItem="RootDomainDTO"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                ShowEmptyMessage="true"
+                Page="@OnPage">
+
+    <Columns>
+        <RadzenDataGridColumn TItem="RootDomainDTO" Context="data" Property="PageName" Title="Root Page">
+            <EditTemplate>
+                <RadzenTextBox @bind-Value="@data.PageName" Style="width:100%; display: block;" Name="Title" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="RootDomainDTO" Context="data" Property="PageTypeName" Title="Page Type">
+            <EditTemplate>
+                <RadzenDropDown TValue="string" Class="w-100"
+                                Placeholder="Select..." Data=@pageTypes TextProperty="Name" ValueProperty="Id" Change="@SelectPageType" Name="Page Type" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="RootDomainDTO" Context="data" Property="DomainLink" Title="Domain Link">
+            <EditTemplate>
+                <RadzenDropDown TValue="string" Class="w-100"
+                                Placeholder="Select..." Data=@phishingDomains TextProperty="DomainLink" ValueProperty="Id" Change="@SelectDomain" Name="Domain Link" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="RootDomainDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
+
+            <Template Context="data">
+                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+            <EditTemplate>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => SaveRow(data))" hidden=@hideUpdate>
+                </RadzenButton>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => AddNewRow(data))" hidden=@hideAdd>
+                </RadzenButton>
+                <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@((args) => CancelEdit(data))">
+                </RadzenButton>
+            </EditTemplate>
+
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+@code {
+
+    RadzenDataGrid<RootDomainDTO>? dataQuestionGrid;
+    Pagination? page;
+    IEnumerable<RootDomainDTO>? resultData;
+    RootDomainDTO phishingDomain = new RootDomainDTO();
+    bool hideUpdate = false;
+    bool hideAdd = true;
+    List<PageType> pageTypes = new List<PageType>();
+    List<PhishingDomainDTO> phishingDomains = new List<PhishingDomainDTO>();
+    class PageType
+    {
+
+        public int Id { get; set; }
+        public string? Name { get; set; }
+    }
+    void LoadPageType()
+    {
+        if (pageTypes.Count == 0)
+        {
+            var item1 = new PageType() { Id = 1, Name = "Senseitive Information Page" };
+            var item2 = new PageType() { Id = 2, Name = "Error Page" };
+            pageTypes.AddRange(new List<PageType> { item1, item2 });
+        }
+    }
+    void SelectPageType(object value)
+    {
+        var drop = pageTypes.FirstOrDefault(x => x.Id == (int)value);
+        phishingDomain.PageType = drop.Id;
+        phishingDomain.PageTypeName = drop.Name;
+    }
+    void SelectDomain(object value)
+    {
+        var drop = phishingDomains.FirstOrDefault(x => x.Id == (int)value);
+        phishingDomain.DomainId = drop.Id;
+    }
+    async Task FirstPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.FirstPage();
+    }
+    async Task TenthPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.GoToPage(9);
+    }
+    async Task LastPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.LastPage();
+    }
+
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+        await GetCategoryList(page);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        //await base.OnInitializedAsync();
+        page = new Pagination();
+        page.index = 1;
+        page.skip = 0;
+        page.take = 10;
+
+        LoadPageType();
+        phishingDomains = await _phishingServices.GetPhishingDomainList();
+        await GetCategoryList(page);
+
+    }
+    protected async Task GetCategoryList(Pagination page)
+    {
+        resultData = await _phishingServices.GetRootDomainList();
+    }
+    void OnChange(string arg, string value)
+    {
+        Console.WriteLine($"Value changed to {value}");
+    }
+    async Task SaveRow(RootDomainDTO domain)
+    {
+        domain.PageTypeName = !string.IsNullOrEmpty(phishingDomain.PageTypeName) ? phishingDomain.PageTypeName: domain.PageTypeName ;
+        domain.DomainId = phishingDomain.DomainId != 0 ? phishingDomain.DomainId : domain.DomainId;
+        domain.PageType = phishingDomain.PageType != 0 ? phishingDomain.PageType : domain.PageType;
+        var response = await _phishingServices.UpdateRootDomain(domain);
+        if (response.Success)
+        {
+            dataQuestionGrid.CancelEditRow(domain);
+            await GetCategoryList(page);
+        }
+    }
+    async Task AddNewRow(RootDomainDTO domain)
+    {
+        var response = await _phishingServices.SaveRootDomain(domain);
+        if (response.Success)
+        {
+            dataQuestionGrid.CancelEditRow(domain);
+            await OnInitializedAsync();
+        }
+    }
+    async Task CancelEdit(RootDomainDTO domain)
+    {
+        dataQuestionGrid.CancelEditRow(domain);
+    }
+    async Task DeleteRow(RootDomainDTO domain)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _phishingServices.DeleteRootDomain(domain.Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowErrorAlert("Error!", response.Message);
+            }
+        }
+    }
+    async Task EditRow(RootDomainDTO domain)
+    {
+        hideUpdate = false;
+        hideAdd = true;
+        await dataQuestionGrid.EditRow(domain);
+    }
+    async Task InsertNewRow()
+    {
+        await DialogService.OpenAsync("Phishing Root Page", ds =>
+    @<div>
+        <RadzenTemplateForm Data="@phishingDomain" Submit="@((RootDomainDTO args) => { SaveDomain(args); })">
+            <RadzenFieldset Text="Add Phishing Root Page">
+                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Root Page Name &nbsp<span style="color:red">*</span></RadzenText>
+                <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@phishingDomain.PageName />
+                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Select Page Category &nbsp<span style="color:red">*</span></RadzenText>
+                 <RadzenDropDown TValue="string" Class="w-100"
+                                Placeholder="Select..." Data=@pageTypes TextProperty="Name" ValueProperty="Id" Change="@SelectPageType" Name="Page Type" />
+                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Select Domain &nbsp<span style="color:red">*</span></RadzenText>
+                <RadzenDropDown TValue="string" Class="w-100"
+                            Placeholder="Select..." Data=@phishingDomains TextProperty="DomainLink" ValueProperty="Id" Change="@SelectDomain" Name="Domain Link" />
+                <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+            </RadzenFieldset>
+        </RadzenTemplateForm>
+    </div>
+    , new DialogOptions()
+    {
+        CssClass = "custom-play-class",
+    });
+        //hideUpdate = true;
+        //hideAdd = false;
+        //phishingDomain = new PhishingDomainDTO();
+        //dataQuestionGrid.InsertRow(phishingDomain);
+    }
+    public async Task SaveDomain(RootDomainDTO args)
+    {
+        var response = await _phishingServices.SaveRootDomain(args);
+        if (response.Success)
+        {
+            phishingDomain = new RootDomainDTO();
+            await ShowSuccessAlert("Success!", response.Message);
+            await OnInitializedAsync();
+            DialogService.Close();
+
+        }
+        else
+        {
+
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Category!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Category!", options);
+}
+

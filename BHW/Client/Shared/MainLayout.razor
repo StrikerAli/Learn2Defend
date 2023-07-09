@@ -93,6 +93,8 @@
                     <RadzenPanelMenuItem Text="Phishing Emails" Icon="markunread_mailbox">
                         <RadzenPanelMenuItem Text="Phishing Category" Path="Phishing/PhishingCategory"></RadzenPanelMenuItem>
                         <RadzenPanelMenuItem Text="Phishing Templates" Path="Phishing/EmailTemplates"></RadzenPanelMenuItem>
+                        <RadzenPanelMenuItem Text="Phishing Domains" Path="Phishing/DomainLinks"></RadzenPanelMenuItem>
+                        <RadzenPanelMenuItem Text="Phishing Root Pages" Path="/Phishing/RootPage"></RadzenPanelMenuItem>
                     </RadzenPanelMenuItem>
                 </ChildContent>
             </RadzenPanelMenu>
@@ -138,9 +140,9 @@
             rendered = true;
         }
     }
-    void Logout()
+    async Task Logout()
     {
-        _authServices.Logout();
+        await _authServices.Logout();
         _navigation.NavigateTo("/");
     }
     void OnNavigating()

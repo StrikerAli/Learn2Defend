@@ -115,5 +115,60 @@ namespace BHW.Client.Services
             return response;
         }
         #endregion
+
+        #region Phoshing Domain
+        public async Task<ServiceResponse<string>> SavePhishingDomain(PhishingDomainDTO domainDTO)
+        {
+            string url = APIURL.SavePhishingDomain;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, domainDTO);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> UpdatePhishingDomain(PhishingDomainDTO domainDTO)
+        {
+            string url = APIURL.UpdatePhishingDomain;
+            ServiceResponse<string> response = await _httpService.Put<ServiceResponse<string>>(url, domainDTO);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> DeletePhishingDomain(int Id)
+        {
+            string url = APIURL.DeletePhishingDomainById + Id;
+            ServiceResponse<string> response = await _httpService.Delete<ServiceResponse<string>>(url);
+            return response;
+        }
+        public async Task<List<PhishingDomainDTO>> GetPhishingDomainList()
+        {
+            string url = APIURL.GetAllPhishingDomainList;
+            ServiceResponse<List<PhishingDomainDTO>> response = await _httpService.Get<ServiceResponse<List<PhishingDomainDTO>>>(url);
+            return response.Data;
+        }
+        #endregion
+
+        #region Root Domain
+        public async Task<ServiceResponse<string>> SaveRootDomain(RootDomainDTO domainDTO)
+        {
+            string url = APIURL.SaveRootDomain;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, domainDTO);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> UpdateRootDomain(RootDomainDTO domainDTO)
+        {
+            string url = APIURL.UpdateRootDomain;
+            ServiceResponse<string> response = await _httpService.Put<ServiceResponse<string>>(url, domainDTO);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> DeleteRootDomain(int Id)
+        {
+            string url = APIURL.DeleteRootDomainById + Id;
+            ServiceResponse<string> response = await _httpService.Delete<ServiceResponse<string>>(url);
+            return response;
+        }
+        public async Task<List<RootDomainDTO>> GetRootDomainList()
+        {
+            string url = APIURL.GetAllRootDomainList;
+            ServiceResponse<List<RootDomainDTO>> response = await _httpService.Get<ServiceResponse<List<RootDomainDTO>>>(url);
+            return response.Data;
+        }
+        #endregion
+
     }
 }

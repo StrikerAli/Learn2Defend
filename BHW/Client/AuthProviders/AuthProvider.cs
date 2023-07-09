@@ -39,8 +39,16 @@ namespace BHW.Client.AuthProviders
         }
         public void NotifyUserLogout()
         {
-            var authSate = Task.FromResult(_anonymous);
-            NotifyAuthenticationStateChanged(authSate);
+            try
+            {
+                var authSate = Task.FromResult(_anonymous);
+                NotifyAuthenticationStateChanged(authSate);
+            }
+            catch (Exception ex)
+            {
+
+            }
+           
         }
     }
 }

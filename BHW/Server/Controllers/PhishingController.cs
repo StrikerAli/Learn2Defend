@@ -507,5 +507,237 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
+
+        #region Phishing Domain
+        [HttpPost("SavePhishingDomain")]
+        public async Task<ServiceResponse<string>> SavePhishingDomain(PhishingDomainDTO domainDTO)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (domainDTO != null)
+                {
+                    PhishingDomain domain = new PhishingDomain() { DomainLink = domainDTO.DomainLink };
+                    var result = await _unitOfWork.PhishingDomainRepository.Add(domain);
+                    response.Message = "Record not added";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Phishing domain added successfully";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpPut("UpdatePhishingDomain")]
+        public async Task<ServiceResponse<string>> UpdatePhishingDomain(PhishingDomainDTO domainDTO)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (domainDTO != null)
+                {
+                    var domain = _unitOfWork.PhishingDomainRepository.GetAll().FirstOrDefault(x => x.Id == domainDTO.Id);
+                    domain.DomainLink = domainDTO.DomainLink;
+                    var result = await _unitOfWork.PhishingDomainRepository.Update(domain);
+                    response.Message = "Record not updated";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Phishing domain updated successfully";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpDelete("DeletePhishingDomainById")]
+        public async Task<ServiceResponse<string>> DeletePhishingDomainById(int Id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (Id != 0)
+                {
+                    var result = await _unitOfWork.PhishingDomainRepository.Delete((long)Id);
+                    response.Message = "Record not deleted";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Phishing domain deleted successfully";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpGet("GetAllPhishingDomainList")]
+        public ServiceResponse<List<PhishingDomainDTO>> GetAllPhishingDomainList()
+        {
+            ServiceResponse<List<PhishingDomainDTO>> response = new ServiceResponse<List<PhishingDomainDTO>>();
+            try
+            {
+                var list = _unitOfWork.PhishingDomainRepository.GetAll();
+                response.Message = "Record not found";
+                if (list.Count() > 0)
+                {
+                    response.Data = list.Select(x => new PhishingDomainDTO()
+                    {
+                        Id = (int)x.Id,
+                        DomainLink = x.DomainLink,
+                    }).ToList();
+                    response.Success = true;
+                    response.Message = "Phishing domain List.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        #endregion
+
+        #region Root Domain
+        [HttpPost("SaveRootDomain")]
+        public async Task<ServiceResponse<string>> SaveRootDomain(RootDomainDTO domainDTO)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (domainDTO != null)
+                {
+                    RootDomain domain = new RootDomain()
+                    {
+                        
+                        RootName= domainDTO.PageName,
+                        RootType = domainDTO.PageType,
+                        RootTypeName = domainDTO.PageTypeName,
+                        DomainId = domainDTO.DomainId
+                    };
+                    var result = await _unitOfWork.RootDomainRepository.Add(domain);
+                    response.Message = "Record not added";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Landing domain added successfully";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpPut("UpdateRootDomain")]
+        public async Task<ServiceResponse<string>> UpdateRootDomain(RootDomainDTO domainDTO)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (domainDTO != null)
+                {
+                    var domain = _unitOfWork.RootDomainRepository.GetAll().FirstOrDefault(x => x.Id == domainDTO.Id);
+                    domain.RootName = domainDTO.PageName;
+                    domain.RootType = domainDTO.PageType;
+                    domain.RootTypeName = domainDTO.PageTypeName;
+                    domain.DomainId = domainDTO.DomainId;
+                    var result = await _unitOfWork.RootDomainRepository.Update(domain);
+                    response.Message = "Record not updated";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Landing domain updated successfully";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpDelete("DeleteRootDomainById")]
+        public async Task<ServiceResponse<string>> DeleteRootDomainById(int Id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (Id != 0)
+                {
+                    var result = await _unitOfWork.RootDomainRepository.Delete((long)Id);
+                    response.Message = "Record not deleted";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Phishing domain deleted successfully";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpGet("GetAllRootDomainList")]
+        public ServiceResponse<List<RootDomainDTO>> GetAllRootDomainList()
+        {
+            ServiceResponse<List<RootDomainDTO>> response = new ServiceResponse<List<RootDomainDTO>>();
+            try
+            {
+                var list = _unitOfWork.RootDomainRepository.GetAll();
+                var domains = _unitOfWork.PhishingDomainRepository.GetAll();
+                response.Message = "Record not found";
+                if (list.Count() > 0)
+                {
+                    response.Data = (from root in list
+                                     join domain in domains on
+                                     root.DomainId equals domain.Id
+                                     select new RootDomainDTO
+                                     {
+                                       Id = (int)root.Id,
+                                       PageName = root.RootName,
+                                       PageType = root.RootType,
+                                       PageTypeName = root.RootTypeName,
+                                       DomainId = root.DomainId,
+                                       DomainLink = domain.DomainLink
+                                     }).ToList();
+                    response.Success = true;
+                    response.Message = "Phishing domain List.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        #endregion
     }
 }

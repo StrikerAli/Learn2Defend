@@ -46,6 +46,8 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             EmailTemplateRepository = new EmailTemplateRepository(_context, _configuration, _httpContextAccessor);
             AdminPhishingRepository = new AdminPhishingRepository(_context, _configuration, _httpContextAccessor);
             PhishingRecordRepository = new PhishingRecordRepository(_context, _configuration, _httpContextAccessor);
+            PhishingDomainRepository = new PhishingDomainRepository(_context, _configuration, _httpContextAccessor);
+            RootDomainRepository = new RootDomainRepository(_context, _configuration, _httpContextAccessor);
         }
        
         public IAuthRepository AuthRepository { get; private set; }
@@ -67,6 +69,8 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IEmailTemplateRepository EmailTemplateRepository { get; private set; }
         public IAdminPhishingRepository AdminPhishingRepository { get; private set; }
         public IPhishingRecordRepository PhishingRecordRepository { get; private set; }
+        public IPhishingDomainRepository PhishingDomainRepository { get; private set; }
+        public IRootDomainRepository RootDomainRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

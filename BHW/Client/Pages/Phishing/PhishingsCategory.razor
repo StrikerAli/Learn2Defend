@@ -4,6 +4,7 @@
 @inject Services.Interface.IPhishingServices _phishingServices
 @inject NavigationManager _navigationManager
 @inject TooltipService tooltipService
+@inject DialogService DialogService
 @inject IJSRuntime jsRuntime
 @attribute [Authorize]
 <h3>Phishing Category</h3>
@@ -143,10 +144,41 @@
     }
     async Task InsertNewRow()
     {
-        hideUpdate = true;
-        hideAdd = false;
-        phishingCategory = new PhishingCategoryDTO();
-         dataQuestionGrid.InsertRow(phishingCategory);
+        await DialogService.OpenAsync("Phishing Category", ds =>
+    @<div>
+        <RadzenTemplateForm Data="@phishingCategory" Submit="@((PhishingCategoryDTO args) => { SaveCategory(args); })">
+            <RadzenFieldset Text="Add Phishing Category">
+                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Domain Link &nbsp<span style="color:red">*</span></RadzenText>
+                <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@phishingCategory.Title />
+                <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+            </RadzenFieldset>
+        </RadzenTemplateForm>
+    </div>
+    , new DialogOptions()
+    {
+        CssClass = "custom-play-class",
+    });
+        //hideUpdate = true;
+        //hideAdd = false;
+        //phishingCategory = new PhishingCategoryDTO();
+        // dataQuestionGrid.InsertRow(phishingCategory);
+    }
+    public async Task SaveCategory(PhishingCategoryDTO args)
+    {
+        var response = await _phishingServices.SavePhishingCategory(args);
+        if (response.Success)
+        {
+            await OnInitializedAsync();
+            phishingCategory = new PhishingCategoryDTO();
+            await ShowSuccessAlert("Success!", response.Message);
+            DialogService.Close();
+            
+        }
+        else
+        {
+
+            await ShowErrorAlert("Error!", response.Message);
+        }
     }
     public async Task<bool> ConfirmBox(string title, string message)
     {

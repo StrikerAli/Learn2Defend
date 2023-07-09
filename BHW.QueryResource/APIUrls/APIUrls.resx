@@ -154,6 +154,12 @@
   <data name="DeletePhishingCategoryById" xml:space="preserve">
     <value>/api/Phishing/DeletePhishingCategoryById?Id=</value>
   </data>
+  <data name="DeletePhishingDomainById" xml:space="preserve">
+    <value>/api/Phishing/DeletePhishingDomainById?Id=</value>
+  </data>
+  <data name="DeleteRootDomainById" xml:space="preserve">
+    <value>/api/Phishing/DeleteRootDomainById?Id=</value>
+  </data>
   <data name="DeleteTrainingVideoByIdUrl" xml:space="preserve">
     <value>/api/Training/DeleteTrainingVideoById?Id=</value>
   </data>
@@ -183,6 +189,9 @@
   <data name="GetAllPhishingCategoriesList" xml:space="preserve">
     <value>/api/Phishing/GetAllPhishingCategoriesList</value>
   </data>
+  <data name="GetAllPhishingDomainList" xml:space="preserve">
+    <value>/api/Phishing/GetAllPhishingDomainList</value>
+  </data>
   <data name="GetAllQuestionsById" xml:space="preserve">
     <value>/api/v1/Quiz/All/QuizQuestion?PageNumber=1&amp;PageSize=</value>
   </data>
@@ -197,6 +206,9 @@
   </data>
   <data name="GetAllQuizQuestionsDisplay" xml:space="preserve">
     <value>/api/v1/Quiz/GetAllQuizQuestions</value>
+  </data>
+  <data name="GetAllRootDomainList" xml:space="preserve">
+    <value>/api/Phishing/GetAllRootDomainList</value>
   </data>
   <data name="GetAllTrainingCampaigns" xml:space="preserve">
     <value>/api/Training/GetAllTrainingCampaigns</value>
@@ -289,6 +301,12 @@
   <data name="SavePhishingCategory" xml:space="preserve">
     <value>/api/Phishing/SavePhishingCategory</value>
   </data>
+  <data name="SavePhishingDomain" xml:space="preserve">
+    <value>/api/Phishing/SavePhishingDomain</value>
+  </data>
+  <data name="SaveRootDomain" xml:space="preserve">
+    <value>/api/Phishing/SaveRootDomain</value>
+  </data>
   <data name="SaveTrainingVideoUrl" xml:space="preserve">
     <value>/api/Training/SaveTrainingVideo</value>
   </data>
@@ -306,6 +324,12 @@
   </data>
   <data name="UpdatePhishingCategory" xml:space="preserve">
     <value>/api/Phishing/UpdatePhishingCategory</value>
+  </data>
+  <data name="UpdatePhishingDomain" xml:space="preserve">
+    <value>/api/Phishing/UpdatePhishingDomain</value>
+  </data>
+  <data name="UpdateRootDomain" xml:space="preserve">
+    <value>/api/Phishing/UpdateRootDomain</value>
   </data>
   <data name="UpdateTrainingVideoUrl" xml:space="preserve">
     <value>/api/Training/UpdateTrainingVideo</value>
