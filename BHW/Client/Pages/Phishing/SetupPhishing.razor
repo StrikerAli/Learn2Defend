@@ -1,5 +1,6 @@
 ﻿@page "/Admin/SetupPhishing"
 @using Microsoft.AspNetCore.Components
+@using System.Collections
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
 @using BHW.Common.DTO.PhishingDTO
@@ -103,7 +104,7 @@
                             <div class="col-6 d-block category-dropdown">
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Select Phishing Template</RadzenText>
                                 <RadzenDropDown TValue="string" Class="w-100"
-                                                Placeholder="Select..." Data=@templateDTO TextProperty="Title" ValueProperty="Id" Change="@SelectTemplate" Name="Templates" />
+                                                AllowFiltering="true" Placeholder="Select..." Data=@templateDTO TextProperty="Title" ValueProperty="Id" Change="@SelectTemplate" Name="Templates" />
 
                             </div>
                         </div>
@@ -112,7 +113,7 @@
                     </div>
                 </div>
             </RadzenStepsItem>
-            <RadzenStepsItem Text="Settings" Disabled="@(data.CategoryId == 0 || data.TemplateId == 0)">
+            <RadzenStepsItem Text="Settings" Disabled="@(data.CategoryId == 0)">
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">Setup phishing settings to continue</RadzenText>
                 <RadzenFieldset Text="Settings">
                     <div class="row">
@@ -123,13 +124,52 @@
                             <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
                         </div>
                     </div>
-                    <div class="row m-2 d-flex">
-                        <div class="col-6 required-btn">
-
-                            <RadzenCheckBox @bind-Value=@data.Random Name="CheckBox1" TValue="bool" Change=@(args => OnChangeValue(args, "Required")) />
-                            <RadzenLabel Text="Random Template" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
+                     <div class="row mt-2">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Set Start DateTime" /><span style="color:red">*</span>
                         </div>
-                        <div class="col-6 link-btn-gene">
+                        <div class="col-md-8">
+                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Select Time Zone" /><span style="color:red">*</span>
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDropDown TValue="string" Class="w-100"
+                                            AllowFiltering="true"
+                                            Placeholder="Select..." Data=@timeZones
+                                            TextProperty="Name" Change="@SelectCategory"
+                                            Name="TimeZone" />
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Select Domain Link" /><span style="color:red">*</span>
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDropDown TValue="string" Class="w-100"
+                                            AllowFiltering="true"
+                                            Placeholder="Select..." Data=@phishingDomains
+                                            TextProperty="DomainLink" Change="@SelectCategory"
+                                            Name="DomainLink" />
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="Select Landing Page" /><span style="color:red">*</span>
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDropDown @bind-Value=data.RootDomainId AllowClear="true" Placeholder="Select..." AllowFiltering="true" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            Data=@groupedData DisabledProperty="IsGroup" ValueProperty="Id" TextProperty="Id" Style="width: 100%; max-width: 400px;">
+                                <Template Context="data">
+                                    @((RenderFragment)(builder =>
+                                        {
+                                            builder.AddContent(0, data.PageTypeName ?? data.PageName);
+                                        }))
+                                </Template>
+                            </RadzenDropDown>
                         </div>
                     </div>
                 </RadzenFieldset>
@@ -225,6 +265,9 @@
 @code {
 
     public AdminPhishingDTO data { get; set; } = new AdminPhishingDTO();
+    List<RootDomainDTO> rootDomains = new List<RootDomainDTO>();
+    List<PhishingDomainDTO> phishingDomains = new List<PhishingDomainDTO>();
+    IEnumerable<GroupData> groupedData;
     public string? QuizLink { get; set; }
     [Parameter]
     public string? Emails { get; set; }
@@ -247,7 +290,6 @@
     //Razden Steps
     private RadzenSteps stepsRef;
     int activeStepIndex;
-
     public class DropDown
     {
         public int Id { get; set; }
@@ -256,10 +298,46 @@
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
     List<PhishingCategoryDTO> categoriesDto;
     List<EmailTemplateDTO> templateDTO;
+    List<Zone> timeZones = new List<Zone>();
+    class Zone
+    {
 
+        public string? Id { get; set; }   
+        public string? Name { get; set; }   
+    }
+    class GroupData
+    {
+        public string? PageTypeName { get; set; }
+        public string? PageName { get; set; }
+        public int Id { get; set; }
+        public bool IsGroup { get { return PageTypeName != null; } }
+    }
+    public void GetTimeZones()
+    {
+        //var poland = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "Central European Standard Time");
+        foreach (var zone in TimeZoneInfo.GetSystemTimeZones())
+        {
+            timeZones.Add(new Zone { Id = zone.Id, Name = zone.DisplayName });
+        }   
+
+    }
     protected override async Task OnInitializedAsync()
     {
         categoriesDto = await _phishingServices.GetPhishingCategoryList();
+        rootDomains = await _phishingServices.GetRootDomainList();
+        phishingDomains = await _phishingServices.GetPhishingDomainList();
+        if (rootDomains.Count > 0)
+        {
+            groupedData = rootDomains.GroupBy(g => g.PageTypeName)
+       .SelectMany(i => new GroupData[] { new GroupData() { PageTypeName = i.Key.ToString() } }
+           .Concat(i.Select(o =>
+               new GroupData()
+                       {
+                           PageName = o.PageName,
+                           Id = o.Id
+                       }))).ToList();
+        }
+        GetTimeZones();
         LoadDropDown();
         await base.OnInitializedAsync();
     }
@@ -279,11 +357,31 @@
         var drop = categoriesDto.FirstOrDefault(x => x == value);
         data.CategoryId = (int)drop.Id;
         templateDTO = await _phishingServices.GetEmailTemplatesByCategoryId(drop.Id);
+
+        var randomTemplate = new EmailTemplateDTO()
+            {
+                Id = 0,
+                Title = "Random Template",
+                CategoryId = 0,
+                CategoryName = "",
+                Subject = "Zero Id Template",
+                TemplateString = ""
+            };
+        templateDTO.Add(randomTemplate);
     }
     void SelectTemplate(object value)
     {
         var drop = templateDTO.FirstOrDefault(x => x.Id == (long)value);
-        data.TemplateId= drop.Id;
+        if (drop.Id != 0)
+        {
+            data.TemplateId = drop.Id;
+        }      
+        else
+        {
+            data.TemplateId = 1;
+            data.Random = true;
+        }
+        
     }
 
     async Task ShowCloseableFromOverlayDialog(string quizLink)

@@ -12,6 +12,8 @@ namespace BHW.Common.DTO.PhishingDTO
         public string? PhishingUniqueId { get; set; }
         public Int64 AdminUserID { get; set; }
         public Int64 CategoryId { get; set; }
+        public Int64 DomainId { get; set; }
+        public Int64 RootDomainId { get; set; }
         public string? CategoryName { get; set; }
         public Int64 TemplateId { get; set; }
         public string? TemplateTitle { get; set; }
