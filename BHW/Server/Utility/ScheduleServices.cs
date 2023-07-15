@@ -17,7 +17,7 @@
 
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _timer = new Timer(SendEmail, null, System.TimeSpan.Zero, System.TimeSpan.FromMinutes(1));
+            //_timer = new Timer(SendEmail, null, System.TimeSpan.Zero, System.TimeSpan.FromMinutes(1));
             return Task.CompletedTask;
         }
     }
