@@ -32,6 +32,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IPhishingRecordRepository PhishingRecordRepository { get; }
         IPhishingDomainRepository PhishingDomainRepository { get; }
         IRootDomainRepository RootDomainRepository { get; }
+        IBackgroundJobRepository BackgroundJobRepository { get; }
         Task Save();
         Task<int> SaveChanges();
        

@@ -12,6 +12,7 @@ namespace BHW.Data.Infrastructure.Entities
         public Int64 AdminUserID { get; set; }
         public Int64 CategoryId { get; set; }
         public Int64 VideoId { get; set; }
+        public DateTime? StartDate { get; set; } = DateTime.Now;
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
     }
 }

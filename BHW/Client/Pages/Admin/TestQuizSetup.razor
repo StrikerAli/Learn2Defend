@@ -113,13 +113,42 @@
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">4. Setup quiz settings to continue</RadzenText>
                 <RadzenFieldset Text="Settings">
                     <div class="row">
-                        <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Quiz Expiry Date" /><span style="color:red">*</span>
-                        </div>
-                        <div class="col-md-8">
-                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
+                        <div class="col-md-12 align-items-center d-flex">
+                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" />
+                            <RadzenLabel Text="Schedule Quiz Campaign" Component="Schedule" Style="margin-left: 8px; vertical-align: middle;" />
                         </div>
                     </div>
+                    @if (schedule)
+                    {
+                        <div class="row">
+                            <div class="col-md-4 align-items-center d-flex">
+                                <RadzenLabel Text="Start Date" /><span style="color:red">*</span>
+                            </div>
+                            <div class="col-md-8">
+                                <RadzenDatePicker style="width: 100%;" @bind-Value=@data.StartDate ShowTime="true" Min="DateTime.Today" DateFormat="MM/dd/yyyy HH:mm" Change=@(args => OnChangeStartDate(args, "DatePicker", "MM/dd/yyyy HH:mm")) />
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-4 align-items-center d-flex">
+                                <RadzenLabel Text="End DateTime" /><span style="color:red">*</span>
+                            </div>
+                            <div class="col-md-8">
+                                <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="MM/dd/yyyy HH:mm" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy HH:mm")) />
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-md-4 align-items-center d-flex">
+                                <RadzenLabel Text="Select Time Zone" /><span style="color:red">*</span>
+                            </div>
+                            <div class="col-md-8">
+                                <RadzenDropDown TValue="string" Class="w-100"
+                                            AllowFiltering="true"
+                                            Placeholder="Select..." Data=@timeZones
+                                            TextProperty="Name" Change="@SelectTimeZone"
+                                            Name="TimeZone" />
+                            </div>
+                        </div>
+                    }
                     <div class="row">
                         <div class="col-md-4 align-items-center d-flex">
                             <RadzenLabel Text="Select Number Of Questions" /><span style="color:red">*</span>
@@ -290,6 +319,7 @@
     public string? CSVFILE { get; set; }
     string? fileName;
     long? fileSize;
+    bool schedule = false;
     [Parameter]
     public int CategoryId { get; set; }
     DateTime today = DateTime.Now;
@@ -314,13 +344,28 @@
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
     public List<DropDown> passingDropDowns { get; set; } = new List<DropDown>();
     List<QuizCategories> quizCategoriesDto;
-
+    List<Zone> timeZones = new List<Zone>();
+    class Zone
+    {
+        public string? Id { get; set; }
+        public string? Name { get; set; }
+    }
     protected override async Task OnInitializedAsync()
     {
         quizCategoriesDto = await quizeService.GetAllQuizCategories("");
         LoadDropDown();
         LoadPassingMarksList();
+        GetTimeZones();
         await base.OnInitializedAsync();
+    }
+    public void GetTimeZones()
+    {
+        //var poland = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "Central European Standard Time");
+        foreach (var zone in TimeZoneInfo.GetSystemTimeZones())
+        {
+            timeZones.Add(new Zone { Id = zone.Id, Name = zone.DisplayName });
+        }
+
     }
     void LoadDropDown()
     {
@@ -341,6 +386,13 @@
         var item3 = new DropDown() { Id = 90, Name = "90%" };
         var item4 = new DropDown() { Id = 100, Name = "100%" };
         passingDropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4 });
+    }
+    async Task SelectTimeZone(object value)
+    {
+        var zone = timeZones.FirstOrDefault(x => x == value);
+        data.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.StartDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
+        data.ExpiryDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.ExpiryDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
+
     }
     void SelectCategory(object value)
     {
@@ -379,7 +431,7 @@
         </div>
     , new DialogOptions() { CloseDialogOnOverlayClick = true });
         await ShowSuccessAlert("Success", "Quiz Link has been sent to your email.");
-       await stepsRef.NextStep();
+        await stepsRef.NextStep();
     }
     protected async Task CopyToClipBoard()
     {
@@ -415,12 +467,17 @@
             data.RequiredQuestions = (bool)value;
         }
     }
+    void OnChangeStartDate(DateTime? value, string name, string format)
+    {
+        data.StartDate = value;
+    }
     void OnChangeDate(DateTime? value, string name, string format)
     {
         data.ExpiryDate = value;
     }
     protected async Task Submit(CreateQuizDTO arg)
     {
+        arg.IsSchedule = schedule;
         if (RequiredFields())
         {
             if (arg.Emails.Any() || CSVFILE != null)

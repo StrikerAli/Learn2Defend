@@ -54,6 +54,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 //builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
+//builder.Services.AddScoped<ScheduleServices>();
 builder.Services.AddHostedService<ScheduleServices>();
 builder.Services.AddSwaggerGen(options =>
 {

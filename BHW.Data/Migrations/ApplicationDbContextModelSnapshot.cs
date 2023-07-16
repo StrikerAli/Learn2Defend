@@ -292,6 +292,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("DeletedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<long>("DomainId")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("datetime2");
 
@@ -307,8 +310,14 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("Random")
                         .HasColumnType("bit");
 
+                    b.Property<long>("RootDomainId")
+                        .HasColumnType("bigint");
+
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<long>("TemplateId")
                         .HasColumnType("bigint");
@@ -319,6 +328,58 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AdminPhishing");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.BackgroundJob", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CampaignUniqueId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSend")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("ModuleType")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("BackgroundJob");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CreateQuiz", b =>
@@ -622,6 +683,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhishingUniqueId")
                         .HasColumnType("nvarchar(max)");
