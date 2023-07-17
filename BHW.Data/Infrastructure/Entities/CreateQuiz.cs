@@ -14,6 +14,7 @@ namespace BHW.Data.Infrastructure.Entities
         public string? QuizUniqueId { get; set; }
         public Int64 AdminUserID { get; set; }
         public Int64 CategoryId { get; set; }
+        public DateTime? StartDate { get; set; } = DateTime.Now;
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public string? NumberOfQuestions { get; set; }
         public bool ReleaseGrade { get; set; } = true;

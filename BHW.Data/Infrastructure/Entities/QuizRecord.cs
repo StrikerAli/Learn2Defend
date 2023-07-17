@@ -17,6 +17,7 @@ namespace BHW.Common.Models
         public string? FullName { get; set; }
         public string? QuizUniqueId { get; set; }
         public string? UserUniqueId { get; set; }
+        public string? Link { get; set; }
         public Int64 AdminId { get; set; }
         public int TotalScore { get; set; }
         public int ObtainScore { get; set; }

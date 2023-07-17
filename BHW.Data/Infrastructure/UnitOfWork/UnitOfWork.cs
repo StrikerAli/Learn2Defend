@@ -48,6 +48,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             PhishingRecordRepository = new PhishingRecordRepository(_context, _configuration, _httpContextAccessor);
             PhishingDomainRepository = new PhishingDomainRepository(_context, _configuration, _httpContextAccessor);
             RootDomainRepository = new RootDomainRepository(_context, _configuration, _httpContextAccessor);
+            BackgroundJobRepository = new BackgroundJobRepository(_context, _configuration, _httpContextAccessor);
         }
        
         public IAuthRepository AuthRepository { get; private set; }
@@ -71,6 +72,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IPhishingRecordRepository PhishingRecordRepository { get; private set; }
         public IPhishingDomainRepository PhishingDomainRepository { get; private set; }
         public IRootDomainRepository RootDomainRepository { get; private set; }
+        public IBackgroundJobRepository BackgroundJobRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

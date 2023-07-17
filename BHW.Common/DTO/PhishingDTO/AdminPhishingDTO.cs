@@ -18,6 +18,8 @@ namespace BHW.Common.DTO.PhishingDTO
         public Int64 TemplateId { get; set; }
         public string? TemplateTitle { get; set; }
         public bool Random { get; set; }
+        public bool IsSchedule { get; set; }
+        public DateTime? StartDate { get; set; } = DateTime.Now;
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public string? Emails { get; set; } = string.Empty;
         public string? CSVFILE { get; set; } = string.Empty;

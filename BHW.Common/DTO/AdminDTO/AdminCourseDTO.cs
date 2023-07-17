@@ -15,8 +15,10 @@ namespace BHW.Common.DTO.AdminDTO
         public string? CategoryName { get; set; }
         public int VideoId { get; set; }
         public string? VideoTitle { get; set; }
+        public DateTime? StartDate { get; set; } = DateTime.Now;
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public string? Emails { get; set; } = string.Empty;
         public string? CSVFILE { get; set; } = string.Empty;
+        public bool IsSchedule { get; set; }
     }
 }

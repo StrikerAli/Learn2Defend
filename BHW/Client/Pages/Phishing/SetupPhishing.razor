@@ -117,33 +117,42 @@
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">Setup phishing settings to continue</RadzenText>
                 <RadzenFieldset Text="Settings">
                     <div class="row">
-                        <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Training Expiry Date" /><span style="color:red">*</span>
-                        </div>
-                        <div class="col-md-8">
-                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
+                        <div class="col-md-12 align-items-center d-flex">
+                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" />
+                            <RadzenLabel Text="Schedule Phishing Campaign" Component="Schedule" Style="margin-left: 8px; vertical-align: middle;" />
                         </div>
                     </div>
-                     <div class="row mt-2">
-                        <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Set Start DateTime" /><span style="color:red">*</span>
+                    @if (schedule)
+                    {
+                        <div class="row">
+                            <div class="col-md-4 align-items-center d-flex">
+                                <RadzenLabel Text="Start Date" /><span style="color:red">*</span>
+                            </div>
+                            <div class="col-md-8">
+                                <RadzenDatePicker style="width: 100%;" @bind-Value=@data.StartDate ShowTime="true" Min="DateTime.Today" DateFormat="MM/dd/yyyy HH:mm" Change=@(args => OnChangeStartDate(args, "DatePicker", "MM/dd/yyyy HH:mm")) />
+                            </div>
                         </div>
-                        <div class="col-md-8">
-                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="d" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy")) />
+                        <div class="row mt-2">
+                            <div class="col-md-4 align-items-center d-flex">
+                                <RadzenLabel Text="End DateTime" /><span style="color:red">*</span>
+                            </div>
+                            <div class="col-md-8">
+                                <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="MM/dd/yyyy HH:mm" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy HH:mm")) />
+                            </div>
                         </div>
-                    </div>
-                    <div class="row mt-2">
-                        <div class="col-md-4 align-items-center d-flex">
-                            <RadzenLabel Text="Select Time Zone" /><span style="color:red">*</span>
-                        </div>
-                        <div class="col-md-8">
-                            <RadzenDropDown TValue="string" Class="w-100"
+                        <div class="row mt-2">
+                            <div class="col-md-4 align-items-center d-flex">
+                                <RadzenLabel Text="Select Time Zone" /><span style="color:red">*</span>
+                            </div>
+                            <div class="col-md-8">
+                                <RadzenDropDown TValue="string" Class="w-100"
                                             AllowFiltering="true"
                                             Placeholder="Select..." Data=@timeZones
-                                            TextProperty="Name" Change="@SelectCategory"
+                                            TextProperty="Name" Change="@SelectTimeZone"
                                             Name="TimeZone" />
+                            </div>
                         </div>
-                    </div>
+                    }
                     <div class="row mt-2">
                         <div class="col-md-4 align-items-center d-flex">
                             <RadzenLabel Text="Select Domain Link" /><span style="color:red">*</span>
@@ -152,7 +161,7 @@
                             <RadzenDropDown TValue="string" Class="w-100"
                                             AllowFiltering="true"
                                             Placeholder="Select..." Data=@phishingDomains
-                                            TextProperty="DomainLink" Change="@SelectCategory"
+                                            TextProperty="DomainLink" Change="@SelectDomain"
                                             Name="DomainLink" />
                         </div>
                     </div>
@@ -161,8 +170,8 @@
                             <RadzenLabel Text="Select Landing Page" /><span style="color:red">*</span>
                         </div>
                         <div class="col-md-8">
-                            <RadzenDropDown @bind-Value=data.RootDomainId AllowClear="true" Placeholder="Select..." AllowFiltering="true" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
-                                            Data=@groupedData DisabledProperty="IsGroup" ValueProperty="Id" TextProperty="Id" Style="width: 100%; max-width: 400px;">
+                            <RadzenDropDown TValue="string" AllowClear="true" Placeholder="Select..." AllowFiltering="true" FilterCaseSensitivity="FilterCaseSensitivity.CaseInsensitive"
+                                            Data=@groupedData DisabledProperty="IsGroup" TextProperty="PageName" Style="width: 100%; max-width: 400px;" Change=@SelectRootDomain>
                                 <Template Context="data">
                                     @((RenderFragment)(builder =>
                                         {
@@ -263,7 +272,6 @@
 </RadzenTemplateForm>
 
 @code {
-
     public AdminPhishingDTO data { get; set; } = new AdminPhishingDTO();
     List<RootDomainDTO> rootDomains = new List<RootDomainDTO>();
     List<PhishingDomainDTO> phishingDomains = new List<PhishingDomainDTO>();
@@ -275,6 +283,7 @@
     public string? CSVFILE { get; set; }
     string? fileName;
     long? fileSize;
+    bool schedule = false;
     [Parameter]
     public int CategoryId { get; set; }
     DateTime today = DateTime.Now;
@@ -301,7 +310,6 @@
     List<Zone> timeZones = new List<Zone>();
     class Zone
     {
-
         public string? Id { get; set; }   
         public string? Name { get; set; }   
     }
@@ -309,7 +317,7 @@
     {
         public string? PageTypeName { get; set; }
         public string? PageName { get; set; }
-        public int Id { get; set; }
+        public Int64 Id { get; set; }
         public bool IsGroup { get { return PageTypeName != null; } }
     }
     public void GetTimeZones()
@@ -369,6 +377,25 @@
             };
         templateDTO.Add(randomTemplate);
     }
+    async Task SelectDomain(object value)
+    {
+        var obj = phishingDomains.FirstOrDefault(x=> x== value);
+        data.DomainId = obj.Id;
+
+    }
+    async Task SelectRootDomain(object value)
+    {
+        var obj = groupedData.FirstOrDefault(x => x == value);
+        data.RootDomainId = obj.Id;
+
+    }
+    async Task SelectTimeZone(object value)
+    {
+        var zone = timeZones.FirstOrDefault(x => x == value);  
+        data.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.StartDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
+        data.ExpiryDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.ExpiryDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
+
+    }
     void SelectTemplate(object value)
     {
         var drop = templateDTO.FirstOrDefault(x => x.Id == (long)value);
@@ -411,14 +438,18 @@
     void OnChangeValue(bool? value, string name)
     {
     }
+    void OnChangeStartDate(DateTime? value, string name, string format)
+    {
+        data.StartDate = value;
+    }
     void OnChangeDate(DateTime? value, string name, string format)
     {
         data.ExpiryDate = value;
     }
 
-
     protected async Task Submit(AdminPhishingDTO arg)
     {
+        arg.IsSchedule = schedule;
         if (arg.Emails.Any() || CSVFILE != null)
         {
             isLoading = true;
@@ -448,7 +479,7 @@
         }
         else if (response.Success)
         {
-            await ShowSuccessAlert("Success", "Training link has been sent to all email.");
+            await ShowSuccessAlert("Success", "Phishing link has been sent to all email.");
         }
         else
         {

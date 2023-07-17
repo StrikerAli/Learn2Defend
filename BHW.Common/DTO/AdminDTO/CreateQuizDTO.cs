@@ -12,6 +12,7 @@ namespace BHW.Common.DTO.AdminDTO
         public string? QuizUniqueId { get; set; }
         public int CategoryId { get; set; }
         public string? CategoryName { get; set; }
+        public DateTime? StartDate { get; set; } = DateTime.Now;
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public string? NumberOfQuestions { get; set; } = string.Empty;
         public bool ReleaseGrade { get; set; } = true;
@@ -21,5 +22,6 @@ namespace BHW.Common.DTO.AdminDTO
         public string? Emails { get; set; } = string.Empty;
         public string? CSVFILE { get; set; } = string.Empty;
         public int PassingPercentage { get; set; }
+        public bool IsSchedule { get; set; } 
     }
 }

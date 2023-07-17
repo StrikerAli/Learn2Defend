@@ -2,6 +2,7 @@
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
+using BHW.Common.Enum;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork;
@@ -311,9 +312,14 @@ namespace BHW.Server.Controllers
                         ExpiryDate = data.ExpiryDate,
                         TemplateId = data.TemplateId,
                         Random = data.Random,
+                        DomainId = data.DomainId,
+                        RootDomainId = data.RootDomainId,
+                        StartDate = data.StartDate
                     };
-                    //Create Quiz link
-                    quizLink = APIURL.BaseUrl + "service/" + guid.ToString() + "/";
+                    //Create phishing link
+                    var domain = _unitOfWork.PhishingDomainRepository.GetById(data.DomainId);
+                    var rootDomain = _unitOfWork.RootDomainRepository.GetById(data.RootDomainId);
+                    quizLink = domain.DomainLink +"/"+rootDomain.RootName +"/" + guid.ToString() + "/";
                     string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
@@ -338,21 +344,40 @@ namespace BHW.Server.Controllers
                         {
                             string linkUrl = string.Empty;
                             Guid uid = Guid.NewGuid();
+                            linkUrl = link + uid.ToString();
+                            string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
                             PhishingRecord employee = new PhishingRecord()
                             {
                                 EmployeeEmail = email,
+                                AdminId = userId,
                                 UserUniqueId = uid.ToString(),
-                                PhishingUniqueId = obj.PhishingUniqueId
+                                PhishingUniqueId = obj.PhishingUniqueId,
+                                Link = anchorTag
                             };
                             var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
-                            linkUrl = link + uid.ToString();
-                            string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
                             template.TemplateString = template.TemplateString.Replace("[link]", anchorTag);
-                            EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
+                            if (data.IsSchedule)
+                            {
+                                BackgroundJob job = new()
+                                {
+                                    ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
+                                    CampaignUniqueId = obj.PhishingUniqueId,
+                                    StartDate = Convert.ToDateTime(data.StartDate),
+                                    IsSend = false
+                                };
+                                var background = _unitOfWork.BackgroundJobRepository.Add(job);
+                                response.Message = "Phishing campaign has been schedule.";
+                                response.Success = true;
+                            }
+                            else
+                            {
+                                EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
+                                response.Message = "Phishing link has been sent.";
+                                response.Success = true;
+                            }
+                            
 
                         }
-                        response.Message = "Phishing link has been sent.";
-                        response.Success = true;
                     }
                     else if (result.Success && data.CSVFILE.Any())
                     {
@@ -364,30 +389,39 @@ namespace BHW.Server.Controllers
                             {
                                 string linkUrl = string.Empty;
                                 Guid uid = Guid.NewGuid();
+                                linkUrl = link + uid.ToString();
+                                string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
                                 PhishingRecord employee = new PhishingRecord()
                                 {
                                     EmployeeEmail = email,
                                     UserUniqueId = uid.ToString(),
-                                    PhishingUniqueId = obj.PhishingUniqueId
+                                    PhishingUniqueId = obj.PhishingUniqueId,
+                                    Link = anchorTag
                                 };
                                 var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
-                                linkUrl = link + uid.ToString();
-                                string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
-                                 template.TemplateString = template.TemplateString.Replace("[link]", anchorTag );
-                                EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
+                                template.TemplateString = template.TemplateString.Replace("[link]", anchorTag );
+                                if (data.IsSchedule)
+                                {
+                                    BackgroundJob job = new()
+                                    {
+                                        ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
+                                        CampaignUniqueId = obj.PhishingUniqueId,
+                                        StartDate = Convert.ToDateTime(data.StartDate),
+                                        IsSend = false
+                                    };
+                                    var background = _unitOfWork.BackgroundJobRepository.Add(job);
+                                    response.Message = "Phishing campaign has been shedule.";
+                                    response.Success = true;
+                                }
+                                else
+                                {
+                                    EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
+                                    response.Message = "Phishing link has been sent.";
+                                    response.Success = true;
+                                }
 
                             }
                         }
-                        response.Message = "Phishing link has sent to all emails.";
-                        response.Success = true;
-                    }
-                    else if (string.IsNullOrWhiteSpace(data.CSVFILE) && string.IsNullOrWhiteSpace(data.Emails))
-                    {
-                        link = "Here is the phishing link copy and share to respective members \n" + quizLink;
-                        EmailServices.SendEmail(_config, link, "anwarlord@hotmail.com", "Phishing Link");
-                        response.Data = quizLink;
-                        response.Message = "Phishing Link";
-                        response.Success = true;
                     }
                 }
             }
