@@ -176,6 +176,9 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsSubmitted")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("ObtainScore")
                         .HasColumnType("int");
 
@@ -251,6 +254,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<long>("UpdatedBy")
                         .HasColumnType("bigint");
@@ -440,6 +446,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<bool>("ShuffleQuestions")
                         .HasColumnType("bit");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<string>("SubmitMessage")
                         .HasColumnType("nvarchar(max)");
@@ -1191,6 +1200,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<bool>("IsWatched")
                         .HasColumnType("bit");
+
+                    b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Remarks")
                         .HasColumnType("nvarchar(max)");
