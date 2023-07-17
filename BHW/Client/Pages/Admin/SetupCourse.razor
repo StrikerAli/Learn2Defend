@@ -409,7 +409,7 @@
             }
             else if (response.Success)
             {
-                await ShowSuccessAlert("Success", "Training link has been sent to all email.");
+                await ShowSuccessAlert("Success", response.Message);
             }
             else
             {

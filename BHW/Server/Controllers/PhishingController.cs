@@ -323,6 +323,21 @@ namespace BHW.Server.Controllers
                     string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
+
+                    // Setup Background job
+                    if (data.IsSchedule)
+                    {
+                        BackgroundJob job = new()
+                        {
+                            ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
+                            CampaignUniqueId = obj.PhishingUniqueId,
+                            StartDate = Convert.ToDateTime(data.StartDate),
+                            IsSend = false
+                        };
+                        var background = _unitOfWork.BackgroundJobRepository.Add(job);
+                        response.Message = "Phishing campaign has been schedule.";
+                        response.Success = true;
+                    }
                     if (data.Random)
                     {
                         var templateList = _unitOfWork.EmailTemplateRepository.GetAll().ToList();
@@ -356,20 +371,7 @@ namespace BHW.Server.Controllers
                             };
                             var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
                             template.TemplateString = template.TemplateString.Replace("[link]", anchorTag);
-                            if (data.IsSchedule)
-                            {
-                                BackgroundJob job = new()
-                                {
-                                    ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
-                                    CampaignUniqueId = obj.PhishingUniqueId,
-                                    StartDate = Convert.ToDateTime(data.StartDate),
-                                    IsSend = false
-                                };
-                                var background = _unitOfWork.BackgroundJobRepository.Add(job);
-                                response.Message = "Phishing campaign has been schedule.";
-                                response.Success = true;
-                            }
-                            else
+                            if(!data.IsSchedule)
                             {
                                 EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
                                 response.Message = "Phishing link has been sent.";
@@ -400,20 +402,7 @@ namespace BHW.Server.Controllers
                                 };
                                 var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
                                 template.TemplateString = template.TemplateString.Replace("[link]", anchorTag );
-                                if (data.IsSchedule)
-                                {
-                                    BackgroundJob job = new()
-                                    {
-                                        ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
-                                        CampaignUniqueId = obj.PhishingUniqueId,
-                                        StartDate = Convert.ToDateTime(data.StartDate),
-                                        IsSend = false
-                                    };
-                                    var background = _unitOfWork.BackgroundJobRepository.Add(job);
-                                    response.Message = "Phishing campaign has been shedule.";
-                                    response.Success = true;
-                                }
-                                else
+                                if(!data.IsSchedule)
                                 {
                                     EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
                                     response.Message = "Phishing link has been sent.";
