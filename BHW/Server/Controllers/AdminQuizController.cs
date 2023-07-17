@@ -74,6 +74,21 @@ namespace BHW.Server.Controllers
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);
                     var result = await _unitOfWork.CreateQuizRepository.Add(obj);
+
+                    //Setup Background job
+                    if (data.IsSchedule)
+                    {
+                        BackgroundJob job = new()
+                        {
+                            ModuleType = Convert.ToInt32(ModuleType.QuizModule),
+                            CampaignUniqueId = obj.QuizUniqueId,
+                            StartDate = Convert.ToDateTime(data.StartDate),
+                            IsSend = false
+                        };
+                        var background = await _unitOfWork.BackgroundJobRepository.Add(job);
+                        response.Message = "Quiz link has been schedule.";
+                        response.Success = true;
+                    }
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
@@ -92,20 +107,7 @@ namespace BHW.Server.Controllers
                                 Link = linkUrl
                             };
                             var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                            if (data.IsSchedule)
-                            {
-                                BackgroundJob job = new()
-                                {
-                                    ModuleType = Convert.ToInt32(ModuleType.QuizModule),
-                                    CampaignUniqueId = obj.QuizUniqueId,
-                                    StartDate = Convert.ToDateTime(data.StartDate),
-                                    IsSend = false
-                                };
-                                var background = _unitOfWork.BackgroundJobRepository.Add(job);
-                                response.Message = "Quiz link has been shedule.";
-                                response.Success = true;
-                            }
-                            else
+                            if(!data.IsSchedule)
                             {
                                 EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
                                 response.Message = "Quiz link has been sent.";
@@ -132,20 +134,8 @@ namespace BHW.Server.Controllers
                                     Link = linkUrl
                                 };
                                 var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                                if (data.IsSchedule)
-                                {
-                                    BackgroundJob job = new()
-                                    {
-                                        ModuleType = Convert.ToInt32(ModuleType.QuizModule),
-                                        CampaignUniqueId = obj.QuizUniqueId,
-                                        StartDate = Convert.ToDateTime(data.StartDate),
-                                        IsSend = false
-                                    };
-                                    var background = _unitOfWork.BackgroundJobRepository.Add(job);
-                                    response.Message = "Quiz link has been schedule.";
-                                    response.Success = true;
-                                }
-                                else
+                                
+                                if(!data.IsSchedule)
                                 {
                                     EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
                                     response.Message = "Quiz link has been sent.";
@@ -465,6 +455,21 @@ namespace BHW.Server.Controllers
                     string link = "Click the below link to start training \n" + quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminCourseRepository.Add(obj);
+
+                    // Setup BackGround Job
+                    if (data.IsSchedule)
+                    {
+                        BackgroundJob job = new()
+                        {
+                            ModuleType = Convert.ToInt32(ModuleType.TrainingModule),
+                            CampaignUniqueId = obj.CourseUniqueId,
+                            StartDate = Convert.ToDateTime(data.StartDate),
+                            IsSend = false
+                        };
+                        var background = _unitOfWork.BackgroundJobRepository.Add(job);
+                        response.Message = "Training campaign has been schedule.";
+                        response.Success = true;
+                    }
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
@@ -483,20 +488,7 @@ namespace BHW.Server.Controllers
                                 Link = linkUrl
                             };
                             var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
-                            if (data.IsSchedule)
-                            {
-                                BackgroundJob job = new()
-                                {
-                                    ModuleType = Convert.ToInt32(ModuleType.TrainingModule),
-                                    CampaignUniqueId = obj.CourseUniqueId,
-                                    StartDate = Convert.ToDateTime(data.StartDate),
-                                    IsSend = false
-                                };
-                                var background = _unitOfWork.BackgroundJobRepository.Add(job);
-                                response.Message = "Training campaign has been schedule.";
-                                response.Success = true;
-                            }
-                            else
+                            if(!data.IsSchedule)
                             {
                                 EmailServices.SendEmail(_config, linkUrl, email, "Training Link");
                                 response.Message = "Training link has been sent.";
@@ -523,20 +515,7 @@ namespace BHW.Server.Controllers
                                     Link = linkUrl
                                 };
                                 var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
-                                if (data.IsSchedule)
-                                {
-                                    BackgroundJob job = new()
-                                    {
-                                        ModuleType = Convert.ToInt32(ModuleType.TrainingModule),
-                                        CampaignUniqueId = obj.CourseUniqueId,
-                                        StartDate = Convert.ToDateTime(data.StartDate),
-                                        IsSend = false
-                                    };
-                                    var background = _unitOfWork.BackgroundJobRepository.Add(job);
-                                    response.Message = "Training campaign has been schedule.";
-                                    response.Success = true;
-                                }
-                                else
+                                if(!data.IsSchedule)
                                 {
                                     EmailServices.SendEmail(_config, linkUrl, email, "Training Link");
                                     response.Message = "Training link has been sent.";

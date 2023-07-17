@@ -41,7 +41,7 @@ namespace BHW.Server.Utility
                             var courseRecords = _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == job.CampaignUniqueId);
                             foreach (var emp in courseRecords)
                             {
-                                EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Quiz Link");
+                                EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Training Link");
                             }
                             job.IsSend = true;
                             _unitOfWork.BackgroundJobRepository.Update(job);
