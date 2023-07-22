@@ -6,7 +6,6 @@
 @layout AdminLayout
 @inject TooltipService tooltipService
 @inject IJSRuntime jsRuntime
-@attribute [Authorize]
 @inject NavigationManager _navigationManager;
 
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
@@ -49,10 +48,13 @@
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
-        var quizDetails = await _adminServices.GetQuizReportDetails(qId);
-        if (quizDetails != null)
+        if (!string.IsNullOrEmpty(qId))
         {
-            ResultData = quizDetails.Data;
+            var quizDetails = await _adminServices.GetQuizReportDetails(qId);
+            if (quizDetails != null)
+            {
+                ResultData = quizDetails.Data;
+            }
         }
         isLoading = false;
         await base.OnInitializedAsync();

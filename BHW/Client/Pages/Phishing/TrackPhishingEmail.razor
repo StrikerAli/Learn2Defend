@@ -19,7 +19,10 @@
 
     protected override async Task OnInitializedAsync()
     {
-        var response = await _phishingServices.TrackUserPhishingLink(pid, uid);
+        if (!string.IsNullOrEmpty(pid) && !string.IsNullOrEmpty(uid))
+        {
+            var response = await _phishingServices.TrackUserPhishingLink(pid, uid);
+        }
         await base.OnInitializedAsync();
     }
 

@@ -67,6 +67,16 @@
         page.take = args.Top;
 
     }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Set isLoading to false after the component has rendered
+            isLoading = false;
+            StateHasChanged(); // Notify the component to re-render
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
     void GoToPhishingRecords(string phishingUniqueId)
     {
         _navigationManager.NavigateTo($"/Admin/PhishingRecords/{phishingUniqueId}");

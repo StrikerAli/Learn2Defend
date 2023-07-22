@@ -7,7 +7,6 @@
 @layout AdminLayout
 @inject TooltipService tooltipService
 @inject IJSRuntime jsRuntime
-@attribute [Authorize]
 @inject NavigationManager _navigationManager;
 
 
@@ -49,13 +48,26 @@
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
-        var quizDetails = await _phishingServices.GetPhishingRecordByPhishingId(pId);
-        if (quizDetails != null)
+        if (!string.IsNullOrEmpty(pId))
         {
-            ResultData = quizDetails;
+            var quizDetails = await _phishingServices.GetPhishingRecordByPhishingId(pId);
+            if (quizDetails != null)
+            {
+                ResultData = quizDetails;
+            }
         }
         isLoading = false;
         await base.OnInitializedAsync();
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Set isLoading to false after the component has rendered
+            isLoading = false;
+            StateHasChanged(); // Notify the component to re-render
+        }
+        await base.OnAfterRenderAsync(firstRender);
     }
     async Task OnPage(PagerEventArgs args)
     {
