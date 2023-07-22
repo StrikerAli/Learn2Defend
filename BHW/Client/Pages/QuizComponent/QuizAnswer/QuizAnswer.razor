@@ -3,7 +3,6 @@
 @inject Services.Interface.IQuizAnswerService _serviceQuizAnswer;
 @inject TooltipService tooltipService
 @inject IJSRuntime jsRuntime
-@attribute [Authorize]
 
 
 <PageTitle>QuizAnswer</PageTitle>
@@ -33,9 +32,13 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>
@@ -85,6 +88,7 @@
     [Parameter]
     public int qId { get; set; }
     int dropValue;
+    bool isLoading = false;
     public class SelectDropDown
     {
         public int Id { get; set; }
@@ -119,6 +123,7 @@
     protected override async Task OnInitializedAsync()
     {
         //await base.OnInitializedAsync();
+        isLoading = true;
         page = new Pagination();
         page.index = 1;
         page.skip = 0;
@@ -127,6 +132,7 @@
         var option1 = new SelectDropDown(){ Id = 1, Option = true };
         var option2= new SelectDropDown(){ Id = 2, Option = false };
         selectDropDowns.AddRange(new List<SelectDropDown> { option1, option2 });
+        isLoading = false;
     }
     protected async Task GetQuizesAnswers(Pagination page)
     {

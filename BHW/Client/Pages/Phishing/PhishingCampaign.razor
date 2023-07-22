@@ -16,9 +16,13 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>
@@ -43,14 +47,17 @@
     Pagination page;
     IEnumerable<AdminPhishingDTO>? ResultData;
     bool render = true;
+    bool isLoading = false;
     protected override async Task OnInitializedAsync()
     {
+        isLoading = true;
         var campains = await _phishingServices.GetAdminPhishingCampaignList();
         if (campains.Count > 0)
         {
             ResultData = campains;
         }
         await base.OnInitializedAsync();
+        isLoading = false;
     }
     async Task OnPage(PagerEventArgs args)
     {
@@ -59,6 +66,16 @@
         page.skip = args.Skip;
         page.take = args.Top;
 
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            // Set isLoading to false after the component has rendered
+            isLoading = false;
+            StateHasChanged(); // Notify the component to re-render
+        }
+        await base.OnAfterRenderAsync(firstRender);
     }
     void GoToPhishingRecords(string phishingUniqueId)
     {

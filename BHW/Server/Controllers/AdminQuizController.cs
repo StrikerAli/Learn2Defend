@@ -80,6 +80,7 @@ namespace BHW.Server.Controllers
                     {
                         BackgroundJob job = new()
                         {
+                            UserId = userId,
                             ModuleType = Convert.ToInt32(ModuleType.QuizModule),
                             CampaignUniqueId = obj.QuizUniqueId,
                             StartDate = Convert.ToDateTime(data.StartDate),
@@ -461,12 +462,13 @@ namespace BHW.Server.Controllers
                     {
                         BackgroundJob job = new()
                         {
+                            UserId = userId,
                             ModuleType = Convert.ToInt32(ModuleType.TrainingModule),
                             CampaignUniqueId = obj.CourseUniqueId,
                             StartDate = Convert.ToDateTime(data.StartDate),
                             IsSend = false
                         };
-                        var background = _unitOfWork.BackgroundJobRepository.Add(job);
+                        var background =await _unitOfWork.BackgroundJobRepository.Add(job);
                         response.Message = "Training campaign has been schedule.";
                         response.Success = true;
                     }
@@ -542,6 +544,120 @@ namespace BHW.Server.Controllers
                 response.Message = "Error! Something went wrong.";
             }
 
+            return response;
+        }
+        #endregion
+
+        #region Admin Schedule Job
+        [HttpGet("GetAllAdminScheduleJobs")]
+        public async Task<ActionResult<ServiceResponse<List<AdminScheduleJob>>>> GetAllAdminScheduleJobs()
+        {
+            ServiceResponse<List<AdminScheduleJob>> response = new ServiceResponse<List<AdminScheduleJob>>();
+            response.Data = new();
+            try
+            {
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var jobs = _unitOfWork.BackgroundJobRepository.GetAll(x => x.UserId == userId && x.IsDeleted == false).ToList();
+                response.Message = "Record not found";
+                if (jobs.Count > 0)
+                {
+
+                    var quizCampaigns = _unitOfWork.CreateQuizRepository.GetAll().ToList();
+                    var quizCategories = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
+                    var trainingCampaigns = _unitOfWork.AdminCourseRepository.GetAll().ToList();
+                    var trainingCategories = _unitOfWork.VideoCategoryRepository.GetAll().ToList();
+                    var phishingCampaigns = _unitOfWork.AdminPhishingRepository.GetAll().ToList();
+                    var phishingCategories = _unitOfWork.PhishingCategoryRepository.GetAll().ToList();
+
+
+                    foreach (var job in jobs)
+                    {
+                        //AdminScheduleJob scheduleJob = new();
+                        //switch (job.ModuleType)
+                        //{
+                        //    case ModuleType.QuizModule:
+                        //        var quizes = _unitOfWork.CreateQuizRepository.GetAll(x => x.QuizUniqueId == job.CampaignUniqueId && x.AdminUserID == job.UserId);
+                        //    default:
+                        //}
+                        AdminScheduleJob scheduleJob = job.ModuleType switch
+                        {
+                            (int)ModuleType.QuizModule => (from campaign in quizCampaigns.Where(x => x.QuizUniqueId == job.CampaignUniqueId && x.AdminUserID == job.UserId)
+                                                               join category in quizCategories
+                                                               on campaign.CategoryId equals category.Id
+                                                               select new AdminScheduleJob
+                                                               {
+                                                                   ScheduleJobId = (int)job.Id,
+                                                                   ModuleName = "Quiz",
+                                                                   CampaignName = category.Title?? string.Empty,
+                                                                   StartDate = job.StartDate.ToString() ?? string.Empty,
+                                                                   ExpiryDate = campaign.ExpiryDate.ToString() ?? string.Empty,
+                                                                   IsSend = job.IsSend
+                                                               }).FirstOrDefault(),
+
+                            (int)ModuleType.TrainingModule => (from campaign in trainingCampaigns.Where(x => x.CourseUniqueId == job.CampaignUniqueId && x.AdminUserID == job.UserId)
+                                                               join category in trainingCategories
+                                                               on campaign.CategoryId equals category.Id
+                                                               select new AdminScheduleJob
+                                                               {
+                                                                   ScheduleJobId = (int)job.Id,
+                                                                   ModuleName = "Training",
+                                                                   CampaignName = category.Title?? string.Empty,
+                                                                   StartDate = job.StartDate.ToString() ?? string.Empty,
+                                                                   ExpiryDate = campaign.ExpiryDate.ToString() ?? string.Empty,
+                                                                   IsSend = job.IsSend
+                                                               }).FirstOrDefault(),
+
+                            (int)ModuleType.PhishingModule => (from campaign in phishingCampaigns.Where(x => x.PhishingUniqueId == job.CampaignUniqueId && x.AdminUserID == job.UserId)
+                                                               join category in phishingCategories
+                                                               on campaign.CategoryId equals category.Id
+                                                               select new AdminScheduleJob
+                                                               {
+                                                                   ScheduleJobId = (int)job.Id,
+                                                                   ModuleName = "Phishing",
+                                                                   CampaignName = category.Title ?? string.Empty,
+                                                                   StartDate =job.StartDate.ToString()?? string.Empty,
+                                                                   ExpiryDate =campaign.ExpiryDate.ToString()?? string.Empty,
+                                                                   IsSend = job.IsSend
+                                                               }).FirstOrDefault(), 
+                        };
+                        response.Data.Add(scheduleJob);
+                    }
+                    response.Success = true;
+                    response.Message = "Admin Created Schedule Jobs";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Error! something went wrong";
+            }
+            return response;
+        }
+
+        [HttpDelete("DeleteAdminScheduleJobById")]
+        public async Task<ServiceResponse<string>> DeleteAdminScheduleJobById(int id)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                var adminQuiz = _unitOfWork.BackgroundJobRepository.GetAll().FirstOrDefault(x => x.Id == id);
+                response.Message = "Record not found.";
+                if (adminQuiz != null)
+                {
+                    var result = await _unitOfWork.BackgroundJobRepository.Delete(adminQuiz.Id);
+                    if (result != null)
+                    {
+                        response.Success = true;
+                        response.Message = "Job has been deleted successfully.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Error!" + ex.Message;
+                response.Exception = ex.Message;
+            }
             return response;
         }
         #endregion

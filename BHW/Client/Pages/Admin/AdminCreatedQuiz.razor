@@ -16,9 +16,13 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>
@@ -47,13 +51,16 @@
     Pagination page;
     IEnumerable<CreateQuizDTO>? ResultData;
     bool render = true;
+    bool isLoading = false;
     protected override async Task OnInitializedAsync()
     {
+        isLoading = true;
         var quizList =await _adminServices.GetAllAdminQuizList();
         if (quizList != null)
         {
             ResultData = quizList.Data;
         }
+        isLoading = false;
         await base.OnInitializedAsync();
     }
     async Task OnPage(PagerEventArgs args)

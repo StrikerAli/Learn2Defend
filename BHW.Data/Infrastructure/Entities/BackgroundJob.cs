@@ -10,6 +10,7 @@ namespace BHW.Data.Infrastructure.Entities
     [Table("BackgroundJob")]
     public class BackgroundJob : BaseEntity
     {
+        public int UserId { get; set; }
         public int ModuleType { get; set; }
         public string? CampaignUniqueId { get; set; }
         public DateTime StartDate { get; set; }

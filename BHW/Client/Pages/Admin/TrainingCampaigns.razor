@@ -16,9 +16,13 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>
@@ -42,13 +46,16 @@
     Pagination page;
     IEnumerable<AdminCourseDTO>? ResultData;
     bool render = true;
+    bool isLoading = false;
     protected override async Task OnInitializedAsync()
     {
+        isLoading = true;
         var campains = await _trainingVideoService.GetAllTrainingCampaigns();
         if (campains.Count > 0)
         {
             ResultData = campains;
         }
+        isLoading = false;
         await base.OnInitializedAsync();
     }
     async Task OnPage(PagerEventArgs args)

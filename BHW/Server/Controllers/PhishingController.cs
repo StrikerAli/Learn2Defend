@@ -329,12 +329,13 @@ namespace BHW.Server.Controllers
                     {
                         BackgroundJob job = new()
                         {
+                            UserId = userId,
                             ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
                             CampaignUniqueId = obj.PhishingUniqueId,
                             StartDate = Convert.ToDateTime(data.StartDate),
                             IsSend = false
                         };
-                        var background = _unitOfWork.BackgroundJobRepository.Add(job);
+                        var background =await _unitOfWork.BackgroundJobRepository.Add(job);
                         response.Message = "Phishing campaign has been schedule.";
                         response.Success = true;
                     }

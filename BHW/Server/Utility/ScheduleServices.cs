@@ -10,66 +10,83 @@ namespace BHW.Server.Utility
         private static Timer _timer;
         private static IConfiguration _config;
         private readonly IUnitOfWork _unitOfWork;
+        private readonly IServiceScopeFactory _scopeFactory;
+        private static bool _isJobInProgress = false;
+        private static object _lock = new object();
         public ScheduleServices(IConfiguration config, IServiceScopeFactory scopeFactory)
         {
             _config = config;
-            _unitOfWork = scopeFactory.CreateScope().ServiceProvider.GetRequiredService<IUnitOfWork>();  
+            _scopeFactory = scopeFactory;
+            _unitOfWork = scopeFactory.CreateScope().ServiceProvider.GetRequiredService<IUnitOfWork>();
         }
 
 
-        public void SendEmail(object obj)
+        public async void SendEmail(object obj)
         {
-            var jobList = _unitOfWork.BackgroundJobRepository.GetAll(x => x.IsSend == false).ToList();
-            foreach (var job in jobList)
+            lock (_lock)
             {
-                DateTime date = DateTime.Now;   
-                DateTime jobDate =job.StartDate;
-                if (jobDate.Year == date.Year && jobDate.Month == date.Month && jobDate.Day == date.Day && jobDate.Hour == date.Hour && jobDate.Minute == date.Minute)
+                if (_isJobInProgress)
                 {
-                    switch (job.ModuleType)
+                    return;
+                }
+                _isJobInProgress = true;
+                try
+                {
+                    using (var scope = _scopeFactory.CreateScope())
                     {
-                        case (int)ModuleType.QuizModule:
-                            var quizRecords = _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == job.CampaignUniqueId);
-                            foreach (var emp in quizRecords)
+                        var jobList = _unitOfWork.BackgroundJobRepository.GetAll(x => x.IsSend == false && x.IsDeleted == false).ToList();
+                        foreach (var job in jobList)
+                        {
+                            DateTime date = DateTime.Now;
+                            DateTime jobDate = job.StartDate;
+                            if (jobDate.Year == date.Year && jobDate.Month == date.Month && jobDate.Day == date.Day && jobDate.Hour == date.Hour && jobDate.Minute == date.Minute)
                             {
-                                EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Quiz Link");
+                                switch (job.ModuleType)
+                                {
+                                    case (int)ModuleType.QuizModule:
+                                        var quizRecords = _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == job.CampaignUniqueId);
+                                        foreach (var emp in quizRecords)
+                                        {
+                                            EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Quiz Link");
+                                        }
+                                        break;
+                                    case (int)ModuleType.TrainingModule:
+                                        var courseRecords = _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == job.CampaignUniqueId);
+                                        foreach (var emp in courseRecords)
+                                        {
+                                            EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Training Link");
+                                        }
+                                        break;
+                                    case (int)ModuleType.PhishingModule:
+                                        var phishing = _unitOfWork.AdminPhishingRepository.GetAll().FirstOrDefault(x => x.PhishingUniqueId == job.CampaignUniqueId);
+                                        var template = _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.CategoryId == phishing.CategoryId);
+                                        var phishingRecords = _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == job.CampaignUniqueId);
+                                        foreach (var emp in phishingRecords)
+                                        {
+                                            string templateString = template.TemplateString.Replace("[link]", emp.Link);
+                                            EmailServices.SendEmail(_config, templateString, emp.EmployeeEmail, template.Subject);
+                                            templateString = string.Empty;
+                                        }
+                                        break;
+                                    default:
+                                        break;
+                                }
+                                job.IsSend = true;
+                                _unitOfWork.BackgroundJobRepository.Update(job);
                             }
-                            job.IsSend = true;
-                            _unitOfWork.BackgroundJobRepository.Update(job);
-                            break;
-                        case (int)ModuleType.TrainingModule:
-                            var courseRecords = _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == job.CampaignUniqueId);
-                            foreach (var emp in courseRecords)
-                            {
-                                EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Training Link");
-                            }
-                            job.IsSend = true;
-                            _unitOfWork.BackgroundJobRepository.Update(job);
-                            break;
-                        case (int)ModuleType.PhishingModule:
-                            var phishing = _unitOfWork.AdminPhishingRepository.GetAll().FirstOrDefault(x => x.PhishingUniqueId == job.CampaignUniqueId);
-                            var template = _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.CategoryId == phishing.CategoryId);
-                            var phishingRecords = _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == job.CampaignUniqueId);
-                            foreach (var emp in phishingRecords)
-                            {
-                                string templateString = template.TemplateString.Replace("[link]", emp.Link);
-                                EmailServices.SendEmail(_config, templateString, emp.EmployeeEmail, template.Subject);
-                                templateString = string.Empty;
-                            }
-                            job.IsSend = true;
-                            _unitOfWork.BackgroundJobRepository.Update(job);
-                            break;
-                        default:
-                            break;
+                        }
                     }
-                } 
+                }
+              finally 
+                { 
+                    _isJobInProgress = false;
+                }
             }
-            //EmailServices.SendEmail(_config, "Testing background service", "thecodetime0101@gmail.com", "Background Service");
         }
 
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _timer = new Timer(SendEmail, null, System.TimeSpan.Zero, System.TimeSpan.FromSeconds(30));
+            _timer = new Timer(SendEmail, null, System.TimeSpan.Zero, System.TimeSpan.FromSeconds(50));
             return Task.CompletedTask;
         }
     }

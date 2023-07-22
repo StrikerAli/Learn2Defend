@@ -46,11 +46,15 @@
     Data="@ResultData" 
     TItem="BHW.Data.Infrastructure.Entities.Quiz" 
     AllowPaging="true" 
-    PagerHorizontalAlign="HorizontalAlign.Center" 
+    PagerHorizontalAlign="HorizontalAlign.Center"
     AllowSorting="true"
+    AllowColumnResize="true"
+    AllowFiltering="true"
+    ShowMultiColumnSortingIndex="true"
     PageSizeOptions="@DataGridPagination.pageSizeOptions" 
     ShowPagingSummary="@DataGridPagination.showPagerSummary"
     PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                IsLoading="isLoading"
     Page="@OnPage">
 
     <Columns>
@@ -80,6 +84,7 @@
     Pagination page;
     IEnumerable<BHW.Data.Infrastructure.Entities.Quiz>? ResultData;
     bool render = true;
+    bool isLoading = false;
     async Task FirstPage()
     {
         if(dataGrid != null)
@@ -110,6 +115,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        isLoading = true;
         //await base.OnInitializedAsync();
         page = new Pagination();
         page.index = 1;
@@ -117,7 +123,7 @@
         page.take = 10;
         await GetQuiz(page);
         render = false;
-
+        isLoading = false;
     }
     protected async Task GetQuiz(Pagination page)
     {

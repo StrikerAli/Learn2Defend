@@ -14,9 +14,13 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>
@@ -53,6 +57,7 @@
     VideoCategoryDTO videoCategory = new VideoCategoryDTO();
     bool hideUpdate = false;
     bool hideAdd = true;
+    bool isLoading = false;
     async Task FirstPage()
     {
         if (dataQuestionGrid != null)
@@ -80,13 +85,14 @@
 
     protected override async Task OnInitializedAsync()
     {
+        isLoading = true;
         //await base.OnInitializedAsync();
         page = new Pagination();
         page.index = 1;
         page.skip = 0;
         page.take = 10;
         await GetCategoryList(page);
-
+        isLoading = false;
     }
     protected async Task GetCategoryList(Pagination page)
     {
