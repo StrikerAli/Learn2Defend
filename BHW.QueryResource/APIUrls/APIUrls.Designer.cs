@@ -133,6 +133,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/DeleteAdminScheduleJobById?id=.
+        /// </summary>
+        public static string DeleteAdminScheduleJobById {
+            get {
+                return ResourceManager.GetString("DeleteAdminScheduleJobById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/DeleteAdminTrainingCampaignById?Id=.
         /// </summary>
         public static string DeleteAdminTrainingCampaignById {
@@ -228,6 +237,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllAdminQuizes {
             get {
                 return ResourceManager.GetString("GetAllAdminQuizes", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/GetAllAdminScheduleJobs.
+        /// </summary>
+        public static string GetAlladminScheduleJobs {
+            get {
+                return ResourceManager.GetString("GetAlladminScheduleJobs", resourceCulture);
             }
         }
         

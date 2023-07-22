@@ -383,6 +383,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("UpdatedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.ToTable("BackgroundJob");

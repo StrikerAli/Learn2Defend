@@ -29,10 +29,14 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
                 ShowEmptyMessage="true"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>
@@ -83,6 +87,7 @@
     List<PhishingCategoryDTO> categoryList;
     bool hideUpdate = false;
     bool hideAdd = true;
+    bool isLoading = false;
     async Task FirstPage()
     {
         if (dataQuestionGrid != null)
@@ -111,12 +116,14 @@
     protected override async Task OnInitializedAsync()
     {
         //await base.OnInitializedAsync();
+        isLoading = true;
         categoryList = await _phishingServices.GetPhishingCategoryList();
         page = new Pagination();
         page.index = 1;
         page.skip = 0;
         page.take = 10;
         await GetEmailTemplatesList(page);
+        isLoading = false;
 
     }
     protected async Task GetEmailTemplatesList(Pagination page)

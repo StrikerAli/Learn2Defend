@@ -11,14 +11,6 @@
 @inject NavigationManager _navigationManager;
 
 
-@{
-    if (isLoading)
-    {
-        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
-            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 64px 0px 56px 446px;" />
-        </div>
-    }
-}
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">User Phishing Email Records</RadzenText>
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
@@ -26,9 +18,13 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>

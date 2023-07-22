@@ -15,10 +15,14 @@
                 AllowPaging="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
                 PageSizeOptions="@DataGridPagination.pageSizeOptions"
                 ShowPagingSummary="@DataGridPagination.showPagerSummary"
                 PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
                 ShowEmptyMessage="true"
+                IsLoading="isLoading"
                 Page="@OnPage">
 
     <Columns>
@@ -67,6 +71,7 @@
     RootDomainDTO phishingDomain = new RootDomainDTO();
     bool hideUpdate = false;
     bool hideAdd = true;
+    bool isLoading = false;
     List<PageType> pageTypes = new List<PageType>();
     List<PhishingDomainDTO> phishingDomains = new List<PhishingDomainDTO>();
     class PageType
@@ -122,6 +127,7 @@
 
     protected override async Task OnInitializedAsync()
     {
+        isLoading = true;
         //await base.OnInitializedAsync();
         page = new Pagination();
         page.index = 1;
@@ -131,7 +137,7 @@
         LoadPageType();
         phishingDomains = await _phishingServices.GetPhishingDomainList();
         await GetCategoryList(page);
-
+        isLoading = false;
     }
     protected async Task GetCategoryList(Pagination page)
     {

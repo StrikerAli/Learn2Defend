@@ -365,17 +365,19 @@
         var drop = categoriesDto.FirstOrDefault(x => x == value);
         data.CategoryId = (int)drop.Id;
         templateDTO = await _phishingServices.GetEmailTemplatesByCategoryId(drop.Id);
-
-        var randomTemplate = new EmailTemplateDTO()
-            {
-                Id = 0,
-                Title = "Random Template",
-                CategoryId = 0,
-                CategoryName = "",
-                Subject = "Zero Id Template",
-                TemplateString = ""
-            };
-        templateDTO.Add(randomTemplate);
+        if (templateDTO != null)
+        {
+            var randomTemplate = new EmailTemplateDTO()
+                    {
+                        Id = 0,
+                        Title = "Random Template",
+                        CategoryId = 0,
+                        CategoryName = "",
+                        Subject = "Zero Id Template",
+                        TemplateString = ""
+                    };
+            templateDTO.Add(randomTemplate);
+        }
     }
     async Task SelectDomain(object value)
     {
@@ -483,7 +485,7 @@
         }
         else
         {
-            ShowErrorAlert("Failed", response.Message);
+            ShowErrorAlert("Failed", response.Exception);
 
         }
         btn = false;

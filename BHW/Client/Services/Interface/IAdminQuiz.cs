@@ -21,5 +21,7 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<QuestionsVM>> DisplayQuizQuestions(int Id);
         Task<ServiceResponse<string>> DeleteAdminQuizById(string id);
         Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO req);
+        Task<ServiceResponse<List<AdminScheduleJob>>> GetAllAdminScheduleJobs();
+        Task<ServiceResponse<string>> DeleteAdminScheduleJobById(int id);
     }
 }

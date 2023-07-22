@@ -225,5 +225,20 @@ namespace BHW.Client.Services
             req.CourseUniqueId = req.CourseUniqueId ?? "";
             return await _httpService.Post<ServiceResponse<string>>(url,req);
         }
+
+        #region Admin Schedule Jobs
+        public async Task<ServiceResponse<List<AdminScheduleJob>>> GetAllAdminScheduleJobs()
+        {
+            string url = APIURL.GetAlladminScheduleJobs;
+            return await _httpService.Get<ServiceResponse<List<AdminScheduleJob>>>(url);
+        }
+
+        public async Task<ServiceResponse<string>> DeleteAdminScheduleJobById(int id)
+        {
+            string uri = APIURL.DeleteAdminScheduleJobById + id;
+            var response = await _httpService.Delete<ServiceResponse<string>>(uri);
+            return response;
+        }
+        #endregion
     }
 }

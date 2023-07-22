@@ -145,6 +145,9 @@
   <data name="DeleteAdminQuizById" xml:space="preserve">
     <value>/api/AdminQuiz/DeleteAdminQuizById?id=</value>
   </data>
+  <data name="DeleteAdminScheduleJobById" xml:space="preserve">
+    <value>/api/AdminQuiz/DeleteAdminScheduleJobById?id=</value>
+  </data>
   <data name="DeleteAdminTrainingCampaignById" xml:space="preserve">
     <value>/api/Training/DeleteAdminTrainingCampaignById?Id=</value>
   </data>
@@ -179,6 +182,9 @@
   <data name="GetAllAdminQuizes" xml:space="preserve">
     <value>/api/AdminQuiz/GetAlladminQuizList</value>
     <comment>For getting all admin quizes list</comment>
+  </data>
+  <data name="GetAlladminScheduleJobs" xml:space="preserve">
+    <value>/api/AdminQuiz/GetAllAdminScheduleJobs</value>
   </data>
   <data name="GetAllAnswers" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers?PageNumber=1&amp;PageSize=10</value>
