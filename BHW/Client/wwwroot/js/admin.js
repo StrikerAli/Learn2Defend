@@ -9,6 +9,3 @@
     // Copy the text inside the text field
     navigator.clipboard.writeText(copyText.value);
 };
-function showAlert() {
-    alert('Hello I am workking');
-}
