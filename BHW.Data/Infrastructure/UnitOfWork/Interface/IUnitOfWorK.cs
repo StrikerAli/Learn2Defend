@@ -33,6 +33,10 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IPhishingDomainRepository PhishingDomainRepository { get; }
         IRootDomainRepository RootDomainRepository { get; }
         IBackgroundJobRepository BackgroundJobRepository { get; }
+        IAdminUserRepository AdminUserRepository { get; }
+        IUserDepartmentRepository UserDepartmentRepository { get; }
+        IUserDesignationRepository UserDesignationRepository { get; }
+        IUserGroupRepository  UserGroupRepository { get; }
         Task Save();
         Task<int> SaveChanges();
        

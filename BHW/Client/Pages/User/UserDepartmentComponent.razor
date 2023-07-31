@@ -1,0 +1,191 @@
+﻿@using BHW.Data.Infrastructure.Entities
+@inject Services.Interface.IUserServices _userServices
+@inject NavigationManager _navigationManager
+@inject TooltipService tooltipService
+@inject DialogService DialogService
+@inject IJSRuntime jsRuntime
+@attribute [Authorize]
+<h3>User Departments</h3>
+<RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add New Department" Click="@InsertNewRow" />
+<RadzenDataGrid @ref=@dataQuestionGrid
+                Data="@resultData"
+                TItem="UserDepartment"
+                AllowPaging="true"
+                PagerHorizontalAlign="HorizontalAlign.Center"
+                AllowSorting="true"
+                AllowColumnResize="true"
+                AllowFiltering="true"
+                ShowMultiColumnSortingIndex="true"
+                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                ShowEmptyMessage="true"
+                IsLoading="isLoading"
+                Page="@OnPage">
+
+    <Columns>
+        <RadzenDataGridColumn TItem="UserDepartment" Context="data" Property="Name" Title="Name">
+            <EditTemplate>
+                <RadzenTextBox @bind-Value="@data.Name" Style="width:100%; display: block;" Name="Title" />
+            </EditTemplate>
+        </RadzenDataGridColumn>
+        <RadzenDataGridColumn TItem="UserDepartment" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
+
+            <Template Context="data">
+                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+                <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
+                </RadzenButton>
+            </Template>
+            <EditTemplate>
+                <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => SaveRow(data))" hidden=@hideUpdate>
+                </RadzenButton>
+                <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@((args) => CancelEdit(data))">
+                </RadzenButton>
+            </EditTemplate>
+
+        </RadzenDataGridColumn>
+    </Columns>
+</RadzenDataGrid>
+@code {
+
+    RadzenDataGrid<UserDepartment>? dataQuestionGrid;
+    Pagination? page;
+    IEnumerable<UserDepartment>? resultData;
+    UserDepartment dataObj = new UserDepartment();
+    bool hideUpdate = false;
+    bool hideAdd = true;
+    bool isLoading = false;
+    async Task FirstPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.FirstPage();
+    }
+    async Task TenthPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.GoToPage(9);
+    }
+    async Task LastPage()
+    {
+        if (dataQuestionGrid != null)
+            await dataQuestionGrid.LastPage();
+    }
+
+    async Task OnPage(PagerEventArgs args)
+    {
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
+        await GetDepartmentList(page);
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        //await base.OnInitializedAsync();
+        page = new Pagination();
+        page.index = 1;
+        page.skip = 0;
+        page.take = 10;
+        await GetDepartmentList(page);
+        isLoading = false;
+    }
+    protected async Task GetDepartmentList(Pagination page)
+    {
+        resultData = await _userServices.GetAllUserDepartments();
+    }
+    void OnChange(string arg, string value)
+    {
+        Console.WriteLine($"Value changed to {value}");
+    }
+    async Task SaveRow(UserDepartment data)
+    {
+        var response = await _userServices.UpdateUserDepartment(data);
+        if (response.Success)
+        {
+            dataQuestionGrid.CancelEditRow(data);
+        }
+    }
+    async Task CancelEdit(UserDepartment data)
+    {
+        dataQuestionGrid.CancelEditRow(data);
+    }
+    async Task DeleteRow(UserDepartment data)
+    {
+        var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
+        if (status)
+        {
+            var response = await _userServices.DeleteUserDepartmentById(data.Id);
+            if (response.Success)
+            {
+                await ShowSuccessAlert("Success!", response.Message);
+                await OnInitializedAsync();
+            }
+            else
+            {
+                await ShowErrorAlert("Error!", response.Message);
+            }
+        }
+    }
+    async Task EditRow(UserDepartment data)
+    {
+        hideUpdate = false;
+        hideAdd = true;
+        await dataQuestionGrid.EditRow(data);
+    }
+    async Task InsertNewRow()
+    {
+        await DialogService.OpenAsync("Department", ds =>
+    @<div>
+        <RadzenTemplateForm Data="@dataObj" Submit="@((UserDepartment args) => { SaveGroup(args); })">
+            <RadzenFieldset Text="Add New Department">
+                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Department Name</RadzenText>
+                <RadzenTextBox style="width: 100%;" Name="Message" @bind-Value=@dataObj.Name />
+                <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+            </RadzenFieldset>
+        </RadzenTemplateForm>
+    </div>
+    , new DialogOptions()
+    {
+        CssClass = "custom-play-class",
+    });
+        //hideUpdate = true;
+        //hideAdd = false;
+        //phishingCategory = new PhishingCategoryDTO();
+        // dataQuestionGrid.InsertRow(phishingCategory);
+    }
+    public async Task SaveGroup(UserDepartment args)
+    {
+        var response = await _userServices.SaveUserDepartment(args);
+        if (response.Success)
+        {
+            await OnInitializedAsync();
+            dataObj = new();
+            await ShowSuccessAlert("Success!", response.Message);
+            DialogService.Close();
+
+        }
+        else
+        {
+
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confrim;
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Department!", options);
+    void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Delete Department!", options);
+}
