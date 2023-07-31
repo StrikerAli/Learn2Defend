@@ -151,6 +151,9 @@
   <data name="DeleteAdminTrainingCampaignById" xml:space="preserve">
     <value>/api/Training/DeleteAdminTrainingCampaignById?Id=</value>
   </data>
+  <data name="DeleteAdminUserById" xml:space="preserve">
+    <value>/api/User/DeleteAdminUserById?Id=</value>
+  </data>
   <data name="DeleteEmailTemplate" xml:space="preserve">
     <value>/api/Phishing/DeleteEmailTemplateById?Id=</value>
   </data>
@@ -166,9 +169,18 @@
   <data name="DeleteTrainingVideoByIdUrl" xml:space="preserve">
     <value>/api/Training/DeleteTrainingVideoById?Id=</value>
   </data>
+  <data name="DeleteUserDepartmentById" xml:space="preserve">
+    <value>/api/User/DeleteUserDepartmentById?Id=</value>
+  </data>
+  <data name="DeleteUserDesignationById" xml:space="preserve">
+    <value>/api/User/DeleteUserDesignationById?Id=</value>
+  </data>
   <data name="DeleteUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/DeleteUser</value>
     <comment>For Deleting users</comment>
+  </data>
+  <data name="DeleteUserGroupById" xml:space="preserve">
+    <value>/api/User/DeleteUserGroupById?Id=</value>
   </data>
   <data name="DeleteVideoCategoryByIdUrl" xml:space="preserve">
     <value>/api/Training/DeleteVideoCategoryById?Id=</value>
@@ -185,6 +197,9 @@
   </data>
   <data name="GetAlladminScheduleJobs" xml:space="preserve">
     <value>/api/AdminQuiz/GetAllAdminScheduleJobs</value>
+  </data>
+  <data name="GetAllAdminUsers" xml:space="preserve">
+    <value>/api/User/GetAllAdminUsers</value>
   </data>
   <data name="GetAllAnswers" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers?PageNumber=1&amp;PageSize=10</value>
@@ -227,6 +242,15 @@
   </data>
   <data name="GetAllTrainingVideosList" xml:space="preserve">
     <value>/api/Training/GetAllTrainingVideosList</value>
+  </data>
+  <data name="GetAllUserDepartments" xml:space="preserve">
+    <value>/api/User/GetAllUserDepartments</value>
+  </data>
+  <data name="GetAllUserDesignations" xml:space="preserve">
+    <value>/api/User/GetAllUserDesignations</value>
+  </data>
+  <data name="GetAllUserGroups" xml:space="preserve">
+    <value>/api/User/GetAllUserGroups</value>
   </data>
   <data name="GetAllUsersEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/All</value>
@@ -295,6 +319,9 @@
   <data name="SaveAdminTrainingCourse" xml:space="preserve">
     <value>/api/AdminQuiz/SaveAdminCourse</value>
   </data>
+  <data name="SaveAdminUser" xml:space="preserve">
+    <value>/api/User/SaveAdminUser</value>
+  </data>
   <data name="SaveEmailTemplate" xml:space="preserve">
     <value>/api/Phishing/SaveEmailTemplateCategory</value>
   </data>
@@ -316,6 +343,15 @@
   <data name="SaveTrainingVideoUrl" xml:space="preserve">
     <value>/api/Training/SaveTrainingVideo</value>
   </data>
+  <data name="SaveUserDepartment" xml:space="preserve">
+    <value>/api/User/SaveUserDepartment</value>
+  </data>
+  <data name="SaveUserDesignation" xml:space="preserve">
+    <value>/api/User/SaveUserDesignation</value>
+  </data>
+  <data name="SaveUserGroup" xml:space="preserve">
+    <value>/api/User/SaveUserGroup</value>
+  </data>
   <data name="SaveVideoCategoryUrl" xml:space="preserve">
     <value>/api/Training/SaveVideoCategory</value>
   </data>
@@ -324,6 +360,9 @@
   </data>
   <data name="TrackUserPhishingClick" xml:space="preserve">
     <value>/api/Phishing/TrackUserPhishingClick</value>
+  </data>
+  <data name="UpdateAdminUser" xml:space="preserve">
+    <value>/api/User/UpdateAdminUser</value>
   </data>
   <data name="UpdateEmailTmplate" xml:space="preserve">
     <value>/api/Phishing/UpdateEmailTemplate</value>
@@ -340,9 +379,18 @@
   <data name="UpdateTrainingVideoUrl" xml:space="preserve">
     <value>/api/Training/UpdateTrainingVideo</value>
   </data>
+  <data name="UpdateUserDepartment" xml:space="preserve">
+    <value>/api/User/UpdateUserDepartment</value>
+  </data>
+  <data name="UpdateUserDesignation" xml:space="preserve">
+    <value>/api/User/UpdateUserDesignation</value>
+  </data>
   <data name="UpdateUserEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/UpdateUser</value>
     <comment>For updating users</comment>
+  </data>
+  <data name="UpdateUserGroup" xml:space="preserve">
+    <value>/api/User/UpdateUserGroup</value>
   </data>
   <data name="UpdateVideoCategoryUrl" xml:space="preserve">
     <value>/api/Training/UpdateVideoCategory</value>

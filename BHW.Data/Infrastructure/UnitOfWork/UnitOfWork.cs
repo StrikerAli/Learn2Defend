@@ -49,6 +49,11 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             PhishingDomainRepository = new PhishingDomainRepository(_context, _configuration, _httpContextAccessor);
             RootDomainRepository = new RootDomainRepository(_context, _configuration, _httpContextAccessor);
             BackgroundJobRepository = new BackgroundJobRepository(_context, _configuration, _httpContextAccessor);
+            AdminUserRepository = new AdminUserRepository(_context, _configuration, _httpContextAccessor);
+            UserDepartmentRepository = new UserDepartmentRepository(_context, _configuration, _httpContextAccessor);
+            UserDesignationRepository = new UserDesignationRepository(_context, _configuration, _httpContextAccessor);
+            UserGroupRepository = new UserGroupRepository(_context, _configuration, _httpContextAccessor);
+
         }
        
         public IAuthRepository AuthRepository { get; private set; }
@@ -73,6 +78,10 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IPhishingDomainRepository PhishingDomainRepository { get; private set; }
         public IRootDomainRepository RootDomainRepository { get; private set; }
         public IBackgroundJobRepository BackgroundJobRepository { get; private set; }
+        public IAdminUserRepository AdminUserRepository { get; private set; }
+        public IUserDepartmentRepository UserDepartmentRepository { get; private set; }
+        public IUserDesignationRepository UserDesignationRepository { get; private set; }
+        public IUserGroupRepository UserGroupRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

@@ -40,6 +40,10 @@ namespace BHW.Data.Context
         public DbSet<PhishingDomain> PhishingDomain { get; set; }
         public DbSet<RootDomain> RootDomain { get; set; }
         public DbSet<BackgroundJob> BackgroundJob { get; set; }
+        public DbSet<AdminUser> AdminUser { get; set; }
+        public DbSet<UserDepartment> UserDepartment { get; set; }
+        public DbSet<UserGroup> UserGroup { get; set; }
+        public DbSet<UserDesignation> UserDesignation { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

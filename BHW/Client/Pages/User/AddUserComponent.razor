@@ -1,0 +1,76 @@
+﻿@using BHW.Common.DTO.UserDTO
+
+<RadzenTemplateForm Data="@adminUserDTO" Submit="@((AdminUserDTO args) => { SaveAdminUser(args);})">
+
+    <RadzenFieldset Text="Add New User">
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="First Name"/>
+                <RadzenTextBox Style="width:100%" Name="FirstName" @bind-Value=@adminUserDTO.FirstName/>
+            </div>
+            <div class="col-6">
+                <RadzenLabel Text="Last Name" />
+                <RadzenTextBox Style="width:100%" Name="LastName" @bind-Value=@adminUserDTO.LastName />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="Email" />
+                <RadzenTextBox Style="width:100%" Name="Email" @bind-Value=@adminUserDTO.Email />
+            </div>
+            <div class="col-6">
+                <RadzenLabel Text="Contact" />
+                <RadzenTextBox Style="width:100%" Name="Contact" @bind-Value=@adminUserDTO.Contact />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="Department" />
+                <RadzenDropDown TValue="string" Class="w-100"
+                                AllowFiltering="true"
+                                Placeholder="Select..." Data=@userDepartments
+                                TextProperty="Name" Change="@SelectDepartment"
+                                Name="VideoCategory" />
+            </div>
+            <div class="col-6">
+                <RadzenLabel Text="Designation" />
+                <RadzenDropDown TValue="string" Class="w-100"
+                                AllowFiltering="true"
+                                Placeholder="Select..." Data=@userDesignations
+                                TextProperty="Name" Change="@SelectDesignation"
+                                Name="VideoCategory" />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="Group" />
+                <RadzenDropDown TValue="string" Class="w-100"
+                                AllowFiltering="true"
+                                Placeholder="Select..." Data=@userGroups
+                                TextProperty="Name" Change="@SelectGroup"
+                                Name="VideoCategory" />
+            </div>
+            <div class="col-6" style="margin-top:38px">
+                <RadzenCheckBox  Name="Admin" @bind-Value=@isAdmin />
+                <RadzenLabel Text="Want to make Admin?" />
+            </div>
+        </div>
+        @if (isAdmin)
+        {
+            <div class="row">
+                <div class="col-6">
+                    <RadzenLabel Text="Set Passowrd" />
+                    <RadzenTextBox Style="width:100%" Name="FirstName" @bind-Value=@adminUserDTO.Password />
+                </div>
+                <div class="col-6" style="margin-top:38px">
+                    <RadzenCheckBox Name="Send" @bind-Value=@adminUserDTO.SendEmail />
+                    <RadzenLabel Text="Send password via an email?" />
+                </div>
+            </div>
+        }
+        <br>
+        <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" Icon="save"/>
+    </RadzenFieldset>
+</RadzenTemplateForm>
+
+
