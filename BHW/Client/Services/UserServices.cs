@@ -33,6 +33,12 @@ namespace BHW.Client.Services
             ServiceResponse<string> response = await _httpService.Put<ServiceResponse<string>>(url, data);
             return response;
         }
+        public async Task<ServiceResponse<string>> UpdateUserPassword(PasswordDTO data)
+        {
+            string url = APIURL.UpdateUserPassword;
+            ServiceResponse<string> response = await _httpService.Put<ServiceResponse<string>>(url, data);
+            return response;
+        }
         public async Task<ServiceResponse<string>> DeleteAdminUserById(int Id)
         {
             string url = APIURL.DeleteAdminUserById + Id;

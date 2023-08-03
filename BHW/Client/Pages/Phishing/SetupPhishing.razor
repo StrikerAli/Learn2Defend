@@ -134,14 +134,6 @@
                         </div>
                         <div class="row mt-2">
                             <div class="col-md-4 align-items-center d-flex">
-                                <RadzenLabel Text="End DateTime" /><span style="color:red">*</span>
-                            </div>
-                            <div class="col-md-8">
-                                <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="MM/dd/yyyy HH:mm" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy HH:mm")) />
-                            </div>
-                        </div>
-                        <div class="row mt-2">
-                            <div class="col-md-4 align-items-center d-flex">
                                 <RadzenLabel Text="Select Time Zone" /><span style="color:red">*</span>
                             </div>
                             <div class="col-md-8">
@@ -153,6 +145,14 @@
                             </div>
                         </div>
                     }
+                    <div class="row mt-2">
+                        <div class="col-md-4 align-items-center d-flex">
+                            <RadzenLabel Text="End DateTime" /><span style="color:red">*</span>
+                        </div>
+                        <div class="col-md-8">
+                            <RadzenDatePicker style="width: 100%;" @bind-Value=@data.ExpiryDate ShowTime="true" Min="DateTime.Today" DateFormat="MM/dd/yyyy HH:mm" Change=@(args => OnChangeDate(args, "DatePicker", "MM/dd/yyyy HH:mm")) />
+                        </div>
+                    </div>
                     <div class="row mt-2">
                         <div class="col-md-4 align-items-center d-flex">
                             <RadzenLabel Text="Select Domain Link" /><span style="color:red">*</span>

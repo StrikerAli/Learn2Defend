@@ -28,6 +28,14 @@ namespace BHW.Client.Pages.User
         protected List<UserDesignation> userDesignations = new();
         protected List<UserGroup> userGroups = new();
 
+        //EventCallBacks
+        [Parameter]
+        public EventCallback OnLoadUserList { get; set; }
+
+        public async Task LoadUserList()
+        {
+            await OnLoadUserList.InvokeAsync();
+        }
         //Functions
         protected override async Task OnInitializedAsync()
         {
@@ -46,6 +54,7 @@ namespace BHW.Client.Pages.User
                 adminUserDTO = new();
                 await ShowSuccessAlert("Success!", response.Message);
                 _dialogService.Close();
+               await LoadUserList();
 
             }
             else

@@ -7,6 +7,7 @@ using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Text;
 using Template = BHW.QueryResource.Common.Templates;
 
 namespace BHW.Server.Controllers
@@ -35,6 +36,13 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
+                    var already = _unitOfWork.AdminUserRepository.GetAll(x => x.Email == req.Email).FirstOrDefault();
+                    if (already != null && already.Email.Any()) 
+                    {
+                        response.Success = false;
+                        response.Message = "Sorry! User with this email already exists.";
+                        return response;
+                    }
                     AdminUser user = new AdminUser()
                     {
                         FirstName = req.FirstName,
@@ -48,28 +56,15 @@ namespace BHW.Server.Controllers
                         RoleId = req.RoleId,
                         IsComplete = true
                     };
-                    if (req.RoleId == 2)
+                    var result = await _unitOfWork.AdminUserRepository.Add(user);
+                    if (result.Success)
                     {
-                        var systemResponse = await _unitOfWork.AuthRepository.Register(
-                        new SystemUsers
-                        {
-                            UserName = req.Email,
-                            Email = req.Email,
-                            Phone = req.Contact,
-                            FullName = req.FirstName + " " + req.LastName,
-                            RoleId = 2
-                        },
-                        req.Password);
-                    }
-                    if (req.SendEmail)
-                    {
+
                         string template = Template.AdminRegistration;
                         template = template.Replace("{FirstName}", req.FirstName);
-                        template = template.Replace("{Email}", req.Email);
-                        template = template.Replace("{Password}", req.Password);
-                        EmailServices.SendEmail(_config, template, req.Email, "Registration");
+                        template = template.Replace("{userId}", result.Data.RowId.ToString());
+                        EmailServices.SendEmail(_config, template, req.Email, "Set Passowrd");
                     }
-                    var result = await _unitOfWork.AdminUserRepository.Add(user);
                     response.Message = "Record not added";
                     if (result != null && result.Success)
                     {
@@ -112,6 +107,52 @@ namespace BHW.Server.Controllers
                         {
                             response.Success = true;
                             response.Message = "User details updated successfully";
+                        }
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+
+        [HttpPut("UpdateUserPassword")]
+        [AllowAnonymous]
+        public async Task<ServiceResponse<string>> UpdateUserPassword(PasswordDTO req)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                if (req != null)
+                {
+                    var adminUser = _unitOfWork.AdminUserRepository.GetByRowId(Guid.Parse(req.UserEncodedId)); ;
+                    if (adminUser != null)
+                    {
+                        adminUser.Password = req.Password;
+                        var result = await _unitOfWork.AdminUserRepository.Update(adminUser);
+                        if (result.Success)
+                        {
+                            var systemResponse = await _unitOfWork.AuthRepository.Register(
+                            new SystemUsers
+                            {
+                                UserName = adminUser.Email,
+                                Email = adminUser.Email,
+                                Phone = adminUser.Contact,
+                                FullName = adminUser.FirstName + " " + adminUser.LastName,
+                                RoleId = 2
+                            },
+                            req.Password);
+                        }
+                        response.Message = "Your password not updated.";
+                        if (result != null && result.Success)
+                        {
+                            response.Success = true;
+                            response.Message = "Your password has been updated successfully.";
                         }
                     }
 
