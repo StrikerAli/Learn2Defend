@@ -853,6 +853,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/UpdateUserPassword.
+        /// </summary>
+        public static string UpdateUserPassword {
+            get {
+                return ResourceManager.GetString("UpdateUserPassword", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/UpdateVideoCategory.
         /// </summary>
         public static string UpdateVideoCategoryUrl {

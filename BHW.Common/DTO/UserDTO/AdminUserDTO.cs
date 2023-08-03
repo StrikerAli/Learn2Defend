@@ -24,6 +24,5 @@ namespace BHW.Common.DTO.UserDTO
         public string? RoleName { get; set; }
         public int Risk { get; set; }
         public bool IsComplete { get; set; }
-        public bool SendEmail { get; set; }
     }
 }

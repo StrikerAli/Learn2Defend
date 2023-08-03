@@ -50,24 +50,11 @@
                                 TextProperty="Name" Change="@SelectGroup"
                                 Name="VideoCategory" />
             </div>
-            <div class="col-6" style="margin-top:38px">
+            <div class="col-6" style="margin-top:48px">
                 <RadzenCheckBox  Name="Admin" @bind-Value=@isAdmin />
                 <RadzenLabel Text="Want to make Admin?" />
             </div>
         </div>
-        @if (isAdmin)
-        {
-            <div class="row">
-                <div class="col-6">
-                    <RadzenLabel Text="Set Passowrd" />
-                    <RadzenTextBox Style="width:100%" Name="FirstName" @bind-Value=@adminUserDTO.Password />
-                </div>
-                <div class="col-6" style="margin-top:38px">
-                    <RadzenCheckBox Name="Send" @bind-Value=@adminUserDTO.SendEmail />
-                    <RadzenLabel Text="Send password via an email?" />
-                </div>
-            </div>
-        }
         <br>
         <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Primary" ButtonType="ButtonType.Submit" Icon="save"/>
     </RadzenFieldset>

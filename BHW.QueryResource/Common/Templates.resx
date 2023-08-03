@@ -163,20 +163,16 @@
 									&lt;span
 										style="color:#111111; font-family:Cambria, Cochin, Georgia, Times, 'Times New Roman', serif; font-size: 20px; font-weight: 500;"&gt;We hope this email finds you well. We are thrilled to welcome you as an Administrator for our platform! &lt;br&gt;
  &lt;span style="float:left;"&gt;Congratulations on your successful registration as an Admin at Learn2Defend. Your dedication and commitment to our mission have made you an essential part of our team. As an Administrator, you have the authority to manage and oversee various aspects of our platform.&lt;/span&gt;    &lt;br&gt;                                   
-                                        &lt;span&gt;Below are your login credentials:&lt;/span&gt;
+                                        &lt;span&gt;Please cilck below link to set your password.&lt;/span&gt;&lt;br&gt; &lt;a href="https://www.learn2defend.com/AddPassword/{userId}" style="display: inline-block; padding: 10px 20px; " target="_blank"&gt;Click here&lt;/a&gt;
 									&lt;/span&gt;
                                     &lt;br&gt;
                                     &lt;br&gt;
-                                    &lt;div style="display:block"&gt;
-
-&lt;div&gt;Username: {Email}&lt;/div&gt;
-&lt;div&gt;Password: {Password}&lt;/div&gt;
-&lt;/div&gt;
+                                    
 								&lt;/td&gt;
 							&lt;/tr&gt;
 							&lt;tr style="margin-bottom:5px"&gt;
 							&lt;td&gt;
-                            &lt;a href="https://www.learn2defend.com/" style="display: inline-block; padding: 10px 20px; background-color: #1D2022; color: white; text-decoration: none; border-radius: 4px;margin:10px" target="_blank"&gt;Click here for login&lt;/a&gt;
+                           
                             &lt;/td&gt;
 							&lt;/tr&gt;
 						&lt;/table&gt;

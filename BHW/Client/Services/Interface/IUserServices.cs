@@ -9,6 +9,7 @@ namespace BHW.Client.Services.Interface
         // Admin User
         Task<ServiceResponse<string>> SaveAdminUser(AdminUserDTO data);
         Task<ServiceResponse<string>> UpdateAdminUser(AdminUserDTO data);
+        Task<ServiceResponse<string>> UpdateUserPassword(PasswordDTO data);
         Task<ServiceResponse<string>> DeleteAdminUserById(int Id);
         Task<List<AdminUserDTO>> GetAllAdminUsers();
         // User Group

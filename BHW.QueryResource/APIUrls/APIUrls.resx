@@ -392,6 +392,9 @@
   <data name="UpdateUserGroup" xml:space="preserve">
     <value>/api/User/UpdateUserGroup</value>
   </data>
+  <data name="UpdateUserPassword" xml:space="preserve">
+    <value>/api/User/UpdateUserPassword</value>
+  </data>
   <data name="UpdateVideoCategoryUrl" xml:space="preserve">
     <value>/api/Training/UpdateVideoCategory</value>
   </data>
