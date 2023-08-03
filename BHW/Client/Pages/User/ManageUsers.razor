@@ -1,0 +1,134 @@
+﻿@page "/Admin/ManageUsers"
+@layout AdminLayout
+@using BHW.Common.DTO.UserDTO
+@inject DialogService _dialogService
+
+<style>
+    .add-user-tab{
+    width: 1035px!important;
+    }
+</style>
+<h3>Manage Users</h3>
+<RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
+    <Tabs>
+        <RadzenTabsItem Text="Users">
+            <RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add New User" Click="@AddNewUser" />
+            <RadzenDataGrid @ref=@dataQuestionGrid
+                            Data="@resultData"
+                            TItem="AdminUserDTO"
+                            AllowPaging="true"
+                            PagerHorizontalAlign="HorizontalAlign.Center"
+                            AllowSorting="true"
+                            AllowColumnResize="true"
+                            AllowFiltering="true"
+                            ShowMultiColumnSortingIndex="true"
+                            PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                            ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                            PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                            IsLoading="isLoading"
+                            Page="@OnPage">
+
+                <Columns>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="FirstName" Title="First Name">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.FirstName" Style="width:100%; display: block" Name="FirstName" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="LastName" Title="Last Name">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.LastName" Style="width:100%; display: block" Name="LastName" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="Email" Title="Email">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.Email" Style="width:100%; display: block" Name="Email" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="Contact" Title="Contact">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.Contact" Style="width:100%; display: block" Name="Contact" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="DepartmentName" Title="Department">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.DepartmentName" Style="width:100%; display: block" Name="DepartmentName" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="DesignationName" Title="Designation">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.DesignationName" Style="width:100%; display: block" Name="DesignationName" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="GroupName" Title="Group">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.GroupName" Style="width:100%; display: block" Name="GroupName" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="RoleName" Title="Role">
+                        <EditTemplate>
+                            <RadzenTextBox @bind-Value="@data.RoleName" Style="width:100%; display: block" Name="Role" />
+                        </EditTemplate>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="IsComplete" Title="User Details">
+                        <Template Context="data">
+                            @if (data.IsComplete)
+                            {
+                                <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Complete" />
+                            }
+                            else
+                            {
+                                <RadzenBadge BadgeStyle="BadgeStyle.Dark" Text="Incomplete" />
+                            }
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
+
+                        <Template Context="data">
+                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                            </RadzenButton>
+                            <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
+                            </RadzenButton>
+                        </Template>
+                        <EditTemplate>
+                            <RadzenButton Icon="check" ButtonStyle="ButtonStyle.Success" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@((args) => SaveRow(data))" hidden=@hideUpdate>
+                            </RadzenButton>
+                            <RadzenButton Icon="close" ButtonStyle="ButtonStyle.Light" Variant="Variant.Flat" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@((args) => CancelEdit(data))">
+                            </RadzenButton>
+                        </EditTemplate>
+
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Groups">
+
+            <UserGroupComponent/>
+
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Departments">
+
+            <UserDepartmentComponent/>
+
+        </RadzenTabsItem>
+        <RadzenTabsItem Text="Designations">
+            
+            <UserDesignationComponent/>
+
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+@code {
+    protected async Task AddNewUser()
+    {
+        await _dialogService.OpenAsync("User Information", ds =>
+    @<div>
+
+        <AddUserComponent  OnLoadUserList=@OnInitializedAsync/>
+          
+        </div>
+    , new DialogOptions()
+          {
+              CssClass = "add-user-tab",
+          });
+    }
+}

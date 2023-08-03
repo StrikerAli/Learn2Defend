@@ -151,6 +151,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/DeleteAdminUserById?Id=.
+        /// </summary>
+        public static string DeleteAdminUserById {
+            get {
+                return ResourceManager.GetString("DeleteAdminUserById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/DeleteEmailTemplateById?Id=.
         /// </summary>
         public static string DeleteEmailTemplate {
@@ -196,11 +205,38 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/DeleteUserDepartmentById?Id=.
+        /// </summary>
+        public static string DeleteUserDepartmentById {
+            get {
+                return ResourceManager.GetString("DeleteUserDepartmentById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/DeleteUserDesignationById?Id=.
+        /// </summary>
+        public static string DeleteUserDesignationById {
+            get {
+                return ResourceManager.GetString("DeleteUserDesignationById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/DeleteUser.
         /// </summary>
         public static string DeleteUserEndPoint {
             get {
                 return ResourceManager.GetString("DeleteUserEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/DeleteUserGroupById?Id=.
+        /// </summary>
+        public static string DeleteUserGroupById {
+            get {
+                return ResourceManager.GetString("DeleteUserGroupById", resourceCulture);
             }
         }
         
@@ -246,6 +282,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAlladminScheduleJobs {
             get {
                 return ResourceManager.GetString("GetAlladminScheduleJobs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/GetAllAdminUsers.
+        /// </summary>
+        public static string GetAllAdminUsers {
+            get {
+                return ResourceManager.GetString("GetAllAdminUsers", resourceCulture);
             }
         }
         
@@ -372,6 +417,33 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllTrainingVideosList {
             get {
                 return ResourceManager.GetString("GetAllTrainingVideosList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/GetAllUserDepartments.
+        /// </summary>
+        public static string GetAllUserDepartments {
+            get {
+                return ResourceManager.GetString("GetAllUserDepartments", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/GetAllUserDesignations.
+        /// </summary>
+        public static string GetAllUserDesignations {
+            get {
+                return ResourceManager.GetString("GetAllUserDesignations", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/GetAllUserGroups.
+        /// </summary>
+        public static string GetAllUserGroups {
+            get {
+                return ResourceManager.GetString("GetAllUserGroups", resourceCulture);
             }
         }
         
@@ -565,6 +637,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/SaveAdminUser.
+        /// </summary>
+        public static string SaveAdminUser {
+            get {
+                return ResourceManager.GetString("SaveAdminUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/SaveEmailTemplateCategory.
         /// </summary>
         public static string SaveEmailTemplate {
@@ -628,6 +709,33 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/SaveUserDepartment.
+        /// </summary>
+        public static string SaveUserDepartment {
+            get {
+                return ResourceManager.GetString("SaveUserDepartment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/SaveUserDesignation.
+        /// </summary>
+        public static string SaveUserDesignation {
+            get {
+                return ResourceManager.GetString("SaveUserDesignation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/SaveUserGroup.
+        /// </summary>
+        public static string SaveUserGroup {
+            get {
+                return ResourceManager.GetString("SaveUserGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Training/SaveVideoCategory.
         /// </summary>
         public static string SaveVideoCategoryUrl {
@@ -651,6 +759,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string TrackUserPhishingClick {
             get {
                 return ResourceManager.GetString("TrackUserPhishingClick", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/UpdateAdminUser.
+        /// </summary>
+        public static string UpdateAdminUser {
+            get {
+                return ResourceManager.GetString("UpdateAdminUser", resourceCulture);
             }
         }
         
@@ -700,11 +817,47 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/UpdateUserDepartment.
+        /// </summary>
+        public static string UpdateUserDepartment {
+            get {
+                return ResourceManager.GetString("UpdateUserDepartment", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/UpdateUserDesignation.
+        /// </summary>
+        public static string UpdateUserDesignation {
+            get {
+                return ResourceManager.GetString("UpdateUserDesignation", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Auth/SystemUsers/UpdateUser.
         /// </summary>
         public static string UpdateUserEndPoint {
             get {
                 return ResourceManager.GetString("UpdateUserEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/UpdateUserGroup.
+        /// </summary>
+        public static string UpdateUserGroup {
+            get {
+                return ResourceManager.GetString("UpdateUserGroup", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/UpdateUserPassword.
+        /// </summary>
+        public static string UpdateUserPassword {
+            get {
+                return ResourceManager.GetString("UpdateUserPassword", resourceCulture);
             }
         }
         
