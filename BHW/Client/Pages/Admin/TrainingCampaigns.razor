@@ -9,11 +9,13 @@
 @inject NavigationManager _navigationManager;
 
 
-<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Reports</RadzenText>
+<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Training Campaigns</RadzenText>
+<RadzenCard>
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="AdminCourseDTO"
                 AllowPaging="true"
+                AllowVirtualization="true"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
                 AllowColumnResize="true"
@@ -40,6 +42,7 @@
         </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
+</RadzenCard>
 @code {
 
     RadzenDataGrid<AdminCourseDTO>? dataGrid;

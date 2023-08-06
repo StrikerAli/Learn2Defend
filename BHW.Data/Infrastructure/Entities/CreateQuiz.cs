@@ -22,5 +22,6 @@ namespace BHW.Data.Infrastructure.Entities
         public string? SubmitMessage { get; set; } = "Thanks! For participating in the Quiz";
         public bool RequiredQuestions { get; set; } = true;
         public int PassingPercentage { get; set; }
+        public bool AllowSubmission { get; set; }
     }
 }

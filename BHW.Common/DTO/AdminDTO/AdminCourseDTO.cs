@@ -20,5 +20,8 @@ namespace BHW.Common.DTO.AdminDTO
         public string? Emails { get; set; } = string.Empty;
         public string? CSVFILE { get; set; } = string.Empty;
         public bool IsSchedule { get; set; }
+        public bool AllowSubmission { get; set; }
+        public bool AllUsers { get; set; }
+        public List<long> Groups { get; set; } = new List<long>();
     }
 }

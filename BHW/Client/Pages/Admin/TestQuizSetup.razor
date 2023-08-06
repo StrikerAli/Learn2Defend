@@ -11,6 +11,7 @@
 @inject IAdminQuiz _adminServices
 @inject Services.IQuizServices quizeService
 @inject NotificationService NotificationService
+@inject Services.Interface.IUserServices _userServices
 @attribute [Authorize]
 
 <PageTitle>Admin Quiz Setup</PageTitle>
@@ -167,38 +168,7 @@
                             </RadzenDropDown>
                         </div>
                     </div>
-                    <div class="row m-2">
-                        <div class="col-md-6">
-                            <div class="row radio-1">
-                                <div class="col-4" style="margin-top:17px;">
-                                    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Release Grades After Submission Quiz</RadzenText>
-                                </div>
-                                <div class="col-4">
-                                    <RadzenRadioButtonList @bind-Value=@data.ReleaseGrade TValue="bool" Change=@(args => OnChangeValue(args, "Release"))>
-                                        <Items>
-                                            <RadzenRadioButtonListItem Text="Yes" Value=true TValue="bool" />
-                                            <RadzenRadioButtonListItem Text="No" Value=false TValue="bool" />
-                                        </Items>
-                                    </RadzenRadioButtonList>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="row radio-2">
-                                <div class="col-6" style="margin-top:17px;">
-                                    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Shuffle Questions</RadzenText>
-                                </div>
-                                <div class="col-4">
-                                    <RadzenRadioButtonList @bind-Value=@data.ShuffleQuestions TValue="bool" Change=@(args => OnChangeValue(args, "Shuffle"))>
-                                        <Items>
-                                            <RadzenRadioButtonListItem Text="Yes" Value=true TValue="bool" />
-                                            <RadzenRadioButtonListItem Text="No" Value=false TValue="bool" />
-                                        </Items>
-                                    </RadzenRadioButtonList>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                
                     <div class="row m-4">
                         <div class="col-md-4 align-items-center d-flex">
                             <RadzenLabel Text="Submit Quiz Message" />
@@ -208,6 +178,38 @@
                         </div>
                     </div>
                     <RadzenCard>
+                        <div class="row m-2">
+                            <div class="col-md-6">
+                                <div class="row radio-1">
+                                    <div class="col-4" style="margin-top:17px;">
+                                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Release Grades After Submission Quiz</RadzenText>
+                                    </div>
+                                    <div class="col-4">
+                                        <RadzenRadioButtonList @bind-Value=@data.ReleaseGrade TValue="bool" Change=@(args => OnChangeValue(args, "Release"))>
+                                            <Items>
+                                                <RadzenRadioButtonListItem Text="Yes" Value=true TValue="bool" />
+                                                <RadzenRadioButtonListItem Text="No" Value=false TValue="bool" />
+                                            </Items>
+                                        </RadzenRadioButtonList>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row radio-2">
+                                    <div class="col-6" style="margin-top:17px;">
+                                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Shuffle Questions</RadzenText>
+                                    </div>
+                                    <div class="col-4">
+                                        <RadzenRadioButtonList @bind-Value=@data.ShuffleQuestions TValue="bool" Change=@(args => OnChangeValue(args, "Shuffle"))>
+                                            <Items>
+                                                <RadzenRadioButtonListItem Text="Yes" Value=true TValue="bool" />
+                                                <RadzenRadioButtonListItem Text="No" Value=false TValue="bool" />
+                                            </Items>
+                                        </RadzenRadioButtonList>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                         <div class="row m-2 d-flex">
                             <div class="col-6 required-btn">
 
@@ -215,14 +217,23 @@
                                 <RadzenLabel Text="Required All Questions" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
                             </div>
                             <div class="col-6 link-btn-gene">
+                                <RadzenCheckBox @bind-Value=@data.AllowSubmission Name="CheckBox1" TValue="bool" Change=@(args => OnChangeValue(args, "Allow")) />
+                                <RadzenLabel Text="Allow submission after due date" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
+                            </div>
+                        </div>
+                        <div class="row m-2 d-flex">
+                            <div class="col-6 required-btn">
+
                                
+                            </div>
+                            <div class="col-6 link-btn-gene">
                             </div>
                         </div>
                     </RadzenCard>
                 </RadzenFieldset>
             </RadzenStepsItem>
             <RadzenStepsItem Text="Emails" Disabled="@(string.IsNullOrEmpty(data.NumberOfQuestions) || data.PassingPercentage == 0)">
-                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">2. Collect emails to continue</RadzenText>
+                <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">2. Collect user emails to continue</RadzenText>
                 <div class="email-card">
                     <div class="email-header">
                         <h2>Choose Recipients of the Phishing Email</h2>
@@ -235,8 +246,28 @@
                             <RadzenTextArea Placeholder="Enter emails here..." Class="textarea-input" @bind-Value="@data.Emails" />
                             <RadzenCard>
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
-
                                 <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
+                            </RadzenCard>
+                                <RadzenCard>
+                                <div class="row radio-2">
+                                    <div class="d-flex">
+                                   
+                                        <div>
+                                             <RadzenCheckBox @bind-Value=@data.AllUsers Name="CheckBoxUser" TValue="bool" Change=@(args => OnChangeValue(args, "AllUser")) />
+                                        <span style="margin-left:10px">All Users</span>
+                                        </div>
+                                        <div style="margin-left:50px">
+                                            <RadzenCheckBox @bind-Value=@showGroup Name="CheckBoxGroup" TValue="bool" Change=@(args => OnChangeValue(args, "ShowGroup")) />
+                                            <span style="margin-left:10px">Specific Users</span>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                                <RadzenDropDown TValue="List<long>" @bind-Value=@groupsValues Data=@groups TextProperty="Name" ValueProperty="Id"
+                                                Multiple=true AllowClear=true Placeholder="Select groups" Chips=true Style="width: 100%;" Change="@SelectGroups" Visible="@showGroup" />
+                            </RadzenCard>
+                                <div style="text-align:center">OR</div>
+                            <RadzenCard>
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Quiz Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
                                 <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />
                             </RadzenCard>
@@ -332,6 +363,7 @@
     bool isLoading = false;
     bool isLoading2 = false;
     bool launchText = true;
+    bool showGroup = false;
     //Razden Steps
     private RadzenSteps stepsRef;
     int activeStepIndex;
@@ -344,6 +376,8 @@
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
     public List<DropDown> passingDropDowns { get; set; } = new List<DropDown>();
     List<QuizCategories> quizCategoriesDto;
+    List<UserGroup> groups = new List<UserGroup>();
+    List<long> groupsValues = new List<long>();
     List<Zone> timeZones = new List<Zone>();
     class Zone
     {
@@ -353,6 +387,7 @@
     protected override async Task OnInitializedAsync()
     {
         quizCategoriesDto = await quizeService.GetAllQuizCategories("");
+        groups = await _userServices.GetAllUserGroups();
         LoadDropDown();
         LoadPassingMarksList();
         GetTimeZones();
@@ -452,6 +487,10 @@
         var drop = passingDropDowns.FirstOrDefault(x => x.Id == (int)value);
         data.PassingPercentage = drop == null ? 0 : drop.Id;
     }
+    void SelectGroups(object value)
+    {
+
+    }
     void OnChangeValue(bool? value, string name)
     {
         if (name == "Shuffle")
@@ -465,6 +504,21 @@
         else if (name == "Required")
         {
             data.RequiredQuestions = (bool)value;
+        }
+        else if (name == "Allow")
+        {
+            data.AllowSubmission = (bool)value;
+        }
+        else if (name == "ShowGroup")
+        {
+            showGroup = (bool)value;
+            data.AllUsers = false;
+
+        }
+        else if (name == "AllUser")
+        {
+            showGroup = false;
+            groupsValues = new();
         }
     }
     void OnChangeStartDate(DateTime? value, string name, string format)
@@ -488,6 +542,10 @@
             {
                 isLoading2 = true;
 
+            }
+            if (groupsValues != null && groupsValues.Count > 0)
+            {
+                data.Groups = groupsValues;
             }
             if (CSVFILE != null)
             {

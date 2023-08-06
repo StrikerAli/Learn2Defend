@@ -23,5 +23,8 @@ namespace BHW.Common.DTO.PhishingDTO
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public string? Emails { get; set; } = string.Empty;
         public string? CSVFILE { get; set; } = string.Empty;
+        public bool AllowSubmission { get; set; }
+        public bool AllUsers { get; set; }
+        public List<long> Groups { get; set; } = new List<long>();
     }
 }

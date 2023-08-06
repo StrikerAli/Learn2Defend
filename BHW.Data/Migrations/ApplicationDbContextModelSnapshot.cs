@@ -222,6 +222,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("AdminUserID")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("AllowSubmission")
+                        .HasColumnType("bit");
+
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
 
@@ -279,6 +282,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<long>("AdminUserID")
                         .HasColumnType("bigint");
+
+                    b.Property<bool>("AllowSubmission")
+                        .HasColumnType("bit");
 
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");
@@ -474,6 +480,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<long>("AdminUserID")
                         .HasColumnType("bigint");
+
+                    b.Property<bool>("AllowSubmission")
+                        .HasColumnType("bit");
 
                     b.Property<long>("CategoryId")
                         .HasColumnType("bigint");

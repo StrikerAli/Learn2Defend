@@ -18,10 +18,13 @@ namespace BHW.Common.DTO.AdminDTO
         public bool ReleaseGrade { get; set; } = true;
         public bool ShuffleQuestions { get; set; } = true;
         public string? SubmitMessage { get; set; } = "Thanks! For participating in the Quiz";
-        public bool RequiredQuestions { get; set; } = true;
+        public bool RequiredQuestions { get; set; }
         public string? Emails { get; set; } = string.Empty;
         public string? CSVFILE { get; set; } = string.Empty;
         public int PassingPercentage { get; set; }
         public bool IsSchedule { get; set; } 
+        public bool AllowSubmission { get; set; }
+        public bool AllUsers { get; set; }
+        public List<long> Groups { get; set; } = new List<long>();
     }
 }
