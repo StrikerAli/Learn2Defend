@@ -297,6 +297,7 @@ namespace BHW.Server.Controllers
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
             EmailTemplate template = new EmailTemplate();
+            List<string> userEmails = new();
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
@@ -314,12 +315,14 @@ namespace BHW.Server.Controllers
                         Random = data.Random,
                         DomainId = data.DomainId,
                         RootDomainId = data.RootDomainId,
-                        StartDate = data.StartDate
+                        StartDate = data.StartDate,
+                        AllowSubmission = data.AllowSubmission
                     };
                     //Create phishing link
                     var domain = _unitOfWork.PhishingDomainRepository.GetById(data.DomainId);
                     var rootDomain = _unitOfWork.RootDomainRepository.GetById(data.RootDomainId);
-                    quizLink = domain.DomainLink +"/"+rootDomain.RootName +"/" + guid.ToString() + "/";
+                  //  quizLink = domain.DomainLink +"/"+rootDomain.RootName +"/" + guid.ToString() + "/";
+                    quizLink = APIURL.BaseUrl + "service" + "/" + guid.ToString() + "/";
                     string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
@@ -350,13 +353,50 @@ namespace BHW.Server.Controllers
                     {
                         template =  _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.CategoryId == data.CategoryId);
                     }
-                    
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
                         string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
                         var emailsList = emails.Split(',');
                         foreach (var email in emailsList)
+                        {
+                            userEmails.Add(email);
+                        }
+                    }
+                    else if (result.Success && data.CSVFILE.Any())
+                    {
+                        var fileLines = data.CSVFILE.Split(',');
+                        foreach (var email in fileLines)
+                        {
+                            bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
+                            if (isEmail)
+                            {
+                                userEmails.Add(email);
+                            }
+                        }
+                    }
+                    else if (data.AllUsers)
+                    {
+                        var users = _unitOfWork.AdminUserRepository.GetAll().ToList();
+                        if (users != null && users.Count > 0)
+                        {
+                            users.ForEach(x => userEmails.Add(x.Email));
+                        }
+                    }
+                    else if (data.Groups != null && data.Groups.Count > 0)
+                    {
+                        foreach (var item in data.Groups)
+                        {
+                            var users = _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item).ToList();
+                            if (users != null && users.Count > 0)
+                            {
+                                users.ForEach(x => userEmails.Add(x.Email));
+                            }
+                        }
+                    }
+                    if (userEmails != null && userEmails.Count > 0)
+                    {
+                        foreach (var email in userEmails)
                         {
                             string linkUrl = string.Empty;
                             Guid uid = Guid.NewGuid();
@@ -372,44 +412,11 @@ namespace BHW.Server.Controllers
                             };
                             var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
                             template.TemplateString = template.TemplateString.Replace("[link]", anchorTag);
-                            if(!data.IsSchedule)
+                            if (!data.IsSchedule)
                             {
                                 EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
                                 response.Message = "Phishing link has been sent.";
                                 response.Success = true;
-                            }
-                            
-
-                        }
-                    }
-                    else if (result.Success && data.CSVFILE.Any())
-                    {
-                        var fileLines = data.CSVFILE.Split(',');
-                        foreach (var email in fileLines)
-                        {
-                            bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
-                            if (isEmail)
-                            {
-                                string linkUrl = string.Empty;
-                                Guid uid = Guid.NewGuid();
-                                linkUrl = link + uid.ToString();
-                                string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
-                                PhishingRecord employee = new PhishingRecord()
-                                {
-                                    EmployeeEmail = email,
-                                    UserUniqueId = uid.ToString(),
-                                    PhishingUniqueId = obj.PhishingUniqueId,
-                                    Link = anchorTag
-                                };
-                                var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
-                                template.TemplateString = template.TemplateString.Replace("[link]", anchorTag );
-                                if(!data.IsSchedule)
-                                {
-                                    EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
-                                    response.Message = "Phishing link has been sent.";
-                                    response.Success = true;
-                                }
-
                             }
                         }
                     }

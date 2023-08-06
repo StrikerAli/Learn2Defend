@@ -15,6 +15,7 @@
 @inject Services.Interface.ITrainingVideoService _trainingServices
 @inject Services.IQuizServices quizeService
 @inject NotificationService NotificationService
+@inject Services.Interface.IUserServices _userServices
 @attribute [Authorize]
 
 <PageTitle>Admin Phishing Setup</PageTitle>
@@ -181,6 +182,17 @@
                             </RadzenDropDown>
                         </div>
                     </div>
+                    <RadzenCard>
+                    <div class="row m-2 d-flex">
+                        <div class="col-6 required-btn">
+
+                            <RadzenCheckBox @bind-Value=@data.AllowSubmission Name="CheckBox1" TValue="bool" Change=@(args => OnChangeValue(args, "Required")) />
+                            <RadzenLabel Text="Allow submission after due date" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
+                        </div>
+                        <div class="col-6 link-btn-gene">
+                        </div>
+                    </div>
+                    </RadzenCard>
                 </RadzenFieldset>
             </RadzenStepsItem>
             <RadzenStepsItem Text="Emails">
@@ -197,10 +209,25 @@
                             <RadzenTextArea Placeholder="Enter emails here..." Class="textarea-input" @bind-Value="@data.Emails" />
                             <RadzenCard>
                                 <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
-
                                 <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
-                            @*    <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Generate Unique Phishing Campaign Link Instead of Sending Emails Or Click Next For Sending Emails</RadzenText>
-                                <RadzenButton Text="Genrate Link" Style="width: 100%;" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />*@
+                            </RadzenCard>
+                            <RadzenCard>
+                                <div class="row radio-2">
+                                    <div class="d-flex">
+
+                                        <div>
+                                            <RadzenCheckBox @bind-Value=@data.AllUsers Name="CheckBoxUser" TValue="bool" Change=@(args => OnChangeValue(args, "AllUser")) />
+                                            <span style="margin-left:10px">All Users</span>
+                                        </div>
+                                        <div style="margin-left:50px">
+                                            <RadzenCheckBox @bind-Value=@showGroup Name="CheckBoxGroup" TValue="bool" Change=@(args => OnChangeValue(args, "ShowGroup")) />
+                                            <span style="margin-left:10px">Specific Users</span>
+                                        </div>
+
+                                    </div>
+                                </div>
+                                <RadzenDropDown TValue="List<long>" @bind-Value=@groupsValues Data=@groups TextProperty="Name" ValueProperty="Id"
+                                                Multiple=true AllowClear=true Placeholder="Select groups" Chips=true Style="width: 100%;" Change="@SelectGroups" Visible="@showGroup" />
                             </RadzenCard>
                         </div>
                         <div class="col-4 mt-2 email-text">
@@ -296,6 +323,7 @@
     bool isLoading = false;
     bool isLoading2 = false;
     bool launchText = true;
+    bool showGroup = false;
     //Razden Steps
     private RadzenSteps stepsRef;
     int activeStepIndex;
@@ -307,6 +335,8 @@
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
     List<PhishingCategoryDTO> categoriesDto;
     List<EmailTemplateDTO> templateDTO;
+    List<UserGroup> groups = new List<UserGroup>();
+    List<long> groupsValues = new List<long>();
     List<Zone> timeZones = new List<Zone>();
     class Zone
     {
@@ -334,6 +364,7 @@
         categoriesDto = await _phishingServices.GetPhishingCategoryList();
         rootDomains = await _phishingServices.GetRootDomainList();
         phishingDomains = await _phishingServices.GetPhishingDomainList();
+        groups = await _userServices.GetAllUserGroups();
         if (rootDomains.Count > 0)
         {
             groupedData = rootDomains.GroupBy(g => g.PageTypeName)
@@ -391,6 +422,10 @@
         data.RootDomainId = obj.Id;
 
     }
+    void SelectGroups(object value)
+    {
+
+    }
     async Task SelectTimeZone(object value)
     {
         var zone = timeZones.FirstOrDefault(x => x == value);  
@@ -439,6 +474,17 @@
     }
     void OnChangeValue(bool? value, string name)
     {
+        if (name == "ShowGroup")
+        {
+            showGroup = (bool)value;
+            data.AllUsers = false;
+
+        }
+        else if (name == "AllUser")
+        {
+            showGroup = false;
+            groupsValues = new();
+        }
     }
     void OnChangeStartDate(DateTime? value, string name, string format)
     {

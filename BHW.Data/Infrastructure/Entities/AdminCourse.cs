@@ -14,5 +14,6 @@ namespace BHW.Data.Infrastructure.Entities
         public Int64 VideoId { get; set; }
         public DateTime? StartDate { get; set; } = DateTime.Now;
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
+        public bool AllowSubmission { get; set; }
     }
 }

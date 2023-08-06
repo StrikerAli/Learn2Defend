@@ -17,6 +17,7 @@ using Microsoft.AspNetCore.Mvc;
 using System;
 using System.IO;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Web;
@@ -48,6 +49,7 @@ namespace BHW.Server.Controllers
         public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
+            List<string> userEmails = new();
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
@@ -66,7 +68,8 @@ namespace BHW.Server.Controllers
                         ShuffleQuestions = data.ShuffleQuestions,
                         SubmitMessage = data.SubmitMessage,
                         RequiredQuestions = data.RequiredQuestions,
-                        PassingPercentage = data.PassingPercentage
+                        PassingPercentage = data.PassingPercentage,
+                        AllowSubmission = data.AllowSubmission
                     };
                     //Create Quiz link
                     quizLink = APIURL.BaseUrl + "TakeQuiz/" + guid.ToString() + "/";
@@ -97,23 +100,7 @@ namespace BHW.Server.Controllers
                         var emailsList = emails.Split(',');
                         foreach (var email in emailsList)
                         {
-                            string linkUrl = string.Empty;
-                            Guid uid = Guid.NewGuid();
-                            linkUrl = link + uid.ToString();
-                            QuizRecord employee = new QuizRecord()
-                            {
-                                EmployeeEmail = email,
-                                UserUniqueId = uid.ToString(),
-                                QuizUniqueId =  obj.QuizUniqueId,
-                                Link = linkUrl
-                            };
-                            var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                            if(!data.IsSchedule)
-                            {
-                                EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
-                                response.Message = "Quiz link has been sent.";
-                                response.Success = true;
-                            }
+                            userEmails.Add(email);
 
                         }
                     }
@@ -125,24 +112,26 @@ namespace BHW.Server.Controllers
                             bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
                             if (isEmail)
                             {
-                                string linkUrl = string.Empty;
-                                Guid uid = Guid.NewGuid();
-                                linkUrl = link + uid.ToString();
-                                QuizRecord employee = new QuizRecord()
-                                {
-                                    EmployeeEmail = email,
-                                    UserUniqueId = uid.ToString(),
-                                    Link = linkUrl
-                                };
-                                var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-                                
-                                if(!data.IsSchedule)
-                                {
-                                    EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
-                                    response.Message = "Quiz link has been sent.";
-                                    response.Success = true;
-                                }
-
+                                userEmails.Add(email);
+                            }
+                        }
+                    }
+                    else if (data.AllUsers)
+                    {
+                        var users = _unitOfWork.AdminUserRepository.GetAll().ToList();
+                        if (users != null && users.Count > 0)
+                        {
+                            users.ForEach(x => userEmails.Add(x.Email));
+                        }
+                    }
+                    else if (data.Groups != null && data.Groups.Count > 0)
+                    {
+                        foreach (var item in data.Groups)
+                        {
+                            var users = _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item).ToList();
+                            if (users != null && users.Count > 0)
+                            {
+                                users.ForEach(x => userEmails.Add(x.Email));
                             }
                         }
                     }
@@ -153,6 +142,30 @@ namespace BHW.Server.Controllers
                         response.Data = quizLink;
                         response.Message = "QuizLink";
                         response.Success = true;
+                    }
+                    if (userEmails != null && userEmails.Count > 0)
+                    {
+                        foreach (var email in userEmails)
+                        {
+                            string linkUrl = string.Empty;
+                            Guid uid = Guid.NewGuid();
+                            linkUrl = link + uid.ToString();
+                            QuizRecord employee = new QuizRecord()
+                            {
+                                EmployeeEmail = email,
+                                UserUniqueId = uid.ToString(),
+                                QuizUniqueId = obj.QuizUniqueId,
+                                Link = linkUrl
+                            };
+                            var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
+
+                            if (!data.IsSchedule)
+                            {
+                                EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
+                                response.Message = "Quiz link has been sent.";
+                                response.Success = true;
+                            }
+                        }
                     }
                 }
             }
@@ -436,6 +449,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO data)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
+            List<string> userEmails = new();
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
@@ -449,7 +463,8 @@ namespace BHW.Server.Controllers
                         AdminUserID = userId,
                         CategoryId = data.CategoryId,
                         ExpiryDate = data.ExpiryDate,
-                        VideoId = data.VideoId
+                        VideoId = data.VideoId,
+                        AllowSubmission = data.AllowSubmission
                     };
                     //Create Quiz link
                     quizLink = APIURL.BaseUrl + "TakeTraining/" + guid.ToString() + "/";
@@ -479,23 +494,7 @@ namespace BHW.Server.Controllers
                         var emailsList = emails.Split(',');
                         foreach (var email in emailsList)
                         {
-                            string linkUrl = string.Empty;
-                            Guid uid = Guid.NewGuid();
-                            linkUrl = link + uid.ToString();
-                            TrainingRecord employee = new TrainingRecord()
-                            {
-                                EmployeeEmail = email,
-                                UserUniqueId = uid.ToString(),
-                                CourseUniqueId = obj.CourseUniqueId,
-                                Link = linkUrl
-                            };
-                            var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
-                            if(!data.IsSchedule)
-                            {
-                                EmailServices.SendEmail(_config, linkUrl, email, "Training Link");
-                                response.Message = "Training link has been sent.";
-                                response.Success = true;
-                            }
+                            userEmails.Add(email);
                         }
                     }
                     else if (result.Success && data.CSVFILE.Any())
@@ -506,24 +505,26 @@ namespace BHW.Server.Controllers
                             bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
                             if (isEmail)
                             {
-                                string linkUrl = string.Empty;
-                                Guid uid = Guid.NewGuid();
-                                linkUrl = link + uid.ToString();
-                                TrainingRecord employee = new TrainingRecord()
-                                {
-                                    EmployeeEmail = email,
-                                    UserUniqueId = uid.ToString(),
-                                    CourseUniqueId = obj.CourseUniqueId,
-                                    Link = linkUrl
-                                };
-                                var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
-                                if(!data.IsSchedule)
-                                {
-                                    EmailServices.SendEmail(_config, linkUrl, email, "Training Link");
-                                    response.Message = "Training link has been sent.";
-                                    response.Success = true;
-                                }
-
+                                userEmails.Add(email);
+                            }
+                        }
+                    }
+                    else if (data.AllUsers)
+                    {
+                        var users = _unitOfWork.AdminUserRepository.GetAll().ToList();
+                        if (users != null && users.Count > 0)
+                        {
+                            users.ForEach(x => userEmails.Add(x.Email));
+                        }
+                    }
+                    else if (data.Groups != null && data.Groups.Count > 0)
+                    {
+                        foreach (var item in data.Groups)
+                        {
+                            var users = _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item).ToList();
+                            if (users != null && users.Count > 0)
+                            {
+                                users.ForEach(x => userEmails.Add(x.Email));
                             }
                         }
                     }
@@ -535,6 +536,31 @@ namespace BHW.Server.Controllers
                         response.Message = "QuizLink";
                         response.Success = true;
                     }
+
+                    if (userEmails != null && userEmails.Count > 0)
+                    {
+                        foreach (var email in userEmails)
+                        {
+                            string linkUrl = string.Empty;
+                            Guid uid = Guid.NewGuid();
+                            linkUrl = link + uid.ToString();
+                            TrainingRecord employee = new TrainingRecord()
+                            {
+                                EmployeeEmail = email,
+                                UserUniqueId = uid.ToString(),
+                                CourseUniqueId = obj.CourseUniqueId,
+                                Link = linkUrl
+                            };
+                            var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
+                            if (!data.IsSchedule)
+                            {
+                                EmailServices.SendEmail(_config, linkUrl, email, "Training Link");
+                                response.Message = "Training link has been sent.";
+                                response.Success = true;
+                            }
+                        }
+                    }
+
                 }
             }
             catch (Exception ex)
