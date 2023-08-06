@@ -1,0 +1,106 @@
+﻿@using BHW.Common.DTO.UserDTO
+@using BHW.Client.Pages.Loader
+@inject IUserServices _userServices
+@inject IJSRuntime JSRuntime
+<h3>Import Users</h3>
+@if (isLoading)
+    {
+<CustomLoader />
+    }
+
+<div>
+    <RadzenTemplateForm Data="@importUserDTO" Submit="@(async (ImportUserDTO args) => {await Submit(args); })">
+    <RadzenCard>
+        <div class="email-card">
+            <div class="text-line">
+                <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Please enter email recipients below, one per line:</RadzenText>
+            </div>
+            <div class="email-content row">
+                <div class="email-body col-8">
+                    <RadzenTextArea Placeholder="Enter emails here..." Class="textarea-input" @bind-Value="@importUserDTO.Emails" />
+                    <RadzenCard>
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Import CSV File</RadzenText>
+                        <RadzenFileInput @bind-Value=@CSVFILE @bind-FileName=@fileName @bind-FileSize=@fileSize TValue="string" class="w-100" />
+                    </RadzenCard>
+                </div>
+                <div class="col-4 mt-2 email-text">
+                    <div class="email-info info-width">
+                        <p>
+                            <strong>Email addresses should follow this format:</strong>
+                            user1@allshorestaffing.com
+                            user2@allshorestaffing.com
+                            user3@allshorestaffing.com
+                        </p>
+                    </div>
+      
+                </div>
+            </div>
+                <div >
+                    <div>
+                        <RadzenButton Text="Import Users" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Submit" />
+                    </div>
+                </div>
+        </div>
+          
+      
+    </RadzenCard>
+    </RadzenTemplateForm>
+</div>
+
+
+@code {
+    // Properties
+    public string? Emails { get; set; }
+    public string? CSVFILE { get; set; }
+    string? fileName;
+    long? fileSize;
+    bool isLoading = false;
+    //Objects
+    public ImportUserDTO? importUserDTO { get; set; } = new();
+
+    //Functions
+    protected override async Task OnInitializedAsync()
+    {
+        await base.OnInitializedAsync();
+    }
+
+    protected async Task Submit(ImportUserDTO arg)
+    {
+        isLoading = true;
+        if (CSVFILE != null)
+        {
+            string file = CSVFILE.Split(',')[1];
+            byte[] fileByte = Convert.FromBase64String(file);
+            using (MemoryStream memoryStream = new MemoryStream(fileByte))
+            {
+                using (StreamReader reader = new StreamReader(memoryStream))
+                {
+                    arg.CSVFILE = reader.ReadToEnd();
+                }
+            }
+        }
+        var response = await _userServices.ImportUsersByAdmin(arg);
+
+        if (response.Success)
+        {
+            isLoading = false;
+            await ShowSuccessAlert("Success", response.Message);
+            importUserDTO = new();
+        }
+        else
+        {
+            isLoading = false;
+            ShowErrorAlert("Failed", response.Message);
+
+        }
+    
+    }
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+}

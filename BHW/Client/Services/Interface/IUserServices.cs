@@ -28,5 +28,8 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> UpdateUserDesignation(UserDesignation data);
         Task<ServiceResponse<string>> DeleteUserDesignationById(long Id);
         Task<List<UserDesignation>> GetAllUserDesignations();
+
+        // Import Users
+        Task<ServiceResponse<string>> ImportUsersByAdmin(ImportUserDTO data);
     }
 }

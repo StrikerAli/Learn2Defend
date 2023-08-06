@@ -2,6 +2,7 @@
 @layout EmptyLayout
 @using BHW.Common.DTO.AuthDTO
 @using BHW.Common.ResponseModel
+@using BHW.Client.Pages.Loader
 @inject IAuthServices _authServices
 @inject NavigationManager _navigationManager
 @inject AuthenticationStateProvider _authSataProvider
@@ -30,9 +31,7 @@
   @{
     if (isLoading2)
     {
-        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
-            <img src="spinner/spinner-app2.svg" style="position:absolute;width: 34%;margin: 64px 0px 56px 403px;" />
-        </div>
+       <CustomLoader />
     }
   }
 

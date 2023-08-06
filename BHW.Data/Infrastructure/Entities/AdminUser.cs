@@ -21,5 +21,6 @@ namespace BHW.Data.Infrastructure.Entities
         public int RoleId { get; set; }
         public int Risk { get; set; }
         public bool IsComplete { get; set; }
+        public int AdminId { get; set; }
     }
 }

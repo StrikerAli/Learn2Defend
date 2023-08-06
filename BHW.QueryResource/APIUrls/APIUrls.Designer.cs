@@ -601,6 +601,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/ImportUsersByAdmin.
+        /// </summary>
+        public static string ImportUsersByAdmin {
+            get {
+                return ResourceManager.GetString("ImportUsersByAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Auth/SystemUsers/Login.
         /// </summary>
         public static string LoginEndPoint {

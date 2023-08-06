@@ -305,6 +305,9 @@
   <data name="GetVimeoVideoDetailById" xml:space="preserve">
     <value>/api/Training/GetVideoDetailsByVideoId?Id=</value>
   </data>
+  <data name="ImportUsersByAdmin" xml:space="preserve">
+    <value>/api/User/ImportUsersByAdmin</value>
+  </data>
   <data name="LoginEndPoint" xml:space="preserve">
     <value>/api/Auth/SystemUsers/Login</value>
     <comment>Login </comment>
