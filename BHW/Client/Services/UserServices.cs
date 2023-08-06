@@ -133,5 +133,14 @@ namespace BHW.Client.Services
             return response.Data;
         }
         #endregion
+
+        #region Import Users
+        public async Task<ServiceResponse<string>> ImportUsersByAdmin(ImportUserDTO data)
+        {
+            string url = APIURL.ImportUsersByAdmin;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
+            return response;
+        }
+        #endregion
     }
 }

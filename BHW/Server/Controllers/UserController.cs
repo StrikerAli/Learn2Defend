@@ -1,13 +1,19 @@
-﻿using BHW.Common.DTO.PhishingDTO;
+﻿using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.UserDTO;
+using BHW.Common.Enum;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
+using BHW.QueryResource.APIUrls;
 using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 using System.Text;
+using System.Text.RegularExpressions;
 using Template = BHW.QueryResource.Common.Templates;
 
 namespace BHW.Server.Controllers
@@ -32,6 +38,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> SaveAdminUser(AdminUserDTO req)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
+            int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             try
             {
                 if (req != null)
@@ -54,7 +61,8 @@ namespace BHW.Server.Controllers
                         GroupId = req.GroupId,
                         Password = req.Password,
                         RoleId = req.RoleId,
-                        IsComplete = true
+                        IsComplete = true,
+                        AdminId = userId
                     };
                     var result = await _unitOfWork.AdminUserRepository.Add(user);
                     if (result.Success)
@@ -528,6 +536,71 @@ namespace BHW.Server.Controllers
                 response.Success = false;
                 response.Message = ex.Message;
             }
+            return response;
+        }
+        #endregion
+
+        #region Import Users
+        [HttpPost("ImportUsersByAdmin")]
+        public async Task<ActionResult<ServiceResponse<string>>> ImportUsersByAdmin([FromBody] ImportUserDTO data)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            List<string> userEmails = new();
+            int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+            response.Message = "Users are not imported in system.";
+            try
+            {
+                if (data != null)
+                {
+                  
+                    if (data.Emails.Any())
+                    {
+                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
+                        var emailsList = emails.Split(',');
+                        foreach (var email in emailsList)
+                        {
+                            userEmails.Add(email);
+
+                        }
+                    }
+                    else if (data.CSVFILE.Any())
+                    {
+                        var fileLines = data.CSVFILE.Split(',');
+                        foreach (var email in fileLines)
+                        {
+                            bool isEmail = Regex.IsMatch(email, @"\A(?:[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)\Z", RegexOptions.IgnoreCase);
+                            if (isEmail)
+                            {
+                                userEmails.Add(email);
+                            }
+                        }
+                    }
+                    if (userEmails != null && userEmails.Count > 0)
+                    {
+                        foreach (var email in userEmails)
+                        {
+                            AdminUser user = new()
+                            {
+                                Email = email,
+                                AdminId = userId
+                            };
+                            var result = await _unitOfWork.AdminUserRepository.Add(user);
+                            if (result.Success)
+                            {
+                                response.Success = true;
+                                response.Message = "Users successfully updated in system.";
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+                response.Message = "Error! Something went wrong.";
+            }
+
             return response;
         }
         #endregion

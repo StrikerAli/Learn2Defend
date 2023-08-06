@@ -3,6 +3,7 @@
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
 @using BHW.Common.DTO.TrainingDTO
+@using BHW.Client.Pages.Loader
 @using System.Text;
 @using BHW.Data.Infrastructure.Entities;
 @layout AdminLayout
@@ -66,15 +67,11 @@
 @{
     if (isLoading)
     {
-        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
-            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 173px 0px 56px 385px;" />
-        </div>
+       <CustomLoader />
     }
     if (isLoading2)
     {
-        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
-            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 173px 0px 56px 385px;" />
-        </div>
+       <CustomLoader />
     }
 }
 <RadzenTemplateForm Data="@data" Submit="@(async (AdminCourseDTO args) => {await Submit(args); })">

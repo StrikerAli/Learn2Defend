@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
+@using BHW.Client.Pages.Loader
 @using System.Text;
 @using BHW.Data.Infrastructure.Entities;
 @layout AdminLayout
@@ -64,15 +65,11 @@
 @{
     if (isLoading)
     {
-        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
-            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 173px 0px 56px 385px;" />
-        </div>
+        <CustomLoader />
     }
     if (isLoading2)
     {
-        <div class="spinner text-primary" role="status" style="position:relative;z-index:9999;">
-            <img src="spinner/spinner-app2.svg" style="position:absolute;width:34%;margin: 173px 0px 56px 385px;" />
-        </div>
+       <CustomLoader />
     }
 }
 <RadzenTemplateForm Data="@data" Submit="@(async (CreateQuizDTO args) => {await Submit(args); })">
@@ -566,7 +563,7 @@
             }
             else if (response.Success)
             {
-                await ShowSuccessAlert("Success", "Quiz Link has been sent to your email.");
+                await ShowSuccessAlert("Success", response.Message);
             }
             else
             {
