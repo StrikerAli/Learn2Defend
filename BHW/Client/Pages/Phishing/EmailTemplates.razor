@@ -1,6 +1,7 @@
 ﻿@page "/Phishing/EmailTemplates"
 @using BHW.Common.DTO.PhishingDTO;
 @using BHW.Common.DTO.TrainingDTO
+@using BHW.Common.Enum
 @inject Services.Interface.IPhishingServices _phishingServices
 @inject NavigationManager _navigationManager
 @inject TooltipService tooltipService
@@ -128,7 +129,9 @@
     }
     protected async Task GetEmailTemplatesList(Pagination page)
     {
-        resultData = await _phishingServices.GetEmailTemplateList();
+        var list = await _phishingServices.GetEmailTemplateList();
+        var en = (int)TemplateType.PhishingTemplate;
+        resultData = list.Where(x => x.TemplateTypeId == 1);
     }
     void OnChange(string arg, string value)
     {

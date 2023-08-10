@@ -169,6 +169,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/DeleteNotificationTypeById?Id=.
+        /// </summary>
+        public static string DeleteNotificationTypeById {
+            get {
+                return ResourceManager.GetString("DeleteNotificationTypeById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/DeletePhishingCategoryById?Id=.
         /// </summary>
         public static string DeletePhishingCategoryById {
@@ -309,6 +318,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetAllEmailTemplatesByCategoryId {
             get {
                 return ResourceManager.GetString("GetAllEmailTemplatesByCategoryId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/GetAllNotificationTypesList.
+        /// </summary>
+        public static string GetAllNotificationTypesList {
+            get {
+                return ResourceManager.GetString("GetAllNotificationTypesList", resourceCulture);
             }
         }
         
@@ -682,6 +700,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/User/SaveNotificationType.
+        /// </summary>
+        public static string SaveNotificationType {
+            get {
+                return ResourceManager.GetString("SaveNotificationType", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/SavePhishingCategory.
         /// </summary>
         public static string SavePhishingCategory {
@@ -786,6 +813,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string UpdateEmailTmplate {
             get {
                 return ResourceManager.GetString("UpdateEmailTmplate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/UpdateNotificationType.
+        /// </summary>
+        public static string UpdateNotificationType {
+            get {
+                return ResourceManager.GetString("UpdateNotificationType", resourceCulture);
             }
         }
         

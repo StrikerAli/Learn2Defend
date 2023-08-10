@@ -53,6 +53,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             UserDepartmentRepository = new UserDepartmentRepository(_context, _configuration, _httpContextAccessor);
             UserDesignationRepository = new UserDesignationRepository(_context, _configuration, _httpContextAccessor);
             UserGroupRepository = new UserGroupRepository(_context, _configuration, _httpContextAccessor);
+            NotifyTypeRepository = new NotifyTypeRepository(_context, _configuration, _httpContextAccessor);
 
         }
        
@@ -82,6 +83,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IUserDepartmentRepository UserDepartmentRepository { get; private set; }
         public IUserDesignationRepository UserDesignationRepository { get; private set; }
         public IUserGroupRepository UserGroupRepository { get; private set; }
+        public INotifyTypeRepository NotifyTypeRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

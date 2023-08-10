@@ -32,11 +32,6 @@ builder.Services.AddScoped<IPhishingServices, PhishingServices>();
 builder.Services.AddScoped<IUserServices, UserServices>();
 //builder.Services.AddLocalization(options => options.ResourcesPath = "Resources");
 builder.Services.AddBlazoredLocalStorage();
-builder.Services.AddCKEditor(config, options =>
-{
-    options.ScriptPath = "https://cdn.ckeditor.com/ckeditor5/28.0.0/classic/ckeditor.js";
-    options.EditorClassName = "ClassicEditor";
-});
 builder.Services.AddTransient(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
 
 builder.Services.AddAuthorizationCore();

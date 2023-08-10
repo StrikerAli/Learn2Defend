@@ -37,6 +37,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IUserDepartmentRepository UserDepartmentRepository { get; }
         IUserDesignationRepository UserDesignationRepository { get; }
         IUserGroupRepository  UserGroupRepository { get; }
+        INotifyTypeRepository NotifyTypeRepository { get; }
         Task Save();
         Task<int> SaveChanges();
        

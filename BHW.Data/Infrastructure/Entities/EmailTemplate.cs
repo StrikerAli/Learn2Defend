@@ -14,5 +14,6 @@ namespace BHW.Data.Infrastructure.Entities
         public string? Subject { get; set; }
         public int CategoryId { get; set; }
         public string? TemplateString { get; set; }
+        public int TemplateTypeId { get; set; }
     }
 }

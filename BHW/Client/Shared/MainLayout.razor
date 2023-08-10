@@ -96,6 +96,10 @@
                         <RadzenPanelMenuItem Text="Phishing Domains" Path="Phishing/DomainLinks"></RadzenPanelMenuItem>
                         <RadzenPanelMenuItem Text="Phishing Root Pages" Path="/Phishing/RootPage"></RadzenPanelMenuItem>
                     </RadzenPanelMenuItem>
+                    <RadzenPanelMenuItem Text="Notifications" Icon="announcement">
+                        <RadzenPanelMenuItem Text="Notification Types" Path="Notification/NotifiyTypes"></RadzenPanelMenuItem>
+                        <RadzenPanelMenuItem Text="Notification Templates" Path="Notification/NotifyTemplate"></RadzenPanelMenuItem>
+                    </RadzenPanelMenuItem>
                 </ChildContent>
             </RadzenPanelMenu>
         </div>
@@ -122,7 +126,7 @@
     bool sidebarExpanded = false;
     bool bodyExpanded = false;
     bool rendered;
-
+    private string currentLocation;
     protected override async void OnInitialized()
     {
         System.Threading.Thread.CurrentThread.CurrentCulture = new System.Globalization.CultureInfo("en-US");
@@ -132,6 +136,11 @@
         //{
         //    _navigation.NavigateTo("/");
         //}
+        // Store the initial location
+        currentLocation = _navigation.Uri;
+
+        // Subscribe to the LocationChanged event
+        _navigation.LocationChanged += HandleLocationChanged;
     }
     protected override void OnAfterRender(bool firstRender)
     {
@@ -142,9 +151,30 @@
     }
     async Task Logout()
     {
+        _navigation.LocationChanged += HandleLocationChanged;
         await _authServices.Logout();
+       
         _navigation.NavigateTo("/");
     }
+    private void HandleLocationChanged(object sender, LocationChangedEventArgs args)
+    {
+        // This method will be called whenever the location changes
+        // You can perform actions here based on the new location
+        string newLocation = args.Location;
+
+        // Example: Log the location change
+        Console.WriteLine($"Location changed from {currentLocation} to {newLocation}");
+
+        // Update the current location for the next change
+        currentLocation = newLocation;
+    }
+
+    // Remember to unsubscribe from the event when the component is disposed
+    public void Dispose()
+    {
+        _navigation.LocationChanged -= HandleLocationChanged;
+    }
+}
     void OnNavigating()
     {
         

@@ -14,5 +14,6 @@ namespace BHW.Common.DTO.PhishingDTO
         public int CategoryId { get; set; }
         public string? CategoryName { get; set; }
         public string? TemplateString { get; set; }
+        public int TemplateTypeId { get; set; }
     }
 }
