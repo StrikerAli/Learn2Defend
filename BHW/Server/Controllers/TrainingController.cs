@@ -435,7 +435,8 @@ namespace BHW.Server.Controllers
                     {
                         CourseUniqueId = course.CourseUniqueId,
                         AdminUserID = course.AdminUserID,
-                        ExpiryDate = course.ExpiryDate
+                        ExpiryDate = course.ExpiryDate,
+                        AllowSubmission = course.AllowSubmission
                     };
                 }
 

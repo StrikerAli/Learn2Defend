@@ -1,7 +1,6 @@
 ﻿@page "/Phishing/EmailTemplates"
 @using BHW.Common.DTO.PhishingDTO;
 @using BHW.Common.DTO.TrainingDTO
-@using BHW.Common.Enum
 @inject Services.Interface.IPhishingServices _phishingServices
 @inject NavigationManager _navigationManager
 @inject TooltipService tooltipService
@@ -53,7 +52,7 @@
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="EmailTemplateDTO" Context="data" Property="CategoryName" Title="Category Name">
             <EditTemplate>
-                <RadzenDropDown @bind-Value=@data.CategoryId Placeholder="Select Option" Data=@categoryList TextProperty="Title" TValue="int" ValueProperty="Id" Style="width: 100%; max-width: 400px;" />
+                <RadzenDropDown @bind-Value=@data.CategoryId Placeholder="Select Option" Data=@categoryList TextProperty="Title" TValue="long" ValueProperty="Id" Style="width: 100%; max-width: 400px;" />
             </EditTemplate>
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="EmailTemplateDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
@@ -129,9 +128,7 @@
     }
     protected async Task GetEmailTemplatesList(Pagination page)
     {
-        var list = await _phishingServices.GetEmailTemplateList();
-        var en = (int)TemplateType.PhishingTemplate;
-        resultData = list.Where(x => x.TemplateTypeId == 1);
+        resultData = await _phishingServices.GetEmailTemplateList();
     }
     void OnChange(string arg, string value)
     {
@@ -143,6 +140,7 @@
         if (response.Success)
         {
             dataQuestionGrid.CancelEditRow(template);
+            await OnInitializedAsync();
         }
     }
     async Task AddNewRow(EmailTemplateDTO template)

@@ -392,7 +392,7 @@
     {
         var drop = categoriesDto.FirstOrDefault(x => x == value);
         data.CategoryId = (int)drop.Id;
-        templateDTO = await _phishingServices.GetEmailTemplatesByCategoryId(drop.Id);
+        templateDTO = await _phishingServices.GetEmailTemplatesByCategoryId((int)drop.Id);
         if (templateDTO != null)
         {
             var randomTemplate = new EmailTemplateDTO()

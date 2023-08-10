@@ -130,7 +130,7 @@
         var status = await ConfirmBox("Are you sure you?", "Do you really want to delete this record? This process cannot be undo.");
         if (status)
         {
-            var response = await _phishingServices.DeletePhishingCategory(category.Id);
+            var response = await _phishingServices.DeletePhishingCategory((int)category.Id);
             if (response.Success)
             {
                 await ShowSuccessAlert("Success!", response.Message);

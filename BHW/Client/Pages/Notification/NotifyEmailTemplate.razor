@@ -1,7 +1,8 @@
 ﻿@page "/Notification/NotifyTemplate"
 @using BHW.Common.DTO.PhishingDTO;
 @using BHW.Common.DTO.TrainingDTO
-@using BHW.Common.Enum
+@using BHW.Client.Pages.Phishing
+@inject IUserServices _userServices
 @inject Services.Interface.IPhishingServices _phishingServices
 @inject NavigationManager _navigationManager
 @inject TooltipService tooltipService
@@ -53,7 +54,7 @@
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="EmailTemplateDTO" Context="data" Property="CategoryName" Title="Category Name">
             <EditTemplate>
-                <RadzenDropDown @bind-Value=@data.CategoryId Placeholder="Select Option" Data=@categoryList TextProperty="Title" TValue="int" ValueProperty="Id" Style="width: 100%; max-width: 400px;" />
+                <RadzenDropDown @bind-Value=@data.CategoryId Placeholder="Select Option" Data=@categoryList TextProperty="Name" TValue="long" ValueProperty="Id" Style="width: 100%; max-width: 400px;" />
             </EditTemplate>
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="EmailTemplateDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
@@ -85,7 +86,7 @@
     Pagination? page;
     IEnumerable<EmailTemplateDTO>? resultData;
     EmailTemplateDTO emailTemplateDTO = new EmailTemplateDTO();
-    List<PhishingCategoryDTO> categoryList;
+    List<NotificationType> categoryList;
     bool hideUpdate = false;
     bool hideAdd = true;
     bool isLoading = false;
@@ -118,7 +119,7 @@
     {
         //await base.OnInitializedAsync();
         isLoading = true;
-        categoryList = await _phishingServices.GetPhishingCategoryList();
+        categoryList = await _userServices.GetAllNotificationTypesList();
         page = new Pagination();
         page.index = 1;
         page.skip = 0;
@@ -129,8 +130,7 @@
     }
     protected async Task GetEmailTemplatesList(Pagination page)
     {
-        var list = await _phishingServices.GetEmailTemplateList();
-        resultData = list.Where(x => x.TemplateTypeId == (int)TemplateType.NotifyTemplate);
+        resultData = await _phishingServices.GetNotificationTemplateList();
     }
     void OnChange(string arg, string value)
     {
@@ -142,6 +142,7 @@
         if (response.Success)
         {
             dataQuestionGrid.CancelEditRow(template);
+            await OnInitializedAsync();
         }
     }
     async Task AddNewRow(EmailTemplateDTO template)
