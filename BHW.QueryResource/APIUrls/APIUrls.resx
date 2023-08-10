@@ -157,6 +157,9 @@
   <data name="DeleteEmailTemplate" xml:space="preserve">
     <value>/api/Phishing/DeleteEmailTemplateById?Id=</value>
   </data>
+  <data name="DeleteNotificationTypeById" xml:space="preserve">
+    <value>/api/User/DeleteNotificationTypeById?Id=</value>
+  </data>
   <data name="DeletePhishingCategoryById" xml:space="preserve">
     <value>/api/Phishing/DeletePhishingCategoryById?Id=</value>
   </data>
@@ -206,6 +209,9 @@
   </data>
   <data name="GetAllEmailTemplatesByCategoryId" xml:space="preserve">
     <value>/api/Phishing/GetAllEmailTemplatesByCategoryId?id=</value>
+  </data>
+  <data name="GetAllNotificationTypesList" xml:space="preserve">
+    <value>/api/User/GetAllNotificationTypesList</value>
   </data>
   <data name="GetAllPhishingCategoriesList" xml:space="preserve">
     <value>/api/Phishing/GetAllPhishingCategoriesList</value>
@@ -334,6 +340,9 @@
   <data name="SaveEmployeeQuiz" xml:space="preserve">
     <value>/api/AdminQuiz/SaveEmployeeQuiz</value>
   </data>
+  <data name="SaveNotificationType" xml:space="preserve">
+    <value>/api/User/SaveNotificationType</value>
+  </data>
   <data name="SavePhishingCategory" xml:space="preserve">
     <value>/api/Phishing/SavePhishingCategory</value>
   </data>
@@ -369,6 +378,9 @@
   </data>
   <data name="UpdateEmailTmplate" xml:space="preserve">
     <value>/api/Phishing/UpdateEmailTemplate</value>
+  </data>
+  <data name="UpdateNotificationType" xml:space="preserve">
+    <value>/api/User/UpdateNotificationType</value>
   </data>
   <data name="UpdatePhishingCategory" xml:space="preserve">
     <value>/api/Phishing/UpdatePhishingCategory</value>

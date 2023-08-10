@@ -142,5 +142,32 @@ namespace BHW.Client.Services
             return response;
         }
         #endregion
+
+        #region Notification Type
+        public async Task<ServiceResponse<string>> SaveNotificationType(NotificationType data)
+        {
+            string url = APIURL.SaveNotificationType;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> UpdateNotificationType(NotificationType data)
+        {
+            string url = APIURL.UpdateNotificationType;
+            ServiceResponse<string> response = await _httpService.Put<ServiceResponse<string>>(url, data);
+            return response;
+        }
+        public async Task<ServiceResponse<string>> DeleteNotificationTypeById(long Id)
+        {
+            string url = APIURL.DeleteNotificationTypeById + Id;
+            ServiceResponse<string> response = await _httpService.Delete<ServiceResponse<string>>(url);
+            return response;
+        }
+        public async Task<List<NotificationType>> GetAllNotificationTypesList()
+        {
+            string url = APIURL.GetAllNotificationTypesList;
+            ServiceResponse<List<NotificationType>> response = await _httpService.Get<ServiceResponse<List<NotificationType>>>(url);
+            return response.Data;
+        }
+        #endregion
     }
 }

@@ -31,5 +31,11 @@ namespace BHW.Client.Services.Interface
 
         // Import Users
         Task<ServiceResponse<string>> ImportUsersByAdmin(ImportUserDTO data);
+
+        //Notification Type
+        Task<ServiceResponse<string>> SaveNotificationType(NotificationType data);
+        Task<ServiceResponse<string>> UpdateNotificationType(NotificationType data);
+        Task<ServiceResponse<string>> DeleteNotificationTypeById(long Id);
+        Task<List<NotificationType>> GetAllNotificationTypesList();
     }
 }

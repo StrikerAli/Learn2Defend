@@ -1,5 +1,6 @@
 ﻿@page "/Phishing/CreateTemplates"
 @using BHW.Common.DTO.PhishingDTO 
+@using BHW.Common.Enum 
 @inject IPhishingServices _phishingServices
 @inject NavigationManager _navigationManager
 @inject IJSRuntime jsRuntime
@@ -36,12 +37,13 @@
     {
         if (firstRender)
         {
-            await jsRuntime.InvokeVoidAsync("initializeEditor", editorRef);
+            //await jsRuntime.InvokeVoidAsync("initializeEditor", editorRef);
         }
     }
     public async Task SaveTemplate(EmailTemplateDTO args)
     {
         args.TemplateString = value;
+        args.TemplateTypeId = (int)TemplateType.PhishingTemplate; 
         var response = await _phishingServices.SaveEmailTemplate(args);
         if (response.Success)
         {

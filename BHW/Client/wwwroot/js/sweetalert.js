@@ -24,7 +24,4 @@ function confirmBox(title, message) {
             }
         });
 }
-//function viewTemplate(template) {
-//    var div = document.getElementById('viewId');
-//    div.innerHTML += template;
-//}
+

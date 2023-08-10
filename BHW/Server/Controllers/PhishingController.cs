@@ -242,7 +242,8 @@ namespace BHW.Server.Controllers
                                         Subject = t.Subject,
                                         TemplateString = t.TemplateString,
                                         CategoryId = t.CategoryId,
-                                        CategoryName = c.Title
+                                        CategoryName = c.Title,
+                                        TemplateTypeId = t.TemplateTypeId
                                      }).ToList();
                     response.Success = true;
                     response.Message = " List of Email Templates";
