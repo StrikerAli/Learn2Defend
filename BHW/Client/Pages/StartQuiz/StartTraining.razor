@@ -165,7 +165,7 @@
         {
             email = empRecord.EmployeeEmail;
             var response = await _trainingServices.GetAdminCourseByUniqueId(qid);
-            if (response.Success && response.Data.ExpiryDate > DateTime.Now)
+            if (response.Data.ExpiryDate > DateTime.Now || response.Data.AllowSubmission)
             {
                 adminCourse = response.Data;
                 var videos = await _trainingServices.GetAllTrainingVideosByUniqueId(qid);

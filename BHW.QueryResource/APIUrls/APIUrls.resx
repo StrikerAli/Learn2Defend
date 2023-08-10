@@ -210,6 +210,9 @@
   <data name="GetAllEmailTemplatesByCategoryId" xml:space="preserve">
     <value>/api/Phishing/GetAllEmailTemplatesByCategoryId?id=</value>
   </data>
+  <data name="GetAllNotificationTemplateList" xml:space="preserve">
+    <value>/api/Phishing/GetAllNotificationTemplateList</value>
+  </data>
   <data name="GetAllNotificationTypesList" xml:space="preserve">
     <value>/api/User/GetAllNotificationTypesList</value>
   </data>

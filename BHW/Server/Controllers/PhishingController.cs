@@ -150,7 +150,12 @@ namespace BHW.Server.Controllers
                 if (templateDTO != null)
                 {
                     EmailTemplate template = new EmailTemplate() 
-                    { Title = templateDTO.Title , CategoryId = templateDTO.CategoryId,TemplateString = templateDTO.TemplateString};
+                    { 
+                        Title = templateDTO.Title ,
+                        CategoryId =(int) templateDTO.CategoryId,
+                        TemplateString = templateDTO.TemplateString,
+                        Subject = templateDTO.Subject,
+                        TemplateTypeId = templateDTO.TemplateTypeId};
                     var result = await _unitOfWork.EmailTemplateRepository.Add(template);
                     response.Message = "Record not added";
                     if (result != null && result.Success)
@@ -177,8 +182,9 @@ namespace BHW.Server.Controllers
                 if (templateDTO != null)
                 {
                     var templateData = _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.Id == templateDTO.Id);
-                    templateData.Title = templateData.Title;
-                    templateData.CategoryId = templateData.CategoryId;
+                    templateData.Title = templateDTO.Title;
+                    templateData.CategoryId = (int)templateDTO.CategoryId;
+                    templateData.Subject = templateDTO.Subject;
                     var result = await _unitOfWork.EmailTemplateRepository.Update(templateData);
                     response.Message = "Record not updated";
                     if (result != null && result.Success)
@@ -200,6 +206,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> DeleteEmailTemplateById(int Id)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
+            var date = DateTime.UtcNow;
             try
             {
                 if (Id != 0)
@@ -228,7 +235,7 @@ namespace BHW.Server.Controllers
             try
             {
                 var categories = _unitOfWork.PhishingCategoryRepository.GetAll();
-                var result =  _unitOfWork.EmailTemplateRepository.GetAll();
+                var result =  _unitOfWork.EmailTemplateRepository.GetAll(x => x.TemplateTypeId == (int)TemplateType.PhishingTemplate && x.IsDeleted == false);
                 response.Message = "Record not found";
                 if (result.Count() > 0)
                 {
@@ -247,6 +254,42 @@ namespace BHW.Server.Controllers
                                      }).ToList();
                     response.Success = true;
                     response.Message = " List of Email Templates";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
+        [HttpGet("GetAllNotificationTemplateList")]
+        public ServiceResponse<List<EmailTemplateDTO>> GetAllNotificationTemplateList()
+        {
+            ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
+            try
+            {
+                var categories = _unitOfWork.NotifyTypeRepository.GetAll();
+                var result = _unitOfWork.EmailTemplateRepository.GetAll(x=> x.TemplateTypeId == (int)TemplateType.NotifyTemplate && x.IsDeleted == false);
+                response.Message = "Record not found";
+                if (result.Count() > 0)
+                {
+                    response.Data = (from t in result
+                                     join c in categories
+                                     on t.CategoryId equals c.Id
+                                     select new EmailTemplateDTO
+                                     {
+                                         Id = t.Id,
+                                         Title = t.Title,
+                                         Subject = t.Subject,
+                                         TemplateString = t.TemplateString,
+                                         CategoryId = t.CategoryId,
+                                         CategoryName = c.Name,
+                                         TemplateTypeId = t.TemplateTypeId
+                                     }).ToList();
+                    response.Success = true;
+                    response.Message = " List of Notification Templates";
                 }
             }
             catch (Exception ex)

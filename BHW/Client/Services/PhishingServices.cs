@@ -68,6 +68,12 @@ namespace BHW.Client.Services
             ServiceResponse<List<EmailTemplateDTO>> response = await _httpService.Get<ServiceResponse<List<EmailTemplateDTO>>>(url);
             return response.Data;
         }
+        public async Task<List<EmailTemplateDTO>> GetNotificationTemplateList()
+        {
+            string url = APIURL.GetAllNotificationTemplateList;
+            ServiceResponse<List<EmailTemplateDTO>> response = await _httpService.Get<ServiceResponse<List<EmailTemplateDTO>>>(url);
+            return response.Data;
+        }
         #endregion
 
         #region Admin Phishing Setup

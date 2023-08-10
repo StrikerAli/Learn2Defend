@@ -212,7 +212,7 @@
         {
             email = quizRecord.EmployeeEmail;
             var response = await _adminServices.GetAllQuestions(qid);
-            if (response.Success && response.Data.AdminQuizDto.ExpiryDate > DateTime.Now)
+            if (response.Data.AdminQuizDto.ExpiryDate > DateTime.Now || response.Data.AdminQuizDto.AllowSubmission)
             {
                 questionsVM = response.Data;
                 int questionsCount = questionsVM.QuizQuestionsList.Count();

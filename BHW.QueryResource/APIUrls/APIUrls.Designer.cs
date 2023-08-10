@@ -322,6 +322,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAllNotificationTemplateList.
+        /// </summary>
+        public static string GetAllNotificationTemplateList {
+            get {
+                return ResourceManager.GetString("GetAllNotificationTemplateList", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/User/GetAllNotificationTypesList.
         /// </summary>
         public static string GetAllNotificationTypesList {

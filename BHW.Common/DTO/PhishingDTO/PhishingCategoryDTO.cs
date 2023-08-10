@@ -8,7 +8,7 @@ namespace BHW.Common.DTO.PhishingDTO
 {
     public class PhishingCategoryDTO
     {
-        public int Id { get; set; }
+        public Int64 Id { get; set; }
         public string? Title { get; set; }
     }
 }
