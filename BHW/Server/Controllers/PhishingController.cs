@@ -7,6 +7,7 @@ using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
+using BHW.Data.Migrations;
 using BHW.QueryResource.APIUrls;
 using BHW.QueryResource.Common;
 using BHW.Server.Utility;
@@ -17,6 +18,7 @@ using Microsoft.Extensions.Logging;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using Template = BHW.QueryResource.Common.Templates;
 
 namespace BHW.Server.Controllers
 {
@@ -29,6 +31,8 @@ namespace BHW.Server.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IConfiguration _config;
         private readonly string rootDirectory;
+        private static string templateString = string.Empty;
+        private static string logo = string.Empty;
         public PhishingController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config)
         {
             _unitOfWork = unitOfWork;
@@ -336,6 +340,40 @@ namespace BHW.Server.Controllers
             return response;
         }
 
+        [HttpGet("GetAllEmailTemplatesByNotifyTypeId")]
+        public ServiceResponse<List<EmailTemplateDTO>> GetAllEmailTemplatesByNotifyTypeId(int id)
+        {
+            ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
+            try
+            {
+                var categories = _unitOfWork.NotifyTypeRepository.GetAll();
+                var result = _unitOfWork.EmailTemplateRepository.GetAll().Where(x => x.CategoryId == id).ToList();
+                response.Message = "Record not found";
+                if (result.Count() > 0)
+                {
+                    response.Data = (from t in result
+                                     join c in categories
+                                     on t.CategoryId equals c.Id
+                                     select new EmailTemplateDTO
+                                     {
+                                         Id = t.Id,
+                                         Title = t.Title,
+                                         TemplateString = t.TemplateString,
+                                         CategoryId = t.CategoryId,
+                                         CategoryName = c.Name
+                                     }).ToList();
+                    response.Success = true;
+                    response.Message = " List of Email Templates";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+
         [HttpPost("SaveAdminPhishing")]
         public async Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO data)
         {
@@ -370,7 +408,7 @@ namespace BHW.Server.Controllers
                     string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
-
+                    var phishingCategory = _unitOfWork.PhishingCategoryRepository.GetById(data.CategoryId);
                     // Setup Background job
                     if (data.IsSchedule)
                     {
@@ -385,6 +423,22 @@ namespace BHW.Server.Controllers
                         var background =await _unitOfWork.BackgroundJobRepository.Add(job);
                         response.Message = "Phishing campaign has been schedule.";
                         response.Success = true;
+                        // Schedule Admin Notification
+                        if (data.AdminNotifyId != 0)
+                        {
+                            var adminNotify = _unitOfWork.AdminNotificationRepository.GetById(data.AdminNotifyId);
+                            if (adminNotify != null)
+                            {
+                                logo = adminNotify.LogoUrl;
+                                templateString = adminNotify.NotifyTemplateString;
+                                adminNotify.AdminId = userId;
+                                adminNotify.EndDate = (DateTime)data.ExpiryDate;
+                                adminNotify.CampaignName = "Phishing Campaign";
+                                adminNotify.CampaignType = (int)ModuleType.PhishingModule;
+                                adminNotify.CampaignUniqueId = obj.PhishingUniqueId;
+                                var adminResult = _unitOfWork.AdminNotificationRepository.Update(adminNotify);
+                            }
+                        }
                     }
                     if (data.Random)
                     {
@@ -446,16 +500,33 @@ namespace BHW.Server.Controllers
                             Guid uid = Guid.NewGuid();
                             linkUrl = link + uid.ToString();
                             string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
+                            string templateEmail = string.Empty;
+                            templateEmail = data.IsSchedule ? Template.SampleTemplate.Replace("{Body}", templateString) : Template.DefaultTemplate;
+                            var user = _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
+                            templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateString.Replace("{First_Name}", " ");
+                            templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN}", phishingCategory.Title);
+                            templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN_END_AT}", data.ExpiryDate.ToString());
+                            templateEmail = templateEmail.Replace("{LOGIN_LINK}", Template.LinkAnchorTag);
+                            templateEmail = templateEmail.Replace("{LINK}", linkUrl);
+                            templateEmail = templateEmail.Replace("{Logo}", logo);
                             PhishingRecord employee = new PhishingRecord()
                             {
                                 EmployeeEmail = email,
                                 AdminId = userId,
                                 UserUniqueId = uid.ToString(),
                                 PhishingUniqueId = obj.PhishingUniqueId,
-                                Link = anchorTag
+                                Link = anchorTag,
+                                EmailTemplate = templateString,
                             };
+                            UserActiveCampaign activeCampaign = new()
+                            {
+                                UserEmail = email,
+                                CampaignType = (int)ModuleType.PhishingModule,
+                                AssignmentName = phishingCategory.Title,
+                            };
+                            var activeResult = _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
                             var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
-                            template.TemplateString = template.TemplateString.Replace("[link]", anchorTag);
+                            template.TemplateString = template.TemplateString.Replace("{Link}", anchorTag);
                             if (!data.IsSchedule)
                             {
                                 EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);

@@ -322,6 +322,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAllEmailTemplatesByNotifyTypeId?id=.
+        /// </summary>
+        public static string GetAllEmailTemplatesByNotifyTypeId {
+            get {
+                return ResourceManager.GetString("GetAllEmailTemplatesByNotifyTypeId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/GetAllNotificationTemplateList.
         /// </summary>
         public static string GetAllNotificationTemplateList {
@@ -651,6 +660,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string RegitsrationEndPoint {
             get {
                 return ResourceManager.GetString("RegitsrationEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/SaveAdminNotification.
+        /// </summary>
+        public static string SaveAdminNotification {
+            get {
+                return ResourceManager.GetString("SaveAdminNotification", resourceCulture);
             }
         }
         

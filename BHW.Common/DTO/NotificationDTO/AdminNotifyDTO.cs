@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BHW.Common.DTO.NotificationDTO
+{
+    public class AdminNotifyDTO
+    {
+        public int NotifyType { get; set; }
+        public string? NotifyTemplateString { get; set; }
+        public string? LogoUrl { get; set; }
+    }
+}

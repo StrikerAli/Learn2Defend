@@ -116,7 +116,7 @@
                 <RadzenFieldset Text="Settings">
                     <div class="row">
                         <div class="col-md-12 align-items-center d-flex">
-                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" />
+                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" TValue="bool" Change=@(args => showNotifyBtn = args? false : true) />
                             <RadzenLabel Text="Schedule Phishing Campaign" Component="Schedule" Style="margin-left: 8px; vertical-align: middle;" />
                         </div>
                     </div>
@@ -187,6 +187,7 @@
                             <RadzenLabel Text="Allow submission after due date" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
                         </div>
                         <div class="col-6 link-btn-gene">
+                                <RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add Notification" Click="@AddNotification" Style="width:100%" Disabled=@showNotifyBtn />
                         </div>
                     </div>
                     </RadzenCard>
@@ -321,6 +322,7 @@
     bool isLoading2 = false;
     bool launchText = true;
     bool showGroup = false;
+    bool showNotifyBtn = true;
     //Razden Steps
     private RadzenSteps stepsRef;
     int activeStepIndex;
@@ -563,6 +565,22 @@
     public async Task ShowErrorAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    //Add notification
+    async Task AddNotification()
+    {
+        await DialogService.OpenAsync("Add Notification", ds =>
+    @<div>
+        <BHW.Client.Pages.Notification.CreateNotifyComponent ReturnNotifyValue=@HandleValueChanged />
+    </div>
+    , new DialogOptions()
+    {
+        CssClass = "custom-play-class",
+    });
+    }
+    private void HandleValueChanged(long newValue)
+    {
+        data.AdminNotifyId = newValue;
     }
 }
 

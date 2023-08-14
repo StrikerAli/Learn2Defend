@@ -24,6 +24,7 @@ namespace BHW.Common.Models
         public DateTime QuizSubmitDate { get; set; }
         public bool IsSubmitted { get; set; }
         public string? Remarks { get; set; }
+        public string? EmailTemplate { get; set; }
         public bool Status { get; set; }
     }
 }

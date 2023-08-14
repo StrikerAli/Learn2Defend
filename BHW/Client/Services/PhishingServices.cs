@@ -83,6 +83,12 @@ namespace BHW.Client.Services
             ServiceResponse<List<EmailTemplateDTO>> response = await _httpService.Get<ServiceResponse<List<EmailTemplateDTO>>>(url);
             return response.Data;
         }
+        public async Task<List<EmailTemplateDTO>> GetAllEmailTemplatesByNotifyTypeId(int id)
+        {
+            string url = APIURL.GetAllEmailTemplatesByNotifyTypeId + id;
+            ServiceResponse<List<EmailTemplateDTO>> response = await _httpService.Get<ServiceResponse<List<EmailTemplateDTO>>>(url);
+            return response.Data;
+        }
 
         public async Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO phishingDTO)
         {

@@ -54,8 +54,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 //builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
-//builder.Services.AddScoped<ScheduleServices>();
 builder.Services.AddHostedService<ScheduleServices>();
+//builder.Services.AddHostedService<NotificationJob>();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "JAMS API", Version = "v1" });

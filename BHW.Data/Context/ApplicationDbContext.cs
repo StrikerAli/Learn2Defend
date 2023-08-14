@@ -45,6 +45,8 @@ namespace BHW.Data.Context
         public DbSet<UserGroup> UserGroup { get; set; }
         public DbSet<UserDesignation> UserDesignation { get; set; }
         public DbSet<NotificationType> NotificationType { get; set; }
+        public DbSet<AdminNotification> AdminNotification { get; set; }
+        public DbSet<UserActiveCampaign> UserActiveCampaign { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);

@@ -210,6 +210,9 @@
   <data name="GetAllEmailTemplatesByCategoryId" xml:space="preserve">
     <value>/api/Phishing/GetAllEmailTemplatesByCategoryId?id=</value>
   </data>
+  <data name="GetAllEmailTemplatesByNotifyTypeId" xml:space="preserve">
+    <value>/api/Phishing/GetAllEmailTemplatesByNotifyTypeId?id=</value>
+  </data>
   <data name="GetAllNotificationTemplateList" xml:space="preserve">
     <value>/api/Phishing/GetAllNotificationTemplateList</value>
   </data>
@@ -324,6 +327,9 @@
   <data name="RegitsrationEndPoint" xml:space="preserve">
     <value>Auth/SystemUsers/Register</value>
     <comment>Regsitration opf new users</comment>
+  </data>
+  <data name="SaveAdminNotification" xml:space="preserve">
+    <value>/api/User/SaveAdminNotification</value>
   </data>
   <data name="SaveAdminPhishing" xml:space="preserve">
     <value>/api/Phishing/SaveAdminPhishing</value>
