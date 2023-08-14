@@ -1,4 +1,5 @@
 ﻿using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.NotificationDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.DTO.UserDTO;
@@ -696,6 +697,40 @@ namespace BHW.Server.Controllers
                     response.Data = list.ToList();
                     response.Success = true;
                     response.Message = "Notification type List.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        #endregion
+
+        #region Save Admin Notification
+        [HttpPost("SaveAdminNotification")]
+        public async Task<ServiceResponse<long>> SaveAdminNotification(AdminNotifyDTO req)
+        {
+            ServiceResponse<long> response = new ServiceResponse<long>();
+            try
+            {
+                if (req != null)
+                {
+                    string imageTag = !string.IsNullOrEmpty(req.LogoUrl)? Template.LogoImageTag.Replace("{logoUrl}",req.LogoUrl) : Template.LogoImageTag.Replace("{logoUrl}", Template.Learn2DefendLogo);
+                    AdminNotification data = new AdminNotification()
+                    {
+                        NotifyTemplateString = req.NotifyTemplateString,
+                        LogoUrl = req.LogoUrl
+                    };
+                    var result = await _unitOfWork.AdminNotificationRepository.Add(data);
+                    response.Message = "Record not added";
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Notification added successfully";
+                        response.Data = result.Data.Id;
+                    }
                 }
             }
             catch (Exception ex)

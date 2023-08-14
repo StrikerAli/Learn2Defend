@@ -1,4 +1,5 @@
-﻿using BHW.Common.DTO.UserDTO;
+﻿using BHW.Common.DTO.NotificationDTO;
+using BHW.Common.DTO.UserDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 
@@ -37,5 +38,7 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> UpdateNotificationType(NotificationType data);
         Task<ServiceResponse<string>> DeleteNotificationTypeById(long Id);
         Task<List<NotificationType>> GetAllNotificationTypesList();
+        //Add Admin Notification
+        Task<ServiceResponse<long>> SaveAdminNotification(AdminNotifyDTO data);
     }
 }

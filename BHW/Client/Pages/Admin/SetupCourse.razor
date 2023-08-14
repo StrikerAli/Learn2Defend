@@ -3,7 +3,11 @@
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
 @using BHW.Common.DTO.TrainingDTO
+@using System.Net.Http.Headers;
+@using BHW.Common.DTO.NotificationDTO
+@using BHW.Common.DTO.PhishingDTO;
 @using BHW.Client.Pages.Loader
+@inject Services.Interface.IUserServices _userServices
 @using System.Text;
 @using BHW.Data.Infrastructure.Entities;
 @layout AdminLayout
@@ -11,6 +15,7 @@
 @inject DialogService DialogService
 @inject IJSRuntime JSRuntime
 @inject IAdminQuiz _adminServices
+@inject IPhishingServices _phishingServices
 @inject Services.Interface.ITrainingVideoService _trainingServices
 @inject Services.IQuizServices quizeService
 @inject NotificationService NotificationService
@@ -67,11 +72,11 @@
 @{
     if (isLoading)
     {
-       <CustomLoader />
+        <CustomLoader />
     }
     if (isLoading2)
     {
-       <CustomLoader />
+        <CustomLoader />
     }
 }
 <RadzenTemplateForm Data="@data" Submit="@(async (AdminCourseDTO args) => {await Submit(args); })">
@@ -114,7 +119,7 @@
                 <RadzenFieldset Text="Settings">
                     <div class="row">
                         <div class="col-md-12 align-items-center d-flex">
-                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" />
+                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" TValue="bool" Change=@(args => showNotifyBtn = args? false : true)/>
                             <RadzenLabel Text="Schedule Training Campaign" Component="Schedule" Style="margin-left: 8px; vertical-align: middle;" />
                         </div>
                     </div>
@@ -150,15 +155,16 @@
                         </div>
                     </div>
                     <RadzenCard>
-                    <div class="row m-2 d-flex">
-                        <div class="col-6 required-btn">
+                        <div class="row m-2 d-flex">
+                            <div class="col-6 required-btn">
 
-                            <RadzenCheckBox @bind-Value=@data.AllowSubmission Name="CheckBox1" TValue="bool" Change=@(args => OnChangeValue(args, "Required")) />
-                            <RadzenLabel Text="Allow submission after due date" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
+                                <RadzenCheckBox @bind-Value=@data.AllowSubmission Name="CheckBox1" TValue="bool" Change=@(args => OnChangeValue(args, "Required")) />
+                                <RadzenLabel Text="Allow submission after due date" Component="CheckBoxRequired" Style="margin-left: 8px; vertical-align: middle;" />
+                            </div>
+                            <div class="col-6 link-btn-gene">
+                                <RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add Notification" Click="@AddNotification" Style="width:100%" Disabled=@showNotifyBtn />
+                            </div>
                         </div>
-                        <div class="col-6 link-btn-gene">
-                        </div>
-                    </div>
                     </RadzenCard>
                 </RadzenFieldset>
             </RadzenStepsItem>
@@ -282,6 +288,7 @@
     string? fileName;
     long? fileSize;
     bool schedule = false;
+    String notifyTypeId = default;
     [Parameter]
     public int CategoryId { get; set; }
     DateTime today = DateTime.Now;
@@ -295,6 +302,7 @@
     bool isLoading2 = false;
     bool launchText = true;
     bool showGroup = false;
+    bool showNotifyBtn = true;
     //Razden Steps
     private RadzenSteps stepsRef;
     int activeStepIndex;
@@ -309,6 +317,7 @@
         public int Id { get; set; }
         public string? Name { get; set; }
     }
+    // Lists and Objects
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
     List<VideoCategoryDTO> categoriesDto;
     List<UserGroup> groups = new List<UserGroup>();
@@ -349,7 +358,7 @@
         data.ExpiryDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.ExpiryDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
 
     }
-    async  Task SelectCategory(object value)
+    async Task SelectCategory(object value)
     {
         var drop = categoriesDto.FirstOrDefault(x => x == value);
         data.CategoryId = (int)drop.Id;
@@ -368,13 +377,13 @@
     }
 
     List<QuestionNumbers> questionsCount = new List<QuestionNumbers>()
-            {
+                {
                          new QuestionNumbers() { Id = 1, Value = "10" },
                          new QuestionNumbers() { Id = 2, Value = "15" },
                          new QuestionNumbers() { Id = 3, Value = "20" },
                          new QuestionNumbers() { Id = 4, Value = "25" },
                          new QuestionNumbers() { Id = 5, Value = "30" },
-                                            };
+                                                };
     async Task ShowCloseableFromOverlayDialog(string quizLink)
     {
 
@@ -431,45 +440,45 @@
     {
         data.IsSchedule = schedule;
         if (arg.Emails.Any() || CSVFILE != null)
-            {
-                isLoading = true;
-            }
-            else
-            {
-                isLoading2 = true;
+        {
+            isLoading = true;
+        }
+        else
+        {
+            isLoading2 = true;
 
-            }
-            if (CSVFILE != null)
+        }
+        if (CSVFILE != null)
+        {
+            string file = CSVFILE.Split(',')[1];
+            byte[] fileByte = Convert.FromBase64String(file);
+            using (MemoryStream memoryStream = new MemoryStream(fileByte))
             {
-                string file = CSVFILE.Split(',')[1];
-                byte[] fileByte = Convert.FromBase64String(file);
-                using (MemoryStream memoryStream = new MemoryStream(fileByte))
+                using (StreamReader reader = new StreamReader(memoryStream))
                 {
-                    using (StreamReader reader = new StreamReader(memoryStream))
-                    {
-                        arg.CSVFILE = reader.ReadToEnd();
-                    }
+                    arg.CSVFILE = reader.ReadToEnd();
                 }
             }
-            var response = await _adminServices.SaveAdminCourse(arg);
-            if (response.Success && response.Message.Equals("QuizLink"))
-            {
-                ShowCloseableFromOverlayDialog(response.Data);
-            }
-            else if (response.Success)
-            {
-                await ShowSuccessAlert("Success", response.Message);
-            }
-            else
-            {
-                ShowErrorAlert("Failed", response.Message);
+        }
+        var response = await _adminServices.SaveAdminCourse(arg);
+        if (response.Success && response.Message.Equals("QuizLink"))
+        {
+            ShowCloseableFromOverlayDialog(response.Data);
+        }
+        else if (response.Success)
+        {
+            await ShowSuccessAlert("Success", response.Message);
+        }
+        else
+        {
+            ShowErrorAlert("Failed", response.Message);
 
-            }
-            btn = false;
-            launchText = false;
-            isLoading = false;
-            isLoading2 = false;
-        
+        }
+        btn = false;
+        launchText = false;
+        isLoading = false;
+        isLoading2 = false;
+
     }
     void OnChange(int index)
     {
@@ -497,6 +506,21 @@
     public async Task ShowErrorAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    async Task AddNotification()
+    {
+        await DialogService.OpenAsync("Add Notification", ds =>
+    @<div>
+        <BHW.Client.Pages.Notification.CreateNotifyComponent ReturnNotifyValue=@HandleValueChanged />
+        </div>
+    , new DialogOptions()
+    {
+        CssClass = "custom-play-class",
+    });
+    }
+    private void HandleValueChanged(long newValue)
+    {
+        data.AdminNotifyId = newValue;
     }
 }
 

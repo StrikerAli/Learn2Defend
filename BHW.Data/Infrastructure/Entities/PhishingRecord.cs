@@ -16,6 +16,7 @@ namespace BHW.Data.Infrastructure.Entities
         public string? PhishingUniqueId { get; set; }
         public string? UserUniqueId { get; set; }
         public string? Link { get; set; }
+        public string? EmailTemplate { get; set; }
         public Int64 AdminId { get; set; }
         public bool IsClick { get; set; }
     }

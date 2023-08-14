@@ -36,6 +36,8 @@ namespace BHW.Server.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IConfiguration _config;
         private readonly string rootDirectory;
+        private static string templateString = string.Empty;
+        private static string logo = string.Empty;
         public AdminQuizController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config)
         {
             _unitOfWork = unitOfWork;
@@ -77,7 +79,7 @@ namespace BHW.Server.Controllers
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);
                     var result = await _unitOfWork.CreateQuizRepository.Add(obj);
-
+                    var quizCategory = _unitOfWork.QuizCategoryRepository.GetById(data.CategoryId);
                     //Setup Background job
                     if (data.IsSchedule)
                     {
@@ -92,6 +94,22 @@ namespace BHW.Server.Controllers
                         var background = await _unitOfWork.BackgroundJobRepository.Add(job);
                         response.Message = "Quiz link has been schedule.";
                         response.Success = true;
+                        // Schedule Admin Notification
+                        if (data.AdminNotifyId != 0)
+                        {
+                            var adminNotify = _unitOfWork.AdminNotificationRepository.GetById(data.AdminNotifyId);
+                            if (adminNotify != null)
+                            {
+                                logo = adminNotify.LogoUrl;
+                                templateString = adminNotify.NotifyTemplateString;
+                                adminNotify.AdminId = userId;
+                                adminNotify.EndDate = (DateTime)data.ExpiryDate;
+                                adminNotify.CampaignName = "Quiz Campaign";
+                                adminNotify.CampaignType = (int)ModuleType.QuizModule;
+                                adminNotify.CampaignUniqueId = obj.QuizUniqueId;
+                                var adminResult = _unitOfWork.AdminNotificationRepository.Update(adminNotify);
+                            }
+                        }
                     }
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
@@ -150,18 +168,36 @@ namespace BHW.Server.Controllers
                             string linkUrl = string.Empty;
                             Guid uid = Guid.NewGuid();
                             linkUrl = link + uid.ToString();
+                            string templateEmail = string.Empty;
+                            templateEmail = data.IsSchedule ? Template.SampleTemplate.Replace("{Body}", templateString) : Template.DefaultTemplate;
+                            var user = _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
+                            templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateString.Replace("{First_Name}", " ");
+                            templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN}", quizCategory.Title);
+                            templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN_END_AT}", data.ExpiryDate.ToString());
+                            templateEmail = templateEmail.Replace("{LOGIN_LINK}", Template.LinkAnchorTag);
+                            templateEmail = templateEmail.Replace("{LINK}", linkUrl);
+                            templateEmail = templateEmail.Replace("{Logo}", logo);
                             QuizRecord employee = new QuizRecord()
                             {
                                 EmployeeEmail = email,
                                 UserUniqueId = uid.ToString(),
                                 QuizUniqueId = obj.QuizUniqueId,
-                                Link = linkUrl
+                                Link = linkUrl,
+                                EmailTemplate = templateString
                             };
+                            UserActiveCampaign activeCampaign = new()
+                            {
+                                UserEmail = email,
+                                CampaignType = (int)ModuleType.QuizModule,
+                                AssignmentName = quizCategory.Title,
+                            };
+                            var activeResult = _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
                             var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
 
                             if (!data.IsSchedule)
                             {
-                                EmailServices.SendEmail(_config, linkUrl, email, "Quiz Link");
+                                templateEmail = templateEmail.Replace("{assignment_list}", "Quiz Campaign");
+                                EmailServices.SendEmail(_config, templateEmail, email, "Quiz Link");
                                 response.Message = "Quiz link has been sent.";
                                 response.Success = true;
                             }
@@ -450,6 +486,8 @@ namespace BHW.Server.Controllers
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
             List<string> userEmails = new();
+            string templateString = string.Empty;
+            string logo = string.Empty;
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
@@ -468,10 +506,10 @@ namespace BHW.Server.Controllers
                     };
                     //Create Quiz link
                     quizLink = APIURL.BaseUrl + "TakeTraining/" + guid.ToString() + "/";
-                    string link = "Click the below link to start training \n" + quizLink;
+                    string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminCourseRepository.Add(obj);
-
+                    var trainingCategory = _unitOfWork.VideoCategoryRepository.GetById(data.CategoryId);
                     // Setup BackGround Job
                     if (data.IsSchedule)
                     {
@@ -486,6 +524,22 @@ namespace BHW.Server.Controllers
                         var background =await _unitOfWork.BackgroundJobRepository.Add(job);
                         response.Message = "Training campaign has been schedule.";
                         response.Success = true;
+                        // Schedule Admin Notification
+                        if (data.AdminNotifyId != 0)
+                        {
+                            var adminNotify = _unitOfWork.AdminNotificationRepository.GetById(data.AdminNotifyId);
+                            if (adminNotify != null)
+                            {
+                                logo = adminNotify.LogoUrl;
+                                templateString = adminNotify.NotifyTemplateString;
+                                adminNotify.AdminId = userId;
+                                adminNotify.EndDate = (DateTime)data.ExpiryDate;
+                                adminNotify.CampaignName = "Training Campaign";
+                                adminNotify.CampaignType = (int)ModuleType.TrainingModule;
+                                adminNotify.CampaignUniqueId = obj.CourseUniqueId;
+                                var adminResult = _unitOfWork.AdminNotificationRepository.Update(adminNotify);
+                            }
+                        }
                     }
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
@@ -544,17 +598,35 @@ namespace BHW.Server.Controllers
                             string linkUrl = string.Empty;
                             Guid uid = Guid.NewGuid();
                             linkUrl = link + uid.ToString();
+                            string templateEmail = string.Empty;
+                            templateEmail = data.IsSchedule ? Template.SampleTemplate.Replace("{Body}", templateString) : Template.DefaultTemplate;
+                            var user = _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
+                            templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateString.Replace("{First_Name}", " ");
+                            templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN}", trainingCategory.Title);
+                            templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN_END_AT}", data.ExpiryDate.ToString());
+                            templateEmail = templateEmail.Replace("{LOGIN_LINK}", Template.LinkAnchorTag);
+                            templateEmail = templateEmail.Replace("{LINK}", linkUrl);
+                            templateEmail = templateEmail.Replace("{Logo}", logo);
                             TrainingRecord employee = new TrainingRecord()
                             {
                                 EmployeeEmail = email,
                                 UserUniqueId = uid.ToString(),
                                 CourseUniqueId = obj.CourseUniqueId,
-                                Link = linkUrl
+                                Link = linkUrl,
+                                EmailTemplate = templateEmail
                             };
+                            UserActiveCampaign activeCampaign = new()
+                            {
+                                UserEmail = email,
+                                CampaignType = (int)ModuleType.TrainingModule,
+                                AssignmentName = trainingCategory.Title,
+                            };
+                            var activeResult = _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
                             var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
                             if (!data.IsSchedule)
                             {
-                                EmailServices.SendEmail(_config, linkUrl, email, "Training Link");
+                                templateEmail = templateEmail.Replace("{assignment_list}", "Training Campaign");
+                                EmailServices.SendEmail(_config, templateEmail, email, "Training Link");
                                 response.Message = "Training link has been sent.";
                                 response.Success = true;
                             }

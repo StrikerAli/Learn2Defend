@@ -17,6 +17,7 @@ namespace BHW.Client.Services.Interface
         Task<List<EmailTemplateDTO>> GetEmailTemplateList();
         Task<List<EmailTemplateDTO>> GetNotificationTemplateList();
         Task<List<EmailTemplateDTO>> GetEmailTemplatesByCategoryId(int id);
+        Task<List<EmailTemplateDTO>> GetAllEmailTemplatesByNotifyTypeId(int id);
         Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO phishingDTO);
         Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId);
         Task<List<AdminPhishingDTO>> GetAdminPhishingCampaignList();

@@ -26,5 +26,6 @@ namespace BHW.Common.DTO.AdminDTO
         public bool AllowSubmission { get; set; }
         public bool AllUsers { get; set; }
         public List<long> Groups { get; set; } = new List<long>();
+        public long AdminNotifyId { get; set; }
     }
 }

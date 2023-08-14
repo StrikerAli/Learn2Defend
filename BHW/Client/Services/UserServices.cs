@@ -1,5 +1,6 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
+using BHW.Common.DTO.NotificationDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.UserDTO;
 using BHW.Common.ResponseModel;
@@ -167,6 +168,14 @@ namespace BHW.Client.Services
             string url = APIURL.GetAllNotificationTypesList;
             ServiceResponse<List<NotificationType>> response = await _httpService.Get<ServiceResponse<List<NotificationType>>>(url);
             return response.Data;
+        }
+        #endregion
+        #region Save Admin Notification
+        public async Task<ServiceResponse<long>> SaveAdminNotification(AdminNotifyDTO data)
+        {
+            string url = APIURL.SaveAdminNotification;
+            ServiceResponse<long> response = await _httpService.Post<ServiceResponse<long>>(url, data);
+            return response;
         }
         #endregion
     }

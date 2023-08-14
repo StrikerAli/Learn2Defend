@@ -26,5 +26,6 @@ namespace BHW.Common.DTO.PhishingDTO
         public bool AllowSubmission { get; set; }
         public bool AllUsers { get; set; }
         public List<long> Groups { get; set; } = new List<long>();
+        public long AdminNotifyId { get; set; }
     }
 }

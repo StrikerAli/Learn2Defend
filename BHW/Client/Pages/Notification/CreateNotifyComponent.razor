@@ -1,0 +1,113 @@
+﻿@using System.Net.Http.Headers;
+@using BHW.Common.DTO.NotificationDTO
+@using BHW.Common.DTO.PhishingDTO;
+@using Newtonsoft.Json
+@inject NotificationService NotificationService
+@inject Services.Interface.IUserServices _userServices
+@inject IPhishingServices _phishingServices
+@inject DialogService DialogService
+@inject HttpClient Http
+<div>
+    <RadzenTemplateForm Data="@adminNotify" Submit="@((AdminNotifyDTO args) => { SaveAdminNotify(args); })">
+        <RadzenFieldset Text="Add Notification">
+            <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3">Select Notification Type</RadzenText>
+            <RadzenDropDown TValue="string" Class="w-100"
+                            AllowFiltering="true"
+                            Placeholder="Select..." Data=@notificationTypeList
+                            TextProperty="Name" Change="@SelectNotifyType"
+                            Name="NotifyType" />
+            <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3" class="mt-1">Select Notification Template</RadzenText>
+            <RadzenDropDown TValue="string" Class="w-100"
+                            AllowFiltering="true"
+                            Placeholder="Select..." Data=@notifyTemplateList
+                            TextProperty="Title" Change="@SelectNotifyTemplate"
+                            Name="NotifyTemplate" />
+            <div class="d-block mt-1">
+                <div>
+                    <RadzenCard>
+                        <RadzenText TextStyle="TextStyle.Subtitle2" TagName="TagName.H3" class="mt-1">Add Custom Logo</RadzenText>
+                        <InputFile OnChange="@OnInputFileChange" />
+                    </RadzenCard>
+                </div>
+                <div>
+                    <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+                </div>
+            </div>
+        </RadzenFieldset>
+    </RadzenTemplateForm>
+</div>
+
+@code {
+    // Properties and Parameters
+    string logoUrl = string.Empty;
+    [Parameter]
+    public EventCallback<long> ReturnNotifyValue { get; set; }
+    //Objects
+    List<NotificationType> notificationTypeList = new();
+    List<EmailTemplateDTO> emailTemplateList = new();
+    List<EmailTemplateDTO> notifyTemplateList = new();
+    AdminNotifyDTO adminNotify = new();
+
+    class ImageResponse
+    {
+        public string? Url { get; set; }    
+    }
+    // Functions and Lifecycles
+    protected override async Task OnInitializedAsync()
+    {
+        notificationTypeList = await _userServices.GetAllNotificationTypesList();
+        emailTemplateList = await _phishingServices.GetNotificationTemplateList();
+        await base.OnInitializedAsync();
+    }
+    private async Task OnSelectValue(long Id)
+    {
+        await ReturnNotifyValue.InvokeAsync(Id);
+    }
+    public async Task SaveAdminNotify(AdminNotifyDTO args)
+    {
+        var result = await _userServices.SaveAdminNotification(args);
+        if (result.Success)
+        {
+            DialogService.Close();
+            OnSelectValue(result.Data);
+        }
+    }
+    // Add Notification
+    async Task SelectNotifyType(object value)
+    {
+
+        var drop = notificationTypeList.FirstOrDefault(x => x == value);
+        emailTemplateList = await _phishingServices.GetAllEmailTemplatesByNotifyTypeId((int)drop.Id);
+        if (emailTemplateList != null && emailTemplateList.Count > 0)
+        {
+            notifyTemplateList = emailTemplateList.ToList();
+        }
+        else
+        {
+            notifyTemplateList = new();   
+        }
+
+
+    }
+    async Task SelectNotifyTemplate(object value)
+    {
+        var drop = emailTemplateList.FirstOrDefault(x => x == value);
+        adminNotify.NotifyTemplateString = drop.TemplateString;
+    }
+    //Save Logo
+    private async Task OnInputFileChange(InputFileChangeEventArgs e)
+    {
+        using var content = new MultipartFormDataContent();
+        var file = e.File;
+        var fileContent = new StreamContent(file.OpenReadStream(long.MaxValue));
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+        content.Add(content: fileContent, name: "\"file\"", fileName: file.Name);
+        var response = await Http.PostAsync("/api/File/UploadImageBase64", content);
+        if (response.IsSuccessStatusCode)
+        {
+            var responseContent = await response.Content.ReadAsStringAsync();
+            var jsonResponse = JsonConvert.DeserializeObject<ImageResponse>(responseContent);
+            adminNotify.LogoUrl = jsonResponse.Url;
+        }
+    }
+}

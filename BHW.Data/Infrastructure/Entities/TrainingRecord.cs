@@ -23,5 +23,6 @@ namespace BHW.Data.Infrastructure.Entities
         public DateTime CourseSubmitDate { get; set; }
         public bool IsWatched { get; set; }
         public string? Remarks { get; set; }
+        public string? EmailTemplate { get; set; }
     }
 }

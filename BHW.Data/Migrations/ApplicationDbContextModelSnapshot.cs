@@ -158,6 +158,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("DeletedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("EmailTemplate")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EmployeeEmail")
                         .HasColumnType("nvarchar(max)");
 
@@ -270,6 +273,70 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AdminCourse");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.AdminNotification", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CampaignName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CampaignType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CampaignUniqueId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSend")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LogoUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NotifyTemplateString")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AdminNotification");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.AdminPhishing", b =>
@@ -809,6 +876,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("DeletedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("EmailTemplate")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EmployeeEmail")
                         .HasColumnType("nvarchar(max)");
 
@@ -1317,6 +1387,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("DeletedBy")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("EmailTemplate")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("EmployeeEmail")
                         .HasColumnType("nvarchar(max)");
 
@@ -1359,6 +1432,58 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("TrainingRecord");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.UserActiveCampaign", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("AssignmentName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CampaignType")
+                        .HasColumnType("int");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsComplete")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserEmail")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserActiveCampaign");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.UserDepartment", b =>
