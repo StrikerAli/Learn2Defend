@@ -112,7 +112,7 @@
                 <RadzenFieldset Text="Settings">
                     <div class="row">
                         <div class="col-md-12 align-items-center d-flex">
-                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" TValue="bool" Change=@(args => showNotifyBtn = args? false : true) />
+                            <RadzenCheckBox @bind-Value=@schedule Name="Schedule campaign" TValue="bool" />
                             <RadzenLabel Text="Schedule Quiz Campaign" Component="Schedule" Style="margin-left: 8px; vertical-align: middle;" />
                         </div>
                     </div>
@@ -220,7 +220,7 @@
                         </div>
                         <div class="row m-2 d-flex">
                             <div class="col-6 required-btn">
-                                <RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add Notification" Click="@AddNotification" Style="width:100%" Disabled=@showNotifyBtn />
+                                <RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add Notification" Click="@AddNotification" Style="width:100%" />
                                
                             </div>
                             <div class="col-6 link-btn-gene">
@@ -361,7 +361,6 @@
     bool isLoading2 = false;
     bool launchText = true;
     bool showGroup = false;
-    bool showNotifyBtn = true;
     //Razden Steps
     private RadzenSteps stepsRef;
     int activeStepIndex;

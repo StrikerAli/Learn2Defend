@@ -14,7 +14,7 @@ ConfigurationManager configuration = builder.Configuration;
 
 // 
 //builder.Services.AddScoped<IAuthRepository, AuthRepository>();
-builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
+builder.Services.AddTransient<IUnitOfWork, UnitOfWork>();
 
 
 
@@ -55,7 +55,7 @@ builder.Services.AddRazorPages();
 //builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<ScheduleServices>();
-//builder.Services.AddHostedService<NotificationJob>();
+builder.Services.AddHostedService<NotificationJob>();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "JAMS API", Version = "v1" });

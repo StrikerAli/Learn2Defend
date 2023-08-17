@@ -721,7 +721,8 @@ namespace BHW.Server.Controllers
                     AdminNotification data = new AdminNotification()
                     {
                         NotifyTemplateString = req.NotifyTemplateString,
-                        LogoUrl = req.LogoUrl
+                        LogoUrl = req.LogoUrl,
+                        NotifyTypeId = req.NotifyTypeId,
                     };
                     var result = await _unitOfWork.AdminNotificationRepository.Add(data);
                     response.Message = "Record not added";

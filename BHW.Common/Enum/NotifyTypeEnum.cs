@@ -1,0 +1,15 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BHW.Common.Enum
+{
+    public enum NotifyTypeEnum
+    {
+        Welcome = 1,
+        BeforeDueDate = 2,
+        AfterDueDate = 3
+    }
+}
