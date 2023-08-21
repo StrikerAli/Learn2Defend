@@ -8,12 +8,21 @@
 @attribute [Authorize]
 @inject NavigationManager _navigationManager;
 
+@*<style>
+    .rz-grid-table .rz-data-row td:not(:last-child) {
+        border-right: var(--rz-grid-frozen-cell-border);
+        border-right-width: 1px;
+        border-right-style: solid;
+    }
+</style>*@
 
+<RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Schedule Campiagns</RadzenText>
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="AdminScheduleJob"
                 AllowPaging="true"
+                AllowCompositeDataCells="@allowCompositeDataCells"
                 PagerHorizontalAlign="HorizontalAlign.Center"
                 AllowSorting="true"
                 AllowColumnResize="true"
@@ -34,11 +43,11 @@
             <Template Context="data">
                 @if (data.IsSend)
                 {
-                    <span>Completed</span>
+                    <RadzenBadge BadgeStyle="BadgeStyle.Success" Shade="Shade.Lighter" IsPill="@true" Text="Completed" class="rz-ml-2" />
                 }
                 else
                 {
-                    <span>Pending</span>
+                    <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Shade="Shade.Lighter" IsPill="@true" Text="Pending" class="rz-ml-2" />
                 }
             </Template>
         </RadzenDataGridColumn>
@@ -51,6 +60,7 @@
         </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
+</RadzenCard>
 @code {
 
     RadzenDataGrid<AdminScheduleJob>? dataGrid;
@@ -58,6 +68,8 @@
     IEnumerable<AdminScheduleJob>? ResultData;
     bool render = true;
     bool isLoading = false;
+    bool allowCompositeDataCells = false;
+    Radzen.DataGridGridLines GridLines = Radzen.DataGridGridLines.Default;
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;

@@ -523,7 +523,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<List<TrainingRecord>> response = new ServiceResponse<List<TrainingRecord>>();
             try
             {
-                var record = _unitOfWork.TrainingRecordRepository.GetAll().Where(x => x.CourseUniqueId == uniqueId).ToList();
+                var record = _unitOfWork.TrainingRecordRepository.GetAll().Where(x => x.CourseUniqueId == uniqueId).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (record != null)
                 {
@@ -549,7 +549,7 @@ namespace BHW.Server.Controllers
                 var quizList = _unitOfWork.AdminCourseRepository.GetAll().ToList();
                 var categories = _unitOfWork.VideoCategoryRepository.GetAll().ToList();
                 var videos = _unitOfWork.TrainingVideoRepository.GetAll().ToList(); 
-                var createQuizList = quizList.Where(x => x.AdminUserID == userId).ToList();
+                var createQuizList = quizList.Where(x => x.AdminUserID == userId).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (createQuizList.Count() > 0)
                 {

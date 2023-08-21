@@ -678,3 +678,8 @@ svg.illustration {
     }
 
 }
+.rz-grid-table .rz-data-row td:not(:last-child) {
+    border-right: var(--rz-grid-frozen-cell-border);
+    border-right-width: 1px;
+    border-right-style: solid;
+}

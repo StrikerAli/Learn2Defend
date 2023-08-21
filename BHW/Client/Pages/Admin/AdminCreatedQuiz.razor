@@ -1,4 +1,4 @@
-﻿@page "/Admin/QuizReport"
+﻿                                          @page "/Admin/QuizReport"
 @using Microsoft.AspNetCore.Components
 @inject IAdminQuiz _adminServices
 @using BHW.Common.DTO.AdminDTO
@@ -9,7 +9,10 @@
 @inject NavigationManager _navigationManager;
 
 
+
+<RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Reports</RadzenText>
+   
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="CreateQuizDTO"
@@ -45,6 +48,7 @@
         </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
+</RadzenCard>
 @code {
 
     RadzenDataGrid<CreateQuizDTO>? dataGrid;

@@ -373,7 +373,7 @@ namespace BHW.Server.Controllers
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                var quizList = _unitOfWork.CreateQuizRepository.GetAll().ToList();
+                var quizList = _unitOfWork.CreateQuizRepository.GetAll().OrderByDescending(x=> x.DateCreated).ToList();
                 var categories = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
                 var createQuizList = quizList.Where(x => x.AdminUserID == userId).ToList();
                 response.Message = "Record not found";
@@ -411,7 +411,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<List<QuizRecord>> response = new ServiceResponse<List<QuizRecord>>();
             try
             {
-                var quizList = _unitOfWork.QuizRecordRepository.GetAll().ToList();
+                var quizList = _unitOfWork.QuizRecordRepository.GetAll().OrderByDescending(x => x.DateCreated).ToList();
                 var createQuizList = quizList.Where(x => x.QuizUniqueId == quizUniqueId).ToList();
                 response.Message = "Record not found";
                 if (createQuizList.Count() > 0)
@@ -672,7 +672,7 @@ namespace BHW.Server.Controllers
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                var jobs = _unitOfWork.BackgroundJobRepository.GetAll(x => x.UserId == userId && x.IsDeleted == false).ToList();
+                var jobs = _unitOfWork.BackgroundJobRepository.GetAll(x => x.UserId == userId && x.IsDeleted == false).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (jobs.Count > 0)
                 {

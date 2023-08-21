@@ -92,10 +92,6 @@ namespace BHW.Data.Infrastructure.Repository
         {
             return Table.Where(predicate);
         }
-        public async Task<IQueryable<T>> GetAllAsync(Expression<Func<T, bool>> predicate)
-        {
-            return Table.Where(predicate);
-        }
 
         public IQueryable<T> GetAvailable()
         {

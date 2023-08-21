@@ -123,7 +123,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<List<PhishingCategoryDTO>> response = new ServiceResponse<List<PhishingCategoryDTO>>();
             try
             {
-                var list = _unitOfWork.PhishingCategoryRepository.GetAll();
+                var list = _unitOfWork.PhishingCategoryRepository.GetAll().OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
@@ -238,8 +238,8 @@ namespace BHW.Server.Controllers
             ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
             try
             {
-                var categories = _unitOfWork.PhishingCategoryRepository.GetAll();
-                var result =  _unitOfWork.EmailTemplateRepository.GetAll(x => x.TemplateTypeId == (int)TemplateType.PhishingTemplate && x.IsDeleted == false);
+                var categories = _unitOfWork.PhishingCategoryRepository.GetAll().OrderByDescending(x => x.DateCreated).ToList();
+                var result =  _unitOfWork.EmailTemplateRepository.GetAll(x => x.TemplateTypeId == (int)TemplateType.PhishingTemplate && x.IsDeleted == false).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (result.Count() > 0)
                 {
@@ -275,7 +275,7 @@ namespace BHW.Server.Controllers
             try
             {
                 var categories = _unitOfWork.NotifyTypeRepository.GetAll();
-                var result = _unitOfWork.EmailTemplateRepository.GetAll(x=> x.TemplateTypeId == (int)TemplateType.NotifyTemplate && x.IsDeleted == false);
+                var result = _unitOfWork.EmailTemplateRepository.GetAll(x=> x.TemplateTypeId == (int)TemplateType.NotifyTemplate && x.IsDeleted == false).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (result.Count() > 0)
                 {
@@ -555,7 +555,7 @@ namespace BHW.Server.Controllers
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
                 var categories = _unitOfWork.PhishingCategoryRepository.GetAll();
                 var templates = _unitOfWork.EmailTemplateRepository.GetAll();   
-                var result = _unitOfWork.AdminPhishingRepository.GetAll().Where(x => x.AdminUserID == userId).ToList();
+                var result = _unitOfWork.AdminPhishingRepository.GetAll().Where(x => x.AdminUserID == userId).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (result.Count() > 0)
                 {
@@ -616,7 +616,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<List<PhishingRecord>> response = new ServiceResponse<List<PhishingRecord>>();
             try
             {
-                var list = _unitOfWork.PhishingRecordRepository.GetAll().Where(x=> x.PhishingUniqueId == Id).ToList();
+                var list = _unitOfWork.PhishingRecordRepository.GetAll().Where(x=> x.PhishingUniqueId == Id).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
