@@ -8,7 +8,10 @@
 @inject IJSRuntime jsRuntime
 @inject NavigationManager _navigationManager;
 
+
+<RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
+<BHW.Client.Pages.Common.AdminStaticsComponent/>
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="QuizRecord"
@@ -29,7 +32,18 @@
         <RadzenDataGridColumn TItem="QuizRecord" Property="EmployeeEmail" Title="Email" />
         <RadzenDataGridColumn TItem="QuizRecord" Property="TotalScore" Title="Total Score" />
         <RadzenDataGridColumn TItem="QuizRecord" Property="ObtainScore" Title="Obtained Score" />
-        <RadzenDataGridColumn TItem="QuizRecord" Property="IsSubmitted" Title="Submitted" />
+        <RadzenDataGridColumn TItem="QuizRecord" Property="IsSubmitted" Title="Submitted">
+            <Template Context="data">
+                @if (data.IsSubmitted)
+                    {
+                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px"/>
+                    }     
+                    else
+                    {
+                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                    }
+            </Template>
+            </RadzenDataGridColumn>
         <RadzenDataGridColumn Width="160px" TItem="QuizRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
             <Template Context="data">
                 <RadzenButton Variant="Variant.Flat" MouseEnter="@(args => ShowTooltipEmail(args) )" ButtonStyle="ButtonStyle.Success" Class="m-1" Click=@(() => SendReportEmail(data.EmployeeEmail,data.QuizUniqueId)) Style="right:20px" Text="Mail Report" Icon="assessment" />
@@ -37,6 +51,7 @@
         </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
+</RadzenCard>
 @code {
     [Parameter]
     public string qId { get; set; }

@@ -10,7 +10,9 @@
 @inject NavigationManager _navigationManager;
 
 
+<RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">User Phishing Email Records</RadzenText>
+    <BHW.Client.Pages.Common.AdminStaticsComponent />
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="PhishingRecord"
@@ -29,7 +31,18 @@
     <Columns>
        
         <RadzenDataGridColumn TItem="PhishingRecord" Property="EmployeeEmail" Title="Email" />
-        <RadzenDataGridColumn TItem="PhishingRecord" Property="IsClick" Title="Link Click" />
+        <RadzenDataGridColumn TItem="PhishingRecord" Property="IsClick" Title="Link Click" >
+          <Template Context="data">
+                @if (data.IsClick)
+                    {
+                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px"/>
+                    }     
+                    else
+                    {
+                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                    }
+            </Template>
+        </RadzenDataGridColumn>
         @*  <RadzenDataGridColumn Width="160px" TItem="TrainingRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
         <Template Context="data">
         <RadzenButton Variant="Variant.Flat" MouseEnter="@(args => ShowTooltipEmail(args) )" ButtonStyle="ButtonStyle.Success" Class="m-1" Click=@(() => SendReportEmail(data.EmployeeEmail,data.QuizUniqueId)) Style="right:20px" Text="Mail Report" Icon="assessment" />
@@ -37,6 +50,7 @@
         </RadzenDataGridColumn>*@
     </Columns>
 </RadzenDataGrid>
+</RadzenCard>
 @code {
     [Parameter]
     public string pId { get; set; }

@@ -8,7 +8,7 @@ namespace BHW.Common.DTO.NotificationDTO
 {
     public class AdminNotifyDTO
     {
-        public int NotifyType { get; set; }
+        public long NotifyTypeId { get; set; }
         public string? NotifyTemplateString { get; set; }
         public string? LogoUrl { get; set; }
     }

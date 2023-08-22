@@ -328,6 +328,9 @@ namespace BHW.Data.Migrations
                     b.Property<string>("NotifyTemplateString")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<long>("NotifyTypeId")
+                        .HasColumnType("bigint");
+
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
 
