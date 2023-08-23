@@ -1,0 +1,273 @@
+﻿@using Microsoft.AspNetCore.Components
+@using System.Globalization
+
+
+<style>
+    .title-style{
+    font-size:20px;
+    font-weight:600;
+    }
+    .tbl-row{
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .tbl-head {
+        font-size: 18px;
+        font-weight: 600;
+    }
+</style>
+<RadzenCard>
+    <div class="analytics-main">
+        <RadzenCard>
+        <div class="row">
+            <div class="col-lg-6">
+                
+                    <h4>Campaign Overview</h4>
+                    <RadzenCard class="progressBar">
+                        <RadzenText>50% Completed</RadzenText>
+                        <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Dark" @bind-Value="@percentage" />
+                    </RadzenCard>
+                <RadzenChart SeriesClick=@OnSeriesClick>
+                    <RadzenPieSeries Data="@revenue" Title="Revenue" CategoryProperty="Quarter" ValueProperty="Revenue">
+                        <RadzenSeriesDataLabels Visible="@showDataLabels" />
+                    </RadzenPieSeries>
+                </RadzenChart>
+               
+            </div>
+            <div class="col-lg-6">
+                    <RadzenCard Style="width:100%">
+                        <div><span class="title-style">Status</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:green;font-weight:600;">In progress</span></div>
+                        <div><span class="title-style">Start Date</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:royalblue;font-weight:600;"> 07-03-2023</span></div>
+                        <div><span class="title-style">End Date</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:royalblue;font-weight:600;">25-03-2023</span></div>
+                        <div><span class="title-style">Users Enrolled</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:royalblue;font-weight:600;">200</span></div>
+                        <div>
+                            <span class="title-style">Schedule Notifications</span>
+                        <div>
+                            <table class="table table-borderless">
+                                <thead>
+                                    <tr>
+                                            <th class="tbl-head">Notificationb Type</th>
+                                            <th class="tbl-head">Schedule Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                            <td class="tbl-row">Welcome</td>
+                                            <td class="tbl-row">02-02-2023 01:05:00PM</td>
+                                    </tr>
+                                    <tr>
+                                            <td class="tbl-row">After Due Date</td>
+                                            <td class="tbl-row">12-03-2023 12:15:00AM</td>
+                                    </tr>
+                                        <tr>
+                                            <td class="tbl-row">Before Due Date</td>
+                                            <td class="tbl-row">22-06-2023 11:45:00AM</td>
+                                        </tr>
+                                        <tr>
+                                            <td class="tbl-row">Welcome</td>
+                                            <td class="tbl-row">25-03-2023 07:15:00AM</td>
+                                        </tr>
+                                </tbody>
+                            </table>
+                        </div>    
+                        </div>
+                    </RadzenCard>
+            </div>
+        </div>
+        </RadzenCard>
+        <RadzenCard>
+        <div class="analytics-chart">
+            <RadzenChart>
+                <div style="text-align:center">
+                        <h4>User Activity</h4>
+                        <p>Number of users who have completed their assignments</p>
+                </div>
+                <RadzenLineSeries Smooth="@smooth" Data="@revenue2019" CategoryProperty="Date" Title="2019" LineType="LineType.Dashed" ValueProperty="Revenue">
+                    <RadzenMarkers MarkerType="MarkerType.Circle" />
+                    <RadzenSeriesDataLabels Visible="@showDataLabels" />
+                </RadzenLineSeries>
+               @* <RadzenLineSeries Smooth="@smooth" Data="@revenue2020" CategoryProperty="Date" Title="2020" ValueProperty="Revenue">
+                    <RadzenMarkers MarkerType="MarkerType.Circle" />
+                    <RadzenSeriesDataLabels Visible="@showDataLabels" />
+                </RadzenLineSeries>*@
+                <RadzenCategoryAxis Padding="20" Formatter="@FormatAsMonth" />
+                <RadzenValueAxis Formatter="@FormatAsUSD">
+                    <RadzenGridLines Visible="true" />
+                    <RadzenAxisTitle Text="Revenue in USD" />
+                </RadzenValueAxis>
+            </RadzenChart>
+        </div>
+         </RadzenCard>
+    </div>
+</RadzenCard>
+
+@code {
+    bool smooth = false;
+    bool showDataLabels = false;
+    double percentage = 50;
+    class DataItem
+    {
+        public string? Date { get; set; }
+        public double Revenue { get; set; }
+    }
+    class DataItem2
+    {
+        public string? Quarter { get; set; }
+        public double Revenue { get; set; }
+    }
+    string FormatAsUSD(object value)
+    {
+        return ((double)value).ToString();
+    }
+
+    string FormatAsMonth(object value)
+    {
+        if (value != null)
+        {
+            return Convert.ToDateTime(value).ToString("dd/MM/yy");
+        }
+
+        return string.Empty;
+    }
+ void OnSeriesClick(SeriesClickEventArgs args)
+    {
+    }
+    DataItem[] revenue2019 = new DataItem[] {
+        new DataItem
+        {
+            Date = ("2019-01-01"),
+            Revenue = 10
+        },
+        new DataItem
+        {
+            Date = ("2019-02-01"),
+            Revenue = 30
+        },
+        new DataItem
+        {
+            Date = ("2019-03-01"),
+            Revenue = 50
+        },
+        new DataItem
+        {
+            Date = ("2019-04-01"),
+            Revenue = 10
+        },
+        new DataItem
+        {
+            Date = ("2019-05-01"),
+            Revenue = 100
+        },
+        new DataItem
+        {
+            Date = ("2019-06-01"),
+            Revenue = 80
+        },
+        new DataItem
+        {
+            Date = ("2019-07-01"),
+            Revenue = 80
+        },
+        new DataItem
+        {
+            Date = ("2019-08-01"),
+            Revenue = 100
+        },
+        new DataItem
+        {
+            Date = ("2019-09-01"),
+            Revenue = 110
+        },
+        new DataItem
+        {
+            Date = ("2019-10-01"),
+            Revenue = 150
+        },
+        new DataItem
+        {
+            Date = ("2019-11-01"),
+            Revenue = 90
+        },
+        new DataItem
+        {
+            Date = ("2019-12-01"),
+            Revenue = 140
+        }
+    };
+
+    DataItem[] revenue2020 = new DataItem[] {
+        new DataItem
+        {
+            Date = ("2019-01-01"),
+            Revenue = 334000
+        },
+        new DataItem
+        {
+            Date = ("2019-02-01"),
+            Revenue = 369000
+        },
+        new DataItem
+        {
+            Date = ("2019-03-01"),
+            Revenue = 333000
+        },
+        new DataItem
+        {
+            Date = ("2019-04-01"),
+            Revenue = 344000
+        },
+        new DataItem
+        {
+            Date = ("2019-05-01"),
+            Revenue = 314000
+        },
+        new DataItem
+        {
+            Date = ("2019-06-01"),
+            Revenue = 353000
+        },
+        new DataItem
+        {
+            Date = ("2019-07-01"),
+            Revenue = 374000
+        },
+        new DataItem
+        {
+            Date = ("2019-08-01"),
+            Revenue = 384000
+        },
+        new DataItem
+        {
+            Date = ("2019-09-01"),
+            Revenue = 373000
+        },
+        new DataItem
+        {
+            Date = ("2019-10-01"),
+            Revenue = 382000
+        },
+        new DataItem
+        {
+            Date = ("2019-11-01"),
+            Revenue = 389000
+        },
+        new DataItem
+        {
+            Date = ("2019-12-01"),
+            Revenue = 394000
+        }
+    };
+    DataItem2[] revenue = new DataItem2[] {
+        new DataItem2
+        {
+            Quarter = "Completed",
+            Revenue = 50
+        },
+        new DataItem2
+        {
+            Quarter = "Incompleted",
+            Revenue = 50
+        },
+    };
+}
