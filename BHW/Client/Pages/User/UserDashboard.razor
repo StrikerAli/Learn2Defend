@@ -1,0 +1,36 @@
+﻿@page "/User/UserDashboard"
+@layout AdminLayout
+
+
+<RadzenCard>
+    <RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
+        <Tabs>
+            <RadzenTabsItem Text="User Overview">
+                <UserAnanlyticsComponent/>
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Phishing">
+                <h4>User Phishing</h4>
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Training">
+                <h4>User Training</h4>
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="User Information">
+                <h4>User Information</h4>
+            </RadzenTabsItem>
+        </Tabs>
+    </RadzenTabs>
+</RadzenCard>
+
+@code {
+    //Services
+
+    //Properties and Parameters
+
+    //Objects and List
+    TabPosition tabPosition = TabPosition.Top;
+    //Functions
+    protected void OnChange(int index)
+    {
+
+    }
+}

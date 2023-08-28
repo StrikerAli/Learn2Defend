@@ -1,0 +1,149 @@
+﻿@using Microsoft.AspNetCore.Components
+
+
+<div class="user-dashboard">
+    <div class="row">
+        <div class="col-sm-6 col-xl-6">
+            <RadzenCard>
+                <div class="d-flex">
+                    <img src="/icons/icon-open-email.png" style="width:36px;height:31px;margin-right:6px;" />
+                    <h4>Phishing Prformance</h4>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 col-xl-6">
+                        <h3 class="text-primary">0%</h3>
+                        <p>Phish-Prone Percentage</p>
+                    </div>
+                    <div class="col-sm-6 col-xl-6">
+                        <table>
+                            <tr>
+                                <td>Emails Deliverd</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>Failures</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>Emails Report</td>
+                                <td>1</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </RadzenCard>
+        </div>
+        <div class="col-sm-6 col-xl-6">
+            <RadzenCard>
+                <div class="d-flex">
+                    <img src="/icons/icon-training.png" style="width:36px;height:31px;margin-right:6px;" />
+                    <h4>Training Assignments</h4>
+                </div>
+                <div class="row">
+                    <div class="col-sm-6 col-xl-6">
+                        <h3 class="text-primary">0%</h3>
+                        <p>Total Assignment Completions</p>
+                    </div>
+                    <div class="col-sm-6 col-xl-6">
+                        <table>
+                            <tr>
+                                <td>Completed</td>
+                                <td>1</td>
+                            </tr>
+                            <tr>
+                                <td>Inprogress</td>
+                                <td>0</td>
+                            </tr>
+                            <tr>
+                                <td>Not Started</td>
+                                <td>2</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </RadzenCard>
+        </div>
+    </div>
+    <div class="row mt-2">
+        <div class="col-sm-6 col-xl-6">
+           
+            <RadzenCard>
+                <h4>Risk Score</h4>
+                <RadzenRadialGauge Style="width: 100%; height: 300px;">
+                    <RadzenRadialGaugeScale StartAngle="-150" EndAngle="150" Step="20" Min="0" Max="260" TickPosition=@tickPosition>
+                        <RadzenRadialGaugeScalePointer Value=@value Length="0.6" ShowValue=@showValue>
+                            <Template Context="pointer">
+                                <h4>
+                                    @pointer.Value @*<sup>km/h</sup>*@
+                                </h4>
+                            </Template>
+                        </RadzenRadialGaugeScalePointer>
+                        <RadzenRadialGaugeScaleRange From="0" To="90" Fill="green" />
+                        <RadzenRadialGaugeScaleRange From="90" To="140" Fill="orange" />
+                        <RadzenRadialGaugeScaleRange From="140" To="260" Fill="red" />
+                    </RadzenRadialGaugeScale>
+                </RadzenRadialGauge>
+            </RadzenCard>
+        </div>
+        <div class="col-sm-6 col-xl-6">
+
+            <RadzenCard>
+                <h4>Risk Factor</h4>
+                <RadzenChart SeriesClick=@OnSeriesClick>
+                    <RadzenPieSeries Data="@revenue" Title="Revenue" CategoryProperty="Quarter" ValueProperty="Revenue">
+                        <RadzenSeriesDataLabels Visible="@showDataLabels" />
+                    </RadzenPieSeries>
+                </RadzenChart>
+            </RadzenCard>
+        </div>
+    </div>
+</div>
+@code {
+    //Radial Guage
+    bool showValue = true;
+    double value = 100;
+    IEnumerable<GaugeTickPosition> tickPositions = Enum.GetValues(typeof(GaugeTickPosition)).Cast<GaugeTickPosition>();
+    GaugeTickPosition tickPosition = GaugeTickPosition.Inside;
+
+    //Pie Chart
+    bool showDataLabels = false;
+
+    void OnSeriesClick(SeriesClickEventArgs args)
+    {
+        
+    }
+
+    class DataItem
+    {
+        public string Quarter { get; set; }
+        public double Revenue { get; set; }
+    }
+
+    DataItem[] revenue = new DataItem[] {
+        new DataItem
+        {
+            Quarter = "Training",
+            Revenue = 30000
+        },
+        new DataItem
+        {
+            Quarter = "Booster",
+            Revenue = 40000
+        },
+        new DataItem
+        {
+            Quarter = "Exposure",
+            Revenue = 50000
+        },
+        new DataItem
+        {
+            Quarter = "Job Function",
+            Revenue = 80000
+        },
+        new DataItem
+        {
+            Quarter = "Behaviour",
+            Revenue = 80000
+        },
+    };
+}
