@@ -12,6 +12,7 @@
 <RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
     <Tabs>
         <RadzenTabsItem Text="Users">
+           <RadzenCard>
             <RadzenButton ButtonStyle="ButtonStyle.Success" Icon="add_circle_outline" class="mt-2 mb-4" Text="Add New User" Click="@AddNewUser" />
             <RadzenDataGrid @ref=@dataQuestionGrid
                             Data="@resultData"
@@ -99,26 +100,27 @@
                     </RadzenDataGridColumn>
                 </Columns>
             </RadzenDataGrid>
+            </RadzenCard>
         </RadzenTabsItem>
         <RadzenTabsItem Text="Import Users">
-
+            <RadzenCard>
             <ImportUsersComponent />
-
+            </RadzenCard>
         </RadzenTabsItem>
         <RadzenTabsItem Text="Groups">
-
+            <RadzenCard>
             <UserGroupComponent />
-
+            </RadzenCard>
         </RadzenTabsItem>
         <RadzenTabsItem Text="Departments">
-
+            <RadzenCard>
             <UserDepartmentComponent/>
-
+            </RadzenCard>
         </RadzenTabsItem>
         <RadzenTabsItem Text="Designations">
-            
+            <RadzenCard>
             <UserDesignationComponent/>
-
+            </RadzenCard>
         </RadzenTabsItem>
     </Tabs>
 </RadzenTabs>

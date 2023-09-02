@@ -17,7 +17,7 @@
         font-weight: 600;
     }
 </style>
-<RadzenCard>
+
     <div class="analytics-main">
         <RadzenCard>
         <div class="row">
@@ -37,10 +37,24 @@
             </div>
             <div class="col-lg-6">
                     <RadzenCard Style="width:100%">
-                        <div><span class="title-style">Status</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:green;font-weight:600;">In progress</span></div>
-                        <div><span class="title-style">Start Date</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:royalblue;font-weight:600;"> 07-03-2023</span></div>
-                        <div><span class="title-style">End Date</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:royalblue;font-weight:600;">25-03-2023</span></div>
-                        <div><span class="title-style">Users Enrolled</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="font-size:20px;color:royalblue;font-weight:600;">200</span></div>
+                    <table>
+                        <tr>
+                            <td><span class="title-style">Status</span></td>
+                            <td><span style="font-size:20px;color:green;font-weight:600;">In progress</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">Start Date</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;"> 07-03-2023</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">End Date</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">25-03-2023</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">Enrolled</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">200</span></td>
+                        </tr>
+                    </table>
                         <div>
                             <span class="title-style">Schedule Notifications</span>
                         <div>
@@ -100,8 +114,6 @@
         </div>
          </RadzenCard>
     </div>
-</RadzenCard>
-
 @code {
     bool smooth = false;
     bool showDataLabels = false;
