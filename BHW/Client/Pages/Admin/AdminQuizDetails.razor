@@ -57,7 +57,7 @@
         </RadzenTabsItem>
         <RadzenTabsItem Text="Campaign Analytics">
 
-         <BHW.Client.Pages.Common.CampaignAnalyticsComponent/>
+         <BHW.Client.Pages.Common.CampaignAnalyticsComponent AnalyticsModel=@analyticsModel/>
 
         </RadzenTabsItem>
     </Tabs>
@@ -70,6 +70,7 @@
     RadzenDataGrid<QuizRecord>? dataGrid;
     Pagination page;
     IEnumerable<QuizRecord>? ResultData;
+    AnalyticsModel analyticsModel = new();
     bool render = true;
     bool isLoading = false;
     TabPosition tabPosition = TabPosition.Top;

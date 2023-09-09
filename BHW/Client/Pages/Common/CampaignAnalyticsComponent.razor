@@ -1,5 +1,7 @@
 ﻿@using Microsoft.AspNetCore.Components
 @using System.Globalization
+@using BHW.Common.Models
+
 
 
 <style>
@@ -116,18 +118,24 @@
     </div>
 @code {
     bool smooth = false;
-    bool showDataLabels = false;
+    bool showDataLabels = true;
     double percentage = 50;
-    class DataItem
-    {
-        public string? Date { get; set; }
-        public double Revenue { get; set; }
-    }
-    class DataItem2
-    {
-        public string? Quarter { get; set; }
-        public double Revenue { get; set; }
-    }
+    [Parameter]
+    public AnalyticsModel? AnalyticsModel { get; set; }
+    [Parameter]
+    public ChartData? ChartData { get; set; }
+    [Parameter]
+    public GraphData? GraphData { get; set; }
+    //class GraphData
+    //{
+    //    public string? Date { get; set; }
+    //    public double Revenue { get; set; }
+    //}
+    //class DataItem2
+    //{
+    //    public string? Quarter { get; set; }
+    //    public double Revenue { get; set; }
+    //}
     string FormatAsUSD(object value)
     {
         return ((double)value).ToString();
@@ -145,141 +153,78 @@
  void OnSeriesClick(SeriesClickEventArgs args)
     {
     }
-    DataItem[] revenue2019 = new DataItem[] {
-        new DataItem
+    GraphData[] revenue2019 = new GraphData[] {
+        new GraphData
         {
             Date = ("2019-01-01"),
             Revenue = 10
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-02-01"),
             Revenue = 30
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-03-01"),
             Revenue = 50
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-04-01"),
             Revenue = 10
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-05-01"),
             Revenue = 100
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-06-01"),
             Revenue = 80
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-07-01"),
             Revenue = 80
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-08-01"),
             Revenue = 100
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-09-01"),
             Revenue = 110
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-10-01"),
             Revenue = 150
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-11-01"),
             Revenue = 90
         },
-        new DataItem
+        new GraphData
         {
             Date = ("2019-12-01"),
             Revenue = 140
         }
     };
-
-    DataItem[] revenue2020 = new DataItem[] {
-        new DataItem
+    ChartData[] revenue = new ChartData[] {
+        new ChartData
         {
-            Date = ("2019-01-01"),
-            Revenue = 334000
+            Title = "Completed",
+            Value = 50
         },
-        new DataItem
+        new ChartData
         {
-            Date = ("2019-02-01"),
-            Revenue = 369000
-        },
-        new DataItem
-        {
-            Date = ("2019-03-01"),
-            Revenue = 333000
-        },
-        new DataItem
-        {
-            Date = ("2019-04-01"),
-            Revenue = 344000
-        },
-        new DataItem
-        {
-            Date = ("2019-05-01"),
-            Revenue = 314000
-        },
-        new DataItem
-        {
-            Date = ("2019-06-01"),
-            Revenue = 353000
-        },
-        new DataItem
-        {
-            Date = ("2019-07-01"),
-            Revenue = 374000
-        },
-        new DataItem
-        {
-            Date = ("2019-08-01"),
-            Revenue = 384000
-        },
-        new DataItem
-        {
-            Date = ("2019-09-01"),
-            Revenue = 373000
-        },
-        new DataItem
-        {
-            Date = ("2019-10-01"),
-            Revenue = 382000
-        },
-        new DataItem
-        {
-            Date = ("2019-11-01"),
-            Revenue = 389000
-        },
-        new DataItem
-        {
-            Date = ("2019-12-01"),
-            Revenue = 394000
-        }
-    };
-    DataItem2[] revenue = new DataItem2[] {
-        new DataItem2
-        {
-            Quarter = "Completed",
-            Revenue = 50
-        },
-        new DataItem2
-        {
-            Quarter = "Incompleted",
-            Revenue = 50
+            Title = "Incompleted",
+            Value = 50
         },
     };
 }

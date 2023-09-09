@@ -12,7 +12,7 @@ namespace BHW.Common.Models
         public string? ModuleName { get; set; }
         public string? CampaignName { get; set; }
         public string? StartDate { get; set; }
-        public string ExpiryDate { get; set; }
+        public string? ExpiryDate { get; set; }
         public bool IsSend { get; set; }
     }
 }
