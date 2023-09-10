@@ -11,7 +11,7 @@
 
 <RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
-    <BHW.Client.Pages.Common.AdminStaticsComponent />
+    <BHW.Client.Pages.Common.AdminStaticsComponent StatParam="@campaignsStats" />
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="TrainingRecord"
@@ -46,13 +46,13 @@
         </RadzenDataGridColumn>
         <RadzenDataGridColumn TItem="TrainingRecord" Property="Remarks" Title="Status" >
           <Template Context="data">
-                @if (data.Remarks.Equals("Complete"))
+                    @if (!string.IsNullOrEmpty(data.Remarks) && data.Remarks.Equals("Complete"))
                 {
-                    <RadzenBadge BadgeStyle="BadgeStyle.Success" Shade="Shade.Lighter" IsPill="@true" Text="@data.Remarks" class="rz-ml-2" />
+                    <RadzenBadge BadgeStyle="BadgeStyle.Success" Shade="Shade.Lighter" IsPill="@true" Text="Complete" class="rz-ml-2" />
                 }
                 else
                 {
-                    <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Shade="Shade.Lighter" IsPill="@true" Text="@data.Remarks" class="rz-ml-2" />
+                    <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Shade="Shade.Lighter" IsPill="@true" Text="Incomplete" class="rz-ml-2" />
                 }
             </Template>
         </RadzenDataGridColumn>
@@ -70,6 +70,7 @@
     RadzenDataGrid<TrainingRecord>? dataGrid;
     Pagination page;
     IEnumerable<TrainingRecord>? ResultData;
+    CampaignsStats campaignsStats = new();
     bool render = true;
     bool isLoading = false;
     protected override async Task OnInitializedAsync()
@@ -81,6 +82,12 @@
             if (quizDetails != null)
             {
                 ResultData = quizDetails.Data;
+                campaignsStats = new CampaignsStats()
+                    {
+                        AllUser = quizDetails.Data.Count,
+                        Incomplete = quizDetails.Data.Where(x => x.IsWatched == false).ToList().Count,
+                        Completed = quizDetails.Data.Where(x => x.IsWatched == true).ToList().Count,
+                    };
             }
         }
         isLoading = false;

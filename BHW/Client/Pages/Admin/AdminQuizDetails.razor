@@ -10,11 +10,11 @@
 
 
 <RadzenCard>
-<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
-<RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
-    <Tabs>
-        <RadzenTabsItem Text="Reports">
-                <BHW.Client.Pages.Common.AdminStaticsComponent />
+    <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
+    <RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
+        <Tabs>
+            <RadzenTabsItem Text="Reports">
+                <BHW.Client.Pages.Common.AdminStaticsComponent StatParam="@campaignsStats" />
                 <RadzenDataGrid @ref=@dataGrid
                                 Data="@ResultData"
                                 TItem="QuizRecord"
@@ -54,14 +54,14 @@
                         </RadzenDataGridColumn>
                     </Columns>
                 </RadzenDataGrid>
-        </RadzenTabsItem>
-        <RadzenTabsItem Text="Campaign Analytics">
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Campaign Analytics">
 
-         <BHW.Client.Pages.Common.CampaignAnalyticsComponent AnalyticsModel=@analyticsModel/>
+                <BHW.Client.Pages.Common.CampaignAnalyticsComponent  />
 
-        </RadzenTabsItem>
-    </Tabs>
-</RadzenTabs>
+            </RadzenTabsItem>
+        </Tabs>
+    </RadzenTabs>
 
 </RadzenCard>
 @code {
@@ -70,7 +70,7 @@
     RadzenDataGrid<QuizRecord>? dataGrid;
     Pagination page;
     IEnumerable<QuizRecord>? ResultData;
-    AnalyticsModel analyticsModel = new();
+    CampaignsStats campaignsStats = new();
     bool render = true;
     bool isLoading = false;
     TabPosition tabPosition = TabPosition.Top;
@@ -83,41 +83,47 @@
             if (quizDetails != null)
             {
                 ResultData = quizDetails.Data;
+                campaignsStats = new CampaignsStats()
+                    {
+                        AllUser = quizDetails.Data.Count,
+                        Incomplete = quizDetails.Data.Where(x => x.IsSubmitted == false).ToList().Count,
+                        Completed = quizDetails.Data.Where(x => x.IsSubmitted == true).ToList().Count,
+                    };
             }
-        }
-        isLoading = false;
-        await base.OnInitializedAsync();
+    }
+    isLoading = false;
+    await base.OnInitializedAsync();
     }
     async Task OnPage(PagerEventArgs args)
     {
-        page = new Pagination();
-        page.index = args.PageIndex + 1;
-        page.skip = args.Skip;
-        page.take = args.Top;
+    page = new Pagination();
+    page.index = args.PageIndex + 1;
+    page.skip = args.Skip;
+    page.take = args.Top;
 
     }
     async void SendReportEmail(string email, string quizId)
     {
-        isLoading = true;
-        var response = await _adminServices.SendReportEmail(email, quizId);
-        if (response.Success)
-        {
-            await  ShowSuccessAlert("Success!", response.Message);
-        }      
-        else
-        {
-          await  ShowErrorAlert("Error!", response.Message);
-        }
-        isLoading = false;
+    isLoading = true;
+    var response = await _adminServices.SendReportEmail(email, quizId);
+    if (response.Success)
+    {
+        await ShowSuccessAlert("Success!", response.Message);
+    }
+    else
+    {
+        await ShowErrorAlert("Error!", response.Message);
+    }
+    isLoading = false;
     }
     void ShowTooltipEmail(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Send Email!", options);
     public async Task ShowSuccessAlert(string title, string message)
     {
-        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
     }
     public async Task ShowErrorAlert(string title, string message)
     {
-        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
     }
     protected void OnChange(int index)
     {

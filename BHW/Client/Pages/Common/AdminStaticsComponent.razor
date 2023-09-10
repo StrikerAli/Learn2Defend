@@ -1,4 +1,5 @@
 ﻿@using Microsoft.AspNetCore.Components
+@using BHW.Common.Models
 <style>
     .main-statics {
         display: flex;
@@ -14,16 +15,21 @@
 <div class="main-statics">
     <RadzenCard class="main-statics-div">
         <div> <h4>All Users</h4></div>
-        <div><h5>120</h5></div>
+        <div><h5>@StatParam.AllUser</h5></div>
     </RadzenCard>
     <RadzenCard class="main-statics-div" Style="background-color:#C1C1E4;color:white">
 
         <div> <h4>Completed</h4></div>
-        <div><h5>70</h5></div>
+        <div><h5>@StatParam.Completed</h5></div>
     </RadzenCard>
     <RadzenCard class="main-statics-div" Style="background-color:#6B6B98;color:white">
 
         <div> <h4>Incomplete</h4></div>
-        <div><h5>50</h5></div>
+        <div><h5>@StatParam.Incomplete</h5></div>
     </RadzenCard>
 </div>
+
+@code{
+    [Parameter]
+    public CampaignsStats StatParam { get; set; } = new();
+}

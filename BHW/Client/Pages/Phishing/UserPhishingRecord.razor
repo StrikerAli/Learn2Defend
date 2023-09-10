@@ -12,7 +12,7 @@
 
 <RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">User Phishing Email Records</RadzenText>
-    <BHW.Client.Pages.Common.AdminStaticsComponent />
+    <BHW.Client.Pages.Common.PhishingStatsComponent StatParam="@campaignsStats" />
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="PhishingRecord"
@@ -57,6 +57,7 @@
     RadzenDataGrid<PhishingRecord>? dataGrid;
     Pagination page;
     IEnumerable<PhishingRecord>? ResultData;
+    CampaignsStats campaignsStats = new();
     bool render = true;
     bool isLoading = false;
     protected override async Task OnInitializedAsync()
@@ -68,6 +69,12 @@
             if (quizDetails != null)
             {
                 ResultData = quizDetails;
+                campaignsStats = new CampaignsStats()
+                    {
+                        AllUser = quizDetails.Count,
+                        Incomplete = quizDetails.Where(x => x.IsClick == false).ToList().Count,
+                        Completed = quizDetails.Where(x => x.IsClick == true).ToList().Count,
+                    };
             }
         }
         isLoading = false;
