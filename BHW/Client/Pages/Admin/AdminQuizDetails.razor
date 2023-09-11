@@ -10,11 +10,11 @@
 
 
 <RadzenCard>
-<RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
-<RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
-    <Tabs>
-        <RadzenTabsItem Text="Reports">
-                <BHW.Client.Pages.Common.AdminStaticsComponent />
+    <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
+    <RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
+        <Tabs>
+            <RadzenTabsItem Text="Reports">
+                <BHW.Client.Pages.Common.AdminStaticsComponent StatParam="@campaignsStats" />
                 <RadzenDataGrid @ref=@dataGrid
                                 Data="@ResultData"
                                 TItem="QuizRecord"
@@ -37,13 +37,15 @@
                         <RadzenDataGridColumn TItem="QuizRecord" Property="ObtainScore" Title="Obtained Score" />
                         <RadzenDataGridColumn TItem="QuizRecord" Property="IsSubmitted" Title="Submitted">
                             <Template Context="data">
-                                @if (data.IsSubmitted)
-                                {
-                                    <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px" />
-                                }
-                                else
-                                {
-                                    <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                                @{
+                                    if (data.IsSubmitted)
+                                    {
+                                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px" />
+                                    }
+                                    else
+                                    {
+                                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                                    }
                                 }
                             </Template>
                         </RadzenDataGridColumn>
@@ -54,14 +56,14 @@
                         </RadzenDataGridColumn>
                     </Columns>
                 </RadzenDataGrid>
-        </RadzenTabsItem>
-        <RadzenTabsItem Text="Campaign Analytics">
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Campaign Analytics">
 
-         <BHW.Client.Pages.Common.CampaignAnalyticsComponent/>
+                <BHW.Client.Pages.Common.CampaignAnalyticsComponent  AnalyticsModel="@analyticsModel" ChartData="@chartData" GraphData="@graphData"/>
 
-        </RadzenTabsItem>
-    </Tabs>
-</RadzenTabs>
+            </RadzenTabsItem>
+        </Tabs>
+    </RadzenTabs>
 
 </RadzenCard>
 @code {
@@ -70,6 +72,10 @@
     RadzenDataGrid<QuizRecord>? dataGrid;
     Pagination page;
     IEnumerable<QuizRecord>? ResultData;
+    CampaignsStats campaignsStats = new();
+    AnalyticsModel analyticsModel = new();
+    List<ChartData> chartData = new();
+    List<GraphData> graphData = new();
     bool render = true;
     bool isLoading = false;
     TabPosition tabPosition = TabPosition.Top;
@@ -82,6 +88,14 @@
             if (quizDetails != null)
             {
                 ResultData = quizDetails.Data;
+                campaignsStats = new CampaignsStats()
+                    {
+                        AllUser = quizDetails.Data.Count,
+                        Incomplete = quizDetails.Data.Where(x => x.IsSubmitted == false).ToList().Count,
+                        Completed = quizDetails.Data.Where(x => x.IsSubmitted == true).ToList().Count,
+                    };
+                await LoadChartData();
+                await LoadGraphData();
             }
         }
         isLoading = false;
@@ -101,11 +115,11 @@
         var response = await _adminServices.SendReportEmail(email, quizId);
         if (response.Success)
         {
-            await  ShowSuccessAlert("Success!", response.Message);
-        }      
+            await ShowSuccessAlert("Success!", response.Message);
+        }
         else
         {
-          await  ShowErrorAlert("Error!", response.Message);
+            await ShowErrorAlert("Error!", response.Message);
         }
         isLoading = false;
     }
@@ -121,5 +135,42 @@
     protected void OnChange(int index)
     {
 
+    }
+    //Analytics
+    async Task LoadChartData()
+    {
+        ChartData[] chartDataList = new ChartData[]
+        {
+           new ChartData
+           {
+               Title = "Completed",
+               Value = (double)campaignsStats.Completed
+           },
+           new ChartData
+           {
+               Title = "Incompleted",
+               Value = (double)campaignsStats.Incomplete
+           },
+        };
+        chartData.AddRange(chartDataList);
+        StateHasChanged();
+    }
+    async Task LoadGraphData()
+    {
+        int i = 0;
+        if (ResultData != null && ResultData.Any())
+        {
+            var graphDataList = ResultData.Where(x=>x.IsSubmitted == true).ToList();
+            foreach (var item in graphDataList)
+            {
+                GraphData data = new()
+                {
+                    Date = item.DateCreated,
+                    Value = ++i
+                };
+                graphData.Add(data);
+            }
+        }
+        StateHasChanged();
     }
 }

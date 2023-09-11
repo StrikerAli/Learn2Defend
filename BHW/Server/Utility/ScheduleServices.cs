@@ -77,8 +77,12 @@ namespace BHW.Server.Utility
                         }
                     }
                 }
-              finally 
+                catch (Exception ex)
                 { 
+                
+                }
+                finally
+                {
                     _isJobInProgress = false;
                 }
             }
@@ -86,7 +90,7 @@ namespace BHW.Server.Utility
 
         protected override Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            _timer = new Timer(SendEmail, null, System.TimeSpan.Zero, System.TimeSpan.FromSeconds(50));
+            _timer = new Timer(SendEmail, null, System.TimeSpan.Zero, System.TimeSpan.FromSeconds(55));
             return Task.CompletedTask;
         }
     }
