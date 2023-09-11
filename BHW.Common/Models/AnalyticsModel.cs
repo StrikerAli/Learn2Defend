@@ -11,7 +11,7 @@ namespace BHW.Common.Models
         public int Completed { get; set; }
         public int Incomplete { get; set; }
         public string? Status { get; set; }
-        public string? StartEnd { get; set; }
+        public string? StartDate { get; set; }
         public string? EndDate { get; set; }
         public int Enrolled { get; set; }
         public List<NotifyScheduleModel>? NotifyScheduleList { get; set; }

@@ -27,11 +27,11 @@
                 
                     <h4>Campaign Overview</h4>
                     <RadzenCard class="progressBar">
-                        <RadzenText>50% Completed</RadzenText>
-                        <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Dark" @bind-Value="@percentage" />
+                    <RadzenText>@percentage% Completed</RadzenText>
+                    <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Dark" @bind-Value="@percentage" />
                     </RadzenCard>
                 <RadzenChart SeriesClick=@OnSeriesClick>
-                    <RadzenPieSeries Data="@revenue" Title="Revenue" CategoryProperty="Quarter" ValueProperty="Revenue">
+                    <RadzenPieSeries Data="@ChartData" Title="Value" CategoryProperty="Title" ValueProperty="Value">
                         <RadzenSeriesDataLabels Visible="@showDataLabels" />
                     </RadzenPieSeries>
                 </RadzenChart>
@@ -99,7 +99,7 @@
                         <h4>User Activity</h4>
                         <p>Number of users who have completed their assignments</p>
                 </div>
-                <RadzenLineSeries Smooth="@smooth" Data="@revenue2019" CategoryProperty="Date" Title="2019" LineType="LineType.Dashed" ValueProperty="Revenue">
+                <RadzenLineSeries Smooth="@smooth" Data="@GraphData" CategoryProperty="Date" Title="Employees Completed" LineType="LineType.Dashed" ValueProperty="Value">
                     <RadzenMarkers MarkerType="MarkerType.Circle" />
                     <RadzenSeriesDataLabels Visible="@showDataLabels" />
                 </RadzenLineSeries>
@@ -123,24 +123,19 @@
     [Parameter]
     public AnalyticsModel? AnalyticsModel { get; set; }
     [Parameter]
-    public ChartData? ChartData { get; set; }
+    public List<ChartData>? ChartData { get; set; }
     [Parameter]
-    public GraphData? GraphData { get; set; }
-    //class GraphData
-    //{
-    //    public string? Date { get; set; }
-    //    public double Revenue { get; set; }
-    //}
-    //class DataItem2
-    //{
-    //    public string? Quarter { get; set; }
-    //    public double Revenue { get; set; }
-    //}
+    public List<GraphData>? GraphData { get; set; }
+    [Parameter]
+    public double Total { get; set; }
     string FormatAsUSD(object value)
     {
         return ((double)value).ToString();
     }
-
+    protected override async Task  OnAfterRenderAsync(bool firstRender)
+    {
+        percentage = AnalyticsModel.Completed;
+    }
     string FormatAsMonth(object value)
     {
         if (value != null)
@@ -150,81 +145,12 @@
 
         return string.Empty;
     }
- void OnSeriesClick(SeriesClickEventArgs args)
+    void OnSeriesClick(SeriesClickEventArgs args)
     {
     }
-    GraphData[] revenue2019 = new GraphData[] {
-        new GraphData
-        {
-            Date = ("2019-01-01"),
-            Value = 10
-        },
-        new GraphData
-        {
-            Date = ("2019-02-01"),
-            Value = 30
-        },
-        new GraphData
-        {
-            Date = ("2019-03-01"),
-            Value = 50
-        },
-        new GraphData
-        {
-            Date = ("2019-04-01"),
-            Value = 10
-        },
-        new GraphData
-        {
-            Date = ("2019-05-01"),
-            Value = 100
-        },
-        new GraphData
-        {
-            Date = ("2019-06-01"),
-            Value = 80
-        },
-        new GraphData
-        {
-            Date = ("2019-07-01"),
-            Value = 80
-        },
-        new GraphData
-        {
-            Date = ("2019-08-01"),
-            Value = 100
-        },
-        new GraphData
-        {
-            Date = ("2019-09-01"),
-            Value = 110
-        },
-        new GraphData
-        {
-            Date = ("2019-10-01"),
-            Value = 150
-        },
-        new GraphData
-        {
-            Date = ("2019-11-01"),
-            Value = 90
-        },
-        new GraphData
-        {
-            Date = ("2019-12-01"),
-            Value = 140
-        }
-    };
-    ChartData[] revenue = new ChartData[] {
-        new ChartData
-        {
-            Title = "Completed",
-            Value = 50
-        },
-        new ChartData
-        {
-            Title = "Incompleted",
-            Value = 50
-        },
-    };
+    void CalculatePercentage()
+    {
+        percentage = Math.Abs((AnalyticsModel.Completed / Total) * 100); 
+
+    }
 }

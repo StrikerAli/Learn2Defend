@@ -37,13 +37,15 @@
                         <RadzenDataGridColumn TItem="QuizRecord" Property="ObtainScore" Title="Obtained Score" />
                         <RadzenDataGridColumn TItem="QuizRecord" Property="IsSubmitted" Title="Submitted">
                             <Template Context="data">
-                                @if (data.IsSubmitted)
-                                {
-                                    <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px" />
-                                }
-                                else
-                                {
-                                    <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                                @{
+                                    if (data.IsSubmitted)
+                                    {
+                                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px" />
+                                    }
+                                    else
+                                    {
+                                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                                    }
                                 }
                             </Template>
                         </RadzenDataGridColumn>
@@ -57,7 +59,7 @@
             </RadzenTabsItem>
             <RadzenTabsItem Text="Campaign Analytics">
 
-                <BHW.Client.Pages.Common.CampaignAnalyticsComponent  />
+                <BHW.Client.Pages.Common.CampaignAnalyticsComponent  AnalyticsModel="@analyticsModel" ChartData="@chartData" GraphData="@graphData"/>
 
             </RadzenTabsItem>
         </Tabs>
@@ -71,6 +73,9 @@
     Pagination page;
     IEnumerable<QuizRecord>? ResultData;
     CampaignsStats campaignsStats = new();
+    AnalyticsModel analyticsModel = new();
+    List<ChartData> chartData = new();
+    List<GraphData> graphData = new();
     bool render = true;
     bool isLoading = false;
     TabPosition tabPosition = TabPosition.Top;
@@ -89,44 +94,83 @@
                         Incomplete = quizDetails.Data.Where(x => x.IsSubmitted == false).ToList().Count,
                         Completed = quizDetails.Data.Where(x => x.IsSubmitted == true).ToList().Count,
                     };
+                await LoadChartData();
+                await LoadGraphData();
             }
-    }
-    isLoading = false;
-    await base.OnInitializedAsync();
+        }
+        isLoading = false;
+        await base.OnInitializedAsync();
     }
     async Task OnPage(PagerEventArgs args)
     {
-    page = new Pagination();
-    page.index = args.PageIndex + 1;
-    page.skip = args.Skip;
-    page.take = args.Top;
+        page = new Pagination();
+        page.index = args.PageIndex + 1;
+        page.skip = args.Skip;
+        page.take = args.Top;
 
     }
     async void SendReportEmail(string email, string quizId)
     {
-    isLoading = true;
-    var response = await _adminServices.SendReportEmail(email, quizId);
-    if (response.Success)
-    {
-        await ShowSuccessAlert("Success!", response.Message);
-    }
-    else
-    {
-        await ShowErrorAlert("Error!", response.Message);
-    }
-    isLoading = false;
+        isLoading = true;
+        var response = await _adminServices.SendReportEmail(email, quizId);
+        if (response.Success)
+        {
+            await ShowSuccessAlert("Success!", response.Message);
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+        isLoading = false;
     }
     void ShowTooltipEmail(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Send Email!", options);
     public async Task ShowSuccessAlert(string title, string message)
     {
-    await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
     }
     public async Task ShowErrorAlert(string title, string message)
     {
-    await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
     }
     protected void OnChange(int index)
     {
 
+    }
+    //Analytics
+    async Task LoadChartData()
+    {
+        ChartData[] chartDataList = new ChartData[]
+        {
+           new ChartData
+           {
+               Title = "Completed",
+               Value = (double)campaignsStats.Completed
+           },
+           new ChartData
+           {
+               Title = "Incompleted",
+               Value = (double)campaignsStats.Incomplete
+           },
+        };
+        chartData.AddRange(chartDataList);
+        StateHasChanged();
+    }
+    async Task LoadGraphData()
+    {
+        int i = 0;
+        if (ResultData != null && ResultData.Any())
+        {
+            var graphDataList = ResultData.Where(x=>x.IsSubmitted == true).ToList();
+            foreach (var item in graphDataList)
+            {
+                GraphData data = new()
+                {
+                    Date = item.DateCreated,
+                    Value = ++i
+                };
+                graphData.Add(data);
+            }
+        }
+        StateHasChanged();
     }
 }

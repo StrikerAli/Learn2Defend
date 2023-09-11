@@ -8,7 +8,7 @@ namespace BHW.Common.Models
 {
     public class GraphData
     {
-        public string? Date { get; set; }
+        public DateTime? Date { get; set; }
         public double Value { get; set; }
     }
 }
