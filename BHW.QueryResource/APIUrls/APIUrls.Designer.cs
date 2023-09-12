@@ -565,6 +565,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/AdminQuiz/GetQuizAnalyticsById?id=.
+        /// </summary>
+        public static string GetQuizAnalyticsById {
+            get {
+                return ResourceManager.GetString("GetQuizAnalyticsById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/v1/Quiz/All/Correct-Answers.
         /// </summary>
         public static string GetQuizAnswerUrl {
@@ -615,6 +624,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetQuizReportDetails {
             get {
                 return ResourceManager.GetString("GetQuizReportDetails", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetTrainingAnalyticsById?id=.
+        /// </summary>
+        public static string GetTrainingAnalyticsById {
+            get {
+                return ResourceManager.GetString("GetTrainingAnalyticsById", resourceCulture);
             }
         }
         

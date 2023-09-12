@@ -94,6 +94,7 @@
                         Incomplete = quizDetails.Data.Where(x => x.IsSubmitted == false).ToList().Count,
                         Completed = quizDetails.Data.Where(x => x.IsSubmitted == true).ToList().Count,
                     };
+                await LoadCampaignAnalytics(qId);
                 await LoadChartData();
                 await LoadGraphData();
             }
@@ -109,6 +110,7 @@
         page.take = args.Top;
 
     }
+
     async void SendReportEmail(string email, string quizId)
     {
         isLoading = true;
@@ -172,5 +174,15 @@
             }
         }
         StateHasChanged();
+    }
+    async Task LoadCampaignAnalytics(string id)
+    {
+        var result =await _adminServices.GetCampaignAnalytics(id);
+        if (result.Success)
+        {
+            analyticsModel = result.Data;
+            analyticsModel.Percentage = Math.Round(((double)campaignsStats.Completed / (double)analyticsModel.Enrolled) * 100, 2);
+            analyticsModel.Status = DateTime.Now > Convert.ToDateTime(analyticsModel.EndDate) ? true : false;
+        }
     }
 }

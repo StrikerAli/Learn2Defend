@@ -11,58 +11,64 @@
 
 <RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Report Detail</RadzenText>
-    <BHW.Client.Pages.Common.AdminStaticsComponent StatParam="@campaignsStats" />
-<RadzenDataGrid @ref=@dataGrid
-                Data="@ResultData"
-                TItem="TrainingRecord"
-                AllowPaging="true"
-                PagerHorizontalAlign="HorizontalAlign.Center"
-                AllowSorting="true"
-                AllowColumnResize="true"
-                AllowFiltering="true"
-                ShowMultiColumnSortingIndex="true"
-                PageSizeOptions="@DataGridPagination.pageSizeOptions"
-                ShowPagingSummary="@DataGridPagination.showPagerSummary"
-                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
-                IsLoading="isLoading"
-                Page="@OnPage">
+<RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
+    <Tabs>
+            <RadzenTabsItem Text="Reports">
+                <BHW.Client.Pages.Common.AdminStaticsComponent StatParam="@campaignsStats" />
+                <RadzenDataGrid @ref=@dataGrid
+                                Data="@ResultData"
+                                TItem="TrainingRecord"
+                                AllowPaging="true"
+                                PagerHorizontalAlign="HorizontalAlign.Center"
+                                AllowSorting="true"
+                                AllowColumnResize="true"
+                                AllowFiltering="true"
+                                ShowMultiColumnSortingIndex="true"
+                                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                                IsLoading="isLoading"
+                                Page="@OnPage">
 
-    <Columns>
-        <RadzenDataGridColumn TItem="TrainingRecord" Property="FullName" Title="Full Name" />
-        <RadzenDataGridColumn TItem="TrainingRecord" Property="EmployeeEmail" Title="Email" />
-        <RadzenDataGridColumn TItem="TrainingRecord" Property="CourseVideoTime" Title="Video Duration" />
-        <RadzenDataGridColumn TItem="TrainingRecord" Property="WatchedTime" Title="User Watched Time" />
-        <RadzenDataGridColumn TItem="TrainingRecord" Property="IsWatched" Title="Watched" >
-          <Template Context="data">
-                @if (data.IsWatched)
-                    {
-                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px"/>
-                    }     
-                    else
-                    {
-                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
-                    }
-            </Template>
-        </RadzenDataGridColumn>
-        <RadzenDataGridColumn TItem="TrainingRecord" Property="Remarks" Title="Status" >
-          <Template Context="data">
-                    @if (!string.IsNullOrEmpty(data.Remarks) && data.Remarks.Equals("Complete"))
-                {
-                    <RadzenBadge BadgeStyle="BadgeStyle.Success" Shade="Shade.Lighter" IsPill="@true" Text="Complete" class="rz-ml-2" />
-                }
-                else
-                {
-                    <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Shade="Shade.Lighter" IsPill="@true" Text="Incomplete" class="rz-ml-2" />
-                }
-            </Template>
-        </RadzenDataGridColumn>
-      @*  <RadzenDataGridColumn Width="160px" TItem="TrainingRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
-            <Template Context="data">
-                <RadzenButton Variant="Variant.Flat" MouseEnter="@(args => ShowTooltipEmail(args) )" ButtonStyle="ButtonStyle.Success" Class="m-1" Click=@(() => SendReportEmail(data.EmployeeEmail,data.QuizUniqueId)) Style="right:20px" Text="Mail Report" Icon="assessment" />
-            </Template>
-        </RadzenDataGridColumn>*@
-    </Columns>
-</RadzenDataGrid>
+                    <Columns>
+                        <RadzenDataGridColumn TItem="TrainingRecord" Property="FullName" Title="Full Name" />
+                        <RadzenDataGridColumn TItem="TrainingRecord" Property="EmployeeEmail" Title="Email" />
+                        <RadzenDataGridColumn TItem="TrainingRecord" Property="CourseVideoTime" Title="Video Duration" />
+                        <RadzenDataGridColumn TItem="TrainingRecord" Property="WatchedTime" Title="User Watched Time" />
+                        <RadzenDataGridColumn TItem="TrainingRecord" Property="IsWatched" Title="Watched">
+                            <Template Context="data">
+                                @if (data.IsWatched)
+                                {
+                                    <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px" />
+                                }
+                                else
+                                {
+                                    <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="TrainingRecord" Property="Remarks" Title="Status">
+                            <Template Context="data">
+                                @if (!string.IsNullOrEmpty(data.Remarks) && data.Remarks.Equals("Complete"))
+                                {
+                                    <RadzenBadge BadgeStyle="BadgeStyle.Success" Shade="Shade.Lighter" IsPill="@true" Text="Complete" class="rz-ml-2" />
+                                }
+                                else
+                                {
+                                    <RadzenBadge BadgeStyle="BadgeStyle.Secondary" Shade="Shade.Lighter" IsPill="@true" Text="Incomplete" class="rz-ml-2" />
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                    </Columns>
+                </RadzenDataGrid>
+            </RadzenTabsItem>
+            <RadzenTabsItem Text="Campaign Analytics">
+
+                <BHW.Client.Pages.Common.CampaignAnalyticsComponent AnalyticsModel="@analyticsModel" ChartData="@chartData" GraphData="@graphData" />
+            </RadzenTabsItem>
+    </Tabs>
+
+    </RadzenTabs>
 </RadzenCard>
 @code {
     [Parameter]
@@ -71,6 +77,10 @@
     Pagination page;
     IEnumerable<TrainingRecord>? ResultData;
     CampaignsStats campaignsStats = new();
+    AnalyticsModel analyticsModel = new();
+    List<ChartData> chartData = new();
+    List<GraphData> graphData = new();
+    TabPosition tabPosition = TabPosition.Top;
     bool render = true;
     bool isLoading = false;
     protected override async Task OnInitializedAsync()
@@ -88,6 +98,9 @@
                         Incomplete = quizDetails.Data.Where(x => x.IsWatched == false).ToList().Count,
                         Completed = quizDetails.Data.Where(x => x.IsWatched == true).ToList().Count,
                     };
+                await LoadCampaignAnalytics(qId);
+                await LoadChartData();
+                await LoadGraphData();
             }
         }
         isLoading = false;
@@ -123,5 +136,56 @@
     public async Task ShowErrorAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    protected void OnChange(int index)
+    {
+
+    }
+    //Analytics
+    async Task LoadChartData()
+    {
+        ChartData[] chartDataList = new ChartData[]
+        {
+           new ChartData
+           {
+               Title = "Completed",
+               Value = (double)campaignsStats.Completed
+           },
+           new ChartData
+           {
+               Title = "Incompleted",
+               Value = (double)campaignsStats.Incomplete
+           },
+        };
+        chartData.AddRange(chartDataList);
+        StateHasChanged();
+    }
+    async Task LoadGraphData()
+    {
+        int i = 0;
+        if (ResultData != null && ResultData.Any())
+        {
+            var graphDataList = ResultData.Where(x => x.IsWatched == true).ToList();
+            foreach (var item in graphDataList)
+            {
+                GraphData data = new()
+                    {
+                        Date = item.DateCreated,
+                        Value = ++i
+                    };
+                graphData.Add(data);
+            }
+        }
+        StateHasChanged();
+    }
+    async Task LoadCampaignAnalytics(string id)
+    {
+        var result = await _adminServices.GetTrainingAnalytics(id);
+        if (result.Success)
+        {
+            analyticsModel = result.Data;
+            analyticsModel.Percentage =Math.Round(((double)campaignsStats.Completed / (double)analyticsModel.Enrolled) * 100,2);
+            analyticsModel.Status = DateTime.Now > Convert.ToDateTime(analyticsModel.EndDate) ? true : false;
+        }
     }
 }

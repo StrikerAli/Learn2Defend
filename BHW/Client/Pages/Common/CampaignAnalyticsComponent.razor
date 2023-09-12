@@ -27,8 +27,8 @@
                 
                     <h4>Campaign Overview</h4>
                     <RadzenCard class="progressBar">
-                    <RadzenText>@percentage% Completed</RadzenText>
-                    <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Dark" @bind-Value="@percentage" />
+                    <RadzenText>@AnalyticsModel.Percentage% Completed</RadzenText>
+                    <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Dark" @bind-Value="@AnalyticsModel.Percentage" />
                     </RadzenCard>
                 <RadzenChart SeriesClick=@OnSeriesClick>
                     <RadzenPieSeries Data="@ChartData" Title="Value" CategoryProperty="Title" ValueProperty="Value">
@@ -42,19 +42,28 @@
                     <table>
                         <tr>
                             <td><span class="title-style">Status</span></td>
-                            <td><span style="font-size:20px;color:green;font-weight:600;">In progress</span></td>
+                            @{
+                                if (!AnalyticsModel.Status)
+                                {
+                                    <td><span style="font-size:20px;color:green;font-weight:600;">In progress</span></td>
+                                }
+                                else
+                                {
+                                    <td><span style="font-size:20px;color:red;font-weight:600;">Completed</span></td>
+                                }
+                            }
                         </tr>
                         <tr>
                             <td><span class="title-style">Start Date</span></td>
-                            <td><span style="font-size:20px;color:royalblue;font-weight:600;"> 07-03-2023</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;"> @AnalyticsModel.StartDate</span></td>
                         </tr>
                         <tr>
                             <td><span class="title-style">End Date</span></td>
-                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">25-03-2023</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">@AnalyticsModel.EndDate</span></td>
                         </tr>
                         <tr>
                             <td><span class="title-style">Enrolled</span></td>
-                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">200</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">@AnalyticsModel.Enrolled</span></td>
                         </tr>
                     </table>
                         <div>
@@ -65,25 +74,23 @@
                                     <tr>
                                             <th class="tbl-head">Notificationb Type</th>
                                             <th class="tbl-head">Schedule Date</th>
+                                            <th class="tbl-head">End Date</th>
                                     </tr>
                                 </thead>
                                 <tbody>
-                                    <tr>
-                                            <td class="tbl-row">Welcome</td>
-                                            <td class="tbl-row">02-02-2023 01:05:00PM</td>
-                                    </tr>
-                                    <tr>
-                                            <td class="tbl-row">After Due Date</td>
-                                            <td class="tbl-row">12-03-2023 12:15:00AM</td>
-                                    </tr>
-                                        <tr>
-                                            <td class="tbl-row">Before Due Date</td>
-                                            <td class="tbl-row">22-06-2023 11:45:00AM</td>
-                                        </tr>
-                                        <tr>
-                                            <td class="tbl-row">Welcome</td>
-                                            <td class="tbl-row">25-03-2023 07:15:00AM</td>
-                                        </tr>
+                                    @{
+                                        if (AnalyticsModel.NotifyScheduleList != null && AnalyticsModel.NotifyScheduleList.Any())
+                                        {
+                                            foreach (var item in AnalyticsModel.NotifyScheduleList)
+                                            {
+                                                <tr>
+                                                    <td class="tbl-row">@item.NotifyTypeName</td>
+                                                    <td class="tbl-row">@item.StartDate</td>
+                                                    <td class="tbl-row">@item.EndDate</td>
+                                                </tr>
+                                            } 
+                                        }
+                                    }
                                 </tbody>
                             </table>
                         </div>    
@@ -110,7 +117,7 @@
                 <RadzenCategoryAxis Padding="20" Formatter="@FormatAsMonth" />
                 <RadzenValueAxis Formatter="@FormatAsUSD">
                     <RadzenGridLines Visible="true" />
-                    <RadzenAxisTitle Text="Revenue in USD" />
+                    <RadzenAxisTitle Text="Number Of Users" />
                 </RadzenValueAxis>
             </RadzenChart>
         </div>

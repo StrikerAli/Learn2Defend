@@ -292,6 +292,9 @@
   <data name="GetPhishingRecordByPhishingId" xml:space="preserve">
     <value>/api/Phishing/GetPhishingRecordByPhishingId?Id=</value>
   </data>
+  <data name="GetQuizAnalyticsById" xml:space="preserve">
+    <value>/api/AdminQuiz/GetQuizAnalyticsById?id=</value>
+  </data>
   <data name="GetQuizAnswerUrl" xml:space="preserve">
     <value>/api/v1/Quiz/All/Correct-Answers</value>
   </data>
@@ -310,6 +313,9 @@
   <data name="GetQuizReportDetails" xml:space="preserve">
     <value>/api/AdminQuiz/GetAllEmployeesListByUniqueId?quizUniqueId=</value>
     <comment>for getting list of all employees by quiz unique id</comment>
+  </data>
+  <data name="GetTrainingAnalyticsById" xml:space="preserve">
+    <value>/api/Training/GetTrainingAnalyticsById?id=</value>
   </data>
   <data name="GetUserCourseRecordByUniqueId" xml:space="preserve">
     <value>/api/Training/GetUserCourseRecordByUniqueId?uniqueId=</value>

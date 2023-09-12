@@ -241,5 +241,21 @@ namespace BHW.Client.Services
             return response;
         }
         #endregion
+        #region Quiz Analytics
+        public async Task<ServiceResponse<AnalyticsModel>> GetCampaignAnalytics(string id)
+        {
+            ServiceResponse<AnalyticsModel> response = new ServiceResponse<AnalyticsModel>();
+            string url = APIURL.GetQuizAnalyticsById + id;
+            var result = await _httpService.Get<ServiceResponse<AnalyticsModel>>(url);
+            return result;
+        }
+        public async Task<ServiceResponse<AnalyticsModel>> GetTrainingAnalytics(string id)
+        {
+            ServiceResponse<AnalyticsModel> response = new ServiceResponse<AnalyticsModel>();
+            string url = APIURL.GetTrainingAnalyticsById + id;
+            var result = await _httpService.Get<ServiceResponse<AnalyticsModel>>(url);
+            return result;
+        }
+        #endregion
     }
 }

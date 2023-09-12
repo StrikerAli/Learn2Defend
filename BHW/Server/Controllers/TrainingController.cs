@@ -1,5 +1,6 @@
 ﻿using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.TrainingDTO;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
@@ -605,6 +606,49 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
+        #endregion
+        #region Training Analytics
+        #region Quiz Analytics
+        [HttpGet("GetTrainingAnalyticsById")]
+        public async Task<ServiceResponse<AnalyticsModel>> GetTrainingAnalyticsById(string id)
+        {
+            ServiceResponse<AnalyticsModel> response = new ServiceResponse<AnalyticsModel>();
+            try
+            {
+                var course = _unitOfWork.AdminCourseRepository.GetAll(x => x.CourseUniqueId == id).FirstOrDefault();
+                var users = _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == id).ToList();
+                var adminNotifications = _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id).ToList();
+                var notifyTypes = _unitOfWork.NotifyTypeRepository.GetAll();
+                response.Message = "Campagn Analytics not found.";
+                if (course != null )
+                {
+                    var notifyScheduleList = (from x in adminNotifications
+                                              join y in notifyTypes
+                                              on x.NotifyTypeId equals y.Id
+                                              select new NotifyScheduleModel
+                                              {
+                                                  NotifyTypeName = y.Name,
+                                                  StartDate = x.DateCreated.ToString(),
+                                                  EndDate = x.EndDate.ToString()
+                                              }).ToList();
+                    response.Data = new AnalyticsModel()
+                    {
+                        StartDate = course.StartDate.ToString(),
+                        EndDate = course.ExpiryDate.ToString(),
+                        Enrolled = users.Count,
+                        NotifyScheduleList = notifyScheduleList
+                    };
+                    response.Success = true;
+                    response.Message = "Campain Analytics Data.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+            }
+            return response;
+        }
+        #endregion
         #endregion
     }
 }
