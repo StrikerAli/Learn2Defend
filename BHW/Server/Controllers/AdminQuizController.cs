@@ -776,5 +776,47 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
+        #region Quiz Analytics
+        [HttpGet("GetQuizAnalyticsById")]
+        public async Task<ServiceResponse<AnalyticsModel>> GetQuizAnalyticsById(string id)
+        {
+            ServiceResponse<AnalyticsModel> response = new ServiceResponse<AnalyticsModel>();
+            try
+            {
+                var quiz = _unitOfWork.CreateQuizRepository.GetAll(x => x.QuizUniqueId == id).FirstOrDefault();
+                var users = _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == id).ToList();
+                var adminNotifications = _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id).ToList();
+                var notifyTypes = _unitOfWork.NotifyTypeRepository.GetAll();
+                response.Message = "Campagn Analytics not found.";
+                if (quiz != null)
+                {
+                    var notifyScheduleList = (from x in adminNotifications
+                                              join y in notifyTypes
+                                              on x.NotifyTypeId equals y.Id
+                                              select new NotifyScheduleModel
+                                              {
+                                                  NotifyTypeName = y.Name,
+                                                  StartDate = x.DateCreated.ToString(),
+                                                  EndDate = x.EndDate.ToString()
+                                              }).ToList();
+                    response.Data = new AnalyticsModel()
+                    {
+                        StartDate = quiz.StartDate.ToString(),
+                        EndDate = quiz.ExpiryDate.ToString(),
+                        Enrolled = users.Count,
+                        NotifyScheduleList = notifyScheduleList
+                    };
+                    response.Success = true;
+                    response.Message = "Campain Analytics Data.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+            }
+            
+            return response;
+        }
+        #endregion
     }
 }
