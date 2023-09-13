@@ -54,7 +54,7 @@
     {
         isLoading = true;
         var campains = await _trainingVideoService.GetAllTrainingCampaigns();
-        if (campains.Count > 0)
+        if (campains!= null && campains.Count > 0)
         {
             ResultData = campains;
         }
