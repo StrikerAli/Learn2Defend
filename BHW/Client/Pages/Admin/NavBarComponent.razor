@@ -73,9 +73,9 @@
         <RadzenMenu>
             <RadzenMenuItem Text="Home" Path="Admin/Home"></RadzenMenuItem>
             <RadzenMenuItem Text="Manage Users" Path="Admin/ManageUsers"></RadzenMenuItem>
-            <RadzenMenuItem Text="Quiz Test Reports" Path="Admin/QuizReport"></RadzenMenuItem>
-            <RadzenMenuItem Text="Training Courses" Path="Admin/TrainingCampaigns"></RadzenMenuItem>
-            <RadzenMenuItem Text="Phishing Campaigns" Path="Admin/PhishingCampaign"></RadzenMenuItem>
+            <RadzenMenuItem Text="Quiz" Path="Admin/QuizReport"></RadzenMenuItem>
+            <RadzenMenuItem Text="Training" Path="Admin/TrainingCampaigns"></RadzenMenuItem>
+            <RadzenMenuItem Text="Phishing" Path="Admin/PhishingCampaign"></RadzenMenuItem>
             <RadzenMenuItem Text="Schedule Jobs" Path="/Admin/ScheduleJobs"></RadzenMenuItem>
         </RadzenMenu>
     </div>
@@ -95,7 +95,7 @@
     {
         await _authServices.Logout();
         _navigation.NavigateTo("/");
-        
+        StateHasChanged();
     }
 
 }

@@ -56,6 +56,7 @@
         {
             ResultData = campains;
         }
+        StateHasChanged();
         await base.OnInitializedAsync();
         isLoading = false;
     }
@@ -98,6 +99,7 @@
                 await ShowSuccessAlert("Error!", response.Message);
             }
         }
+        StateHasChanged();
 
     }
     void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Campiagn!", options);

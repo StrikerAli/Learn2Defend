@@ -8,57 +8,48 @@
     </div>
     <div class="email-status-content">
         <RadzenText TextStyle="TextStyle.Subtitle1">List of Test Emails Sent (this list will automatically update)</RadzenText>
-        <RadzenDataGrid TItem="DeliveryStatusDTO" Data="@ResponseList">
+        <RadzenDataGrid TItem="DeliveryStatus" Data="@ResponseList">
             <Columns>
-                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Subject" Title="Subject" />
-                
-                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="SentAt" Title="Sent At" />
-                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Delivered" Title="Deliverd At" />
-                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Bounced" Title="Bounced" />
-                <RadzenDataGridColumn TItem="DeliveryStatusDTO" Property="Reason" Title="Reason" />
+                <RadzenDataGridColumn TItem="DeliveryStatus" Property="Email" Title="To" Width="260px"/>
+                <RadzenDataGridColumn TItem="DeliveryStatus" Property="Subject" Title="Subject" Width="120px" />
+                <RadzenDataGridColumn TItem="DeliveryStatus" Property="SentAt" Title="Sent At" Width="177px" />
+                <RadzenDataGridColumn TItem="DeliveryStatus" Property="Delivered" Title="Deliverd At" Width="177px" />
+                <RadzenDataGridColumn TItem="DeliveryStatus" Property="Bounced" Title="Status" Width="95px">
+                    <Template Context="data">
+                        @if (!string.IsNullOrEmpty(data.MessageId))
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Sent" />
+                        }
+                        else if (!string.IsNullOrEmpty(data.Bounced))
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Bounced" />
+                        }
+                        else
+                        {
+                            <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="Invalid" />
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
+                <RadzenDataGridColumn TItem="DeliveryStatus" Property="Reason" Title="Reason" Width="420px">
+                    <Template Context="data">
+                        @if (string.IsNullOrEmpty(data.MessageId))
+                        {
+                            @data.Status
+                        }
+                    </Template>
+                </RadzenDataGridColumn>
             </Columns>
         </RadzenDataGrid>
     </div>
- 
+
 </div>
 
 @code {
-
-    public List<DeliveryStatusDTO> ResponseList { get; set; } = new List<DeliveryStatusDTO>();
+    [Parameter]
+    public List<DeliveryStatus> ResponseList { get; set; } = new List<DeliveryStatus>();
 
     protected override void OnInitialized()
     {
-        LoadResponse();
+        StateHasChanged();
     }
-
-    protected void LoadResponse()
-    {
-        var e1 = new DeliveryStatusDTO()
-        {
-            Subject = "Phishing Test Link",
-            SentAt = "01/02/2022 3:12pm",
-            Delivered = "01/02/2022 3:12pm",
-            Bounced = "bounced",
-            Reason = "invalid email"
-        };
-        var e2 = new DeliveryStatusDTO()
-        {
-            Subject = "Phishing Test Link",
-            SentAt = "01/02/2022 3:12pm",
-            Delivered = "01/02/2022 3:12pm",
-            Bounced = "bounced",
-            Reason = "email address not found"
-        };
-        var e3 = new DeliveryStatusDTO()
-        {
-            Subject = "Phishing Test Link",
-            SentAt = "01/02/2022 3:15pm",
-            Delivered = "01/02/2022 3:15pm",
-            Bounced = "",
-            Reason = ""
-        };
-        ResponseList.AddRange(new List<DeliveryStatusDTO> { e1, e2, e3 });
-    }
-
-
 }

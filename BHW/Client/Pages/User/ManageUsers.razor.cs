@@ -66,6 +66,7 @@ namespace BHW.Client.Pages.User
             page.skip = args.Skip;
             page.take = args.Top;
             await GetAdminUserList(page);
+            StateHasChanged();
         }
         protected override async Task OnInitializedAsync()
         {
@@ -77,15 +78,18 @@ namespace BHW.Client.Pages.User
             page.take = 10;
             await GetAdminUserList(page);
             isLoading = false;
+            StateHasChanged();
         }
         protected async Task GetAdminUserList(Pagination page)
         {
             resultData = await _userServices.GetAllAdminUsers();
+            StateHasChanged();
         }
         protected RenderFragment OpenAddAdminUserComponent => (builder) =>
         {
             builder.OpenComponent<AddUserComponent>(0);
             builder.CloseComponent();
+            StateHasChanged(); 
         };
 
         protected async Task CancelEdit(AdminUserDTO data)
@@ -108,12 +112,18 @@ namespace BHW.Client.Pages.User
                     await ShowErrorAlert("Error!", response.Message);
                 }
             }
+            StateHasChanged();
         }
         async Task EditRow(AdminUserDTO data)
         {
             hideUpdate = false;
             hideAdd = true;
             await dataQuestionGrid.EditRow(data);
+            StateHasChanged();
+        }
+        async Task GoToDashboard(int id)
+        {
+            _navigationManager.NavigateTo($"/User/UserDashboard/{id}");
         }
         async Task SaveRow(AdminUserDTO data)
         {
@@ -122,6 +132,7 @@ namespace BHW.Client.Pages.User
             {
                 dataQuestionGrid.CancelEditRow(data);
             }
+            StateHasChanged();
         }
 
 
@@ -144,5 +155,7 @@ namespace BHW.Client.Pages.User
         // Tooltip
         void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => _tooltipService.Open(elementReference, "Edit User!", options);
         void ShowTooltipDelete(ElementReference elementReference, TooltipOptions options = null) => _tooltipService.Open(elementReference, "Delete User!", options);
+        void ShowTooltipDashboard(ElementReference elementReference, TooltipOptions options = null) => _tooltipService.Open(elementReference, "User Dashboard!", options);
+        void ShowTooltipUserDetail(ElementReference elementReference, TooltipOptions options = null) => _tooltipService.Open(elementReference, "View Detail!", options);
     }
 }

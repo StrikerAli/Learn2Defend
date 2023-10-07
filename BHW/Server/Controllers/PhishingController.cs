@@ -1,8 +1,11 @@
 ﻿using BHW.Client.Pages.Phishing;
+using BHW.Common.AdminModels;
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.PhishingDTO;
+using BHW.Common.DTO.PostMarkDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Enum;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork;
@@ -375,11 +378,14 @@ namespace BHW.Server.Controllers
         }
 
         [HttpPost("SaveAdminPhishing")]
-        public async Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO data)
+        public async Task<ServiceResponse<List<DeliveryStatus>>> SaveAdminPhishing(AdminPhishingDTO data)
         {
-            ServiceResponse<string> response = new ServiceResponse<string>();
+            ServiceResponse<List<DeliveryStatus>> response = new ServiceResponse<List<DeliveryStatus>>();
             EmailTemplate template = new EmailTemplate();
             List<string> userEmails = new();
+            List<UserEmailDTO> userEmailList = new();
+            List<DeliveryStatus> deliveryStatuses = new();
+            List<PhishingRecord> phishingRecordList = new();
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
@@ -410,20 +416,20 @@ namespace BHW.Server.Controllers
                     var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
                     var phishingCategory = _unitOfWork.PhishingCategoryRepository.GetById(data.CategoryId);
                     // Setup Background job
-                    if (data.IsSchedule)
-                    {
-                        BackgroundJob job = new()
-                        {
-                            UserId = userId,
-                            ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
-                            CampaignUniqueId = obj.PhishingUniqueId,
-                            StartDate = Convert.ToDateTime(data.StartDate),
-                            IsSend = false
-                        };
-                        var background =await _unitOfWork.BackgroundJobRepository.Add(job);
-                        response.Message = "Phishing campaign has been schedule.";
-                        response.Success = true;
-                    }
+                    //if (data.IsSchedule)
+                    //{
+                    //    BackgroundJob job = new()
+                    //    {
+                    //        UserId = userId,
+                    //        ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
+                    //        CampaignUniqueId = obj.PhishingUniqueId,
+                    //        StartDate = Convert.ToDateTime(data.StartDate),
+                    //        IsSend = false
+                    //    };
+                    //    var background =await _unitOfWork.BackgroundJobRepository.Add(job);
+                    //    response.Message = "Phishing campaign has been schedule.";
+                    //    response.Success = true;
+                    //}
                     // Schedule Admin Notification
                     if (data.AdminNotifyId != 0)
                     {
@@ -454,11 +460,14 @@ namespace BHW.Server.Controllers
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
-                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
-                        var emailsList = emails.Split(',');
+                        string emails = data.Emails.Replace(";", "!").Replace(" ", "!").Replace("\n", "!");
+                        var emailsList = emails.Split('!');
                         foreach (var email in emailsList)
                         {
-                            userEmails.Add(email);
+                            if (!string.IsNullOrEmpty(email))
+                            {
+                                userEmails.Add(email);
+                            }
                         }
                     }
                     else if (result.Success && data.CSVFILE.Any())
@@ -509,8 +518,26 @@ namespace BHW.Server.Controllers
                             templateEmail = templateEmail.Replace("{LOGIN_LINK}", Template.LinkAnchorTag);
                             templateEmail = templateEmail.Replace("{LINK}", linkUrl);
                             templateEmail = templateEmail.Replace("{Logo}", logo);
+
+                            //Add new User
+                            int Id = default;
+                            var userData = _unitOfWork.AdminUserRepository.GetAll().FirstOrDefault(x => x.Email == email);
+                            if (userData != null && !string.IsNullOrEmpty(userData.Email))
+                            {
+                                Id = (int)userData.Id;
+                            }
+                            else
+                            {
+                                AdminUser adminUser = new()
+                                {
+                                    Email = email,
+                                };
+                                var responseData = await _unitOfWork.AdminUserRepository.Add(adminUser);
+                                Id = (int)responseData.Data.Id;
+                            }
                             PhishingRecord employee = new PhishingRecord()
                             {
+                                EmployeeId = Id,
                                 EmployeeEmail = email,
                                 AdminId = userId,
                                 UserUniqueId = uid.ToString(),
@@ -518,6 +545,7 @@ namespace BHW.Server.Controllers
                                 Link = anchorTag,
                                 EmailTemplate = templateString,
                             };
+                            phishingRecordList.Add(employee);   
                             UserActiveCampaign activeCampaign = new()
                             {
                                 UserEmail = email,
@@ -525,13 +553,42 @@ namespace BHW.Server.Controllers
                                 AssignmentName = phishingCategory.Title,
                             };
                             var activeResult =await _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
-                            var emp = await _unitOfWork.PhishingRecordRepository.Add(employee);
+                          
                             template.TemplateString = template.TemplateString.Replace("{Link}", anchorTag);
-                            if (!data.IsSchedule)
-                            {
-                                EmailServices.SendEmail(_config, template.TemplateString, email, template.Subject);
+                       
+                                UserEmailDTO emailDTO = new() { Email = email, TemplateString = templateEmail };
+                                userEmailList.Add(emailDTO);
                                 response.Message = "Phishing link has been sent.";
                                 response.Success = true;
+                            
+                        }
+                        if (userEmailList.Any() && !data.IsSchedule)
+                        {
+                            var emailResponse = await EmailServices.SendBulkEmailsByPostmark(_config, userEmailList, "Phishing Link");
+                         
+                                for (int i = 0; i < emailResponse.Count; i++)
+                                {
+                                    DeliveryStatus deliveryStatus = new()
+                                    {
+                                        Subject = "Phishing Link",
+                                        MessageId = emailResponse[i].MessageID,
+                                        SentAt = DateTime.UtcNow.ToString(),
+                                        Status = emailResponse[i].Message,
+                                        CampaignId = obj.PhishingUniqueId,
+                                        Email = userEmailList[i].Email
+                                    };
+                                if (string.IsNullOrEmpty(emailResponse[i].To))
+                                {
+                                    phishingRecordList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).IsDeliverd = false;
+                                    phishingRecordList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).MessageId = emailResponse[i].MessageID;
+                                }
+                                deliveryStatuses.Add(deliveryStatus);
+                                }
+                            var emp = await _unitOfWork.PhishingRecordRepository.AddMultiple(phishingRecordList);
+                            var delivery = await _unitOfWork.EmailDeliveryStatusRepository.AddMultiple(deliveryStatuses);
+                            if (delivery.Success)
+                            {
+                                response.Data = deliveryStatuses;
                             }
                         }
                     }
@@ -881,6 +938,51 @@ namespace BHW.Server.Controllers
                 response.Success = false;
                 response.Message = ex.Message;
             }
+            return response;
+        }
+        #endregion
+        #region Phishing Analytics
+        [HttpGet("GetPhishingAnalyticsById")]
+        public async Task<ServiceResponse<PhishingAnalyticsData>> GetPhishingAnalyticsById(string id)
+        {
+            ServiceResponse<PhishingAnalyticsData> response = new ServiceResponse<PhishingAnalyticsData>();
+            try
+            {
+                var quiz = _unitOfWork.AdminPhishingRepository.GetAll(x => x.PhishingUniqueId == id).FirstOrDefault();
+                var users = _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == id).ToList();
+                var adminNotifications = _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id).ToList();
+                var notifyTypes = _unitOfWork.NotifyTypeRepository.GetAll();
+                response.Message = "Campagn Analytics not found.";
+                if (quiz != null)
+                {
+                    var notifyScheduleList = (from x in adminNotifications
+                                              join y in notifyTypes
+                                              on x.NotifyTypeId equals y.Id
+                                              select new NotifyScheduleModel
+                                              {
+                                                  NotifyTypeName = y.Name,
+                                                  StartDate = x.DateCreated.ToString(),
+                                                  EndDate = x.EndDate.ToString()
+                                              }).ToList();
+                    response.Data = new PhishingAnalyticsData()
+                    {
+                        StartDate = quiz.StartDate.ToString(),
+                        EndDate = quiz.ExpiryDate.ToString(),
+                        Enrolled = users.Count,
+                        NotifyScheduleList = notifyScheduleList,
+                        Failed = users.Count(x=> x.IsClick == true),
+                        PronePercentage = Math.Round(((double)users.Count(x => x.IsClick == true) / (double)users.Count) * 100, 2),
+                        Status = DateTime.Now > Convert.ToDateTime(quiz.ExpiryDate) ? true : false
+                };
+                    response.Success = true;
+                    response.Message = "Campain Analytics Data.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+            }
+
             return response;
         }
         #endregion

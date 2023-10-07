@@ -1,4 +1,7 @@
 ﻿@page "/User/UserDashboard"
+@page "/User/UserDashboard/{Id:int}"
+@inject IUserServices _userService
+@using BHW.Common.VM
 @layout AdminLayout
 
 
@@ -6,7 +9,7 @@
     <RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
         <Tabs>
             <RadzenTabsItem Text="User Overview">
-                <UserAnanlyticsComponent/>
+                <UserAnanlyticsComponent UserDashboardVM="@userDashboardVM" />
             </RadzenTabsItem>
             <RadzenTabsItem Text="Phishing">
                 <h4>User Phishing</h4>
@@ -22,15 +25,34 @@
 </RadzenCard>
 
 @code {
+    //Properties and Parameters
+    [Parameter]
+    public int Id { get; set; }
+
+    UserDashboardVM userDashboardVM = new();
     //Services
 
-    //Properties and Parameters
 
     //Objects and List
     TabPosition tabPosition = TabPosition.Top;
     //Functions
+    protected override Task OnInitializedAsync()
+    {
+        LoadUserDashboardData(Id);
+        return base.OnInitializedAsync();
+        StateHasChanged();
+    }
+    async Task LoadUserDashboardData(int Id)
+    {
+        var response = await _userService.GetUserDashboardDataById((long)Id);
+        if (response.Success)
+        {
+            userDashboardVM = response.Data;
+        }
+        StateHasChanged();
+    }
     protected void OnChange(int index)
     {
-
+        StateHasChanged();
     }
 }

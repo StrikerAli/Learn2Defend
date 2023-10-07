@@ -1,0 +1,13 @@
+﻿using BHW.Common.AdminModels;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BHW.Data.Infrastructure.Repository.Interface
+{
+    public interface IEmailDeliveryStatusRepository : IGenericRepository<DeliveryStatus>
+    {
+    }
+}

@@ -58,10 +58,12 @@
         notificationTypeList = await _userServices.GetAllNotificationTypesList();
         emailTemplateList = await _phishingServices.GetNotificationTemplateList();
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     private async Task OnSelectValue(long Id)
     {
         await ReturnNotifyValue.InvokeAsync(Id);
+        StateHasChanged();
     }
     public async Task SaveAdminNotify(AdminNotifyDTO args)
     {
@@ -71,6 +73,7 @@
             DialogService.Close();
             OnSelectValue(result.Data);
         }
+        StateHasChanged();
     }
     // Add Notification
     async Task SelectNotifyType(object value)
@@ -87,13 +90,14 @@
         {
             notifyTemplateList = new();   
         }
-
+        StateHasChanged();
 
     }
     async Task SelectNotifyTemplate(object value)
     {
         var drop = emailTemplateList.FirstOrDefault(x => x == value);
         adminNotify.NotifyTemplateString = drop.TemplateString;
+        StateHasChanged();
     }
     //Save Logo
     private async Task OnInputFileChange(InputFileChangeEventArgs e)
@@ -110,5 +114,6 @@
             var jsonResponse = JsonConvert.DeserializeObject<ImageResponse>(responseContent);
             adminNotify.LogoUrl = jsonResponse.Url;
         }
+        StateHasChanged();
     }
 }

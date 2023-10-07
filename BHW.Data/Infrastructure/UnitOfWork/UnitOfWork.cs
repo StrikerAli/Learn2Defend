@@ -56,6 +56,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             NotifyTypeRepository = new NotifyTypeRepository(_context, _configuration, _httpContextAccessor);
             AdminNotificationRepository = new AdminNotificationRepository(_context, _configuration, _httpContextAccessor);
             UserActiveCampaignRepository = new UserActiveCampaignRepository(_context, _configuration, _httpContextAccessor);
+            EmailDeliveryStatusRepository = new EmailDeliveryStatusRepository(_context, _configuration, _httpContextAccessor);
 
         }
        
@@ -88,6 +89,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public INotifyTypeRepository NotifyTypeRepository { get; private set; }
         public IAdminNotificationRepository AdminNotificationRepository { get; private set; }
         public IUserActiveCampaignRepository UserActiveCampaignRepository { get; private set; }
+        public IEmailDeliveryStatusRepository EmailDeliveryStatusRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

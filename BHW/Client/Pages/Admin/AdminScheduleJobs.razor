@@ -72,9 +72,10 @@
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
-       await GetAllSchedules();
+        await GetAllSchedules();
         isLoading = false;
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     public async Task GetAllSchedules()
     {
@@ -88,7 +89,7 @@
         {
             ResultData = quizList.Data;
         }
-
+        StateHasChanged();
     }
     async Task OnPage(PagerEventArgs args)
     {
@@ -96,7 +97,7 @@
         page.index = args.PageIndex + 1;
         page.skip = args.Skip;
         page.take = args.Top;
-
+        StateHasChanged();
     }
     async void DeleteJob(int Id)
     {
@@ -114,6 +115,7 @@
                 await ShowSuccessAlert("Error!", response.Message);
             }
         }
+        StateHasChanged();
 
     }
     void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Quiz!", options);

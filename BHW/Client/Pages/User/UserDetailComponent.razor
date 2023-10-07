@@ -1,0 +1,54 @@
+﻿@using BHW.Common.DTO.UserDTO
+
+
+<RadzenFieldset Text="User Detail">
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="First Name" />
+            <RadzenTextBox Style="width:100%" Name="FirstName" @bind-Value=@AdminUserDTO.FirstName ReadOnly />
+            </div>
+            <div class="col-6">
+                <RadzenLabel Text="Last Name" />
+            <RadzenTextBox Style="width:100%" Name="LastName" @bind-Value=@AdminUserDTO.LastName ReadOnly />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="Email" />
+            <RadzenTextBox Style="width:100%" Name="Email" @bind-Value=@AdminUserDTO.Email ReadOnly />
+            </div>
+            <div class="col-6">
+                <RadzenLabel Text="Contact" />
+            <RadzenTextBox Style="width:100%" Name="Contact" @bind-Value=@AdminUserDTO.Contact ReadOnly />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="Department" />
+            <RadzenTextBox Style="width:100%" Name="Contact" @bind-Value=@AdminUserDTO.DepartmentName ReadOnly />
+            </div>
+            <div class="col-6">
+                <RadzenLabel Text="Designation" />
+            <RadzenTextBox Style="width:100%" Name="Contact" @bind-Value=@AdminUserDTO.DesignationName ReadOnly />
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-6">
+                <RadzenLabel Text="Group" />
+            <RadzenTextBox Style="width:100%" Name="Contact" @bind-Value=@AdminUserDTO.GroupName ReadOnly />
+            </div>
+            <div class="col-6">
+            <RadzenLabel Text="Role" />
+            <RadzenTextBox Style="width:100%" Name="Contact" @bind-Value=@AdminUserDTO.RoleName  ReadOnly/>
+            </div>
+        </div>
+        <br>
+     
+    </RadzenFieldset>
+@code{
+    [Parameter]
+    public AdminUserDTO? AdminUserDTO { get; set; } = new();
+}
+
+
+

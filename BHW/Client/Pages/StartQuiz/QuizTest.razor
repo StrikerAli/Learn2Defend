@@ -231,6 +231,7 @@
         }
         isLoading = false;
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     private void OnClick(string text)
     {
@@ -305,6 +306,7 @@
 
             }
         }
+        StateHasChanged();
     }
     async Task SubmitQuiz()
     {
@@ -371,31 +373,38 @@
             }
         }
         isLoading = false;
+        StateHasChanged();
     }
     public async Task ShowWarningAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizWarning", title, message);
+        StateHasChanged();
     }
     public async Task<bool> ConfirmBox(string title, string message)
     {
         var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        StateHasChanged();
         return confrim;
     }
     public async Task PreventReoladPage()
     {
         await jsRuntime.InvokeVoidAsync("preventReload");
+        StateHasChanged();
     }
     public async Task AllowReoladPage()
     {
         await jsRuntime.InvokeVoidAsync("allowReload");
+        StateHasChanged();
     }
     public async Task ShowSuccessAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        StateHasChanged();
     }
     public async Task ShowErrorAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+        StateHasChanged();
     }
     public async Task CalculateResult()
     {
@@ -410,6 +419,7 @@
         {
             await ShowErrorAlert("Sorry!", "you have failed the quiz with a score of " + marksObtain.ToString("0.00") + "%. Please try again.");
         }
+        StateHasChanged();
     }
     public void CalculateResultForRemarks()
     {
@@ -424,6 +434,7 @@
         {
             remarks = "Failed";
         }
+        StateHasChanged();
     }
     public async Task<bool> RequiredFields()
     {
@@ -438,7 +449,9 @@
             await ShowWarningAlert("Full Name Required", "Please enter full name");
             return false;
         }
+
         return result;
+        StateHasChanged();
     }
     public void CalculateProgressBar(int value)
     {
@@ -446,7 +459,7 @@
         {
             progressValue = (100 / value);
         }
-     
+        StateHasChanged();
 
     }
 }

@@ -1,5 +1,6 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
+using BHW.Common.AdminModels;
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.EmployeeQuizDTO;
 using BHW.Common.DTO.QuizDTO;
@@ -27,10 +28,10 @@ namespace BHW.Client.Services
             _httpClient = httpClient;
         }
 
-        public async Task<ServiceResponse<string>> SaveCreateQuiz(CreateQuizDTO data)
+        public async Task<ServiceResponse<List<DeliveryStatus>>> SaveCreateQuiz(CreateQuizDTO data)
         {
             string url = APIURL.CreateQuiz;
-            var result = await _httpService.Post<ServiceResponse<string>>(url, data);
+            var result = await _httpService.Post<ServiceResponse<List<DeliveryStatus>>>(url, data);
             return result;
         }
         public async Task<ServiceResponse<QuestionsVM>> GetAllQuestions(string quId)
@@ -217,14 +218,14 @@ namespace BHW.Client.Services
             var response = await _httpService.Delete<ServiceResponse<string>>(uri);
             return response;
         }
-        public async Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO req)
+        public async Task<ServiceResponse<List<DeliveryStatus>>> SaveAdminCourse(AdminCourseDTO req)
         {
             string url = APIURL.SaveAdminTrainingCourse;
             req.CSVFILE = req.CSVFILE ?? "";
             req.Emails = req.Emails ?? "";
             req.CategoryName = req.CategoryName ?? "";
             req.CourseUniqueId = req.CourseUniqueId ?? "";
-            return await _httpService.Post<ServiceResponse<string>>(url,req);
+            return await _httpService.Post<ServiceResponse<List<DeliveryStatus>>>(url,req);
         }
 
         #region Admin Schedule Jobs

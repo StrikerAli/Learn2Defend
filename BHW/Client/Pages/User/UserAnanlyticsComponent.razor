@@ -1,4 +1,6 @@
 ﻿@using Microsoft.AspNetCore.Components
+@using BHW.Common.Models
+@using BHW.Common.VM
 
 
 <div class="user-dashboard">
@@ -11,22 +13,22 @@
                 </div>
                 <div class="row">
                     <div class="col-sm-6 col-xl-6">
-                        <h3 class="text-primary">0%</h3>
+                        <h3 class="text-primary">@UserDashboardVM.PhishingPerformance.PronePercentage%</h3>
                         <p>Phish-Prone Percentage</p>
                     </div>
                     <div class="col-sm-6 col-xl-6">
                         <table>
                             <tr>
                                 <td>Emails Deliverd</td>
-                                <td>1</td>
+                                <td>@UserDashboardVM.PhishingPerformance.EmailsDeliverd</td>
                             </tr>
                             <tr>
                                 <td>Failures</td>
-                                <td>0</td>
+                                <td>@UserDashboardVM.PhishingPerformance.Failuers</td>
                             </tr>
                             <tr>
                                 <td>Emails Report</td>
-                                <td>1</td>
+                                <td>0</td>
                             </tr>
                         </table>
                     </div>
@@ -41,22 +43,22 @@
                 </div>
                 <div class="row">
                     <div class="col-sm-6 col-xl-6">
-                        <h3 class="text-primary">0%</h3>
+                        <h3 class="text-primary">@UserDashboardVM.TrainingAssignment.CompletionPercentage%</h3>
                         <p>Total Assignment Completions</p>
                     </div>
                     <div class="col-sm-6 col-xl-6">
                         <table>
                             <tr>
                                 <td>Completed</td>
-                                <td>1</td>
+                                <td>@UserDashboardVM.TrainingAssignment.Completed</td>
                             </tr>
                             <tr>
                                 <td>Inprogress</td>
-                                <td>0</td>
+                                <td>@UserDashboardVM.TrainingAssignment.InProgress</td>
                             </tr>
                             <tr>
                                 <td>Not Started</td>
-                                <td>2</td>
+                                <td>@UserDashboardVM.TrainingAssignment.NoStarted</td>
                             </tr>
                         </table>
                     </div>
@@ -71,7 +73,7 @@
                 <h4>Risk Score</h4>
                 <RadzenRadialGauge Style="width: 100%; height: 300px;">
                     <RadzenRadialGaugeScale StartAngle="-150" EndAngle="150" Step="20" Min="0" Max="260" TickPosition=@tickPosition>
-                        <RadzenRadialGaugeScalePointer Value=@value Length="0.6" ShowValue=@showValue>
+                        <RadzenRadialGaugeScalePointer Value=@UserDashboardVM.RiskScore Length="0.6" ShowValue=@showValue>
                             <Template Context="pointer">
                                 <h4>
                                     @pointer.Value @*<sup>km/h</sup>*@
@@ -90,7 +92,7 @@
             <RadzenCard>
                 <h4>Risk Factor</h4>
                 <RadzenChart SeriesClick=@OnSeriesClick>
-                    <RadzenPieSeries Data="@revenue" Title="Revenue" CategoryProperty="Quarter" ValueProperty="Revenue">
+                    <RadzenPieSeries Data="@graphData" Title="Title" CategoryProperty="Title" ValueProperty="Value">
                         <RadzenSeriesDataLabels Visible="@showDataLabels" />
                     </RadzenPieSeries>
                 </RadzenChart>
@@ -99,6 +101,11 @@
     </div>
 </div>
 @code {
+    //Parameter
+    [Parameter]
+    public UserDashboardVM UserDashboardVM { get; set; } = new();
+    //objects
+    List<DataItem> graphData = new List<DataItem>();
     //Radial Guage
     bool showValue = true;
     double value = 100;
@@ -110,40 +117,32 @@
 
     void OnSeriesClick(SeriesClickEventArgs args)
     {
-        
+
     }
 
-    class DataItem
+
+
+    void LoadGraphData()
     {
-        public string Quarter { get; set; }
-        public double Revenue { get; set; }
+        graphData = new();
+        if (UserDashboardVM != null)
+        {
+            DataItem training = new()
+            {
+                Title = "Training",
+                Value = UserDashboardVM.RiskFactor.Training
+            };
+            DataItem quiz = new()
+                {
+                    Title = "Quiz",
+                    Value = UserDashboardVM.RiskFactor.Quiz
+                };
+            DataItem phishing = new()
+                {
+                    Title = "Phishing",
+                    Value = UserDashboardVM.RiskFactor.Phishing
+                };
+            graphData.AddRange(new List<DataItem> { training, quiz, phishing });
+        }
     }
-
-    DataItem[] revenue = new DataItem[] {
-        new DataItem
-        {
-            Quarter = "Training",
-            Revenue = 30000
-        },
-        new DataItem
-        {
-            Quarter = "Booster",
-            Revenue = 40000
-        },
-        new DataItem
-        {
-            Quarter = "Exposure",
-            Revenue = 50000
-        },
-        new DataItem
-        {
-            Quarter = "Job Function",
-            Revenue = 80000
-        },
-        new DataItem
-        {
-            Quarter = "Behaviour",
-            Revenue = 80000
-        },
-    };
 }

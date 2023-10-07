@@ -1,7 +1,9 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
+using BHW.Common.AdminModels;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.QueryResource.APIUrls;
@@ -90,10 +92,10 @@ namespace BHW.Client.Services
             return response.Data;
         }
 
-        public async Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO phishingDTO)
+        public async Task<ServiceResponse<List<DeliveryStatus>>> SaveAdminPhishing(AdminPhishingDTO phishingDTO)
         {
             string url = APIURL.SaveAdminPhishing;
-            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, phishingDTO);
+            ServiceResponse<List<DeliveryStatus>> response = await _httpService.Post<ServiceResponse<List<DeliveryStatus>>>(url, phishingDTO);
             return response;
         }
 
@@ -179,6 +181,15 @@ namespace BHW.Client.Services
             string url = APIURL.GetAllRootDomainList;
             ServiceResponse<List<RootDomainDTO>> response = await _httpService.Get<ServiceResponse<List<RootDomainDTO>>>(url);
             return response.Data;
+        }
+        #endregion
+        #region Phishing Analytics
+        public async Task<ServiceResponse<PhishingAnalyticsData>> GetPhishingAnalyticsById(string id)
+        {
+            ServiceResponse<PhishingAnalyticsData> response = new ServiceResponse<PhishingAnalyticsData>();
+            string url = APIURL.GetPhishingAnalyticsById + id;
+            var result = await _httpService.Get<ServiceResponse<PhishingAnalyticsData>>(url);
+            return result;
         }
         #endregion
 

@@ -35,6 +35,38 @@
                         <RadzenDataGridColumn TItem="TrainingRecord" Property="EmployeeEmail" Title="Email" />
                         <RadzenDataGridColumn TItem="TrainingRecord" Property="CourseVideoTime" Title="Video Duration" />
                         <RadzenDataGridColumn TItem="TrainingRecord" Property="WatchedTime" Title="User Watched Time" />
+                        <RadzenDataGridColumn TItem="QuizRecord" Property="IsDeliverd" Title="Deliverd">
+                            <Template Context="data">
+                                @{
+                                    if (data.IsDeliverd)
+                                    {
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Deliverd" />
+                                    }
+                                    else if (data.Bounced)
+                                    {
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Bounced" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="Invalid" />
+                                    }
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="QuizRecord" Property="IsClick" Title="Click">
+                            <Template Context="data">
+                                @{
+                                    if (data.IsClick)
+                                    {
+                                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px" />
+                                    }
+                                    else
+                                    {
+                                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                                    }
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
                         <RadzenDataGridColumn TItem="TrainingRecord" Property="IsWatched" Title="Watched">
                             <Template Context="data">
                                 @if (data.IsWatched)
@@ -105,6 +137,7 @@
         }
         isLoading = false;
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     async Task OnPage(PagerEventArgs args)
     {
@@ -112,7 +145,7 @@
         page.index = args.PageIndex + 1;
         page.skip = args.Skip;
         page.take = args.Top;
-
+        StateHasChanged();
     }
     async void SendReportEmail(string email, string quizId)
     {
@@ -127,19 +160,22 @@
           await  ShowErrorAlert("Error!", response.Message);
         }
         isLoading = false;
+        StateHasChanged();
     }
     void ShowTooltipEmail(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Send Email!", options);
     public async Task ShowSuccessAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        StateHasChanged();
     }
     public async Task ShowErrorAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+        StateHasChanged();
     }
     protected void OnChange(int index)
     {
-
+        StateHasChanged();
     }
     //Analytics
     async Task LoadChartData()

@@ -4,6 +4,7 @@ using BHW.Common.DTO.NotificationDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.UserDTO;
 using BHW.Common.ResponseModel;
+using BHW.Common.VM;
 using BHW.Data.Infrastructure.Entities;
 using BHW.QueryResource.APIUrls;
 using Microsoft.AspNetCore.Components;
@@ -175,6 +176,14 @@ namespace BHW.Client.Services
         {
             string url = APIURL.SaveAdminNotification;
             ServiceResponse<long> response = await _httpService.Post<ServiceResponse<long>>(url, data);
+            return response;
+        }
+        #endregion
+        #region User Dashboard
+        public async Task<ServiceResponse<UserDashboardVM>> GetUserDashboardDataById(long Id)
+        {
+            string url = APIURL.GetUserDashboardDataById + Id;
+            ServiceResponse<UserDashboardVM> response = await _httpService.Get<ServiceResponse<UserDashboardVM>>(url);
             return response;
         }
         #endregion

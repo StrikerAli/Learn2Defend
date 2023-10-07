@@ -556,6 +556,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingAnalyticsById?id=.
+        /// </summary>
+        public static string GetPhishingAnalyticsById {
+            get {
+                return ResourceManager.GetString("GetPhishingAnalyticsById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/GetPhishingRecordByPhishingId?Id=.
         /// </summary>
         public static string GetPhishingRecordByPhishingId {
@@ -642,6 +651,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetUserCourseRecordByUniqueId {
             get {
                 return ResourceManager.GetString("GetUserCourseRecordByUniqueId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/User/GetUserDashboardDataById?Id=.
+        /// </summary>
+        public static string GetUserDashboardDataById {
+            get {
+                return ResourceManager.GetString("GetUserDashboardDataById", resourceCulture);
             }
         }
         

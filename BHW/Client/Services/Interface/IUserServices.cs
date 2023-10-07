@@ -1,6 +1,7 @@
 ﻿using BHW.Common.DTO.NotificationDTO;
 using BHW.Common.DTO.UserDTO;
 using BHW.Common.ResponseModel;
+using BHW.Common.VM;
 using BHW.Data.Infrastructure.Entities;
 
 namespace BHW.Client.Services.Interface
@@ -40,5 +41,7 @@ namespace BHW.Client.Services.Interface
         Task<List<NotificationType>> GetAllNotificationTypesList();
         //Add Admin Notification
         Task<ServiceResponse<long>> SaveAdminNotification(AdminNotifyDTO data);
+        // User Dashboard
+        Task<ServiceResponse<UserDashboardVM>> GetUserDashboardDataById(long Id);
     }
 }

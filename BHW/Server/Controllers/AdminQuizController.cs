@@ -1,7 +1,9 @@
-﻿using BHW.Common.DTO;
+﻿using BHW.Common.AdminModels;
+using BHW.Common.DTO;
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.EmployeeDTO;
 using BHW.Common.DTO.EmployeeQuizDTO;
+using BHW.Common.DTO.PostMarkDTO;
 using BHW.Common.EncryptDecrypt;
 using BHW.Common.Enum;
 using BHW.Common.Models;
@@ -14,6 +16,7 @@ using BHW.Server.Utility;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Newtonsoft.Json;
 using System;
 using System.IO;
 using System.Security.Claims;
@@ -48,10 +51,14 @@ namespace BHW.Server.Controllers
         #region Admin Create Quiz
 
         [HttpPost("SaveQuiz")]
-        public async Task<ActionResult<ServiceResponse<string>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
+        public async Task<ActionResult<ServiceResponse<List<DeliveryStatus>>>> SaveCreateQuiz([FromBody] CreateQuizDTO data)
         {
-            ServiceResponse<string> response = new ServiceResponse<string>();
+            ServiceResponse<List<DeliveryStatus>> response = new ServiceResponse<List<DeliveryStatus>>();
             List<string> userEmails = new();
+            List<UserEmailDTO> userEmailList = new();
+            List<DeliveryStatus> deliveryStatuses = new();
+            List<QuizRecord> employeesList = new();
+            List<UserActiveCampaign> activeCampaignList = new();
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             Guid guid = Guid.NewGuid();
             string quizLink = string.Empty;
@@ -114,12 +121,14 @@ namespace BHW.Server.Controllers
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
-                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
-                        var emailsList = emails.Split(',');
+                        string emails = data.Emails.Replace(";", "!").Replace(" ", "!").Replace("\n", "!");
+                        var emailsList = emails.Split('!');
                         foreach (var email in emailsList)
                         {
-                            userEmails.Add(email);
-
+                            if (!string.IsNullOrEmpty(email))
+                            {
+                                userEmails.Add(email);
+                            }
                         }
                     }
                     else if (result.Success && data.CSVFILE.Any())
@@ -156,8 +165,8 @@ namespace BHW.Server.Controllers
                     else if (string.IsNullOrWhiteSpace(data.CSVFILE) && string.IsNullOrWhiteSpace(data.Emails))
                     {
                         link = "Here is the quiz link copy and share to respective members \n" + quizLink;
-                        EmailServices.SendEmail(_config, link, "anwarlord@hotmail.com", "Quiz Link");
-                        response.Data = quizLink;
+                        EmailServices.SendEmailByPostmark(_config, link, "anwarlord@hotmail.com", "Quiz Link");
+                        response.Exception = quizLink;
                         response.Message = "QuizLink";
                         response.Success = true;
                     }
@@ -177,28 +186,33 @@ namespace BHW.Server.Controllers
                             templateEmail = templateEmail.Replace("{LOGIN_LINK}", Template.LinkAnchorTag);
                             templateEmail = templateEmail.Replace("{LINK}", linkUrl);
                             templateEmail = templateEmail.Replace("{Logo}", logo);
-                            
-                            QuizRecord employee = new QuizRecord()
+                            //Add new User
+                            int Id = default;
+                            var userData = _unitOfWork.AdminUserRepository.GetAll().FirstOrDefault(x=> x.Email == email);
+                            if (userData != null && !string.IsNullOrEmpty(userData.Email))
                             {
-                                EmployeeEmail = email,
-                                UserUniqueId = uid.ToString(),
-                                QuizUniqueId = obj.QuizUniqueId,
-                                Link = linkUrl,
-                                EmailTemplate = templateEmail
-                            };
+                                Id = (int)userData.Id;
+                            }
+                            else
+                            {
+                                AdminUser adminUser = new()
+                                {
+                                    Email = email,
+                                };
+                                var responseData =await _unitOfWork  .AdminUserRepository.Add(adminUser);
+                                Id =(int) responseData.Data.Id;
+                            }
+
+                           
                             UserActiveCampaign activeCampaign = new()
                             {
                                 UserEmail = email,
                                 CampaignType = (int)ModuleType.QuizModule,
                                 AssignmentName = quizCategory.Title,
                             };
-                            var activeResult = await _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
-                            var emp = await _unitOfWork.QuizRecordRepository.Add(employee);
-
-                            if (!data.IsSchedule)
-                            {
+                            activeCampaignList.Add(activeCampaign);
                                 templateEmail = string.Empty;
-                                templateEmail =  Template.DefaultTemplate;
+                                templateEmail = Template.DefaultTemplate;
                                 templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateEmail.Replace("{First_Name}", " ");
                                 templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN}", quizCategory.Title);
                                 templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN_END_AT}", data.ExpiryDate.ToString());
@@ -206,9 +220,50 @@ namespace BHW.Server.Controllers
                                 templateEmail = templateEmail.Replace("{LINK}", linkUrl);
                                 templateEmail = templateEmail.Replace("{Logo}", logo);
                                 templateEmail = templateEmail.Replace("{assignment_list}", "Quiz Campaign");
-                                EmailServices.SendEmail(_config, templateEmail, email, "Quiz Link");
+                                UserEmailDTO emailDTO = new() { Email = email, TemplateString = templateEmail };
+                                userEmailList.Add(emailDTO);
+                                QuizRecord employee = new QuizRecord()
+                                {
+                                    EmployeeEmail = email,
+                                    EmployeeId = Id,
+                                    UserUniqueId = uid.ToString(),
+                                    QuizUniqueId = obj.QuizUniqueId,
+                                    Link = linkUrl,
+                                    EmailTemplate = templateEmail
+                                };
+                                employeesList.Add(employee);
+                                
                                 response.Message = "Quiz link has been sent.";
                                 response.Success = true;
+                        }
+                        var activeResult = await _unitOfWork.UserActiveCampaignRepository.AddMultiple(activeCampaignList);
+                        if (userEmailList.Any() && !data.IsSchedule)
+                        {
+                            var emailResponse = await EmailServices.SendBulkEmailsByPostmark(_config, userEmailList, "Phishing Link");
+
+                            for (int i = 0; i < emailResponse.Count; i++)
+                            {
+                                DeliveryStatus deliveryStatus = new()
+                                {
+                                    Subject = "Phishing Link",
+                                    MessageId = emailResponse[i].MessageID,
+                                    SentAt = DateTime.UtcNow.ToString(),
+                                    Status = emailResponse[i].Message,
+                                    CampaignId = obj.QuizUniqueId,
+                                    Email = userEmailList[i].Email
+                                };
+                                if (!string.IsNullOrEmpty(emailResponse[i].To))
+                                {
+                                    employeesList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).IsDeliverd = true;
+                                    employeesList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).MessageId = emailResponse[i].MessageID;
+                                }
+                                deliveryStatuses.Add(deliveryStatus);
+                            }
+                            var emp = await _unitOfWork.QuizRecordRepository.AddMultiple(employeesList);
+                            var delivery = await _unitOfWork.EmailDeliveryStatusRepository.AddMultiple(deliveryStatuses);
+                            if (delivery.Success)
+                            {
+                                response.Data = deliveryStatuses;
                             }
                         }
                     }
@@ -314,7 +369,11 @@ namespace BHW.Server.Controllers
                         EmployeeEmail = quizRecord.EmployeeEmail,
                         FullName = quizRecord.FullName,
                         IsSubmitted = quizRecord.IsSubmitted,
+                        IsDeliverd = quizRecord.IsDeliverd,
+                        IsClick = quizRecord.IsClick
                     };
+                    quizRecord.IsClick = true;
+                    var result = await _unitOfWork.QuizRecordRepository.Update(quizRecord);
                     response.Success = true;
                     response.Message = "Employee record";
                 }
@@ -347,6 +406,8 @@ namespace BHW.Server.Controllers
                     {
                         EmployeeEmail = quizRecord.EmployeeEmail,
                         IsSubmitted = quizRecord.IsSubmitted,
+                        IsDeliverd = quizRecord.IsDeliverd,
+                        IsClick = quizRecord.IsClick
                     };
                     response.Success = true;
                     response.Message = "Employee record";
@@ -491,10 +552,14 @@ namespace BHW.Server.Controllers
 
         #region Admin Training Course
         [HttpPost("SaveAdminCourse")]
-        public async Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO data)
+        public async Task<ServiceResponse<List<DeliveryStatus>>> SaveAdminCourse(AdminCourseDTO data)
         {
-            ServiceResponse<string> response = new ServiceResponse<string>();
+            ServiceResponse<List<DeliveryStatus>> response = new ServiceResponse<List<DeliveryStatus>>();
             List<string> userEmails = new();
+            List<UserEmailDTO> userEmailList = new();
+            List<DeliveryStatus> deliveryStatuses = new();
+            List<TrainingRecord> trainingRecordList = new(); 
+            List<UserActiveCampaign> activeCampaignList = new(); 
             string templateString = string.Empty;
             string logo = string.Empty;
             int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
@@ -553,11 +618,14 @@ namespace BHW.Server.Controllers
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
                     {
-                        string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
-                        var emailsList = emails.Split(',');
+                        string emails = data.Emails.Replace(";", "!").Replace(" ", "!").Replace("\n", "!");
+                        var emailsList = emails.Split('!');
                         foreach (var email in emailsList)
                         {
-                            userEmails.Add(email);
+                            if (!string.IsNullOrEmpty(email))
+                            {
+                                userEmails.Add(email);
+                            }
                         }
                     }
                     else if (result.Success && data.CSVFILE.Any())
@@ -595,7 +663,7 @@ namespace BHW.Server.Controllers
                     {
                         link = "Here is the training link copy and share to respective members \n" + quizLink;
                         EmailServices.SendEmail(_config, link, "anwarlord@hotmail.com", "Quiz Link");
-                        response.Data = quizLink;
+                        response.Exception = quizLink;
                         response.Message = "QuizLink";
                         response.Success = true;
                     }
@@ -616,24 +684,40 @@ namespace BHW.Server.Controllers
                             templateEmail = templateEmail.Replace("{LOGIN_LINK}", Template.LinkAnchorTag);
                             templateEmail = templateEmail.Replace("{LINK}", linkUrl);
                             templateEmail = templateEmail.Replace("{Logo}", logo);
+
+                            //Add new User
+                            int Id = default;
+                            var userData = _unitOfWork.AdminUserRepository.GetAll().FirstOrDefault(x => x.Email == email);
+                            if (userData != null && !string.IsNullOrEmpty(userData.Email))
+                            {
+                                Id = (int)userData.Id;
+                            }
+                            else
+                            {
+                                AdminUser adminUser = new()
+                                {
+                                    Email = email,
+                                };
+                                var responseData = await _unitOfWork.AdminUserRepository.Add(adminUser);
+                                Id = (int)responseData.Data.Id;
+                            }
                             TrainingRecord employee = new TrainingRecord()
                             {
+                                EmployeeId = Id,
                                 EmployeeEmail = email,
                                 UserUniqueId = uid.ToString(),
                                 CourseUniqueId = obj.CourseUniqueId,
                                 Link = linkUrl,
                                 EmailTemplate = templateEmail
                             };
+                            trainingRecordList.Add(employee);
                             UserActiveCampaign activeCampaign = new()
                             {
                                 UserEmail = email,
                                 CampaignType = (int)ModuleType.TrainingModule,
                                 AssignmentName = trainingCategory.Title,
                             };
-                            var activeResult =await _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
-                            var emp = await _unitOfWork.TrainingRecordRepository.Add(employee);
-                            if (!data.IsSchedule)
-                            {
+                            activeCampaignList.Add(activeCampaign);
                                 templateEmail = string.Empty;
                                 templateEmail = Template.DefaultTemplate;
                                 templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateEmail.Replace("{First_Name}", " ");
@@ -643,9 +727,39 @@ namespace BHW.Server.Controllers
                                 templateEmail = templateEmail.Replace("{LINK}", linkUrl);
                                 templateEmail = templateEmail.Replace("{Logo}", logo);
                                 templateEmail = templateEmail.Replace("{assignment_list}", "Training Campaign");
-                                EmailServices.SendEmail(_config, templateEmail, email, "Training Link");
+                                UserEmailDTO emailDTO = new() { Email = email, TemplateString = templateEmail };
+                                userEmailList.Add(emailDTO);
                                 response.Message = "Training link has been sent.";
                                 response.Success = true;
+                        }
+                        var activeResult = await _unitOfWork.UserActiveCampaignRepository.AddMultiple(activeCampaignList);
+                        if (userEmailList.Any() && !data.IsSchedule)
+                        {
+                            var emailResponse = await EmailServices.SendBulkEmailsByPostmark(_config, userEmailList, "Phishing Link");
+
+                            for (int i = 0; i < emailResponse.Count; i++)
+                            {
+                                DeliveryStatus deliveryStatus = new()
+                                {
+                                    Subject = "Phishing Link",
+                                    MessageId = emailResponse[i].MessageID,
+                                    SentAt = DateTime.UtcNow.ToString(),
+                                    Status = emailResponse[i].Message,
+                                    CampaignId = obj.CourseUniqueId,
+                                    Email = userEmailList[i].Email
+                                };
+                                if (string.IsNullOrEmpty(emailResponse[i].To))
+                                {
+                                    trainingRecordList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).IsDeliverd = false;
+                                    trainingRecordList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).MessageId = emailResponse[i].MessageID;
+                                }
+                                deliveryStatuses.Add(deliveryStatus);
+                            }
+                            var emp = await _unitOfWork.TrainingRecordRepository.AddMultiple(trainingRecordList);
+                            var delivery = await _unitOfWork.EmailDeliveryStatusRepository.AddMultiple(deliveryStatuses);
+                            if (delivery.Success)
+                            {
+                                response.Data = deliveryStatuses;
                             }
                         }
                     }
@@ -816,6 +930,17 @@ namespace BHW.Server.Controllers
             }
             
             return response;
+        }
+        #endregion
+        #region Postmark Webhook
+        [HttpPost("BounceWebhook")]
+        public async Task BounceWebhook()
+        {
+            string json = await new StreamReader(HttpContext.Request.Body).ReadToEndAsync();
+            if (!string.IsNullOrEmpty(json))
+            {
+                var eve = JsonConvert.DeserializeObject<object>(json);
+            }
         }
         #endregion
     }

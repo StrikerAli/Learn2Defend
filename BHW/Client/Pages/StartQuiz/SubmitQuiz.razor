@@ -3,20 +3,21 @@
 
 
 <style>
-    .message-content{
+    .message-content {
         top: 35%;
         margin-left: 31%;
-        text-align:center;
-        position:absolute;
+        text-align: center;
+        position: absolute;
     }
 
-    .message-content-warning{
+    .message-content-warning {
         top: 35%;
         margin-left: 15%;
         text-align: center;
         position: absolute;
     }
-    .message-icon{
+
+    .message-icon {
         width: 37%;
         margin-left: 55px;
     }
@@ -26,8 +27,8 @@
         margin-left: 55px;
     }
 
-    .message-font{
-    font-size:23px;
+    .message-font {
+        font-size: 23px;
     }
 
     @@media only screen and (max-width: 600px) {
@@ -37,11 +38,12 @@
             text-align: center;
         }
 
-        .message-content-warning{
+        .message-content-warning {
             top: 34%;
             margin-left: -3%;
             text-align: center;
         }
+
         .message-icon {
             width: 40%;
             margin-left: 25px;
@@ -52,11 +54,9 @@
             margin-left: 25px;
         }
 
-        .message-font{
+        .message-font {
             font-size: 19px;
-        
         }
-    
     }
 </style>
 <div class="container">
@@ -72,7 +72,7 @@
                 </p>
             </div>
         </div>
-    }   
+    }
     @if (showWarning)
     {
         <div class="message-content-warning">
@@ -86,7 +86,7 @@
             </div>
         </div>
     }
-   
+
 
 </div>
 
@@ -120,5 +120,6 @@
                 showWarning = true;
                 break;
         }
+        StateHasChanged();
     }
 }

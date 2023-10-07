@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components
 @using System.Collections
 @using BHW.Client.Pages.Admin
+@using BHW.Common.AdminModels
 @using BHW.Common.DTO.AdminDTO
 @using BHW.Common.DTO.PhishingDTO
 @using BHW.Client.Pages.Loader
@@ -288,7 +289,7 @@
 
                     </div>
                     <div class="response-table">
-                        <EmailResponseComponent />
+                        <EmailResponseComponent ResponseList="deliveryStatuses" />
                     </div>
                 </div>
             </RadzenStepsItem>
@@ -300,6 +301,7 @@
     public AdminPhishingDTO data { get; set; } = new AdminPhishingDTO();
     List<RootDomainDTO> rootDomains = new List<RootDomainDTO>();
     List<PhishingDomainDTO> phishingDomains = new List<PhishingDomainDTO>();
+    List<DeliveryStatus> deliveryStatuses = new();
     IEnumerable<GroupData> groupedData;
     public string? QuizLink { get; set; }
     [Parameter]
@@ -375,20 +377,10 @@
                        }))).ToList();
         }
         GetTimeZones();
-        LoadDropDown();
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
-    void LoadDropDown()
-    {
-        var item1 = new DropDown() { Id = 1, Name = "25" };
-        var item2 = new DropDown() { Id = 2, Name = "50" };
-        var item3 = new DropDown() { Id = 3, Name = "100" };
-        var item4 = new DropDown() { Id = 4, Name = "200" };
-        var item5 = new DropDown() { Id = 5, Name = "500" };
-        var item6 = new DropDown() { Id = 6, Name = "1000" };
-        var item7 = new DropDown() { Id = 7, Name = "2000" };
-        dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
-    }
+
     async Task SelectCategory(object value)
     {
         var drop = categoriesDto.FirstOrDefault(x => x == value);
@@ -407,18 +399,19 @@
                     };
             templateDTO.Add(randomTemplate);
         }
+        StateHasChanged();
     }
     async Task SelectDomain(object value)
     {
         var obj = phishingDomains.FirstOrDefault(x=> x== value);
         data.DomainId = obj.Id;
-
+        StateHasChanged();
     }
     async Task SelectRootDomain(object value)
     {
         var obj = groupedData.FirstOrDefault(x => x == value);
         data.RootDomainId = obj.Id;
-
+        StateHasChanged();
     }
     void SelectGroups(object value)
     {
@@ -443,7 +436,7 @@
             data.TemplateId = 1;
             data.Random = true;
         }
-        
+        StateHasChanged();
     }
 
     async Task ShowCloseableFromOverlayDialog(string quizLink)
@@ -519,12 +512,9 @@
         }
         arg.PhishingUniqueId = "";
         var response = await _phishingServices.SaveAdminPhishing(arg);
-        if (response.Success && response.Message.Equals("QuizLink"))
+        if (response.Success)
         {
-            ShowCloseableFromOverlayDialog(response.Data);
-        }
-        else if (response.Success)
-        {
+            deliveryStatuses = response.Data;
             await ShowSuccessAlert("Success", response.Message);
         }
         else
@@ -536,7 +526,7 @@
         launchText = false;
         isLoading = false;
         isLoading2 = false;
-
+        StateHasChanged();
     }
     void OnChange(int index)
     {

@@ -15,7 +15,7 @@ namespace BHW.Common.Models
         public string? EndDate { get; set; }
         public int Enrolled { get; set; }
         public double Percentage { get; set; }
-        public List<NotifyScheduleModel>? NotifyScheduleList { get; set; }
+        public List<NotifyScheduleModel>? NotifyScheduleList { get; set; }  = new List<NotifyScheduleModel>();  
     }
     public class NotifyScheduleModel
     {

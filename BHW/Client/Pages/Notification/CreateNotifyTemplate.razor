@@ -40,6 +40,7 @@
         {
             //await jsRuntime.InvokeVoidAsync("initializeEditor", editorRef);
         }
+        StateHasChanged();
     }
     public async Task SaveTemplate(EmailTemplateDTO args)
     {
@@ -58,19 +59,21 @@
             await ShowErrorAlert("Error!", response.Message);
             GoBack();
         }
+        StateHasChanged();
     }
 
 
     protected override async Task OnInitializedAsync()
     {
         categoryList = await _userServices.GetAllNotificationTypesList();
-
+        StateHasChanged();
     }
 
     void SelectCategory(object value)
     {
         var drop = categoryList.FirstOrDefault(x => x == value);
         template.CategoryId = (int)drop.Id;
+        StateHasChanged();
     }
     string htmlValue = "<h1>Hello World!</h1>";
 
@@ -78,29 +81,34 @@
     void OnPaste(HtmlEditorPasteEventArgs args)
     {
         var r = args;
+        StateHasChanged();
     }
 
     void OnChange(string html)
     {
         var r = html;
+        StateHasChanged();
     }
 
     void OnExecute(HtmlEditorExecuteEventArgs args)
     {
         var r = args;
+        StateHasChanged();
     }
     void GoBack()
     {
         _navigationManager.NavigateTo("/Notification/NotifyTemplate");
-
+        StateHasChanged();
     }
     public async Task ShowSuccessAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        StateHasChanged();
     }
     public async Task ShowErrorAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+        StateHasChanged();
     }
 }
 

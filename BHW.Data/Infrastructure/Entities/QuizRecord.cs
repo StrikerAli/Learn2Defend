@@ -25,6 +25,11 @@ namespace BHW.Common.Models
         public bool IsSubmitted { get; set; }
         public string? Remarks { get; set; }
         public string? EmailTemplate { get; set; }
+        public string? EmailId { get; set; }
+        public bool IsDeliverd { get; set; }
+        public bool IsClick { get; set; }
+        public bool Bounced { get; set; }
+        public string? MessageId { get; set; }
         public bool Status { get; set; }
     }
 }

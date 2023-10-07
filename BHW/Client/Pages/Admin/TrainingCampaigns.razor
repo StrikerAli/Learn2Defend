@@ -60,6 +60,7 @@
         }
         isLoading = false;
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     async Task OnPage(PagerEventArgs args)
     {
@@ -67,11 +68,12 @@
         page.index = args.PageIndex + 1;
         page.skip = args.Skip;
         page.take = args.Top;
-
+        StateHasChanged();
     }
     void GoToTrainingRecords(string quizUniqueId)
     {
         _navigationManager.NavigateTo($"/Admin/TrainingRecords/{quizUniqueId}");
+        StateHasChanged();
 
     }
     async void DeleteTrainingCampaign(int Id)
@@ -90,7 +92,7 @@
                 await ShowSuccessAlert("Error!", response.Message);
             }
         }
-
+        StateHasChanged();
     }
     void ShowTooltipEdit(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Edit Quiz!", options);
     void ShowTooltipView(ElementReference elementReference, TooltipOptions options = null) => tooltipService.Open(elementReference, "Employee Reports!", options);
@@ -99,9 +101,11 @@
     {
         var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
         return confrim;
+        StateHasChanged();
     }
     public async Task ShowSuccessAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        StateHasChanged();
     }
 }

@@ -74,14 +74,17 @@
     protected void GoToQuizSetup()
     {
         _navigationManager.NavigateTo("/admin/AdminQuizSetup");
+        StateHasChanged();
     }
     protected void GoToTrainingSetup()
     {
         _navigationManager.NavigateTo("/Admin/SetupCourse");
+        StateHasChanged();
     }
     protected void GoToPhishingSetup()
     {
         _navigationManager.NavigateTo("/Admin/SetupPhishing");
+        StateHasChanged();
     }
 
 }

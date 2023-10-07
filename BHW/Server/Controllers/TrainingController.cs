@@ -451,7 +451,7 @@ namespace BHW.Server.Controllers
         }
         [AllowAnonymous]
         [HttpGet("GetUserCourseRecordByUniqueId")]
-        public ServiceResponse<TrainingRecord> GetUserCourseRecordByUniqueId(string uniqueId)
+        public async Task<ServiceResponse<TrainingRecord>> GetUserCourseRecordByUniqueId(string uniqueId)
         {
             ServiceResponse<TrainingRecord> response = new ServiceResponse<TrainingRecord>();
             try
@@ -462,6 +462,8 @@ namespace BHW.Server.Controllers
                 {
                     response.Success = true;
                     response.Data = record;
+                    record.IsClick = true;
+                    var result = await _unitOfWork.TrainingRecordRepository.Update(record);
                 }
 
             }
@@ -649,6 +651,29 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
+        #endregion
+        #region Marked Training As Clicked
+        [HttpPost("MarkUserTrainingRecordsAsClicked")]
+        public async Task<ServiceResponse<string>> MarkUserTrainingRecordsAsClicked(string userId)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                var userQuiz = _unitOfWork.TrainingRecordRepository.GetAll().FirstOrDefault(x => x.UserUniqueId == userId);
+                if (userQuiz != null)
+                {
+                   
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Error!" + ex.Message;
+                response.Exception = ex.Message;
+            }
+            return response;
+        }
+
         #endregion
     }
 }

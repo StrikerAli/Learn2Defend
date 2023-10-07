@@ -1,5 +1,9 @@
-﻿using BHW.Common.Enum;
+﻿using Azure;
+using BHW.Common.AdminModels;
+using BHW.Common.DTO.PostMarkDTO;
+using BHW.Common.Enum;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
+using BHW.Data.Migrations;
 using BHW.QueryResource.Common;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
@@ -23,8 +27,6 @@ namespace BHW.Server.Utility
 
         public async void SendEmail(object obj)
         {
-            lock (_lock)
-            {
                 if (_isJobInProgress)
                 {
                     return;
@@ -32,6 +34,8 @@ namespace BHW.Server.Utility
                 _isJobInProgress = true;
                 try
                 {
+                    List<UserEmailDTO> userEmailList = new();
+                    List<DeliveryStatus> deliveryStatuses = new();
                     using (var scope = _scopeFactory.CreateScope())
                     {
                         var jobList = _unitOfWork.BackgroundJobRepository.GetAll(x => x.IsSend == false && x.IsDeleted == false).ToList();
@@ -47,16 +51,56 @@ namespace BHW.Server.Utility
                                         var quizRecords = _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == job.CampaignUniqueId);
                                         foreach (var emp in quizRecords)
                                         {
-                                            EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Quiz Link");
+                                            UserEmailDTO emailDTO = new() { Email = emp.EmployeeEmail, TemplateString = emp.EmailTemplate };
+                                            userEmailList.Add(emailDTO);
+                                        }
+                                        if (userEmailList.Any())
+                                        {
+                                            var emailResponse = await EmailServices.SendBulkEmailsByPostmark(_config, userEmailList, "Quiz Link");
+
+                                            for (int i = 0; i < emailResponse.Count; i++)
+                                            {
+                                                DeliveryStatus deliveryStatus = new()
+                                                {
+                                                    Subject = "Quiz Link",
+                                                    MessageId = emailResponse[i].MessageID,
+                                                    SentAt = DateTime.UtcNow.ToString(),
+                                                    Status = emailResponse[i].Message,
+                                                    CampaignId = job.CampaignUniqueId,
+                                                    Email = userEmailList[i].Email
+                                                };
+                                                deliveryStatuses.Add(deliveryStatus);
+                                            }
+                                            var delivery = await _unitOfWork.EmailDeliveryStatusRepository.AddMultiple(deliveryStatuses);
                                         }
                                         break;
                                     case (int)ModuleType.TrainingModule:
                                         var courseRecords = _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == job.CampaignUniqueId);
                                         foreach (var emp in courseRecords)
                                         {
-                                            EmailServices.SendEmail(_config, emp.Link, emp.EmployeeEmail, "Training Link");
+                                        UserEmailDTO emailDTO = new() { Email = emp.EmployeeEmail, TemplateString = emp.EmailTemplate };
+                                        userEmailList.Add(emailDTO);
                                         }
-                                        break;
+                                    if (userEmailList.Any())
+                                    {
+                                        var emailResponse = await EmailServices.SendBulkEmailsByPostmark(_config, userEmailList, "Training Link");
+
+                                        for (int i = 0; i < emailResponse.Count; i++)
+                                        {
+                                            DeliveryStatus deliveryStatus = new()
+                                            {
+                                                Subject = "Training Link",
+                                                MessageId = emailResponse[i].MessageID,
+                                                SentAt = DateTime.UtcNow.ToString(),
+                                                Status = emailResponse[i].Message,
+                                                CampaignId = job.CampaignUniqueId,
+                                                Email = userEmailList[i].Email
+                                            };
+                                            deliveryStatuses.Add(deliveryStatus);
+                                        }
+                                        var delivery = await _unitOfWork.EmailDeliveryStatusRepository.AddMultiple(deliveryStatuses);
+                                    }
+                                    break;
                                     case (int)ModuleType.PhishingModule:
                                         var phishing = _unitOfWork.AdminPhishingRepository.GetAll().FirstOrDefault(x => x.PhishingUniqueId == job.CampaignUniqueId);
                                         var template = _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.CategoryId == phishing.CategoryId);
@@ -64,15 +108,35 @@ namespace BHW.Server.Utility
                                         foreach (var emp in phishingRecords)
                                         {
                                             string templateString = template.TemplateString.Replace("[link]", emp.Link);
-                                            EmailServices.SendEmail(_config, templateString, emp.EmployeeEmail, template.Subject);
-                                            templateString = string.Empty;
+                                        UserEmailDTO emailDTO = new() { Email = emp.EmployeeEmail, TemplateString = templateString };
+                                        userEmailList.Add(emailDTO);
+                                        templateString = string.Empty;
                                         }
-                                        break;
+                                    if (userEmailList.Any())
+                                    {
+                                        var emailResponse = await EmailServices.SendBulkEmailsByPostmark(_config, userEmailList, "Phishing Link");
+
+                                        for (int i = 0; i < emailResponse.Count; i++)
+                                        {
+                                            DeliveryStatus deliveryStatus = new()
+                                            {
+                                                Subject = "Phishing Link",
+                                                MessageId = emailResponse[i].MessageID,
+                                                SentAt = DateTime.UtcNow.ToString(),
+                                                Status = emailResponse[i].Message,
+                                                CampaignId = job.CampaignUniqueId,
+                                                Email = userEmailList[i].Email
+                                            };
+                                            deliveryStatuses.Add(deliveryStatus);
+                                        }
+                                        var delivery = await _unitOfWork.EmailDeliveryStatusRepository.AddMultiple(deliveryStatuses);
+                                    }
+                                    break;
                                     default:
                                         break;
                                 }
                                 job.IsSend = true;
-                                _unitOfWork.BackgroundJobRepository.Update(job);
+                               await  _unitOfWork.BackgroundJobRepository.Update(job);
                             }
                         }
                     }
@@ -85,7 +149,6 @@ namespace BHW.Server.Utility
                 {
                     _isJobInProgress = false;
                 }
-            }
         }
 
         protected override Task ExecuteAsync(CancellationToken stoppingToken)

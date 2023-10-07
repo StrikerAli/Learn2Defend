@@ -34,7 +34,7 @@
         <RadzenDataGridColumn TItem="CreateQuizDTO" Property="NumberOfQuestions" Title="Questions" />
         <RadzenDataGridColumn TItem="CreateQuizDTO" Property="ReleaseGrade" Title="Release Grade" />
         <RadzenDataGridColumn TItem="CreateQuizDTO" Property="ShuffleQuestions" Title="Shuffle" />
-        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="SubmitMessage" Title="Submit Message" />
+        <RadzenDataGridColumn TItem="CreateQuizDTO" Property="SubmitMessage" Title="Message" />
         <RadzenDataGridColumn TItem="CreateQuizDTO" Property="RequiredQuestions" Title="Required" />
         <RadzenDataGridColumn TItem="CreateQuizDTO" Property="PassingPercentage" Title="Passing %" />
         <RadzenDataGridColumn Width="160px" TItem="CreateQuizDTO" Property="QuizUniqueId" Title="Actions">
@@ -66,6 +66,7 @@
         }
         isLoading = false;
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     async Task OnPage(PagerEventArgs args)
     {
@@ -73,7 +74,7 @@
         page.index = args.PageIndex + 1;
         page.skip = args.Skip;
         page.take = args.Top;
-
+        StateHasChanged();
     }
     void GetQuizRecordList(string quizUniqueId)
     {
