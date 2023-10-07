@@ -35,6 +35,7 @@ namespace BHW.Client.Pages.User
         public async Task LoadUserList()
         {
             await OnLoadUserList.InvokeAsync();
+            StateHasChanged();
         }
         //Functions
         protected override async Task OnInitializedAsync()
@@ -44,6 +45,7 @@ namespace BHW.Client.Pages.User
             userGroups = await _userServices.GetAllUserGroups();
 
             await base.OnInitializedAsync();
+            StateHasChanged();
         }
         protected async Task SaveAdminUser(AdminUserDTO data)
         {
@@ -62,6 +64,7 @@ namespace BHW.Client.Pages.User
 
                 await ShowErrorAlert("Error!", response.Message);
             }
+            StateHasChanged();
         }
         //Dropdown Functions
         void SelectDepartment(object value)
@@ -73,11 +76,13 @@ namespace BHW.Client.Pages.User
         {
             var drop = userDesignations.FirstOrDefault(x => x == value);
             adminUserDTO.DesignationId = (int)drop.Id;
+            StateHasChanged();
         }
         void SelectGroup(object value)
         {
             var drop = userGroups.FirstOrDefault(x => x == value);
             adminUserDTO.GroupId = (int)drop.Id;
+            StateHasChanged();
         }
         // JS
         public async Task ShowSuccessAlert(string title, string message)

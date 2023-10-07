@@ -1,5 +1,7 @@
-﻿using BHW.Common.DTO.PhishingDTO;
+﻿using BHW.Common.AdminModels;
+using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 
@@ -18,7 +20,7 @@ namespace BHW.Client.Services.Interface
         Task<List<EmailTemplateDTO>> GetNotificationTemplateList();
         Task<List<EmailTemplateDTO>> GetEmailTemplatesByCategoryId(int id);
         Task<List<EmailTemplateDTO>> GetAllEmailTemplatesByNotifyTypeId(int id);
-        Task<ServiceResponse<string>> SaveAdminPhishing(AdminPhishingDTO phishingDTO);
+        Task<ServiceResponse<List<DeliveryStatus>>> SaveAdminPhishing(AdminPhishingDTO phishingDTO);
         Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId);
         Task<List<AdminPhishingDTO>> GetAdminPhishingCampaignList();
         Task<ServiceResponse<string>> DeleteAdminPhishingCampaign(int id);
@@ -31,5 +33,6 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> UpdateRootDomain(RootDomainDTO domainDTO);
         Task<ServiceResponse<string>> DeleteRootDomain(int Id);
         Task<List<RootDomainDTO>> GetRootDomainList();
+        Task<ServiceResponse<PhishingAnalyticsData>> GetPhishingAnalyticsById(string id);
     }
 }

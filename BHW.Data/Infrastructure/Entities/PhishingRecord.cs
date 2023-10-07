@@ -18,6 +18,9 @@ namespace BHW.Data.Infrastructure.Entities
         public string? Link { get; set; }
         public string? EmailTemplate { get; set; }
         public Int64 AdminId { get; set; }
+        public bool IsDeliverd { get; set; }
+        public bool Bounced { get; set; }
+        public string? MessageId { get; set; }
         public bool IsClick { get; set; }
     }
 }

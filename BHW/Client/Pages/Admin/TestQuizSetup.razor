@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components
 @using BHW.Client.Pages.Admin
 @using BHW.Common.DTO.AdminDTO
+@using BHW.Common.AdminModels
 @using BHW.Client.Pages.Loader
 @using System.Text;
 @using BHW.Data.Infrastructure.Entities;
@@ -329,7 +330,7 @@
 
                     </div>
                     <div class="response-table">
-                        <EmailResponseComponent />
+                        <EmailResponseComponent ResponseList="deliveryStatuses" />
                     </div>
                 </div>
             </RadzenStepsItem>
@@ -373,6 +374,7 @@
     public List<DropDown> dropDowns { get; set; } = new List<DropDown>();
     public List<DropDown> passingDropDowns { get; set; } = new List<DropDown>();
     List<QuizCategories> quizCategoriesDto;
+    List<DeliveryStatus> deliveryStatuses = new();
     List<UserGroup> groups = new List<UserGroup>();
     List<long> groupsValues = new List<long>();
     List<Zone> timeZones = new List<Zone>();
@@ -389,6 +391,7 @@
         LoadPassingMarksList();
         GetTimeZones();
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     public void GetTimeZones()
     {
@@ -397,7 +400,7 @@
         {
             timeZones.Add(new Zone { Id = zone.Id, Name = zone.DisplayName });
         }
-
+        StateHasChanged();
     }
     void LoadDropDown()
     {
@@ -409,6 +412,7 @@
         var item6 = new DropDown() { Id = 6, Name = "1000" };
         var item7 = new DropDown() { Id = 7, Name = "2000" };
         dropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4, item5, item6, item7 });
+        StateHasChanged();
     }
     void LoadPassingMarksList()
     {
@@ -418,22 +422,25 @@
         var item3 = new DropDown() { Id = 90, Name = "90%" };
         var item4 = new DropDown() { Id = 100, Name = "100%" };
         passingDropDowns.AddRange(new List<DropDown> { item1, item2, item3, item4 });
+        StateHasChanged();
     }
     async Task SelectTimeZone(object value)
     {
         var zone = timeZones.FirstOrDefault(x => x == value);
         data.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.StartDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
         data.ExpiryDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.ExpiryDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
-
+        StateHasChanged();
     }
     void SelectCategory(object value)
     {
         var drop = quizCategoriesDto.FirstOrDefault(x => x == value);
         data.CategoryId = (int)drop.Id;
+        StateHasChanged();
     }
     void SelectEmployeeSize(object value)
     {
         var drop = dropDowns.FirstOrDefault(x => x.Id == (int)value);
+        StateHasChanged();
     }
 
     public class QuestionNumbers
@@ -464,29 +471,34 @@
     , new DialogOptions() { CloseDialogOnOverlayClick = true });
         await ShowSuccessAlert("Success", "Quiz Link has been sent to your email.");
         await stepsRef.NextStep();
+        StateHasChanged();
     }
     protected async Task CopyToClipBoard()
     {
         await JSRuntime.InvokeVoidAsync("copyToClipBoard");
         DialogService.Close();
+        StateHasChanged();
     }
     public async Task ShowAlertWindow()
     {
         await JSRuntime.InvokeVoidAsync("showAlert");
+        StateHasChanged();
     }
     void SelectQuestionsNumber(object value)
     {
         var drop = questionsCount.FirstOrDefault(x => x.Id == (int)value);
         data.NumberOfQuestions = drop == null ? "" : drop.Value;
+        StateHasChanged();
     }
     void SelectPassingMarks(object value)
     {
         var drop = passingDropDowns.FirstOrDefault(x => x.Id == (int)value);
         data.PassingPercentage = drop == null ? 0 : drop.Id;
+        StateHasChanged();
     }
     void SelectGroups(object value)
     {
-
+        StateHasChanged();
     }
     void OnChangeValue(bool? value, string name)
     {
@@ -517,14 +529,17 @@
             showGroup = false;
             groupsValues = new();
         }
+        StateHasChanged();
     }
     void OnChangeStartDate(DateTime? value, string name, string format)
     {
         data.StartDate = value;
+        StateHasChanged();
     }
     void OnChangeDate(DateTime? value, string name, string format)
     {
         data.ExpiryDate = value;
+        StateHasChanged();
     }
     protected async Task Submit(CreateQuizDTO arg)
     {
@@ -559,11 +574,12 @@
             var response = await _adminServices.SaveCreateQuiz(arg);
             if (response.Success && response.Message.Equals("QuizLink"))
             {
-                ShowCloseableFromOverlayDialog(response.Data);
+                ShowCloseableFromOverlayDialog(response.Exception);
             }
             else if (response.Success)
             {
                 await ShowSuccessAlert("Success", response.Message);
+                deliveryStatuses = response.Data;
             }
             else
             {
@@ -574,34 +590,41 @@
             launchText = false;
             isLoading = false;
             isLoading2 = false;
+            StateHasChanged();
         }
     }
     void OnChange(int index)
     {
-
+        StateHasChanged();
     }
     void LaunchQuiz()
     {
+         StateHasChanged();        
     }
     void GenerateLink(string quizLink)
     {
         QuizLink = quizLink;
+        StateHasChanged();
     }
     async Task ShowToaster(string title, string altertMessage)
     {
         await DialogService.Alert(altertMessage + "!", title, new AlertOptions() { OkButtonText = "Cancel" });
+        StateHasChanged();
     }
     void GoBackHome()
     {
         _navigation.NavigateTo("/Admin/Home");
+        StateHasChanged();
     }
     public async Task ShowSuccessAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        StateHasChanged();
     }
     public async Task ShowErrorAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+        StateHasChanged();
     }
     public bool RequiredFields()
     {
@@ -621,7 +644,7 @@
             NotificationService.Notify(NotificationSeverity.Warning, "Warning", "Please select passing criteria!");
             return false;
         }
-
+        StateHasChanged();
         return result;
     }
     async Task AddNotification()
@@ -634,9 +657,11 @@
     {
         CssClass = "custom-play-class",
     });
+        StateHasChanged();
     }
     private void HandleValueChanged(long newValue)
     {
         data.AdminNotifyId = newValue;
+        StateHasChanged();
     }
 }

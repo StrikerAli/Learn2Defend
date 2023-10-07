@@ -4,6 +4,7 @@
 @using BHW.Common.DTO.AdminDTO
 @using BHW.Common.DTO.TrainingDTO
 @using System.Net.Http.Headers;
+@using BHW.Common.AdminModels
 @using BHW.Common.DTO.NotificationDTO
 @using BHW.Common.DTO.PhishingDTO;
 @using BHW.Client.Pages.Loader
@@ -269,7 +270,7 @@
 
                     </div>
                     <div class="response-table">
-                        <EmailResponseComponent />
+                        <EmailResponseComponent ResponseList="deliveryStatuses" />
                     </div>
                 </div>
             </RadzenStepsItem>
@@ -322,6 +323,7 @@
     List<UserGroup> groups = new List<UserGroup>();
     List<long> groupsValues = new List<long>();
     List<VideoDTO> videoDTOs;
+    List<DeliveryStatus> deliveryStatuses = new();
     public void GetTimeZones()
     {
         //var poland = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "Central European Standard Time");
@@ -329,7 +331,7 @@
         {
             timeZones.Add(new Zone { Id = zone.Id, Name = zone.DisplayName });
         }
-
+        StateHasChanged();
     }
     protected override async Task OnInitializedAsync()
     {
@@ -338,6 +340,7 @@
         LoadDropDown();
         GetTimeZones();
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     void LoadDropDown()
     {
@@ -355,18 +358,20 @@
         var zone = timeZones.FirstOrDefault(x => x == value);
         data.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.StartDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
         data.ExpiryDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(data.ExpiryDate), TimeZoneInfo.FindSystemTimeZoneById(zone.Id));
-
+        StateHasChanged();
     }
     async Task SelectCategory(object value)
     {
         var drop = categoriesDto.FirstOrDefault(x => x == value);
         data.CategoryId = (int)drop.Id;
         videoDTOs = await _trainingServices.GetAllTrainingVideosByCategoryId(drop.Id);
+        StateHasChanged();
     }
     void SelectVideo(object value)
     {
         var drop = videoDTOs.FirstOrDefault(x => x.Id == (int)value);
         data.VideoId = drop.Id;
+        StateHasChanged();
     }
 
     public class QuestionNumbers
@@ -397,19 +402,23 @@
     , new DialogOptions() { CloseDialogOnOverlayClick = true });
         await ShowSuccessAlert("Success", "Training Link has been sent to your email.");
         await stepsRef.NextStep();
+        StateHasChanged();
     }
     protected async Task CopyToClipBoard()
     {
         await JSRuntime.InvokeVoidAsync("copyToClipBoard");
         DialogService.Close();
+        StateHasChanged();
     }
     public async Task ShowAlertWindow()
     {
         await JSRuntime.InvokeVoidAsync("showAlert");
+        StateHasChanged();
     }
     void OnChangeStartDate(DateTime? value, string name, string format)
     {
         data.StartDate = value;
+        StateHasChanged();
     }
     void OnChangeValue(bool? value, string name)
     {
@@ -424,14 +433,16 @@
             showGroup = false;
             groupsValues = new();
         }
+        StateHasChanged();
     }
     void SelectGroups(object value)
     {
-
+        StateHasChanged();
     }
     void OnChangeDate(DateTime? value, string name, string format)
     {
         data.ExpiryDate = value;
+        StateHasChanged();
     }
 
 
@@ -462,11 +473,12 @@
         var response = await _adminServices.SaveAdminCourse(arg);
         if (response.Success && response.Message.Equals("QuizLink"))
         {
-            ShowCloseableFromOverlayDialog(response.Data);
+            ShowCloseableFromOverlayDialog(response.Exception);
         }
         else if (response.Success)
         {
             await ShowSuccessAlert("Success", response.Message);
+            deliveryStatuses = response.Data;
         }
         else
         {
@@ -477,18 +489,20 @@
         launchText = false;
         isLoading = false;
         isLoading2 = false;
-
+        StateHasChanged();
     }
     void OnChange(int index)
     {
-
+        StateHasChanged();
     }
     void LaunchQuiz()
     {
+         StateHasChanged();        
     }
     void GenerateLink(string quizLink)
     {
         QuizLink = quizLink;
+        StateHasChanged();
     }
     async Task ShowToaster(string title, string altertMessage)
     {
@@ -497,6 +511,7 @@
     void GoBackHome()
     {
         _navigation.NavigateTo("/Admin/Home");
+        StateHasChanged();
     }
     public async Task ShowSuccessAlert(string title, string message)
     {
@@ -516,10 +531,12 @@
     {
         CssClass = "custom-play-class",
     });
+        StateHasChanged();
     }
     private void HandleValueChanged(long newValue)
     {
         data.AdminNotifyId = newValue;
+        StateHasChanged();
     }
 }
 

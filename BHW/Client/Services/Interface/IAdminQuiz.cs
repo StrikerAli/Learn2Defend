@@ -1,4 +1,5 @@
-﻿using BHW.Common.DTO.AdminDTO;
+﻿using BHW.Common.AdminModels;
+using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.EmployeeQuizDTO;
 using BHW.Common.Models;
 using BHW.Common.ResponseModel;
@@ -10,7 +11,7 @@ namespace BHW.Client.Services.Interface
 {
     public interface IAdminQuiz
     {
-        Task<ServiceResponse<string>> SaveCreateQuiz(CreateQuizDTO data);
+        Task<ServiceResponse<List<DeliveryStatus>>> SaveCreateQuiz(CreateQuizDTO data);
         Task<ServiceResponse<QuestionsVM>> GetAllQuestions(string quId);
         Task<ServiceResponse<string>> SaveEmployeeQuiz(QuizRecordDTO quizRecord);
         Task<ServiceResponse<QuizRecordDTO>> GetEmployeeRecordById(string empId);
@@ -20,7 +21,7 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> SendReportEmail(string email, string quizUniqueId);
         Task<ServiceResponse<QuestionsVM>> DisplayQuizQuestions(int Id);
         Task<ServiceResponse<string>> DeleteAdminQuizById(string id);
-        Task<ServiceResponse<string>> SaveAdminCourse(AdminCourseDTO req);
+        Task<ServiceResponse<List<DeliveryStatus>>> SaveAdminCourse(AdminCourseDTO req);
         Task<ServiceResponse<List<AdminScheduleJob>>> GetAllAdminScheduleJobs();
         Task<ServiceResponse<string>> DeleteAdminScheduleJobById(int id);
         Task<ServiceResponse<AnalyticsModel>> GetCampaignAnalytics(string id);

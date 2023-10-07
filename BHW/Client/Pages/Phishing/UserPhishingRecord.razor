@@ -12,44 +12,87 @@
 
 <RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">User Phishing Email Records</RadzenText>
-    <BHW.Client.Pages.Common.PhishingStatsComponent StatParam="@campaignsStats" />
-<RadzenDataGrid @ref=@dataGrid
-                Data="@ResultData"
-                TItem="PhishingRecord"
-                AllowPaging="true"
-                PagerHorizontalAlign="HorizontalAlign.Center"
-                AllowSorting="true"
-                AllowColumnResize="true"
-                AllowFiltering="true"
-                ShowMultiColumnSortingIndex="true"
-                PageSizeOptions="@DataGridPagination.pageSizeOptions"
-                ShowPagingSummary="@DataGridPagination.showPagerSummary"
-                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
-                IsLoading="isLoading"
-                Page="@OnPage">
 
-    <Columns>
-       
-        <RadzenDataGridColumn TItem="PhishingRecord" Property="EmployeeEmail" Title="Email" />
-        <RadzenDataGridColumn TItem="PhishingRecord" Property="IsClick" Title="Link Click" >
-          <Template Context="data">
-                @if (data.IsClick)
-                    {
-                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px"/>
-                    }     
-                    else
-                    {
-                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
-                    }
-            </Template>
-        </RadzenDataGridColumn>
-        @*  <RadzenDataGridColumn Width="160px" TItem="TrainingRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
-        <Template Context="data">
-        <RadzenButton Variant="Variant.Flat" MouseEnter="@(args => ShowTooltipEmail(args) )" ButtonStyle="ButtonStyle.Success" Class="m-1" Click=@(() => SendReportEmail(data.EmployeeEmail,data.QuizUniqueId)) Style="right:20px" Text="Mail Report" Icon="assessment" />
-        </Template>
-        </RadzenDataGridColumn>*@
-    </Columns>
-</RadzenDataGrid>
+    <RadzenTabs Change="@OnChange" TabPosition="@tabPosition" RenderMode="TabRenderMode.Client">
+    <Tabs>
+            <RadzenTabsItem Text="Overview">
+                <BHW.Client.Pages.Common.PhishingCampaignOverviewComponent AnalyticsModel="analyticsModel" ChartData="chartData" GraphData="graphData" />
+        </RadzenTabsItem>
+            <RadzenTabsItem Text="Reports">
+                <BHW.Client.Pages.Common.PhishingStatsComponent StatParam="@campaignsStats" />
+                <RadzenDataGrid @ref=@dataGrid
+                                Data="@ResultData"
+                                TItem="PhishingRecord"
+                                AllowPaging="true"
+                                PagerHorizontalAlign="HorizontalAlign.Center"
+                                AllowSorting="true"
+                                AllowColumnResize="true"
+                                AllowFiltering="true"
+                                ShowMultiColumnSortingIndex="true"
+                                PageSizeOptions="@DataGridPagination.pageSizeOptions"
+                                ShowPagingSummary="@DataGridPagination.showPagerSummary"
+                                PagingSummaryFormat="@DataGridPagination.pagingSummaryFormat"
+                                IsLoading="isLoading"
+                                Page="@OnPage">
+
+                    <Columns>
+
+                        <RadzenDataGridColumn TItem="PhishingRecord" Property="EmployeeEmail" Title="Email" />
+                        <RadzenDataGridColumn TItem="QuizRecord" Property="IsDeliverd" Title="Deliverd">
+                            <Template Context="data">
+                                @{
+                                    if (data.IsDeliverd)
+                                    {
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Deliverd" />
+                                    }
+                                    else if (data.Bounced)
+                                    {
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Warning" Text="Bounced" />
+                                    }
+                                    else
+                                    {
+                                        <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="Invalid" />
+                                    }
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="QuizRecord" Property="IsClick" Title="Click">
+                            <Template Context="data">
+                                @{
+                                    if (data.IsClick)
+                                    {
+                                        <img src="appImages/marked-icon.png" style="width:26px;margin-left:16px" />
+                                    }
+                                    else
+                                    {
+                                        <img src="appImages/cross-icon.png" style="width:12px;margin-left:24px" />
+                                    }
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        <RadzenDataGridColumn TItem="PhishingRecord" Property="IsClick" Title="User Status">
+                            <Template Context="data">
+                                @if (data.IsClick)
+                                {
+                                    <RadzenBadge BadgeStyle="BadgeStyle.Danger" Text="Risk" />
+                                }
+                                else
+                                {
+                                    <RadzenBadge BadgeStyle="BadgeStyle.Success" Text="Safe" />
+                                }
+                            </Template>
+                        </RadzenDataGridColumn>
+                        @*  <RadzenDataGridColumn Width="160px" TItem="TrainingRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
+                        <Template Context="data">
+                        <RadzenButton Variant="Variant.Flat" MouseEnter="@(args => ShowTooltipEmail(args) )" ButtonStyle="ButtonStyle.Success" Class="m-1" Click=@(() => SendReportEmail(data.EmployeeEmail,data.QuizUniqueId)) Style="right:20px" Text="Mail Report" Icon="assessment" />
+                        </Template>
+                        </RadzenDataGridColumn>*@
+                    </Columns>
+                </RadzenDataGrid>
+        </RadzenTabsItem>
+    </Tabs>
+</RadzenTabs>
+   
 </RadzenCard>
 @code {
     [Parameter]
@@ -58,8 +101,12 @@
     Pagination page;
     IEnumerable<PhishingRecord>? ResultData;
     CampaignsStats campaignsStats = new();
+    PhishingAnalyticsData analyticsModel = new();
+    List<ChartData> chartData = new();
+    List<GraphData> graphData = new();
     bool render = true;
     bool isLoading = false;
+    TabPosition tabPosition = TabPosition.Top;
     protected override async Task OnInitializedAsync()
     {
         isLoading = true;
@@ -75,9 +122,14 @@
                         Incomplete = quizDetails.Where(x => x.IsClick == false).ToList().Count,
                         Completed = quizDetails.Where(x => x.IsClick == true).ToList().Count,
                     };
+                await LoadCampaignAnalytics(pId);
+                await LoadChartData();
+                await LoadGraphData();
+              
             }
         }
         isLoading = false;
+        StateHasChanged();
         await base.OnInitializedAsync();
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -120,5 +172,55 @@
     public async Task ShowErrorAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+    protected void OnChange(int index)
+    {
+
+    }
+    //Analytics
+    async Task LoadChartData()
+    {
+        ChartData[] chartDataList = new ChartData[]
+        {
+           new ChartData
+           {
+               Title = "Completed",
+               Value = (double)campaignsStats.Completed
+           },
+           new ChartData
+           {
+               Title = "Incompleted",
+               Value = (double)campaignsStats.Incomplete
+           },
+        };
+        chartData.AddRange(chartDataList);
+        StateHasChanged();
+    }
+    async Task LoadGraphData()
+    {
+        int i = 0;
+        if (ResultData != null && ResultData.Any())
+        {
+            var graphDataList = ResultData.Where(x => x.IsClick == true).ToList();
+            foreach (var item in graphDataList)
+            {
+                GraphData data = new()
+                    {
+                        Date = item.DateCreated,
+                        Value = ++i
+                    };
+                graphData.Add(data);
+            }
+        }
+        StateHasChanged();
+    }
+    async Task LoadCampaignAnalytics(string id)
+    {
+        var result = await _phishingServices.GetPhishingAnalyticsById(id);
+        if (result.Success)
+        {
+            analyticsModel = result.Data;
+        }
+        StateHasChanged();
     }
 }

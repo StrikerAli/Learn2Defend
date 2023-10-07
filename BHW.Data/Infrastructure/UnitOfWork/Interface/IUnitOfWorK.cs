@@ -40,6 +40,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         INotifyTypeRepository NotifyTypeRepository { get; }
         IAdminNotificationRepository AdminNotificationRepository { get; }
         IUserActiveCampaignRepository UserActiveCampaignRepository { get; }
+        IEmailDeliveryStatusRepository EmailDeliveryStatusRepository {  get; }
         Task Save();
         Task<int> SaveChanges();
        

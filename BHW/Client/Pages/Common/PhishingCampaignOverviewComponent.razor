@@ -1,0 +1,160 @@
+﻿@using Microsoft.AspNetCore.Components
+@using System.Globalization
+@using BHW.Common.Models
+
+
+
+<style>
+    .title-style {
+        font-size: 20px;
+        font-weight: 600;
+    }
+
+    .tbl-row {
+        font-size: 16px;
+        font-weight: 600;
+    }
+
+    .tbl-head {
+        font-size: 18px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="analytics-main">
+    <RadzenCard>
+        <div class="row">
+            <div class="col-lg-6">
+
+                <h4>Campaign Overview</h4>
+                <RadzenCard class="progressBar">
+                    <RadzenText>@AnalyticsModel.PronePercentage% Completed</RadzenText>
+                    <RadzenProgressBar ProgressBarStyle="ProgressBarStyle.Dark" @bind-Value="@AnalyticsModel.PronePercentage" />
+                </RadzenCard>
+                <RadzenChart SeriesClick=@OnSeriesClick>
+                    <RadzenPieSeries Data="@ChartData" Title="Value" CategoryProperty="Title" ValueProperty="Value">
+                        <RadzenSeriesDataLabels Visible="@showDataLabels" />
+                    </RadzenPieSeries>
+                </RadzenChart>
+
+            </div>
+            <div class="col-lg-6">
+                <RadzenCard Style="width:100%"title="Phishing Test Details">
+                    <table>
+                        <tr>
+                            <td><span class="title-style">Status</span></td>
+                            @{
+                                if (!AnalyticsModel.Status)
+                                {
+                                    <td><span style="font-size:20px;color:green;font-weight:600;">Open</span></td>
+                                }
+                                else
+                                {
+                                    <td><span style="font-size:20px;color:red;font-weight:600;">Closed</span></td>
+                                }
+                            }
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">Start Date</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;"> @AnalyticsModel.StartDate</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">End Date</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">@AnalyticsModel.EndDate</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">Phish-prone</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">@AnalyticsModel.PronePercentage %</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">Enrolled</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">@AnalyticsModel.Enrolled</span></td>
+                        </tr>
+                        <tr>
+                            <td><span class="title-style">Failed</span></td>
+                            <td><span style="font-size:20px;color:royalblue;font-weight:600;">@AnalyticsModel.Failed</span></td>
+                        </tr>
+                    </table>
+                    <div>
+                        <span class="title-style">Schedule Notifications</span>
+                        <div>
+                            <table class="table table-borderless">
+                                <thead>
+                                    <tr>
+                                        <th class="tbl-head">Notification Type</th>
+                                        <th class="tbl-head">Schedule Date</th>
+                                        <th class="tbl-head">End Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @{
+                                        if (AnalyticsModel.NotifyScheduleList != null && AnalyticsModel.NotifyScheduleList.Any())
+                                        {
+                                            foreach (var item in AnalyticsModel.NotifyScheduleList)
+                                            {
+                                                <tr>
+                                                    <td class="tbl-row">@item.NotifyTypeName</td>
+                                                    <td class="tbl-row">@item.StartDate</td>
+                                                    <td class="tbl-row">@item.EndDate</td>
+                                                </tr>
+                                            }
+                                        }
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </RadzenCard>
+            </div>
+        </div>
+    </RadzenCard>
+    <RadzenCard>
+        <div class="analytics-chart">
+            <RadzenChart>
+                <div style="text-align:center">
+                    <h4>User Activity</h4>
+                    <p>Number of users who have completed their assignments</p>
+                </div>
+                <RadzenLineSeries Smooth="@smooth" Data="@GraphData" CategoryProperty="Date" Title="Employees Failed" LineType="LineType.Dashed" ValueProperty="Value">
+                    <RadzenMarkers MarkerType="MarkerType.Circle" />
+                    <RadzenSeriesDataLabels Visible="@showDataLabels" />
+                </RadzenLineSeries>
+                <RadzenCategoryAxis Padding="20" Formatter="@FormatAsMonth" />
+                <RadzenValueAxis Formatter="@FormatAsUSD">
+                    <RadzenGridLines Visible="true" />
+                    <RadzenAxisTitle Text="Number Of Filed Employees" />
+                </RadzenValueAxis>
+            </RadzenChart>
+        </div>
+    </RadzenCard>
+</div>
+@code {
+    bool smooth = false;
+    bool showDataLabels = true;
+    double percentage = 50;
+    [Parameter]
+    public PhishingAnalyticsData? AnalyticsModel { get; set; }
+    [Parameter]
+    public List<ChartData>? ChartData { get; set; }
+    [Parameter]
+    public List<GraphData>? GraphData { get; set; }
+
+    string FormatAsUSD(object value)
+    {
+        return ((double)value).ToString();
+    }
+
+    string FormatAsMonth(object value)
+    {
+        if (value != null)
+        {
+            return Convert.ToDateTime(value).ToString("dd/MM/yy");
+        }
+
+        return string.Empty;
+    }
+    void OnSeriesClick(SeriesClickEventArgs args)
+    {
+        StateHasChanged();
+    }
+}

@@ -289,6 +289,9 @@
   <data name="GetImageById" xml:space="preserve">
     <value>/api/File/GetImageById?id=</value>
   </data>
+  <data name="GetPhishingAnalyticsById" xml:space="preserve">
+    <value>/api/Phishing/GetPhishingAnalyticsById?id=</value>
+  </data>
   <data name="GetPhishingRecordByPhishingId" xml:space="preserve">
     <value>/api/Phishing/GetPhishingRecordByPhishingId?Id=</value>
   </data>
@@ -319,6 +322,9 @@
   </data>
   <data name="GetUserCourseRecordByUniqueId" xml:space="preserve">
     <value>/api/Training/GetUserCourseRecordByUniqueId?uniqueId=</value>
+  </data>
+  <data name="GetUserDashboardDataById" xml:space="preserve">
+    <value>/api/User/GetUserDashboardDataById?Id=</value>
   </data>
   <data name="GetVimeoVideoDetailById" xml:space="preserve">
     <value>/api/Training/GetVideoDetailsByVideoId?Id=</value>

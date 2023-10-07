@@ -50,7 +50,7 @@
                             <RadzenTextBox @bind-Value="@data.Contact" Style="width:100%; display: block" Name="Contact" />
                         </EditTemplate>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="DepartmentName" Title="Department">
+                   @*  <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="DepartmentName" Title="Department">
                         <EditTemplate>
                             <RadzenTextBox @bind-Value="@data.DepartmentName" Style="width:100%; display: block" Name="DepartmentName" />
                         </EditTemplate>
@@ -64,7 +64,7 @@
                         <EditTemplate>
                             <RadzenTextBox @bind-Value="@data.GroupName" Style="width:100%; display: block" Name="GroupName" />
                         </EditTemplate>
-                    </RadzenDataGridColumn>
+                    </RadzenDataGridColumn> *@
                     <RadzenDataGridColumn TItem="AdminUserDTO" Context="data" Property="RoleName" Title="Role">
                         <EditTemplate>
                             <RadzenTextBox @bind-Value="@data.RoleName" Style="width:100%; display: block" Name="Role" />
@@ -82,11 +82,15 @@
                             }
                         </Template>
                     </RadzenDataGridColumn>
-                    <RadzenDataGridColumn TItem="AdminUserDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="156px" Title="Actions">
+                    <RadzenDataGridColumn TItem="AdminUserDTO" Property="Id" Context="data" Filterable="false" Sortable="false" TextAlign="TextAlign.Center" Width="200px" Title="Actions">
 
                         <Template Context="data">
-                            <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                                <RadzenButton Icon="dashboard" ButtonStyle="ButtonStyle.Secondary" MouseEnter="@(args => ShowTooltipDashboard(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => GoToDashboard(data.Id))" @onclick:stopPropagation="true">
                             </RadzenButton>
+                                <RadzenButton Icon="pageview" ButtonStyle="ButtonStyle.Dark" MouseEnter="@(args => ShowTooltipUserDetail(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => UserDetail(data))" @onclick:stopPropagation="true">
+                                </RadzenButton>
+                                <RadzenButton Icon="edit" ButtonStyle="ButtonStyle.Light" MouseEnter="@(args => ShowTooltipEdit(args) )" Variant="Variant.Flat" Size="ButtonSize.Medium" Click="@(args => EditRow(data))" @onclick:stopPropagation="true">
+                                </RadzenButton>
                             <RadzenButton ButtonStyle="ButtonStyle.Danger" Icon="delete" MouseEnter="@(args => ShowTooltipDelete(args) )" Variant="Variant.Flat" Shade="Shade.Lighter" Size="ButtonSize.Medium" class="my-1 ms-1" Click="@(args => DeleteRow(data))" @onclick:stopPropagation="true">
                             </RadzenButton>
                         </Template>
@@ -137,5 +141,20 @@
           {
               CssClass = "add-user-tab",
           });
+        StateHasChanged();
+    }
+    protected async Task UserDetail(AdminUserDTO adminUserDTO)
+    {
+        await _dialogService.OpenAsync("", ds =>
+    @<div>
+
+        <UserDetailComponent AdminUserDTO="adminUserDTO" />
+
+    </div>
+    , new DialogOptions()
+    {
+        CssClass = "add-user-tab",
+    });
+        StateHasChanged();
     }
 }

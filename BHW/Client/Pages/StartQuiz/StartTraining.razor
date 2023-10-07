@@ -182,18 +182,22 @@
         }
         isLoading = false;
         await base.OnInitializedAsync();
+        StateHasChanged();
     }
     private void OnClick(string text)
     {
         ShowAlertWindow("Submitted", "Thanks! For participating in the Quiz.");
+        StateHasChanged();
     }
     async Task ShowToaster(string title, string altertMessage)
     {
         await DialogService.Alert("Some message!", "MyTitle", new AlertOptions() { OkButtonText = "Yes" });
+        StateHasChanged();
     }
     public async Task ShowAlertWindow(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        StateHasChanged();
     }
     async Task SubmitQuiz()
     {
@@ -223,23 +227,28 @@
             await ShowErrorAlert("Error!", "Full name is required");
         }
         isLoading = false;
+        StateHasChanged();
     }
     public async Task ShowWarningAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizWarning", title, message);
+        StateHasChanged();
     }
     public async Task<bool> ConfirmBox(string title, string message)
     {
         var confrim = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
         return confrim;
+        StateHasChanged();
     }
     public async Task ShowSuccessAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+        StateHasChanged();
     }
     public async Task ShowErrorAlert(string title, string message)
     {
         await JSRuntime.InvokeVoidAsync("submitQuizError", title, message);
+        StateHasChanged();
     }
     protected async Task GetVimeoCurrentTime()
     {
@@ -248,11 +257,12 @@
         int remainingSeconds = totaSeconds % 60;
         watchtime = $"{mintues:D2}:{remainingSeconds:D2}";
 
-
+        StateHasChanged();
     }
     protected async Task PauseVideo()
     {
         await JSRuntime.InvokeVoidAsync("pauseVideo");
+        StateHasChanged();
     }
 }
 

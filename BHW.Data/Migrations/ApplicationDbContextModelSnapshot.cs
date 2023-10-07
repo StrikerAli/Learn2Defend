@@ -33,6 +33,9 @@ namespace BHW.Data.Migrations
                     b.Property<string>("Bounced")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("CampaignId")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
 
@@ -51,11 +54,17 @@ namespace BHW.Data.Migrations
                     b.Property<string>("Delivered")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Email")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
+
+                    b.Property<string>("MessageId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Reason")
                         .HasColumnType("nvarchar(max)");
@@ -64,6 +73,9 @@ namespace BHW.Data.Migrations
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("SentAt")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Subject")
@@ -143,6 +155,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("AdminId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("Bounced")
+                        .HasColumnType("bit");
+
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
 
@@ -157,6 +172,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<long>("DeletedBy")
                         .HasColumnType("bigint");
+
+                    b.Property<string>("EmailId")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("EmailTemplate")
                         .HasColumnType("nvarchar(max)");
@@ -173,13 +191,22 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsClick")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeliverd")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsSubmitted")
                         .HasColumnType("bit");
 
                     b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("ObtainScore")
@@ -864,6 +891,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("AdminId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("Bounced")
+                        .HasColumnType("bit");
+
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
 
@@ -900,7 +930,13 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsDeliverd")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("PhishingUniqueId")
@@ -1366,6 +1402,9 @@ namespace BHW.Data.Migrations
                     b.Property<long>("AdminId")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("Bounced")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("CourseSubmitDate")
                         .HasColumnType("datetime2");
 
@@ -1405,13 +1444,22 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsClick")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeliverd")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsWatched")
                         .HasColumnType("bit");
 
                     b.Property<string>("Link")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("MessageId")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Remarks")

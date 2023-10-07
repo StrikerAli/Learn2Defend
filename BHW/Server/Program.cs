@@ -62,8 +62,8 @@ builder.Services.AddResponseCompression(opts =>
 builder.Services.AddSignalR();
 //builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddHostedService<ScheduleServices>();
-builder.Services.AddHostedService<NotificationJob>();
+//builder.Services.AddHostedService<ScheduleServices>();
+//builder.Services.AddHostedService<NotificationJob>();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "JAMS API", Version = "v1" });

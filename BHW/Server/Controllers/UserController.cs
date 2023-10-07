@@ -6,6 +6,7 @@ using BHW.Common.DTO.UserDTO;
 using BHW.Common.Enum;
 using BHW.Common.Models;
 using BHW.Common.ResponseModel;
+using BHW.Common.VM;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using BHW.QueryResource.APIUrls;
@@ -46,7 +47,7 @@ namespace BHW.Server.Controllers
                 if (req != null)
                 {
                     var already = _unitOfWork.AdminUserRepository.GetAll(x => x.Email == req.Email).FirstOrDefault();
-                    if (already != null && already.Email.Any()) 
+                    if (already != null && already.Email.Any())
                     {
                         response.Success = false;
                         response.Message = "Sorry! User with this email already exists.";
@@ -233,7 +234,7 @@ namespace BHW.Server.Controllers
                                          IsComplete = user.IsComplete
                                      }).ToList();
                     response.Success = true;
-                    response.Message = "Phishing Category List.";
+                    response.Message = "User List.";
                 }
             }
             catch (Exception ex)
@@ -554,7 +555,7 @@ namespace BHW.Server.Controllers
             {
                 if (data != null)
                 {
-                  
+
                     if (data.Emails.Any())
                     {
                         string emails = data.Emails.Replace(";", ",").Replace(" ", ",").Replace("\n", ",");
@@ -717,7 +718,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    string imageTag = !string.IsNullOrEmpty(req.LogoUrl)? Template.LogoImageTag.Replace("{logoUrl}",req.LogoUrl) : Template.LogoImageTag.Replace("{logoUrl}", Template.Learn2DefendLogo);
+                    string imageTag = !string.IsNullOrEmpty(req.LogoUrl) ? Template.LogoImageTag.Replace("{logoUrl}", req.LogoUrl) : Template.LogoImageTag.Replace("{logoUrl}", Template.Learn2DefendLogo);
                     AdminNotification data = new AdminNotification()
                     {
                         NotifyTemplateString = req.NotifyTemplateString,
@@ -742,6 +743,76 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
+        #endregion
+        #region User Dashboard Analytics
+        [HttpGet("GetUserDashboardDataById")]
+        public async Task<ServiceResponse<UserDashboardVM>> GetUserDashboardDataById(long Id)
+        {
+            ServiceResponse<UserDashboardVM> response = new ServiceResponse<UserDashboardVM>();
+            response.Data = new();
+            try
+            {
+                
+                if (Id != 0)
+                {
+                    var quizRecords = _unitOfWork.QuizRecordRepository.GetAll(x => x.EmployeeId == Id).ToList();
+                    var trainingRecords = _unitOfWork.TrainingRecordRepository.GetAll(x => x.EmployeeId == Id).ToList();
+                    var phishingRecords = _unitOfWork.PhishingRecordRepository.GetAll(x => x.EmployeeId == Id).ToList();
+                    TimeSpan totalVideosTime = new TimeSpan();
+                    TimeSpan totalWatchedTime = new TimeSpan();
+                    double totalMarks = default;
+                    double totalObtain = default;
+                    double total = default;
+                    double clicked = default;
+                    if (phishingRecords != null && phishingRecords.Any())
+                    {
+                         total = phishingRecords.Count;
+                         clicked = phishingRecords.Count(x => x.IsClick);
+                        response.Data.PhishingPerformance = new()
+                        {
+                            PronePercentage = Math.Round((clicked / total) * 100),
+                            EmailsDeliverd = (int)total,
+                            Failuers = (int)clicked
+                        };
+                    }
+                    if (trainingRecords != null && trainingRecords.Any())
+                    {
+                        trainingRecords.ForEach(x =>
+                        {
+                            totalVideosTime.Add(TimeSpan.Parse(x.CourseVideoTime));
+                            totalWatchedTime.Add(TimeSpan.Parse(x.WatchedTime));
+                        });
+                        response.Data.TrainingAssignment = new()
+                        {
+                            CompletionPercentage = Math.Round((totalWatchedTime.TotalSeconds / totalVideosTime.TotalSeconds) * 100),
+                            Completed = trainingRecords.Count(x => x.IsWatched),
+                            InProgress = trainingRecords.Count(x => x.IsWatched == false),
+                            NoStarted = trainingRecords.Count(x => x.IsWatched == false)
+                        };
+                    }
+                    if (quizRecords != null && quizRecords.Any())
+                    {
+                        quizRecords.ForEach(x => {
+                            totalMarks += x.TotalScore;
+                            totalObtain += x.ObtainScore;
+                        });
+                        response.Data.RiskFactor = new()
+                        {
+                            Training = Math.Round(((totalWatchedTime.TotalSeconds/ totalVideosTime.TotalSeconds ) * 100) - 100),
+                            Quiz = Math.Round(((totalObtain/ totalMarks) * 100) - 100),
+                            Phishing = Math.Round(((clicked / total) * 100) - 100)
+                        };
+                    }
+                }
+
+            }
+            catch (Exception)
+            {
+
+
+            }
+            return response;
+        }
         #endregion
     }
 }
