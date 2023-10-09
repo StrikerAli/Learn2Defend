@@ -724,6 +724,7 @@ namespace BHW.Server.Controllers
                         NotifyTemplateString = req.NotifyTemplateString,
                         LogoUrl = req.LogoUrl,
                         NotifyTypeId = req.NotifyTypeId,
+                        UniqueId = req.UniqueId,
                     };
                     var result = await _unitOfWork.AdminNotificationRepository.Add(data);
                     response.Message = "Record not added";
@@ -752,7 +753,6 @@ namespace BHW.Server.Controllers
             response.Data = new();
             try
             {
-                
                 if (Id != 0)
                 {
                     var quizRecords = _unitOfWork.QuizRecordRepository.GetAll(x => x.EmployeeId == Id).ToList();
@@ -804,12 +804,11 @@ namespace BHW.Server.Controllers
                         };
                     }
                 }
-
             }
-            catch (Exception)
+            catch (Exception ex)
             {
 
-
+                response.Exception = ex.Message;
             }
             return response;
         }

@@ -11,5 +11,6 @@ namespace BHW.Common.DTO.NotificationDTO
         public long NotifyTypeId { get; set; }
         public string? NotifyTemplateString { get; set; }
         public string? LogoUrl { get; set; }
+        public long UniqueId { get; set; }
     }
 }

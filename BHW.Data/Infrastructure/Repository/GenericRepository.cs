@@ -85,12 +85,12 @@ namespace BHW.Data.Infrastructure.Repository
         }
         public  IQueryable<T> GetAll()
         {
-            return Table.Where(x=>!x.IsDeleted && x.IsActive);
+            return Table.AsNoTracking().Where(x=>!x.IsDeleted && x.IsActive);
         }
 
         public IQueryable<T> GetAll(Expression<Func<T, bool>> predicate)
         {
-            return Table.Where(predicate);
+            return Table.AsNoTracking().Where(predicate);
         }
 
         public IQueryable<T> GetAvailable()

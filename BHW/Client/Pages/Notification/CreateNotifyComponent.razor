@@ -29,9 +29,44 @@
                         <InputFile OnChange="@OnInputFileChange" />
                     </RadzenCard>
                 </div>
+                <div class="d-block">
                 <div>
-                    <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+                    <div style="float:right">
+                            <RadzenButton Text="Add" ButtonStyle="ButtonStyle.Secondary" ButtonType="ButtonType.Button" Style="top:10px;margin-bottom:12px" Icon="add" Click="AddMore" />
+                    </div>
                 </div>
+                    @if (showTable)
+                    {
+                    <div>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>Template</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                    foreach (var item in adminNotifiyList)
+                                    {
+                                        <tr>
+                                            <td>@item.Type</td>
+                                            <td>@item.Template</td>
+                                        </tr>
+                                    }
+                                }
+
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                </div>
+                @if (showTable)
+                {
+                    <div>
+                        <RadzenButton Text="Save" ButtonStyle="ButtonStyle.Dark" ButtonType="ButtonType.Submit" Style="top:10px" Icon="save" />
+                    </div>
+                }
             </div>
         </RadzenFieldset>
     </RadzenTemplateForm>
@@ -47,10 +82,17 @@
     List<EmailTemplateDTO> emailTemplateList = new();
     List<EmailTemplateDTO> notifyTemplateList = new();
     AdminNotifyDTO adminNotify = new();
-
+    List<AdminNotifyDTO> adminNotifyDTOList = new();
+    List<NotifyListDTO> adminNotifiyList = new();
+    bool showTable = false;
     class ImageResponse
     {
-        public string? Url { get; set; }    
+        public string? Url { get; set; }
+    }
+    class NotifyListDTO
+    {
+        public string? Type { get; set; }
+        public string? Template { get; set; }
     }
     // Functions and Lifecycles
     protected override async Task OnInitializedAsync()
@@ -67,12 +109,15 @@
     }
     public async Task SaveAdminNotify(AdminNotifyDTO args)
     {
-        var result = await _userServices.SaveAdminNotification(args);
-        if (result.Success)
+        Random random = new Random();
+        long radomId = random.NextInt64(0, 1000);
+        foreach (var item in adminNotifyDTOList)
         {
-            DialogService.Close();
-            OnSelectValue(result.Data);
+            item.UniqueId = radomId;
+            var result = await _userServices.SaveAdminNotification(args);
         }
+        DialogService.Close();
+        await OnSelectValue(radomId);
         StateHasChanged();
     }
     // Add Notification
@@ -88,7 +133,7 @@
         }
         else
         {
-            notifyTemplateList = new();   
+            notifyTemplateList = new();
         }
         StateHasChanged();
 
@@ -113,6 +158,26 @@
             var responseContent = await response.Content.ReadAsStringAsync();
             var jsonResponse = JsonConvert.DeserializeObject<ImageResponse>(responseContent);
             adminNotify.LogoUrl = jsonResponse.Url;
+        }
+        StateHasChanged();
+    }
+    async Task AddMore()
+    {
+        if (adminNotify.NotifyTypeId != 0)
+        {
+         adminNotifyDTOList.Add(adminNotify);
+        NotifyListDTO notify = new()
+            {
+                Type = notificationTypeList.FirstOrDefault(x => x.Id == adminNotify.NotifyTypeId).Name,
+                Template = emailTemplateList.FirstOrDefault(x => x.CategoryId == adminNotify.NotifyTypeId).Title
+            };
+        adminNotifiyList.Add(notify);
+        adminNotify = new AdminNotifyDTO();
+        showTable = true;   
+        }
+        else
+        {
+            NotificationService.Notify(new NotificationMessage() { Severity = NotificationSeverity.Error, Summary = "Error", Detail = "Fields are required", Duration = 4000 });
         }
         StateHasChanged();
     }
