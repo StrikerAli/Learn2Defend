@@ -361,6 +361,9 @@ namespace BHW.Data.Migrations
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<long>("UniqueId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("UpdatedBy")
                         .HasColumnType("bigint");
 

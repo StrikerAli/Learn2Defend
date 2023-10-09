@@ -38,7 +38,7 @@
                     <Columns>
 
                         <RadzenDataGridColumn TItem="PhishingRecord" Property="EmployeeEmail" Title="Email" />
-                        <RadzenDataGridColumn TItem="QuizRecord" Property="IsDeliverd" Title="Deliverd">
+                        <RadzenDataGridColumn TItem="PhishingRecord" Property="IsDeliverd" Title="Deliverd">
                             <Template Context="data">
                                 @{
                                     if (data.IsDeliverd)
@@ -56,7 +56,7 @@
                                 }
                             </Template>
                         </RadzenDataGridColumn>
-                        <RadzenDataGridColumn TItem="QuizRecord" Property="IsClick" Title="Click">
+                        <RadzenDataGridColumn TItem="PhishingRecord" Property="IsClick" Title="Click">
                             <Template Context="data">
                                 @{
                                     if (data.IsClick)
@@ -82,7 +82,7 @@
                                 }
                             </Template>
                         </RadzenDataGridColumn>
-                        @*  <RadzenDataGridColumn Width="160px" TItem="TrainingRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
+                        @*<RadzenDataGridColumn Width="160px" TItem="TrainingRecord" Property="EmployeeId" Title="Actions" TextAlign="TextAlign.Center">
                         <Template Context="data">
                         <RadzenButton Variant="Variant.Flat" MouseEnter="@(args => ShowTooltipEmail(args) )" ButtonStyle="ButtonStyle.Success" Class="m-1" Click=@(() => SendReportEmail(data.EmployeeEmail,data.QuizUniqueId)) Style="right:20px" Text="Mail Report" Icon="assessment" />
                         </Template>
@@ -125,7 +125,6 @@
                 await LoadCampaignAnalytics(pId);
                 await LoadChartData();
                 await LoadGraphData();
-              
             }
         }
         isLoading = false;

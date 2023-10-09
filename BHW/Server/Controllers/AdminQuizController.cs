@@ -105,7 +105,7 @@ namespace BHW.Server.Controllers
                     // Schedule Admin Notification
                     if (data.AdminNotifyId != 0)
                     {
-                        var adminNotify = _unitOfWork.AdminNotificationRepository.GetById(data.AdminNotifyId);
+                        var adminNotify = _unitOfWork.AdminNotificationRepository.GetFirst(x => x.UniqueId == data.AdminNotifyId);
                         if (adminNotify != null)
                         {
                             logo = adminNotify.LogoUrl;
@@ -602,7 +602,7 @@ namespace BHW.Server.Controllers
                     // Schedule Admin Notification
                     if (data.AdminNotifyId != 0)
                     {
-                        var adminNotify = _unitOfWork.AdminNotificationRepository.GetById(data.AdminNotifyId);
+                        var adminNotify = _unitOfWork.AdminNotificationRepository.GetFirst(x=> x.UniqueId ==data.AdminNotifyId);
                         if (adminNotify != null)
                         {
                             logo = adminNotify.LogoUrl;
@@ -763,7 +763,6 @@ namespace BHW.Server.Controllers
                             }
                         }
                     }
-
                 }
             }
             catch (Exception ex)
@@ -772,7 +771,6 @@ namespace BHW.Server.Controllers
                 response.Success = false;
                 response.Message = "Error! Something went wrong.";
             }
-
             return response;
         }
         #endregion

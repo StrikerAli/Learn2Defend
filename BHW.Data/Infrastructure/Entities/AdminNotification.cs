@@ -19,5 +19,6 @@ namespace BHW.Data.Infrastructure.Entities
         public bool IsSend { get; set; }
         public string? LogoUrl { get; set; }
         public long NotifyTypeId { get; set; }
+        public long UniqueId { get; set; }
     }
 }
