@@ -46,7 +46,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    var already = _unitOfWork.AdminUserRepository.GetAll(x => x.Email == req.Email).FirstOrDefault();
+                    var already =await _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == req.Email);
                     if (already != null && already.Email.Any())
                     {
                         response.Success = false;
@@ -99,7 +99,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    var adminUser = _unitOfWork.AdminUserRepository.GetById((Int64)req.Id);
+                    var adminUser =await _unitOfWork.AdminUserRepository.GetById((Int64)req.Id);
                     if (adminUser != null)
                     {
                         adminUser.FirstName = req.FirstName;
@@ -141,7 +141,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    var adminUser = _unitOfWork.AdminUserRepository.GetByRowId(Guid.Parse(req.UserEncodedId)); ;
+                    var adminUser =await _unitOfWork.AdminUserRepository.GetByRowId(Guid.Parse(req.UserEncodedId)); ;
                     if (adminUser != null)
                     {
                         adminUser.Password = req.Password;
@@ -201,18 +201,18 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllAdminUsers")]
-        public ServiceResponse<List<AdminUserDTO>> GetAllAdminUsers()
+        public async Task<ServiceResponse<List<AdminUserDTO>>> GetAllAdminUsers()
         {
             ServiceResponse<List<AdminUserDTO>> response = new ServiceResponse<List<AdminUserDTO>>();
             try
             {
-                var users = _unitOfWork.AdminUserRepository.GetAll();
+                var users =await _unitOfWork.AdminUserRepository.GetAll();
                 response.Message = "Record not found";
                 if (users.Count() > 0)
                 {
-                    var departments = _unitOfWork.UserDepartmentRepository.GetAll();
-                    var designations = _unitOfWork.UserDesignationRepository.GetAll();
-                    var groups = _unitOfWork.UserGroupRepository.GetAll();
+                    var departments =await _unitOfWork.UserDepartmentRepository.GetAll();
+                    var designations =await _unitOfWork.UserDesignationRepository.GetAll();
+                    var groups =await _unitOfWork.UserGroupRepository.GetAll();
                     response.Data = (from user in users
                                      join dep in departments
                                      on user.DepartmentId equals (int)dep.Id
@@ -279,7 +279,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    var department = _unitOfWork.UserDepartmentRepository.GetById(req.Id);
+                    var department =await _unitOfWork.UserDepartmentRepository.GetById(req.Id);
                     department.Name = req.Name;
                     var result = await _unitOfWork.UserDepartmentRepository.Update(department);
                     response.Message = "Record not updated";
@@ -322,16 +322,16 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllUserDepartments")]
-        public ServiceResponse<List<UserDepartment>> GetAllUserDepartments()
+        public async Task<ServiceResponse<List<UserDepartment>>> GetAllUserDepartments()
         {
             ServiceResponse<List<UserDepartment>> response = new ServiceResponse<List<UserDepartment>>();
             try
             {
-                var list = _unitOfWork.UserDepartmentRepository.GetAll().ToList();
+                var list =await _unitOfWork.UserDepartmentRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
-                    response.Data = list;
+                    response.Data = list.ToList();
                     response.Success = true;
                     response.Message = "User department List.";
                 }
@@ -378,7 +378,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    var department = _unitOfWork.UserDesignationRepository.GetById(req.Id);
+                    var department =await _unitOfWork.UserDesignationRepository.GetById(req.Id);
                     department.Name = req.Name;
                     var result = await _unitOfWork.UserDesignationRepository.Update(department);
                     response.Message = "Record not updated";
@@ -421,16 +421,16 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllUserDesignations")]
-        public ServiceResponse<List<UserDesignation>> GetAllUserDesignations()
+        public async Task<ServiceResponse<List<UserDesignation>>> GetAllUserDesignations()
         {
             ServiceResponse<List<UserDesignation>> response = new ServiceResponse<List<UserDesignation>>();
             try
             {
-                var list = _unitOfWork.UserDesignationRepository.GetAll().ToList();
+                var list =await _unitOfWork.UserDesignationRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
-                    response.Data = list;
+                    response.Data = list.ToList();
                     response.Success = true;
                     response.Message = "User designation List.";
                 }
@@ -477,7 +477,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    var department = _unitOfWork.UserGroupRepository.GetById(req.Id);
+                    var department =await _unitOfWork.UserGroupRepository.GetById(req.Id);
                     department.Name = req.Name;
                     var result = await _unitOfWork.UserGroupRepository.Update(department);
                     response.Message = "Record not updated";
@@ -520,16 +520,16 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllUserGroups")]
-        public ServiceResponse<List<UserGroup>> GetAllUserGroups()
+        public async Task<ServiceResponse<List<UserGroup>>> GetAllUserGroups()
         {
             ServiceResponse<List<UserGroup>> response = new ServiceResponse<List<UserGroup>>();
             try
             {
-                var list = _unitOfWork.UserGroupRepository.GetAll().ToList();
+                var list =await _unitOfWork.UserGroupRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
-                    response.Data = list;
+                    response.Data = list.ToList();
                     response.Success = true;
                     response.Message = "User group List.";
                 }
@@ -643,7 +643,7 @@ namespace BHW.Server.Controllers
             {
                 if (req != null)
                 {
-                    var obj = _unitOfWork.NotifyTypeRepository.GetAll().FirstOrDefault(x => x.Id == req.Id);
+                    var obj =await _unitOfWork.NotifyTypeRepository.GetFirst(x => x.Id == req.Id);
                     obj.Name = req.Name;
                     var result = await _unitOfWork.NotifyTypeRepository.Update(obj);
                     response.Message = "Record not updated";
@@ -686,12 +686,12 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllNotificationTypesList")]
-        public ServiceResponse<List<NotificationType>> GetAllNotificationTypesList()
+        public async Task<ServiceResponse<List<NotificationType>>> GetAllNotificationTypesList()
         {
             ServiceResponse<List<NotificationType>> response = new ServiceResponse<List<NotificationType>>();
             try
             {
-                var list = _unitOfWork.NotifyTypeRepository.GetAll();
+                var list =await _unitOfWork.NotifyTypeRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
@@ -755,9 +755,9 @@ namespace BHW.Server.Controllers
             {
                 if (Id != 0)
                 {
-                    var quizRecords = _unitOfWork.QuizRecordRepository.GetAll(x => x.EmployeeId == Id).ToList();
-                    var trainingRecords = _unitOfWork.TrainingRecordRepository.GetAll(x => x.EmployeeId == Id).ToList();
-                    var phishingRecords = _unitOfWork.PhishingRecordRepository.GetAll(x => x.EmployeeId == Id).ToList();
+                    var quizRecords = await _unitOfWork.QuizRecordRepository.GetAll(x => x.EmployeeId == Id);
+                    var trainingRecords = await _unitOfWork.TrainingRecordRepository.GetAll(x => x.EmployeeId == Id);
+                    var phishingRecords = await _unitOfWork.PhishingRecordRepository.GetAll(x => x.EmployeeId == Id);
                     TimeSpan totalVideosTime = new TimeSpan();
                     TimeSpan totalWatchedTime = new TimeSpan();
                     double totalMarks = default;
@@ -766,7 +766,7 @@ namespace BHW.Server.Controllers
                     double clicked = default;
                     if (phishingRecords != null && phishingRecords.Any())
                     {
-                         total = phishingRecords.Count;
+                         total = phishingRecords.Count();
                          clicked = phishingRecords.Count(x => x.IsClick);
                         response.Data.PhishingPerformance = new()
                         {
@@ -777,7 +777,7 @@ namespace BHW.Server.Controllers
                     }
                     if (trainingRecords != null && trainingRecords.Any())
                     {
-                        trainingRecords.ForEach(x =>
+                        trainingRecords.ToList().ForEach(x =>
                         {
                             totalVideosTime.Add(TimeSpan.Parse(x.CourseVideoTime));
                             totalWatchedTime.Add(TimeSpan.Parse(x.WatchedTime));
@@ -792,7 +792,7 @@ namespace BHW.Server.Controllers
                     }
                     if (quizRecords != null && quizRecords.Any())
                     {
-                        quizRecords.ForEach(x => {
+                        quizRecords.ToList().ForEach(x => {
                             totalMarks += x.TotalScore;
                             totalObtain += x.ObtainScore;
                         });

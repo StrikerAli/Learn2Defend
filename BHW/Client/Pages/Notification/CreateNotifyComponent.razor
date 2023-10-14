@@ -110,11 +110,11 @@
     public async Task SaveAdminNotify(AdminNotifyDTO args)
     {
         Random random = new Random();
-        long radomId = random.NextInt64(0, 1000);
+        long radomId = random.NextInt64(0, 100000);
         foreach (var item in adminNotifyDTOList)
         {
             item.UniqueId = radomId;
-            var result = await _userServices.SaveAdminNotification(args);
+            var result = await _userServices.SaveAdminNotification(item);
         }
         DialogService.Close();
         await OnSelectValue(radomId);

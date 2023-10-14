@@ -18,12 +18,12 @@ namespace BHW.Data.Infrastructure.Repository.Interface
         Task<ServiceResponse<T>> Delete(Int64 id);
         Task<ServiceResponse<T>> Delete(Guid rowId);
         Task<ServiceResponse<List<T>>> AddMultiple(IEnumerable<T> entities);
-        bool DeletePermanently(T entity);
-        T GetById(Int64 id);
-        T GetByRowId(Guid rowId);
-        T GetFirst(Expression<Func<T, bool>> predicate);
-        IQueryable<T> GetAll();
-        IQueryable<T> GetAll(Expression<Func<T, bool>> predicate);
+        Task<bool> DeletePermanently(T entity);
+        Task<T> GetById(Int64 id);
+        Task<T> GetByRowId(Guid rowId);
+        Task<T> GetFirst(Expression<Func<T, bool>> predicate);
+        Task<IQueryable<T>> GetAll();
+        Task<IQueryable<T>> GetAll(Expression<Func<T, bool>> predicate);
         IQueryable<T> GetAvailable();
     }
 }

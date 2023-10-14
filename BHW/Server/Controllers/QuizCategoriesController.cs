@@ -49,20 +49,20 @@ namespace BHW.Server.Controllers
 
         #region Get QuizCategory 
         [HttpGet("All/Quiz-Categories")]
-        public ServiceResponse<List<QuizCategory>> GetAllQuizCategories(int PageNumber = 1, int PageSize = 10, string Contains = "")
+        public async Task<ServiceResponse<List<QuizCategory>>> GetAllQuizCategories(int PageNumber = 1, int PageSize = 10, string Contains = "")
         {
-            var response = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
-            if (response.Count != 0)
+            var response =await _unitOfWork.QuizCategoryRepository.GetAll();
+            if (response.Count() != 0)
             {
                 return new ServiceResponse<List<QuizCategory>>
                 {
-                    Data = response,
+                    Data = response.ToList(),
                     Message = "Quiz Categories Fetched Successfully!"
                 };
             }
             return new ServiceResponse<List<QuizCategory>>
             {
-                Data = response,
+                Data = response.ToList(),
                 Message = "Quiz Categories Not Found!",
                 Success = false
             };
@@ -71,9 +71,9 @@ namespace BHW.Server.Controllers
 
         #region Get QuizCategory By Id 
         [HttpGet("GetById/{Id}")]
-        public ServiceResponse<QuizCategory> GetById(string Id)
+        public async Task<ServiceResponse<QuizCategory>> GetById(string Id)
         {
-            var response = _unitOfWork.QuizCategoryRepository.GetById(Convert.ToInt64(Id));
+            var response =await _unitOfWork.QuizCategoryRepository.GetById(Convert.ToInt64(Id));
             return new ServiceResponse<QuizCategory>
             {
                 Data = response,
@@ -86,7 +86,7 @@ namespace BHW.Server.Controllers
         [HttpPut("Update-QuizCategory/{Id}")]
         public async Task<ServiceResponse<QuizCategory>> UpdateQuiz(QuizDTO request, string Id)
         {
-            var getExisting = _unitOfWork.QuizCategoryRepository.GetById(Convert.ToInt64(Id));
+            var getExisting =await _unitOfWork.QuizCategoryRepository.GetById(Convert.ToInt64(Id));
             if (getExisting != null)
             {
                 getExisting.Title = request.Title ?? getExisting.Title;
@@ -135,20 +135,20 @@ namespace BHW.Server.Controllers
 
         #region Get QuizCategory Question
         [HttpGet("All/QuizQuestion")]
-        public ServiceResponse<List<QuizQuestions>> GetAllQuizQuestion(int PageNumber = 1, int PageSize = 10, string Contains = "")
+        public async Task<ServiceResponse<List<QuizQuestions>>> GetAllQuizQuestion(int PageNumber = 1, int PageSize = 10, string Contains = "")
         {
-            var response = _unitOfWork.QuizQuestionRepository.GetAll().ToList();
-            if (response.Count != 0)
+            var response =await _unitOfWork.QuizQuestionRepository.GetAll();
+            if (response.Count() != 0)
             {
                 return new ServiceResponse<List<QuizQuestions>>
                 {
-                    Data = response,
+                    Data = response.ToList(),
                     Message = "Quiz Categories Questions Fetched Successfully!"
                 };
             }
             return new ServiceResponse<List<QuizQuestions>>
             {
-                Data = response,
+                Data = response.ToList(),
                 Message = "Quiz Categories Questions Not Found!",
                 Success = false
             };
@@ -184,20 +184,20 @@ namespace BHW.Server.Controllers
 
         #region Get QuizCategory Answers
         [HttpGet("All/Correct-Answers")]
-        public ServiceResponse<List<QuizesAnswers>> GetAllQuizAnswers(int PageNumber = 1, int PageSize = 10, string Contains = "")
+        public async Task<ServiceResponse<List<QuizesAnswers>>> GetAllQuizAnswers(int PageNumber = 1, int PageSize = 10, string Contains = "")
         {
-            var response = _unitOfWork.QuizAnswersRepository.GetAll().ToList();
-            if (response.Count != 0)
+            var response =await _unitOfWork.QuizAnswersRepository.GetAll();
+            if (response.Count() != 0)
             {
                 return new ServiceResponse<List<QuizesAnswers>>
                 {
-                    Data = response,
+                    Data = response.ToList(),
                     Message = "Quiz Categories Answers Fetched Successfully!"
                 };
             }
             return new ServiceResponse<List<QuizesAnswers>>
             {
-                Data = response,
+                Data = response.ToList(),
                 Message = "Quiz Categories Answers Not Found!",
                 Success = false
             };
@@ -260,20 +260,20 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("All/QuizCategory-Types")]
-        public ServiceResponse<List<QuizQuestionTypes>> GetAllQuizTypes(string Contains = "")
+        public async Task<ServiceResponse<List<QuizQuestionTypes>>> GetAllQuizTypes(string Contains = "")
         {
-            var response = _unitOfWork.QuizQuestionTypesRepository.GetAll().OrderByDescending(x => x.Id).ToList();
-            if (response.Count != 0)
+            var response =await _unitOfWork.QuizQuestionTypesRepository.GetAll();
+            if (response.Count() != 0)
             {
                 return new ServiceResponse<List<QuizQuestionTypes>>
                 {
-                    Data = response,
+                    Data = response.OrderByDescending(x => x.Id).ToList(),
                     Message = "Quiz Categories Fetched Successfully!"
                 };
             }
             return new ServiceResponse<List<QuizQuestionTypes>>
             {
-                Data = response,
+                Data = response.ToList(),
                 Message = "Quiz Categories Categories Not Found!",
                 Success = false
             };
