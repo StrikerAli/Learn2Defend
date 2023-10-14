@@ -63,7 +63,7 @@ namespace BHW.Server.Controllers
             {
                 if (categoryDTO != null)
                 {
-                    var categoryData = _unitOfWork.VideoCategoryRepository.GetAll().FirstOrDefault(x => x.Id == categoryDTO.Id);
+                    var categoryData =await _unitOfWork.VideoCategoryRepository.GetFirst(x => x.Id == categoryDTO.Id);
                     categoryData.Title = categoryDTO.Title;
                     var result = await _unitOfWork.VideoCategoryRepository.Update(categoryData);
                     response.Message = "Record not updated";
@@ -106,12 +106,12 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllVideoCategoriesList")]
-        public ServiceResponse<List<VideoCategoryDTO>> GetAllVideoCategoriesList()
+        public async Task<ServiceResponse<List<VideoCategoryDTO>>> GetAllVideoCategoriesList()
         {
             ServiceResponse<List<VideoCategoryDTO>> response = new ServiceResponse<List<VideoCategoryDTO>>();
             try
             {
-                var list = _unitOfWork.VideoCategoryRepository.GetAll();
+                var list =await _unitOfWork.VideoCategoryRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
@@ -174,7 +174,7 @@ namespace BHW.Server.Controllers
             {
                 if (videoDto != null)
                 {
-                    var videoData = _unitOfWork.TrainingVideoRepository.GetAll().FirstOrDefault(x => x.Id == videoDto.Id);
+                    var videoData = await _unitOfWork.TrainingVideoRepository.GetFirst(x => x.Id == videoDto.Id);
                     videoData.VideoCategoryId = videoDto.VideoCategoryId;
                     videoData.VideoTitle = videoDto.VideoTitle;
                     videoData.VideoDescription = videoDto.VideoDescription;
@@ -220,16 +220,16 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllTrainingVideosList")]
-        public ServiceResponse<List<VideoDTO>> GetAllTrainingVideosList()
+        public async Task<ServiceResponse<List<VideoDTO>>> GetAllTrainingVideosList()
         {
             ServiceResponse<List<VideoDTO>> response = new ServiceResponse<List<VideoDTO>>();
             try
             {
-                var list = _unitOfWork.TrainingVideoRepository.GetAll();
+                var list =await _unitOfWork.TrainingVideoRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
-                    var categoryList = _unitOfWork.VideoCategoryRepository.GetAll();
+                    var categoryList =await _unitOfWork.VideoCategoryRepository.GetAll();
                     response.Data = (from v in list
                                      join c in categoryList
                                      on v.VideoCategoryId equals c.Id
@@ -258,12 +258,12 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetAllTrainingVideosByCategoryId")]
-        public ServiceResponse<List<VideoDTO>> GetAllTrainingVideosByCategoryId(int id)
+        public async Task<ServiceResponse<List<VideoDTO>>> GetAllTrainingVideosByCategoryId(int id)
         {
             ServiceResponse<List<VideoDTO>> response = new ServiceResponse<List<VideoDTO>>();
             try
             {
-                var list = _unitOfWork.TrainingVideoRepository.GetAll().Where(x => x.VideoCategoryId == id);
+                var list =await _unitOfWork.TrainingVideoRepository.GetAll(x => x.VideoCategoryId == id);
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
@@ -314,7 +314,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<List<VideoDTO>>> GetAllVimeoVideos()
         {
             ServiceResponse<List<VideoDTO>> response = new ServiceResponse<List<VideoDTO>>();
-            var list = _unitOfWork.TrainingVideoRepository.GetAll();
+            var list = await _unitOfWork.TrainingVideoRepository.GetAll();
             var vimeoList = await _vimeoServices.GetVideoListAsync();
             foreach (var item in vimeoList)
             {
@@ -332,8 +332,8 @@ namespace BHW.Server.Controllers
                     await _unitOfWork.TrainingVideoRepository.Add(video);
                 }
             }
-            var videoList = _unitOfWork.TrainingVideoRepository.GetAll();
-            var categoryList = _unitOfWork.VideoCategoryRepository.GetAll();
+            var videoList =await _unitOfWork.TrainingVideoRepository.GetAll();
+            var categoryList = await _unitOfWork.VideoCategoryRepository.GetAll();
             response.Data = (from v in videoList
                              join c in categoryList
                              on v.VideoCategoryId equals c.Id
@@ -379,19 +379,19 @@ namespace BHW.Server.Controllers
         #region Take Training
         [AllowAnonymous]
         [HttpGet("GetAllTrainingVideosByUniqueId")]
-        public ServiceResponse<List<VideoDTO>> GetAllTrainingVideosByUniqueId(string uniqueId)
+        public async Task<ServiceResponse<List<VideoDTO>>> GetAllTrainingVideosByUniqueId(string uniqueId)
         {
             ServiceResponse<List<VideoDTO>> response = new ServiceResponse<List<VideoDTO>>();
             try
             {
-                var course = _unitOfWork.AdminCourseRepository.GetAll().FirstOrDefault(x => x.CourseUniqueId == uniqueId);
+                var course =await _unitOfWork.AdminCourseRepository.GetFirst(x => x.CourseUniqueId == uniqueId);
                 if (course != null)
                 {
-                    var list = _unitOfWork.TrainingVideoRepository.GetAll().Where(x => x.VideoCategoryId == course.CategoryId && x.Id == course.VideoId);
+                    var list = await _unitOfWork.TrainingVideoRepository.GetAll(x => x.VideoCategoryId == course.CategoryId && x.Id == course.VideoId);
                     response.Message = "Record not found";
                     if (list.Count() > 0)
                     {
-                        var categoryList = _unitOfWork.VideoCategoryRepository.GetAll();
+                        var categoryList = await _unitOfWork.VideoCategoryRepository.GetAll();
                         response.Data = (from v in list
                                          join c in categoryList
                                          on v.VideoCategoryId equals c.Id
@@ -422,12 +422,12 @@ namespace BHW.Server.Controllers
         }
         [AllowAnonymous]
         [HttpGet("GetAdminCourseByUniqueId")]
-        public ServiceResponse<AdminCourseDTO> GetAdminCourseByUniqueId(string uniqueId)
+        public async Task<ServiceResponse<AdminCourseDTO>> GetAdminCourseByUniqueId(string uniqueId)
         {
             ServiceResponse<AdminCourseDTO> response = new ServiceResponse<AdminCourseDTO>();
             try
             {
-                var course = _unitOfWork.AdminCourseRepository.GetAll().FirstOrDefault(x => x.CourseUniqueId == uniqueId);
+                var course =await _unitOfWork.AdminCourseRepository.GetFirst(x => x.CourseUniqueId == uniqueId);
                 response.Message = "Record not found";
                 if (course != null)
                 {
@@ -456,7 +456,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<TrainingRecord> response = new ServiceResponse<TrainingRecord>();
             try
             {
-                var record = _unitOfWork.TrainingRecordRepository.GetAll().FirstOrDefault(x => x.UserUniqueId == uniqueId);
+                var record =await _unitOfWork.TrainingRecordRepository.GetFirst(x => x.UserUniqueId == uniqueId);
                 response.Message = "Record not found";
                 if (record != null)
                 {
@@ -521,17 +521,17 @@ namespace BHW.Server.Controllers
 
         #region Admin Training Section
         [HttpGet("GetAllUserTrainingRecordByUniqueId")]
-        public ServiceResponse<List<TrainingRecord>> GetAllUserTrainingRecordByUniqueId(string uniqueId)
+        public async Task<ServiceResponse<List<TrainingRecord>>> GetAllUserTrainingRecordByUniqueId(string uniqueId)
         {
             ServiceResponse<List<TrainingRecord>> response = new ServiceResponse<List<TrainingRecord>>();
             try
             {
-                var record = _unitOfWork.TrainingRecordRepository.GetAll().Where(x => x.CourseUniqueId == uniqueId).OrderByDescending(x => x.DateCreated).ToList();
+                var record =await _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == uniqueId);
                 response.Message = "Record not found";
                 if (record != null)
                 {
                     response.Success = true;
-                    response.Data = record;
+                    response.Data = record.OrderByDescending(x => x.DateCreated).ToList();
                 }
             }
             catch (Exception ex)
@@ -549,9 +549,9 @@ namespace BHW.Server.Controllers
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                var quizList = _unitOfWork.AdminCourseRepository.GetAll().ToList();
-                var categories = _unitOfWork.VideoCategoryRepository.GetAll().ToList();
-                var videos = _unitOfWork.TrainingVideoRepository.GetAll().ToList(); 
+                var quizList = await _unitOfWork.AdminCourseRepository.GetAll();
+                var categories = await _unitOfWork.VideoCategoryRepository.GetAll();
+                var videos = await _unitOfWork.TrainingVideoRepository.GetAll(); 
                 var createQuizList = quizList.Where(x => x.AdminUserID == userId).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (createQuizList.Count() > 0)
@@ -617,10 +617,10 @@ namespace BHW.Server.Controllers
             ServiceResponse<AnalyticsModel> response = new ServiceResponse<AnalyticsModel>();
             try
             {
-                var course = _unitOfWork.AdminCourseRepository.GetAll(x => x.CourseUniqueId == id).FirstOrDefault();
-                var users = _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == id).ToList();
-                var adminNotifications = _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id).ToList();
-                var notifyTypes = _unitOfWork.NotifyTypeRepository.GetAll();
+                var course = await _unitOfWork.AdminCourseRepository.GetFirst(x => x.CourseUniqueId == id);
+                var users = await _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == id);
+                var adminNotifications = await _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id);
+                var notifyTypes = await _unitOfWork.NotifyTypeRepository.GetAll();
                 response.Message = "Campagn Analytics not found.";
                 if (course != null )
                 {
@@ -637,7 +637,7 @@ namespace BHW.Server.Controllers
                     {
                         StartDate = course.StartDate.ToString(),
                         EndDate = course.ExpiryDate.ToString(),
-                        Enrolled = users.Count,
+                        Enrolled = users.Count(),
                         NotifyScheduleList = notifyScheduleList
                     };
                     response.Success = true;
@@ -651,29 +651,6 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
-        #endregion
-        #region Marked Training As Clicked
-        [HttpPost("MarkUserTrainingRecordsAsClicked")]
-        public async Task<ServiceResponse<string>> MarkUserTrainingRecordsAsClicked(string userId)
-        {
-            ServiceResponse<string> response = new ServiceResponse<string>();
-            try
-            {
-                var userQuiz = _unitOfWork.TrainingRecordRepository.GetAll().FirstOrDefault(x => x.UserUniqueId == userId);
-                if (userQuiz != null)
-                {
-                   
-                }
-            }
-            catch (Exception ex)
-            {
-                response.Success = false;
-                response.Message = "Error!" + ex.Message;
-                response.Exception = ex.Message;
-            }
-            return response;
-        }
-
         #endregion
     }
 }

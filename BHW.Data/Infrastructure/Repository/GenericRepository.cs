@@ -51,7 +51,7 @@ namespace BHW.Data.Infrastructure.Repository
 
         public async Task<ServiceResponse<T>> Delete(Int64 id)
         {
-            var entity = GetById(id);
+            var entity = await GetById(id);
             entity.DateDeleted = DateTime.UtcNow;
             entity.IsDeleted = true;
             return await Update(entity);
@@ -59,16 +59,16 @@ namespace BHW.Data.Infrastructure.Repository
 
         public async Task<ServiceResponse<T>> Delete(Guid rowId)
         {
-            var entity = GetByRowId(rowId);
+            var entity = await GetByRowId(rowId);
             entity.DateDeleted = DateTime.UtcNow;
             entity.IsDeleted = true;
             return await Update(entity);
         }
 
-        public bool DeletePermanently(T entity)
+        public async Task<bool> DeletePermanently(T entity)
         {
             Table.Remove(entity);
-            return Save();
+            return await Save();
         }
         public async Task<ServiceResponse<T>> Update(T entity)
         {
@@ -83,12 +83,12 @@ namespace BHW.Data.Infrastructure.Repository
             await _context.SaveChangesAsync();
             return new ServiceResponse<T> { Data = entity, Message = "User Updated Successfully!" };
         }
-        public  IQueryable<T> GetAll()
+        public async Task<IQueryable<T>> GetAll()
         {
             return Table.AsNoTracking().Where(x=>!x.IsDeleted && x.IsActive);
         }
 
-        public IQueryable<T> GetAll(Expression<Func<T, bool>> predicate)
+        public async Task<IQueryable<T>> GetAll(Expression<Func<T, bool>> predicate)
         {
             return Table.AsNoTracking().Where(predicate);
         }
@@ -98,31 +98,32 @@ namespace BHW.Data.Infrastructure.Repository
             return Table.Where(x => x.IsDeleted == false);
         }
 
-        public T GetById(Int64 id)
+        public async Task<T> GetById(Int64 id)
         {
-            return GetFirst(x => x.Id == id);
+            return await GetFirst(x => x.Id == id);
         }
 
-        public T GetByRowId(Guid rowId)
+        public async Task<T> GetByRowId(Guid rowId)
         {
-            return GetFirst(x => x.RowId == rowId);
+            return await GetFirst(x => x.RowId == rowId);
         }
 
-        public T GetFirst(Expression<Func<T, bool>> predicate)
+        public async Task<T> GetFirst(Expression<Func<T, bool>> predicate)
         {
             if(predicate != null)
             {
-                return GetAvailable().Where(predicate).FirstOrDefault();
+                var entites = GetAvailable().Where(predicate);
+                return await entites.FirstOrDefaultAsync();
             }
             return null;
         }
 
         
-        private bool Save()
+        private async Task<bool> Save()
         {
             try
             {
-                _context.SaveChanges();
+                await _context.SaveChangesAsync();
                 return true;
             }
             catch (Exception)

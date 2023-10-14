@@ -38,7 +38,7 @@ namespace BHW.Server.Utility
                     List<DeliveryStatus> deliveryStatuses = new();
                     using (var scope = _scopeFactory.CreateScope())
                     {
-                        var jobList = _unitOfWork.BackgroundJobRepository.GetAll(x => x.IsSend == false && x.IsDeleted == false).ToList();
+                        var jobList = await _unitOfWork.BackgroundJobRepository.GetAll(x => x.IsSend == false && x.IsDeleted == false);
                         foreach (var job in jobList)
                         {
                             DateTime date = DateTime.Now;
@@ -48,7 +48,7 @@ namespace BHW.Server.Utility
                                 switch (job.ModuleType)
                                 {
                                     case (int)ModuleType.QuizModule:
-                                        var quizRecords = _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == job.CampaignUniqueId);
+                                        var quizRecords =await _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == job.CampaignUniqueId);
                                         foreach (var emp in quizRecords)
                                         {
                                             UserEmailDTO emailDTO = new() { Email = emp.EmployeeEmail, TemplateString = emp.EmailTemplate };
@@ -75,7 +75,7 @@ namespace BHW.Server.Utility
                                         }
                                         break;
                                     case (int)ModuleType.TrainingModule:
-                                        var courseRecords = _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == job.CampaignUniqueId);
+                                        var courseRecords =await _unitOfWork.TrainingRecordRepository.GetAll(x => x.CourseUniqueId == job.CampaignUniqueId);
                                         foreach (var emp in courseRecords)
                                         {
                                         UserEmailDTO emailDTO = new() { Email = emp.EmployeeEmail, TemplateString = emp.EmailTemplate };
@@ -102,9 +102,9 @@ namespace BHW.Server.Utility
                                     }
                                     break;
                                     case (int)ModuleType.PhishingModule:
-                                        var phishing = _unitOfWork.AdminPhishingRepository.GetAll().FirstOrDefault(x => x.PhishingUniqueId == job.CampaignUniqueId);
-                                        var template = _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.CategoryId == phishing.CategoryId);
-                                        var phishingRecords = _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == job.CampaignUniqueId);
+                                        var phishing =await _unitOfWork.AdminPhishingRepository.GetFirst(x => x.PhishingUniqueId == job.CampaignUniqueId);
+                                        var template = await _unitOfWork.EmailTemplateRepository.GetFirst(x => x.CategoryId == phishing.CategoryId);
+                                        var phishingRecords =await _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == job.CampaignUniqueId);
                                         foreach (var emp in phishingRecords)
                                         {
                                             string templateString = template.TemplateString.Replace("[link]", emp.Link);

@@ -70,20 +70,20 @@ namespace BHW.Server.Controllers
             return Ok(response);
         }
         [HttpGet("All")]
-        public ServiceResponse<List<SystemUsers>> GetysteUsers()
+        public async Task<ServiceResponse<List<SystemUsers>>> GetysteUsers()
         {
-            var response = _unitOfWork.AuthRepository.GetAll().ToList();
-            if (response.Count != 0)
+            var response =await _unitOfWork.AuthRepository.GetAll();
+            if (response.ToList().Count != 0)
             {
                 return new ServiceResponse<List<SystemUsers>>
                 {
-                    Data = response,
+                    Data = response.ToList(),
                     Message = "User Fetched Successfully!"
                 };
             }
             return new ServiceResponse<List<SystemUsers>>
             {
-                Data = response,
+                Data = response.ToList(),
                 Message = "User Not Found!",
                 Success = false
             };
@@ -96,7 +96,7 @@ namespace BHW.Server.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (userId != null)
             {
-                getExistingSystemUser = _unitOfWork.AuthRepository.GetById(Convert.ToInt64(userId.ToString()));
+                getExistingSystemUser =await _unitOfWork.AuthRepository.GetById(Convert.ToInt64(userId.ToString()));
                 getExistingSystemUser.FullName = request.FullName ?? getExistingSystemUser.FullName;
                 getExistingSystemUser.Phone = request.Phone ?? getExistingSystemUser.Phone;
                 getExistingSystemUser.Email = request.Email ?? getExistingSystemUser.Email;
@@ -119,7 +119,7 @@ namespace BHW.Server.Controllers
             SystemUsers getExistingSystemUser;
             if (Id != 0)
             {
-                getExistingSystemUser = _unitOfWork.AuthRepository.GetById(Id);
+                getExistingSystemUser =await _unitOfWork.AuthRepository.GetById(Id);
                 if (getExistingSystemUser != null)
                 {
                     getExistingSystemUser.FullName = request.FullName ?? getExistingSystemUser.FullName;
@@ -155,7 +155,7 @@ namespace BHW.Server.Controllers
             SystemUsers getExistingSystemUser;
             if (Id != 0)
             {
-                getExistingSystemUser = _unitOfWork.AuthRepository.GetById(Id);
+                getExistingSystemUser = await _unitOfWork.AuthRepository.GetById(Id);
                 if (getExistingSystemUser != null)
                 {
                     var response = await _unitOfWork.AuthRepository.Delete(Id);

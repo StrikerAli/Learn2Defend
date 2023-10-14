@@ -86,7 +86,7 @@ namespace BHW.Server.Controllers
                     //Save Create Quiz in Database
                     //var result = await _unitOfWork.AdminRepositrory.SaveCreateQuiz(obj);
                     var result = await _unitOfWork.CreateQuizRepository.Add(obj);
-                    var quizCategory = _unitOfWork.QuizCategoryRepository.GetById(data.CategoryId);
+                    var quizCategory =await _unitOfWork.QuizCategoryRepository.GetById(data.CategoryId);
                     //Setup Background job
                     if (data.IsSchedule)
                     {
@@ -105,17 +105,17 @@ namespace BHW.Server.Controllers
                     // Schedule Admin Notification
                     if (data.AdminNotifyId != 0)
                     {
-                        var adminNotify = _unitOfWork.AdminNotificationRepository.GetFirst(x => x.UniqueId == data.AdminNotifyId);
-                        if (adminNotify != null)
+                        var adminNotifyList = await _unitOfWork.AdminNotificationRepository.GetAll(x => x.UniqueId == data.AdminNotifyId);
+                        foreach (var item in adminNotifyList.ToList())
                         {
-                            logo = adminNotify.LogoUrl;
-                            templateString = adminNotify.NotifyTemplateString;
-                            adminNotify.AdminId = userId;
-                            adminNotify.EndDate = (DateTime)data.ExpiryDate;
-                            adminNotify.CampaignName = "Quiz Campaign";
-                            adminNotify.CampaignType = (int)ModuleType.QuizModule;
-                            adminNotify.CampaignUniqueId = obj.QuizUniqueId;
-                            var adminResult =await _unitOfWork.AdminNotificationRepository.Update(adminNotify);
+                            logo = item.LogoUrl;
+                            templateString = item.NotifyTemplateString;
+                            item.AdminId = userId;
+                            item.EndDate = (DateTime)data.ExpiryDate;
+                            item.CampaignName = "Quiz Campaign";
+                            item.CampaignType = (int)ModuleType.QuizModule;
+                            item.CampaignUniqueId = obj.QuizUniqueId;
+                            var adminResult =await _unitOfWork.AdminNotificationRepository.Update(item);
                         }
                     }
                     //send Emails To Employees
@@ -145,20 +145,22 @@ namespace BHW.Server.Controllers
                     }
                     else if (data.AllUsers)
                     {
-                        var users =  _unitOfWork.AdminUserRepository.GetAll().ToList();
-                        if (users != null && users.Count > 0)
+                        var users =await _unitOfWork.AdminUserRepository.GetAll();
+                        var userList = users.ToList();
+                        if (userList != null && userList.Count > 0)
                         {
-                            users.ForEach(x => userEmails.Add(x.Email));
+                            userList.ForEach(x => userEmails.Add(x.Email));
                         }
                     }
                     else if (data.Groups != null && data.Groups.Count > 0)
                     {
                         foreach (var item in data.Groups)
                         {
-                            var users = _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item).ToList();
-                            if (users != null && users.Count > 0)
+                            var users =await _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item);
+                            var userList = users.ToList();
+                            if (userList != null && userList.Count > 0)
                             {
-                                users.ForEach(x => userEmails.Add(x.Email));
+                                userList.ForEach(x => userEmails.Add(x.Email));
                             }
                         }
                     }
@@ -179,7 +181,7 @@ namespace BHW.Server.Controllers
                             linkUrl = link + uid.ToString();
                             string templateEmail = string.Empty;
                             templateEmail = !string.IsNullOrEmpty(templateString) ? Template.SampleTemplate.Replace("{Body}", templateString) : Template.DefaultTemplate;
-                            var user = _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
+                            var user =await _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
                             templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateEmail.Replace("{First_Name}", " ");
                             templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN}", quizCategory.Title);
                             templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN_END_AT}", data.ExpiryDate.ToString());
@@ -188,7 +190,7 @@ namespace BHW.Server.Controllers
                             templateEmail = templateEmail.Replace("{Logo}", logo);
                             //Add new User
                             int Id = default;
-                            var userData = _unitOfWork.AdminUserRepository.GetAll().FirstOrDefault(x=> x.Email == email);
+                            var userData = await _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
                             if (userData != null && !string.IsNullOrEmpty(userData.Email))
                             {
                                 Id = (int)userData.Id;
@@ -199,7 +201,7 @@ namespace BHW.Server.Controllers
                                 {
                                     Email = email,
                                 };
-                                var responseData =await _unitOfWork  .AdminUserRepository.Add(adminUser);
+                                var responseData =await _unitOfWork.AdminUserRepository.Add(adminUser);
                                 Id =(int) responseData.Data.Id;
                             }
 
@@ -285,7 +287,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<CreateQuiz> response = new ServiceResponse<CreateQuiz>();
             try
             {
-                response.Data = _unitOfWork.CreateQuizRepository.GetAll().Where(x => x.QuizUniqueId == id).FirstOrDefault();
+                response.Data =await _unitOfWork.CreateQuizRepository.GetFirst(x => x.QuizUniqueId == id);
                 response.Message = "Sorry create quiz object not found.";
                 if (response.Success && response.Data != null)
                 {
@@ -308,7 +310,7 @@ namespace BHW.Server.Controllers
             {
                 if (recordDTO != null)
                 {
-                    var quiz = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.UserUniqueId == recordDTO.UserUniqueId).FirstOrDefault();
+                    var quiz = await _unitOfWork.QuizRecordRepository.GetFirst(x => x.UserUniqueId == recordDTO.UserUniqueId);
                     if (quiz != null)
                     {
                         quiz.QuizSubmitDate = DateTime.Now;
@@ -361,7 +363,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<QuizRecordDTO> response = new ServiceResponse<QuizRecordDTO>();
             try
             {
-                var quizRecord = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.UserUniqueId == encodedId).FirstOrDefault();
+                var quizRecord =await _unitOfWork.QuizRecordRepository.GetFirst(x => x.UserUniqueId == encodedId);
                 if (quizRecord != null)
                 {
                     response.Data = new QuizRecordDTO()
@@ -399,7 +401,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<QuizRecordDTO> response = new ServiceResponse<QuizRecordDTO>();
             try
             {
-                var quizRecord = _unitOfWork.QuizRecordRepository.GetAll().Where(x => x.EmployeeEmail == email).FirstOrDefault();
+                var quizRecord = await _unitOfWork.QuizRecordRepository.GetFirst(x => x.EmployeeEmail == email);
                 if (quizRecord != null)
                 {
                     response.Data = new QuizRecordDTO()
@@ -434,8 +436,9 @@ namespace BHW.Server.Controllers
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                var quizList = _unitOfWork.CreateQuizRepository.GetAll().OrderByDescending(x=> x.DateCreated).ToList();
-                var categories = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
+                var quizes =await _unitOfWork.CreateQuizRepository.GetAll();
+                var quizList = quizes.OrderByDescending(x => x.DateCreated).ToList();
+                var categories =await _unitOfWork.QuizCategoryRepository.GetAll();
                 var createQuizList = quizList.Where(x => x.AdminUserID == userId).ToList();
                 response.Message = "Record not found";
                 if (createQuizList.Count() > 0)
@@ -472,8 +475,8 @@ namespace BHW.Server.Controllers
             ServiceResponse<List<QuizRecord>> response = new ServiceResponse<List<QuizRecord>>();
             try
             {
-                var quizList = _unitOfWork.QuizRecordRepository.GetAll().OrderByDescending(x => x.DateCreated).ToList();
-                var createQuizList = quizList.Where(x => x.QuizUniqueId == quizUniqueId).ToList();
+                var quizList =await _unitOfWork.QuizRecordRepository.GetAll();
+                var createQuizList = quizList.Where(x => x.QuizUniqueId == quizUniqueId).OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
                 if (createQuizList.Count() > 0)
                 {
@@ -495,10 +498,10 @@ namespace BHW.Server.Controllers
             ServiceResponse<string> response = new ServiceResponse<string>();
             try
             {
-                var empReportList = _unitOfWork.QuizRecordRepository.GetAll().ToList();
+                var empReportList = await _unitOfWork.QuizRecordRepository.GetAll();
                 var report = empReportList.FirstOrDefault(x => x.EmployeeEmail == req.Email && x.QuizUniqueId == req.QuizUniqueId);
-                var createQuiz = _unitOfWork.CreateQuizRepository.GetAll().FirstOrDefault(x => x.QuizUniqueId == req.QuizUniqueId);
-                var quizCategory = _unitOfWork.QuizRepository.GetAll().FirstOrDefault(x => x.CategoryId == createQuiz.CategoryId);
+                var createQuiz =await _unitOfWork.CreateQuizRepository.GetFirst(x => x.QuizUniqueId == req.QuizUniqueId);
+                var quizCategory = await _unitOfWork.QuizRepository.GetFirst(x => x.CategoryId == createQuiz.CategoryId);
                 if (report != null)
                 {
                     string link = APIURL.BaseUrl + "correctanswers/" + report.QuizUniqueId;
@@ -531,7 +534,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<string> response = new ServiceResponse<string>();
             try
             {
-                var adminQuiz = _unitOfWork.CreateQuizRepository.GetAll().FirstOrDefault(x=> x.QuizUniqueId == id);
+                var adminQuiz =await _unitOfWork.CreateQuizRepository.GetFirst(x => x.QuizUniqueId == id);
                 var result =await _unitOfWork.CreateQuizRepository.Delete(adminQuiz.Id);
 
                 if (result != null)
@@ -583,7 +586,7 @@ namespace BHW.Server.Controllers
                     string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminCourseRepository.Add(obj);
-                    var trainingCategory =  _unitOfWork.VideoCategoryRepository.GetById(data.CategoryId);
+                    var trainingCategory = await _unitOfWork.VideoCategoryRepository.GetById(data.CategoryId);
                     // Setup BackGround Job
                     if (data.IsSchedule)
                     {
@@ -602,17 +605,17 @@ namespace BHW.Server.Controllers
                     // Schedule Admin Notification
                     if (data.AdminNotifyId != 0)
                     {
-                        var adminNotify = _unitOfWork.AdminNotificationRepository.GetFirst(x=> x.UniqueId ==data.AdminNotifyId);
-                        if (adminNotify != null)
+                        var adminNotifyList =await _unitOfWork.AdminNotificationRepository.GetAll(x=> x.UniqueId ==data.AdminNotifyId);
+                        foreach (var item in adminNotifyList.ToList())
                         {
-                            logo = adminNotify.LogoUrl;
-                            templateString = adminNotify.NotifyTemplateString;
-                            adminNotify.AdminId = userId;
-                            adminNotify.EndDate = (DateTime)data.ExpiryDate;
-                            adminNotify.CampaignName = "Training Campaign";
-                            adminNotify.CampaignType = (int)ModuleType.TrainingModule;
-                            adminNotify.CampaignUniqueId = obj.CourseUniqueId;
-                            var adminResult =await _unitOfWork.AdminNotificationRepository.Update(adminNotify);
+                            logo = item.LogoUrl;
+                            templateString = item.NotifyTemplateString;
+                            item.AdminId = userId;
+                            item.EndDate = (DateTime)data.ExpiryDate;
+                            item.CampaignName = "Training Campaign";
+                            item.CampaignType = (int)ModuleType.TrainingModule;
+                            item.CampaignUniqueId = obj.CourseUniqueId;
+                            var adminResult = await _unitOfWork.AdminNotificationRepository.Update(item);
                         }
                     }
                     //send Emails To Employees
@@ -642,20 +645,22 @@ namespace BHW.Server.Controllers
                     }
                     else if (data.AllUsers)
                     {
-                        var users = _unitOfWork.AdminUserRepository.GetAll().ToList();
-                        if (users != null && users.Count > 0)
+                        var users =await _unitOfWork.AdminUserRepository.GetAll();
+                        var userList = users.ToList();
+                        if (userList != null && userList.Count > 0)
                         {
-                            users.ForEach(x => userEmails.Add(x.Email));
+                            userList.ForEach(x => userEmails.Add(x.Email));
                         }
                     }
                     else if (data.Groups != null && data.Groups.Count > 0)
                     {
                         foreach (var item in data.Groups)
                         {
-                            var users = _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item).ToList();
-                            if (users != null && users.Count > 0)
+                            var users =await _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item);
+                            var userList = users.ToList();
+                            if (userList != null && userList.Count > 0)
                             {
-                                users.ForEach(x => userEmails.Add(x.Email));
+                                userList.ForEach(x => userEmails.Add(x.Email));
                             }
                         }
                     }
@@ -677,7 +682,7 @@ namespace BHW.Server.Controllers
                             linkUrl = link + uid.ToString();
                             string templateEmail = string.Empty;
                             templateEmail = !string.IsNullOrEmpty(templateString) ? Template.SampleTemplate.Replace("{Body}", templateString) : Template.DefaultTemplate;
-                            var user = _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
+                            var user =await _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
                             templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateEmail.Replace("{First_Name}", " ");
                             templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN}", trainingCategory.Title);
                             templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN_END_AT}", data.ExpiryDate.ToString());
@@ -687,7 +692,7 @@ namespace BHW.Server.Controllers
 
                             //Add new User
                             int Id = default;
-                            var userData = _unitOfWork.AdminUserRepository.GetAll().FirstOrDefault(x => x.Email == email);
+                            var userData =await _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
                             if (userData != null && !string.IsNullOrEmpty(userData.Email))
                             {
                                 Id = (int)userData.Id;
@@ -784,20 +789,21 @@ namespace BHW.Server.Controllers
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                var jobs = _unitOfWork.BackgroundJobRepository.GetAll(x => x.UserId == userId && x.IsDeleted == false).OrderByDescending(x => x.DateCreated).ToList();
+                var jobs =await _unitOfWork.BackgroundJobRepository.GetAll(x => x.UserId == userId && x.IsDeleted == false);
+               var jobList = jobs.OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
-                if (jobs.Count > 0)
+                if (jobList.ToList().Count > 0)
                 {
 
-                    var quizCampaigns = _unitOfWork.CreateQuizRepository.GetAll().ToList();
-                    var quizCategories = _unitOfWork.QuizCategoryRepository.GetAll().ToList();
-                    var trainingCampaigns = _unitOfWork.AdminCourseRepository.GetAll().ToList();
-                    var trainingCategories = _unitOfWork.VideoCategoryRepository.GetAll().ToList();
-                    var phishingCampaigns = _unitOfWork.AdminPhishingRepository.GetAll().ToList();
-                    var phishingCategories = _unitOfWork.PhishingCategoryRepository.GetAll().ToList();
+                    var quizCampaigns = await _unitOfWork.CreateQuizRepository.GetAll();
+                    var quizCategories = await _unitOfWork.QuizCategoryRepository.GetAll();
+                    var trainingCampaigns =await _unitOfWork.AdminCourseRepository.GetAll();
+                    var trainingCategories = await _unitOfWork.VideoCategoryRepository.GetAll();
+                    var phishingCampaigns = await _unitOfWork.AdminPhishingRepository.GetAll();
+                    var phishingCategories = await _unitOfWork.PhishingCategoryRepository.GetAll();
 
 
-                    foreach (var job in jobs)
+                    foreach (var job in jobList)
                     {
                         //AdminScheduleJob scheduleJob = new();
                         //switch (job.ModuleType)
@@ -867,7 +873,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<string> response = new ServiceResponse<string>();
             try
             {
-                var adminQuiz = _unitOfWork.BackgroundJobRepository.GetAll().FirstOrDefault(x => x.Id == id);
+                var adminQuiz =await _unitOfWork.BackgroundJobRepository.GetFirst(x => x.Id == id);
                 response.Message = "Record not found.";
                 if (adminQuiz != null)
                 {
@@ -895,15 +901,15 @@ namespace BHW.Server.Controllers
             ServiceResponse<AnalyticsModel> response = new ServiceResponse<AnalyticsModel>();
             try
             {
-                var quiz = _unitOfWork.CreateQuizRepository.GetAll(x => x.QuizUniqueId == id).FirstOrDefault();
-                var users = _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == id).ToList();
-                var adminNotifications = _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id).ToList();
-                var notifyTypes = _unitOfWork.NotifyTypeRepository.GetAll();
+                var quiz =await _unitOfWork.CreateQuizRepository.GetFirst(x => x.QuizUniqueId == id);
+                var users =await _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == id);
+                var adminNotifications =await _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id);
+                var notifyTypes =await _unitOfWork.NotifyTypeRepository.GetAll();
                 response.Message = "Campagn Analytics not found.";
                 if (quiz != null)
                 {
-                    var notifyScheduleList = (from x in adminNotifications
-                                              join y in notifyTypes
+                    var notifyScheduleList = (from x in adminNotifications.ToList()
+                                              join y in notifyTypes.ToList()
                                               on x.NotifyTypeId equals y.Id
                                               select new NotifyScheduleModel
                                               {
@@ -915,7 +921,7 @@ namespace BHW.Server.Controllers
                     {
                         StartDate = quiz.StartDate.ToString(),
                         EndDate = quiz.ExpiryDate.ToString(),
-                        Enrolled = users.Count,
+                        Enrolled = users.ToList().Count,
                         NotifyScheduleList = notifyScheduleList
                     };
                     response.Success = true;

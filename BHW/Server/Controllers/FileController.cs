@@ -116,7 +116,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> ReadFileById(int id)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
-            var file = _unitOfWork.QuizQuestionImagesRepository.GetById(id);
+            var file = await _unitOfWork.QuizQuestionImagesRepository.GetById(id);
             if (file != null || file.StoredFileName != null)
             {
                 var path = Path.Combine("C:\\images\\", file.StoredFileName);

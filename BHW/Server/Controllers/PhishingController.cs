@@ -78,7 +78,7 @@ namespace BHW.Server.Controllers
             {
                 if (categoryDTO != null)
                 {
-                    var categoryData = _unitOfWork.PhishingCategoryRepository.GetAll().FirstOrDefault(x => x.Id == categoryDTO.Id);
+                    var categoryData = await _unitOfWork.PhishingCategoryRepository.GetFirst(x => x.Id == categoryDTO.Id);
                     categoryData.Title = categoryDTO.Title;
                     var result = await _unitOfWork.PhishingCategoryRepository.Update(categoryData);
                     response.Message = "Record not updated";
@@ -121,16 +121,17 @@ namespace BHW.Server.Controllers
             return response;
         }
         [HttpGet("GetAllPhishingCategoriesList")]
-        public ServiceResponse<List<PhishingCategoryDTO>> GetAllPhishingCategoriesList()
+        public async Task<ServiceResponse<List<PhishingCategoryDTO>>> GetAllPhishingCategoriesList()
         {
             ServiceResponse<List<PhishingCategoryDTO>> response = new ServiceResponse<List<PhishingCategoryDTO>>();
             try
             {
-                var list = _unitOfWork.PhishingCategoryRepository.GetAll().OrderByDescending(x => x.DateCreated).ToList();
+                var list = await _unitOfWork.PhishingCategoryRepository.GetAll();
+                var categoryList = list.ToList().OrderByDescending(x => x.DateCreated);
                 response.Message = "Record not found";
-                if (list.Count() > 0)
+                if (categoryList.Count() > 0)
                 {
-                    response.Data = list.Select(x => new PhishingCategoryDTO()
+                    response.Data = categoryList.Select(x => new PhishingCategoryDTO()
                     {
                         Id = (int)x.Id,
                         Title = x.Title,
@@ -156,13 +157,14 @@ namespace BHW.Server.Controllers
             {
                 if (templateDTO != null)
                 {
-                    EmailTemplate template = new EmailTemplate() 
-                    { 
-                        Title = templateDTO.Title ,
-                        CategoryId =(int) templateDTO.CategoryId,
+                    EmailTemplate template = new EmailTemplate()
+                    {
+                        Title = templateDTO.Title,
+                        CategoryId = (int)templateDTO.CategoryId,
                         TemplateString = templateDTO.TemplateString,
                         Subject = templateDTO.Subject,
-                        TemplateTypeId = templateDTO.TemplateTypeId};
+                        TemplateTypeId = templateDTO.TemplateTypeId
+                    };
                     var result = await _unitOfWork.EmailTemplateRepository.Add(template);
                     response.Message = "Record not added";
                     if (result != null && result.Success)
@@ -188,7 +190,7 @@ namespace BHW.Server.Controllers
             {
                 if (templateDTO != null)
                 {
-                    var templateData = _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.Id == templateDTO.Id);
+                    var templateData =await _unitOfWork.EmailTemplateRepository.GetFirst(x => x.Id == templateDTO.Id);
                     templateData.Title = templateDTO.Title;
                     templateData.CategoryId = (int)templateDTO.CategoryId;
                     templateData.Subject = templateDTO.Subject;
@@ -236,28 +238,30 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetAllEmailTemplateList")]
-        public ServiceResponse<List<EmailTemplateDTO>> GetAllEmailTemplateList()
+        public async Task<ServiceResponse<List<EmailTemplateDTO>>> GetAllEmailTemplateList()
         {
             ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
             try
             {
-                var categories = _unitOfWork.PhishingCategoryRepository.GetAll().OrderByDescending(x => x.DateCreated).ToList();
-                var result =  _unitOfWork.EmailTemplateRepository.GetAll(x => x.TemplateTypeId == (int)TemplateType.PhishingTemplate && x.IsDeleted == false).OrderByDescending(x => x.DateCreated).ToList();
+                var categories =await _unitOfWork.PhishingCategoryRepository.GetAll();
+                var categoryList = categories.OrderByDescending(x => x.DateCreated).ToList();
+                var result =await _unitOfWork.EmailTemplateRepository.GetAll(x => x.TemplateTypeId == (int)TemplateType.PhishingTemplate && x.IsDeleted == false);
+                var emailList = result.OrderByDescending(x => x.DateCreated).ToList();    
                 response.Message = "Record not found";
-                if (result.Count() > 0)
+                if (emailList.Count() > 0)
                 {
-                    response.Data = (from t in result
-                                     join c in categories
+                    response.Data = (from t in emailList
+                                     join c in categoryList
                                      on t.CategoryId equals c.Id
                                      select new EmailTemplateDTO
                                      {
-                                        Id = t.Id,
-                                        Title = t.Title,
-                                        Subject = t.Subject,
-                                        TemplateString = t.TemplateString,
-                                        CategoryId = t.CategoryId,
-                                        CategoryName = c.Title,
-                                        TemplateTypeId = t.TemplateTypeId
+                                         Id = t.Id,
+                                         Title = t.Title,
+                                         Subject = t.Subject,
+                                         TemplateString = t.TemplateString,
+                                         CategoryId = t.CategoryId,
+                                         CategoryName = c.Title,
+                                         TemplateTypeId = t.TemplateTypeId
                                      }).ToList();
                     response.Success = true;
                     response.Message = " List of Email Templates";
@@ -272,17 +276,18 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetAllNotificationTemplateList")]
-        public ServiceResponse<List<EmailTemplateDTO>> GetAllNotificationTemplateList()
+        public async Task<ServiceResponse<List<EmailTemplateDTO>>> GetAllNotificationTemplateList()
         {
             ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
             try
             {
-                var categories = _unitOfWork.NotifyTypeRepository.GetAll();
-                var result = _unitOfWork.EmailTemplateRepository.GetAll(x=> x.TemplateTypeId == (int)TemplateType.NotifyTemplate && x.IsDeleted == false).OrderByDescending(x => x.DateCreated).ToList();
+                var categories =await _unitOfWork.NotifyTypeRepository.GetAll();
+                var result = await _unitOfWork.EmailTemplateRepository.GetAll(x => x.TemplateTypeId == (int)TemplateType.NotifyTemplate && x.IsDeleted == false);
+                var emailList = result.OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
-                if (result.Count() > 0)
+                if (emailList.Count() > 0)
                 {
-                    response.Data = (from t in result
+                    response.Data = (from t in emailList
                                      join c in categories
                                      on t.CategoryId equals c.Id
                                      select new EmailTemplateDTO
@@ -310,13 +315,13 @@ namespace BHW.Server.Controllers
 
         #region Admin Phishing 
         [HttpGet("GetAllEmailTemplatesByCategoryId")]
-        public ServiceResponse<List<EmailTemplateDTO>> GetAllEmailTemplatesByCategoryId(int id)
+        public async Task<ServiceResponse<List<EmailTemplateDTO>>> GetAllEmailTemplatesByCategoryId(int id)
         {
             ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
             try
             {
-                var categories = _unitOfWork.PhishingCategoryRepository.GetAll();
-                var result = _unitOfWork.EmailTemplateRepository.GetAll().Where(x => x.CategoryId == id).ToList();
+                var categories =await _unitOfWork.PhishingCategoryRepository.GetAll();
+                var result =await _unitOfWork.EmailTemplateRepository.GetAll(x => x.CategoryId == id);
                 response.Message = "Record not found";
                 if (result.Count() > 0)
                 {
@@ -344,13 +349,13 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetAllEmailTemplatesByNotifyTypeId")]
-        public ServiceResponse<List<EmailTemplateDTO>> GetAllEmailTemplatesByNotifyTypeId(int id)
+        public async Task<ServiceResponse<List<EmailTemplateDTO>>> GetAllEmailTemplatesByNotifyTypeId(int id)
         {
             ServiceResponse<List<EmailTemplateDTO>> response = new ServiceResponse<List<EmailTemplateDTO>>();
             try
             {
-                var categories = _unitOfWork.NotifyTypeRepository.GetAll();
-                var result = _unitOfWork.EmailTemplateRepository.GetAll().Where(x => x.CategoryId == id).ToList();
+                var categories =await _unitOfWork.NotifyTypeRepository.GetAll();
+                var result = await _unitOfWork.EmailTemplateRepository.GetAll(x => x.CategoryId == id);
                 response.Message = "Record not found";
                 if (result.Count() > 0)
                 {
@@ -407,55 +412,55 @@ namespace BHW.Server.Controllers
                         AllowSubmission = data.AllowSubmission
                     };
                     //Create phishing link
-                    var domain = _unitOfWork.PhishingDomainRepository.GetById(data.DomainId);
-                    var rootDomain = _unitOfWork.RootDomainRepository.GetById(data.RootDomainId);
-                  //  quizLink = domain.DomainLink +"/"+rootDomain.RootName +"/" + guid.ToString() + "/";
+                    var domain =await _unitOfWork.PhishingDomainRepository.GetById(data.DomainId);
+                    var rootDomain = await _unitOfWork.RootDomainRepository.GetById(data.RootDomainId);
+                    //  quizLink = domain.DomainLink +"/"+rootDomain.RootName +"/" + guid.ToString() + "/";
                     quizLink = APIURL.BaseUrl + "service" + "/" + guid.ToString() + "/";
                     string link = quizLink;
                     //Save admin setup course in Database
                     var result = await _unitOfWork.AdminPhishingRepository.Add(obj);
-                    var phishingCategory = _unitOfWork.PhishingCategoryRepository.GetById(data.CategoryId);
+                    var phishingCategory =await _unitOfWork.PhishingCategoryRepository.GetById(data.CategoryId);
                     // Setup Background job
-                    //if (data.IsSchedule)
-                    //{
-                    //    BackgroundJob job = new()
-                    //    {
-                    //        UserId = userId,
-                    //        ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
-                    //        CampaignUniqueId = obj.PhishingUniqueId,
-                    //        StartDate = Convert.ToDateTime(data.StartDate),
-                    //        IsSend = false
-                    //    };
-                    //    var background =await _unitOfWork.BackgroundJobRepository.Add(job);
-                    //    response.Message = "Phishing campaign has been schedule.";
-                    //    response.Success = true;
-                    //}
+                    if (data.IsSchedule)
+                    {
+                        BackgroundJob job = new()
+                        {
+                            UserId = userId,
+                            ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
+                            CampaignUniqueId = obj.PhishingUniqueId,
+                            StartDate = Convert.ToDateTime(data.StartDate),
+                            IsSend = false
+                        };
+                        var background = await _unitOfWork.BackgroundJobRepository.Add(job);
+                        response.Message = "Phishing campaign has been schedule.";
+                        response.Success = true;
+                    }
                     // Schedule Admin Notification
                     if (data.AdminNotifyId != 0)
                     {
-                        var adminNotify = _unitOfWork.AdminNotificationRepository.GetFirst(x => x.UniqueId == data.AdminNotifyId);
-                        if (adminNotify != null)
+                        var adminNotifyList = await _unitOfWork.AdminNotificationRepository.GetAll(x => x.UniqueId == data.AdminNotifyId);
+                        foreach (var item in adminNotifyList.ToList())
                         {
-                            logo = adminNotify.LogoUrl;
-                            templateString = adminNotify.NotifyTemplateString;
-                            adminNotify.AdminId = userId;
-                            adminNotify.EndDate = (DateTime)data.ExpiryDate;
-                            adminNotify.CampaignName = "Phishing Campaign";
-                            adminNotify.CampaignType = (int)ModuleType.PhishingModule;
-                            adminNotify.CampaignUniqueId = obj.PhishingUniqueId;
-                            var adminResult = _unitOfWork.AdminNotificationRepository.Update(adminNotify);
+                            logo = item.LogoUrl;
+                            templateString = item.NotifyTemplateString;
+                            item.AdminId = userId;
+                            item.EndDate = (DateTime)data.ExpiryDate;
+                            item.CampaignName = "Phishing Campaign";
+                            item.CampaignType = (int)ModuleType.PhishingModule;
+                            item.CampaignUniqueId = obj.PhishingUniqueId;
+                            var adminResult =await _unitOfWork.AdminNotificationRepository.Update(item);
                         }
                     }
                     if (data.Random)
                     {
-                        var templateList = _unitOfWork.EmailTemplateRepository.GetAll().ToList();
+                        var templateList =await _unitOfWork.EmailTemplateRepository.GetAll();
                         Random ran = new Random();
-                        int randomIndex = ran.Next(0, templateList.Count());
-                        template = templateList[randomIndex];
+                        int randomIndex = ran.Next(0, templateList.ToList().Count());
+                        template = templateList.ToList()[randomIndex];
                     }
                     else
                     {
-                        template =  _unitOfWork.EmailTemplateRepository.GetAll().FirstOrDefault(x => x.CategoryId == data.CategoryId);
+                        template = await _unitOfWork.EmailTemplateRepository.GetFirst(x => x.CategoryId == data.CategoryId);
                     }
                     //send Emails To Employees
                     if (result.Success && data.Emails.Any())
@@ -484,20 +489,22 @@ namespace BHW.Server.Controllers
                     }
                     else if (data.AllUsers)
                     {
-                        var users = _unitOfWork.AdminUserRepository.GetAll().ToList();
-                        if (users != null && users.Count > 0)
+                        var users =await _unitOfWork.AdminUserRepository.GetAll();
+                        var userList = users.ToList();
+                        if (userList != null && userList.Count > 0)
                         {
-                            users.ForEach(x => userEmails.Add(x.Email));
+                            userList.ForEach(x => userEmails.Add(x.Email));
                         }
                     }
                     else if (data.Groups != null && data.Groups.Count > 0)
                     {
                         foreach (var item in data.Groups)
                         {
-                            var users = _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item).ToList();
-                            if (users != null && users.Count > 0)
+                            var users =await _unitOfWork.AdminUserRepository.GetAll(x => x.GroupId == item);
+                            var userList = users.ToList();
+                            if (userList != null && userList.Count > 0)
                             {
-                                users.ForEach(x => userEmails.Add(x.Email));
+                                userList.ForEach(x => userEmails.Add(x.Email));
                             }
                         }
                     }
@@ -511,7 +518,7 @@ namespace BHW.Server.Controllers
                             string anchorTag = "<a href=" + linkUrl + " style='text-decoration:none;'>click here</a>";
                             string templateEmail = string.Empty;
                             templateEmail = !string.IsNullOrEmpty(templateString) ? Template.SampleTemplate.Replace("{Body}", templateString) : Template.DefaultTemplate;
-                            var user = _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
+                            var user =await _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
                             templateEmail = user != null ? templateEmail.Replace("{First_Name}", user.FirstName) : templateEmail.Replace("{First_Name}", " ");
                             templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN}", phishingCategory.Title);
                             templateEmail = templateEmail.Replace("{TRAINING_CAMPAIGN_END_AT}", data.ExpiryDate.ToString());
@@ -521,7 +528,7 @@ namespace BHW.Server.Controllers
 
                             //Add new User
                             int Id = default;
-                            var userData = _unitOfWork.AdminUserRepository.GetAll().FirstOrDefault(x => x.Email == email);
+                            var userData =await _unitOfWork.AdminUserRepository.GetFirst(x => x.Email == email);
                             if (userData != null && !string.IsNullOrEmpty(userData.Email))
                             {
                                 Id = (int)userData.Id;
@@ -545,45 +552,45 @@ namespace BHW.Server.Controllers
                                 Link = anchorTag,
                                 EmailTemplate = templateString,
                             };
-                            phishingRecordList.Add(employee);   
+                            phishingRecordList.Add(employee);
                             UserActiveCampaign activeCampaign = new()
                             {
                                 UserEmail = email,
                                 CampaignType = (int)ModuleType.PhishingModule,
                                 AssignmentName = phishingCategory.Title,
                             };
-                            var activeResult =await _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
-                          
+                            var activeResult = await _unitOfWork.UserActiveCampaignRepository.Add(activeCampaign);
+
                             template.TemplateString = template.TemplateString.Replace("{Link}", anchorTag);
-                       
-                                UserEmailDTO emailDTO = new() { Email = email, TemplateString = templateEmail };
-                                userEmailList.Add(emailDTO);
-                                response.Message = "Phishing link has been sent.";
-                                response.Success = true;
-                            
+
+                            UserEmailDTO emailDTO = new() { Email = email, TemplateString = templateEmail };
+                            userEmailList.Add(emailDTO);
+                            response.Message = "Phishing link has been sent.";
+                            response.Success = true;
+
                         }
                         if (userEmailList.Any() && !data.IsSchedule)
                         {
                             var emailResponse = await EmailServices.SendBulkEmailsByPostmark(_config, userEmailList, "Phishing Link");
-                         
-                                for (int i = 0; i < emailResponse.Count; i++)
+
+                            for (int i = 0; i < emailResponse.Count; i++)
+                            {
+                                DeliveryStatus deliveryStatus = new()
                                 {
-                                    DeliveryStatus deliveryStatus = new()
-                                    {
-                                        Subject = "Phishing Link",
-                                        MessageId = emailResponse[i].MessageID,
-                                        SentAt = DateTime.UtcNow.ToString(),
-                                        Status = emailResponse[i].Message,
-                                        CampaignId = obj.PhishingUniqueId,
-                                        Email = userEmailList[i].Email
-                                    };
+                                    Subject = "Phishing Link",
+                                    MessageId = emailResponse[i].MessageID,
+                                    SentAt = DateTime.UtcNow.ToString(),
+                                    Status = emailResponse[i].Message,
+                                    CampaignId = obj.PhishingUniqueId,
+                                    Email = userEmailList[i].Email
+                                };
                                 if (string.IsNullOrEmpty(emailResponse[i].To))
                                 {
                                     phishingRecordList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).IsDeliverd = false;
                                     phishingRecordList.FirstOrDefault(x => x.EmployeeEmail == userEmailList[i].Email).MessageId = emailResponse[i].MessageID;
                                 }
                                 deliveryStatuses.Add(deliveryStatus);
-                                }
+                            }
                             var emp = await _unitOfWork.PhishingRecordRepository.AddMultiple(phishingRecordList);
                             var delivery = await _unitOfWork.EmailDeliveryStatusRepository.AddMultiple(deliveryStatuses);
                             if (delivery.Success)
@@ -604,22 +611,23 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetAdminPhishingCampaignList")]
-        public ServiceResponse<List<AdminPhishingDTO>> GetAdminPhishingCampaignList()
+        public async Task<ServiceResponse<List<AdminPhishingDTO>>> GetAdminPhishingCampaignList()
         {
             ServiceResponse<List<AdminPhishingDTO>> response = new ServiceResponse<List<AdminPhishingDTO>>();
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                var categories = _unitOfWork.PhishingCategoryRepository.GetAll();
-                var templates = _unitOfWork.EmailTemplateRepository.GetAll();   
-                var result = _unitOfWork.AdminPhishingRepository.GetAll().Where(x => x.AdminUserID == userId).OrderByDescending(x => x.DateCreated).ToList();
+                var categories =await _unitOfWork.PhishingCategoryRepository.GetAll();
+                var templates =await _unitOfWork.EmailTemplateRepository.GetAll();
+                var result =await _unitOfWork.AdminPhishingRepository.GetAll(x => x.AdminUserID == userId);
+                var adminList = result.OrderByDescending(x => x.DateCreated).ToList();
                 response.Message = "Record not found";
-                if (result.Count() > 0)
+                if (adminList.Count() > 0)
                 {
-                    response.Data = (from t in result
+                    response.Data = (from t in adminList
                                      join c in categories
                                      on t.CategoryId equals c.Id
-                                     join e in templates 
+                                     join e in templates
                                      on t.TemplateId equals e.Id
                                      select new AdminPhishingDTO
                                      {
@@ -668,16 +676,16 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetPhishingRecordByPhishingId")]
-        public ServiceResponse<List<PhishingRecord>> GetPhishingRecordByPhishingId(string Id)
+        public async Task<ServiceResponse<List<PhishingRecord>>> GetPhishingRecordByPhishingId(string Id)
         {
             ServiceResponse<List<PhishingRecord>> response = new ServiceResponse<List<PhishingRecord>>();
             try
             {
-                var list = _unitOfWork.PhishingRecordRepository.GetAll().Where(x=> x.PhishingUniqueId == Id).OrderByDescending(x => x.DateCreated).ToList();
+                var list =await _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == Id);
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
-                    response.Data = list;
+                    response.Data = list.OrderByDescending(x => x.DateCreated).ToList();
                     response.Success = true;
                     response.Message = "Phishing record.";
                 }
@@ -699,11 +707,11 @@ namespace BHW.Server.Controllers
             ServiceResponse<string> response = new ServiceResponse<string>();
             if (phishingId.Any() && userId.Any())
             {
-                var userRecord = _unitOfWork.PhishingRecordRepository.GetAll().FirstOrDefault(x => x.UserUniqueId == userId && x.PhishingUniqueId == phishingId);
+                var userRecord =await _unitOfWork.PhishingRecordRepository.GetFirst(x => x.UserUniqueId == userId && x.PhishingUniqueId == phishingId);
                 if (userRecord != null)
                 {
                     userRecord.IsClick = true;
-                    var result = _unitOfWork.PhishingRecordRepository.Update(userRecord);
+                    var result =await _unitOfWork.PhishingRecordRepository.Update(userRecord);
                 }
             }
             return response;
@@ -745,7 +753,7 @@ namespace BHW.Server.Controllers
             {
                 if (domainDTO != null)
                 {
-                    var domain = _unitOfWork.PhishingDomainRepository.GetAll().FirstOrDefault(x => x.Id == domainDTO.Id);
+                    var domain =await _unitOfWork.PhishingDomainRepository.GetFirst(x => x.Id == domainDTO.Id);
                     domain.DomainLink = domainDTO.DomainLink;
                     var result = await _unitOfWork.PhishingDomainRepository.Update(domain);
                     response.Message = "Record not updated";
@@ -790,12 +798,12 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetAllPhishingDomainList")]
-        public ServiceResponse<List<PhishingDomainDTO>> GetAllPhishingDomainList()
+        public async Task<ServiceResponse<List<PhishingDomainDTO>>> GetAllPhishingDomainList()
         {
             ServiceResponse<List<PhishingDomainDTO>> response = new ServiceResponse<List<PhishingDomainDTO>>();
             try
             {
-                var list = _unitOfWork.PhishingDomainRepository.GetAll();
+                var list =await _unitOfWork.PhishingDomainRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
@@ -828,8 +836,8 @@ namespace BHW.Server.Controllers
                 {
                     RootDomain domain = new RootDomain()
                     {
-                        
-                        RootName= domainDTO.PageName,
+
+                        RootName = domainDTO.PageName,
                         RootType = domainDTO.PageType,
                         RootTypeName = domainDTO.PageTypeName,
                         DomainId = domainDTO.DomainId
@@ -859,7 +867,7 @@ namespace BHW.Server.Controllers
             {
                 if (domainDTO != null)
                 {
-                    var domain = _unitOfWork.RootDomainRepository.GetAll().FirstOrDefault(x => x.Id == domainDTO.Id);
+                    var domain = await _unitOfWork.RootDomainRepository.GetFirst(x => x.Id == domainDTO.Id);
                     domain.RootName = domainDTO.PageName;
                     domain.RootType = domainDTO.PageType;
                     domain.RootTypeName = domainDTO.PageTypeName;
@@ -907,13 +915,13 @@ namespace BHW.Server.Controllers
         }
 
         [HttpGet("GetAllRootDomainList")]
-        public ServiceResponse<List<RootDomainDTO>> GetAllRootDomainList()
+        public async Task<ServiceResponse<List<RootDomainDTO>>> GetAllRootDomainList()
         {
             ServiceResponse<List<RootDomainDTO>> response = new ServiceResponse<List<RootDomainDTO>>();
             try
             {
-                var list = _unitOfWork.RootDomainRepository.GetAll();
-                var domains = _unitOfWork.PhishingDomainRepository.GetAll();
+                var list =await _unitOfWork.RootDomainRepository.GetAll();
+                var domains =await _unitOfWork.PhishingDomainRepository.GetAll();
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
@@ -922,12 +930,12 @@ namespace BHW.Server.Controllers
                                      root.DomainId equals domain.Id
                                      select new RootDomainDTO
                                      {
-                                       Id = (int)root.Id,
-                                       PageName = root.RootName,
-                                       PageType = root.RootType,
-                                       PageTypeName = root.RootTypeName,
-                                       DomainId = root.DomainId,
-                                       DomainLink = domain.DomainLink
+                                         Id = (int)root.Id,
+                                         PageName = root.RootName,
+                                         PageType = root.RootType,
+                                         PageTypeName = root.RootTypeName,
+                                         DomainId = root.DomainId,
+                                         DomainLink = domain.DomainLink
                                      }).ToList();
                     response.Success = true;
                     response.Message = "Phishing domain List.";
@@ -948,10 +956,10 @@ namespace BHW.Server.Controllers
             ServiceResponse<PhishingAnalyticsData> response = new ServiceResponse<PhishingAnalyticsData>();
             try
             {
-                var quiz = _unitOfWork.AdminPhishingRepository.GetAll(x => x.PhishingUniqueId == id).FirstOrDefault();
-                var users = _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == id).ToList();
-                var adminNotifications = _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id).ToList();
-                var notifyTypes = _unitOfWork.NotifyTypeRepository.GetAll();
+                var quiz =await _unitOfWork.AdminPhishingRepository.GetFirst(x => x.PhishingUniqueId == id);
+                var users = await _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == id);
+                var adminNotifications = await _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id);
+                var notifyTypes = await _unitOfWork.NotifyTypeRepository.GetAll();
                 response.Message = "Campagn Analytics not found.";
                 if (quiz != null)
                 {
@@ -968,12 +976,12 @@ namespace BHW.Server.Controllers
                     {
                         StartDate = quiz.StartDate.ToString(),
                         EndDate = quiz.ExpiryDate.ToString(),
-                        Enrolled = users.Count,
+                        Enrolled = users.ToList().Count,
                         NotifyScheduleList = notifyScheduleList,
-                        Failed = users.Count(x=> x.IsClick == true),
-                        PronePercentage = Math.Round(((double)users.Count(x => x.IsClick == true) / (double)users.Count) * 100, 2),
+                        Failed = users.Count(x => x.IsClick == true),
+                        PronePercentage = Math.Round(((double)users.Count(x => x.IsClick == true) / (double)users.ToList().Count) * 100, 2),
                         Status = DateTime.Now > Convert.ToDateTime(quiz.ExpiryDate) ? true : false
-                };
+                    };
                     response.Success = true;
                     response.Message = "Campain Analytics Data.";
                 }

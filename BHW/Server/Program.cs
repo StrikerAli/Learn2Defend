@@ -22,9 +22,9 @@ builder.Services.AddTransient<IUnitOfWork, UnitOfWork>();
 // Add services to the container.
 var connectionString = builder.Configuration.GetConnectionString("BHWAHServerLive");
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString,
-                    b => b.MigrationsAssembly("BHW.Data").EnableRetryOnFailure())
-    );
+{
+    options.UseSqlServer(connectionString, b => b.MigrationsAssembly("BHW.Data").EnableRetryOnFailure());
+    }, ServiceLifetime.Transient);
 
 
 // Adding Authentication
@@ -62,8 +62,8 @@ builder.Services.AddResponseCompression(opts =>
 builder.Services.AddSignalR();
 //builder.Services.AddSwaggerGen();
 builder.Services.AddHttpContextAccessor();
-//builder.Services.AddHostedService<ScheduleServices>();
-//builder.Services.AddHostedService<NotificationJob>();
+builder.Services.AddHostedService<ScheduleServices>();
+builder.Services.AddHostedService<NotificationJob>();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "JAMS API", Version = "v1" });

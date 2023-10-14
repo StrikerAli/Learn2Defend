@@ -41,20 +41,20 @@ namespace BHW.Server.Controllers
 
         #region Get Quiz Question Types 
         [HttpGet("All/Quiz-Question-Types")]
-        public ServiceResponse<List<QuizQuestionTypes>> GetAllQuizyQuestionTypes(int PageNumber = 1, int PageSize = 10, string Contains = "")
+        public async Task<ServiceResponse<List<QuizQuestionTypes>>> GetAllQuizyQuestionTypes(int PageNumber = 1, int PageSize = 10, string Contains = "")
         {
-            var response = _unitOfWork.QuizQuestionTypesRepository.GetAll().OrderByDescending(x => x.Id).ToList();
-            if (response.Count != 0)
+            var response =await _unitOfWork.QuizQuestionTypesRepository.GetAll();
+            if (response.Count() != 0)
             {
                 return new ServiceResponse<List<QuizQuestionTypes>>
                 {
-                    Data = response,
+                    Data = response.OrderByDescending(x => x.Id).ToList(),
                     Message = "Quiz Categories Fetched Successfully!"
                 };
             }
             return new ServiceResponse<List<QuizQuestionTypes>>
             {
-                Data = response,
+                Data = response.ToList(),
                 Message = "Quiz Categories Not Found!",
                 Success = false
             };
@@ -63,9 +63,9 @@ namespace BHW.Server.Controllers
 
         #region Get QuizQuestionTypes By Id 
         [HttpGet("GetById/{Id}")]
-        public ServiceResponse<QuizQuestionTypes> GetById(string Id)
+        public async Task<ServiceResponse<QuizQuestionTypes>> GetById(string Id)
         {
-            var response = _unitOfWork.QuizQuestionTypesRepository.GetById(Convert.ToInt64(Id));
+            var response =await _unitOfWork.QuizQuestionTypesRepository.GetById(Convert.ToInt64(Id));
             return new ServiceResponse<QuizQuestionTypes>
             {
                 Data = response,
@@ -78,7 +78,7 @@ namespace BHW.Server.Controllers
         [HttpPut("Update-UpdateQuizQuestionTypes/{Id}")]
         public async Task<ServiceResponse<QuizQuestionTypes>> UpdateQuizQuestionTypes(QuizDTO request, string Id)
         {
-            var getExisting = _unitOfWork.QuizQuestionTypesRepository.GetById(Convert.ToInt64(Id));
+            var getExisting =await _unitOfWork.QuizQuestionTypesRepository.GetById(Convert.ToInt64(Id));
             if (getExisting != null)
             {
                 getExisting.Title = request.Title ?? getExisting.Title;
