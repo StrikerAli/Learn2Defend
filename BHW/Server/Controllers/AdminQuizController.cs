@@ -78,7 +78,8 @@ namespace BHW.Server.Controllers
                         SubmitMessage = data.SubmitMessage,
                         RequiredQuestions = data.RequiredQuestions,
                         PassingPercentage = data.PassingPercentage,
-                        AllowSubmission = data.AllowSubmission
+                        AllowSubmission = data.AllowSubmission,
+                        IsSchedule = data.IsSchedule
                     };
                     //Create Quiz link
                     quizLink = APIURL.BaseUrl + "TakeQuiz/" + guid.ToString() + "/";
@@ -456,7 +457,8 @@ namespace BHW.Server.Controllers
                                          ShuffleQuestions = q.ShuffleQuestions,
                                          SubmitMessage = q.SubmitMessage,
                                          RequiredQuestions = q.RequiredQuestions,
-                                         PassingPercentage = q.PassingPercentage
+                                         PassingPercentage = q.PassingPercentage,
+                                         IsSchedule = q.IsSchedule
                                      }).ToList();
                     response.Success = true;
                     response.Message = "Admin created quiz list";
@@ -579,7 +581,8 @@ namespace BHW.Server.Controllers
                         CategoryId = data.CategoryId,
                         ExpiryDate = data.ExpiryDate,
                         VideoId = data.VideoId,
-                        AllowSubmission = data.AllowSubmission
+                        AllowSubmission = data.AllowSubmission,
+                        IsSchedule = data.IsSchedule
                     };
                     //Create Quiz link
                     quizLink = APIURL.BaseUrl + "TakeTraining/" + guid.ToString() + "/";

@@ -285,6 +285,9 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsSchedule")
+                        .HasColumnType("bit");
+
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
 
@@ -414,6 +417,9 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSchedule")
                         .HasColumnType("bit");
 
                     b.Property<string>("PhishingUniqueId")
@@ -612,6 +618,9 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSchedule")
                         .HasColumnType("bit");
 
                     b.Property<string>("NumberOfQuestions")

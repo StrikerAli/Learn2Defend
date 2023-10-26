@@ -23,5 +23,6 @@ namespace BHW.Data.Infrastructure.Entities
         public bool RequiredQuestions { get; set; } = true;
         public int PassingPercentage { get; set; }
         public bool AllowSubmission { get; set; }
+        public bool IsSchedule { get; set; }
     }
 }

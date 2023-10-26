@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Components
 @inject IAdminQuiz _adminServices
 @using BHW.Common.DTO.AdminDTO
+@using BHW.Common.Models
 @inject TooltipService tooltipService
 @inject IJSRuntime jsRuntime
 @layout AdminLayout
@@ -9,10 +10,18 @@
 @inject NavigationManager _navigationManager;
 
 
-
-<RadzenCard>
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Reports</RadzenText>
-   
+<RadzenCard>
+    <div class="d-flex justify-content-between mb-2">
+        <div>
+        </div>
+        <div>
+            <RadzenButton Text="Create New Campaign" ButtonStyle="ButtonStyle.Success" Click="@GoToQuizSetup" Icon="add_circle_outline" />
+        </div>
+    </div>
+
+    
+    <BHW.Client.Pages.Common.AdminCampaignsComponent StatParam="campaingsStats" />
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="CreateQuizDTO"
@@ -54,6 +63,7 @@
     RadzenDataGrid<CreateQuizDTO>? dataGrid;
     Pagination page;
     IEnumerable<CreateQuizDTO>? ResultData;
+    AdminCampaingsStats campaingsStats = new();
     bool render = true;
     bool isLoading = false;
     protected override async Task OnInitializedAsync()
@@ -63,6 +73,13 @@
         if (quizList != null)
         {
             ResultData = quizList.Data;
+            campaingsStats = new()
+                {
+                    Total = ResultData.Count(),
+                    Active = ResultData.Count(x => DateTime.TryParse(x.ExpiryDate.ToString(), out DateTime expiryDate) && expiryDate > DateTime.Now),
+                    Schedule = ResultData.Count(x => x.IsSchedule == true && DateTime.TryParse(x.ExpiryDate.ToString(), out DateTime expiryDate) && expiryDate > DateTime.Now),
+                    Completed = ResultData.Count(x => DateTime.TryParse(x.ExpiryDate.ToString(), out DateTime expiryDate) && expiryDate < DateTime.Now)
+        };
         }
         isLoading = false;
         await base.OnInitializedAsync();
@@ -110,5 +127,10 @@
     public async Task ShowSuccessAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    protected void GoToQuizSetup()
+    {
+        _navigationManager.NavigateTo("/admin/AdminQuizSetup");
+        StateHasChanged();
     }
 }

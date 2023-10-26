@@ -2,14 +2,26 @@
 @using Microsoft.AspNetCore.Components
 @inject IPhishingServices _phishingServices
 @using BHW.Common.DTO.PhishingDTO
+@using BHW.Common.Models
 @inject TooltipService tooltipService
 @inject IJSRuntime jsRuntime
 @layout AdminLayout
 @attribute [Authorize]
 @inject NavigationManager _navigationManager;
 
-
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Phishing Campaigns</RadzenText>
+<RadzenCard>
+    <div class="d-flex justify-content-between mb-2">
+        <div>
+            
+        </div>
+        <div>
+            <RadzenButton Text="Create New Campaign" ButtonStyle="ButtonStyle.Success" Click="@GoToPhishingSetup" Icon="add_circle_outline" />
+        </div>
+    </div>
+
+    
+    <BHW.Client.Pages.Common.AdminCampaignsComponent StatParam="campaingsStats" />
 <RadzenDataGrid @ref=@dataGrid
                 Data="@ResultData"
                 TItem="AdminPhishingDTO"
@@ -41,11 +53,13 @@
         </RadzenDataGridColumn>
     </Columns>
 </RadzenDataGrid>
+</RadzenCard>
 @code {
 
     RadzenDataGrid<AdminPhishingDTO>? dataGrid;
     Pagination page;
     IEnumerable<AdminPhishingDTO>? ResultData;
+    AdminCampaingsStats campaingsStats = new();
     bool render = true;
     bool isLoading = false;
     protected override async Task OnInitializedAsync()
@@ -55,6 +69,13 @@
         if (campains.Count > 0)
         {
             ResultData = campains;
+            campaingsStats = new()
+                {
+                    Total = ResultData.Count(),
+                    Active = ResultData.Count(x => DateTime.TryParse(x.ExpiryDate.ToString(), out DateTime expiryDate) && expiryDate > DateTime.Now),
+                    Schedule = ResultData.Count(x => x.IsSchedule == true && DateTime.TryParse(x.ExpiryDate.ToString(), out DateTime expiryDate) && expiryDate > DateTime.Now),
+                    Completed = ResultData.Count(x => DateTime.TryParse(x.ExpiryDate.ToString(), out DateTime expiryDate) && expiryDate < DateTime.Now)
+                };
         }
         StateHasChanged();
         await base.OnInitializedAsync();
@@ -113,6 +134,11 @@
     public async Task ShowSuccessAlert(string title, string message)
     {
         await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+    protected void GoToPhishingSetup()
+    {
+        _navigationManager.NavigateTo("/Admin/SetupPhishing");
+        StateHasChanged();
     }
 }
 

@@ -20,5 +20,6 @@ namespace BHW.Data.Infrastructure.Entities
         public DateTime? StartDate { get; set; } = DateTime.Now;
         public DateTime? ExpiryDate { get; set; } = DateTime.Now;
         public bool AllowSubmission { get; set; }
+        public bool IsSchedule { get; set; }
     }
 }
