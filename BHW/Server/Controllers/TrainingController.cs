@@ -571,6 +571,7 @@ namespace BHW.Server.Controllers
                                           VideoId =(int)q.VideoId,
                                           VideoTitle = v.VideoTitle,
                                           ExpiryDate = q.ExpiryDate,
+                                          IsSchedule = q.IsSchedule
                                      }).ToList();
                     response.Success = true;
                     response.Message = "Admin training campaigns list";

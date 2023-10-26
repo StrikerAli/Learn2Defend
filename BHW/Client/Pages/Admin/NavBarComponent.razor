@@ -3,74 +3,17 @@
 @inject NavigationManager _navigation
 
 
-<style>
-    @@media only screen and (max-width: 600px) {
-        .main-nav{
-            margin: 4px 46px 2px -46px !important;
-        }
+<div class="d-inline-flex" style="width: 100%;justify-content: space-between;">
+    <div class="rz-p-sm-12">
+        <RadzenMenu Click="OnParentClicked">
+            <RadzenMenuItem>
+                <Template>
+                    <img src="appImages/white-logo2.png" style="width:33px" />&nbsp;
+                    <RadzenLabel Text="Learn2Defend" style="white-space: nowrap; text-overflow: ellipsis;">
 
-        .email {
-            display: none !important;
-        }
-
-        .home-nav {
-             display:none !important;
-        }
-
-        .logout-btn {
-            margin-left: 334px !important;
-            font-size: 12px !important;
-        }
-        .right-bar {
-        position:absolute;    
-        margin-left:-92px !important;
-        }
-    }
-      .main-nav {
-        position: relative !important;
-        margin-right: 605px !important;
-        margin-top: -8px !important;
-    }
-
-    .home-nav {
-        display: inline-flex;
-    }
-
-        .home-nav img {
-            width: 37%;
-        }
-
-    .main-bar {
-        position: absolute;
-        display: inline-flex;
-    }
-
-    .logout-btn {
-        height: 25px !important;
-        bottom: 3px !important;
-    }
-
-    .main-nav {
-        left: 37px !important;
-    }
-
-    .right-bar{
-    display:flex !important;
-    margin-left:-136px !important;
-    }
-</style>
-<div class="main-bar">
-    <div class="d-flex">
-        <div class="home-nav">
-            <img src="appImages/white-logo2.png" />&nbsp;
-            <RadzenLabel Text="Learn2Defend" style="white-space: nowrap; text-overflow: ellipsis;">
-
-            </RadzenLabel>&nbsp;|
-        </div>
-      
-    </div>
-    <div class="main-nav">
-        <RadzenMenu>
+                    </RadzenLabel>&nbsp;|
+                </Template>
+            </RadzenMenuItem>
             <RadzenMenuItem Text="Home" Path="Admin/Home"></RadzenMenuItem>
             <RadzenMenuItem Text="Manage Users" Path="Admin/ManageUsers"></RadzenMenuItem>
             <RadzenMenuItem Text="Quiz" Path="Admin/QuizReport"></RadzenMenuItem>
@@ -79,17 +22,10 @@
             <RadzenMenuItem Text="Schedule Jobs" Path="/Admin/ScheduleJobs"></RadzenMenuItem>
         </RadzenMenu>
     </div>
-    <div class="right-bar">
-        <RadzenText class="email">kaleem.rehman.7007@gmail.com</RadzenText>
-        <RadzenButton Text="Logout" Click="Logout" class="logout-btn" ButtonStyle="ButtonStyle.Light" />
+    <div class="rz-p-sm-12" style="margin-top:5px;">
+        <RadzenButton Variant="Variant.Outlined" Click=@Logout Text="Logout" ButtonStyle="ButtonStyle.Light" />
     </div>
-
-
-
 </div>
-
-
-
 @code {
     async Task Logout()
     {
@@ -97,5 +33,8 @@
         _navigation.NavigateTo("/");
         StateHasChanged();
     }
+    void OnParentClicked(MenuItemEventArgs args)
+    {
 
+    }
 }

@@ -409,7 +409,8 @@ namespace BHW.Server.Controllers
                         DomainId = data.DomainId,
                         RootDomainId = data.RootDomainId,
                         StartDate = data.StartDate,
-                        AllowSubmission = data.AllowSubmission
+                        AllowSubmission = data.AllowSubmission,
+                        IsSchedule = data.IsSchedule
                     };
                     //Create phishing link
                     var domain =await _unitOfWork.PhishingDomainRepository.GetById(data.DomainId);
@@ -636,7 +637,8 @@ namespace BHW.Server.Controllers
                                          CategoryName = c.Title,
                                          TemplateTitle = e.Title,
                                          Random = t.Random,
-                                         ExpiryDate = t.ExpiryDate
+                                         ExpiryDate = t.ExpiryDate ,
+                                         IsSchedule = t.IsSchedule
                                      }).ToList();
                     response.Success = true;
                     response.Message = " List of admin phishing campaigns";

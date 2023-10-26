@@ -1,0 +1,40 @@
+﻿@using Microsoft.AspNetCore.Components
+@using BHW.Common.Models
+<style>
+    .main-statics {
+        display: flex;
+    }
+
+    .main-statics-div {
+        width: 100%;
+        height: 150px;
+        margin: 5px;
+    }
+</style>
+
+<div class="main-statics">
+    <RadzenCard class="main-statics-div" Style="height:92px !important">
+        <div> <h4>Total</h4></div>
+        <div><h5>@StatParam.Total</h5></div>
+    </RadzenCard>
+    <RadzenCard class="main-statics-div" Style="background-color:#C1C1E4;color:white;height:92px !important">
+
+        <div> <h4>Active</h4></div>
+        <div><h5>@StatParam.Active</h5></div>
+    </RadzenCard>
+    <RadzenCard class="main-statics-div" Style="background-color:#89CFF3;color:white; height:92px !important">
+
+        <div> <h4>Schedule</h4></div>
+        <div><h5>@StatParam.Schedule</h5></div>
+    </RadzenCard>
+    <RadzenCard class="main-statics-div" Style="background-color:#6B6B98;color:white;height:92px !important">
+
+        <div> <h4>Completed</h4></div>
+        <div><h5>@StatParam.Completed</h5></div>
+    </RadzenCard>
+</div>
+
+@code {
+    [Parameter]
+    public AdminCampaingsStats StatParam { get; set; } = new();
+}
