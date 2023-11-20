@@ -1,0 +1,78 @@
+﻿@inject IJSRuntime jsRuntime
+<div class="row">
+	<div class="col-sm-12 col-lg-12 col-xl-8">
+		<div class="card">
+			<div class="card-header d-flex justify-content-between align-items-center">
+				<div class="card-title">Trainning Analytics</div>
+				<button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-sort-down me-1"></i>Filter</button>
+				<ul class="dropdown-menu dropdown-menu-end" role="menu">
+					<li><a href="javascript:void(0);">Daily</a></li>
+					<li><a href="javascript:void(0);">Weekly</a></li>
+				</ul>
+			</div>
+			<div class="card-body">
+				<div id="analytic" class="chartwidget"></div>
+			</div>
+		</div>
+	</div>
+	<div class="col-sm-12 col-lg-12 col-xl-4">
+		<div class="card">
+			<div class="card-body">
+				<div class="d-flex">
+					<div class="">
+						<h6>New Visitors</h6>
+						<h1 class="mt-2 mb-3 display-6 fw-bold text-dark">38,168</h1>
+						<p class="mb-0 text-muted"><span class="mb-0 text-success fs-13"><i class="fe fe-arrow-up"></i> 1.34%</span> for Last month</p>
+					</div>
+					<div class="ms-auto">
+						<div class="feature">
+							<div class="fa-stack fa-lg fa-2x icon bg-primary">
+								<i class="fa fa-codepen fa-stack-1x"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="card-footer d-flex justify-content-between align-items-center">
+				<span><i class="icon icon-user  text-success mx-1"></i><b> 17,350</b> Male</span>
+				<span><i class="icon icon-user-female  text-danger mx-1"></i><b> 20,818</b> Femlae</span>
+			</div>
+		</div>
+		<div class="card">
+			<div class="card-body">
+				<div class="d-flex">
+					<div class="">
+						<h6>Returning Visitors</h6>
+						<h2 class="mt-2 mb-3 display-6 fw-bold text-dark">67,815</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 text-danger fs-13"><i class="fe fe-arrow-down"></i> 0.27%</span> for Last month</p>
+					</div>
+					<div class="ms-auto">
+						<div class="feature">
+							<div class="fa-stack fa-lg fa-2x icon bg-secondary">
+								<i class="fa fa-superpowers fa-stack-1x"></i>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="card-footer d-flex justify-content-between align-items-center">
+				<span><i class="icon icon-user  text-success mx-1"></i><b> 17,350</b> Male</span>
+				<span><i class="icon icon-user-female  text-danger mx-1"></i><b> 20,818</b> Femlae</span>
+			</div>
+		</div>
+	</div>
+</div>
+
+@code {
+
+}
+@functions {
+	protected override Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			jsRuntime.InvokeVoidAsync("loadAnalyticsChart");
+		}
+		return base.OnAfterRenderAsync(firstRender);
+	}
+}

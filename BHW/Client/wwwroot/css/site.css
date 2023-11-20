@@ -683,3 +683,6 @@ svg.illustration {
     border-right-width: 1px;
     border-right-style: solid;
 }
+.tabs-menu ul li a {
+    color: black !important;
+}

@@ -1,0 +1,23 @@
+﻿@page "/Admin/PhishingPage"
+@layout TemplateLayout
+<!-- START PAGE-HEADER -->
+<div class="page-header main-container container-fluid px-5 container">
+	<h4 class="page-title">Phishing</h4>
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><a href="#">Home</a></li>
+		<li class="breadcrumb-item active" aria-current="page">Phishing</li>
+	</ol>
+</div>
+<!-- END PAGE-HEADER -->
+<!-- START MAIN-CONTAINER -->
+<div class="main-container container-fluid">
+	<div class="row">
+		<PhishingOverview />
+		<PhishingCampaignsTable />
+	</div>
+
+</div>
+<!-- END MAIN-CONTAONER -->
+@code {
+
+}
