@@ -195,3 +195,157 @@ function analyticsChart() {
     chart2.updateOptions({ colors: ["rgb(" + myVarVal + ")", "#f7b731", "#04cad0"] });
 }
 /* Apex chart closed */
+/* phishing Report Chart Analytics */
+var options = {
+    series: [{
+        name: 'Broken',
+        data: [51, 44, 55, 42, 58, 50, 62, 44, 55, 42, 58, 51],
+    }, {
+        name: 'NO Reasons',
+        data: [56, 58, 38, 50, 64, 45, 55, 58, 38, 50, 64, 56]
+    }],
+    chart: {
+        height: 340,
+        type: 'line',
+        toolbar: {
+            show: false,
+        },
+        zoom: {
+            enabled: false
+        },
+        dropShadow: {
+            enabled: true,
+            enabledOnSeries: undefined,
+            top: 5,
+            left: 0,
+            blur: 3,
+            color: '#000',
+            opacity: 0.15
+        },
+    },
+    dataLabels: {
+        enabled: false
+    },
+    grid: {
+        borderColor: 'rgba(119, 119, 142, 0.08)',
+    },
+    stroke: {
+        width: [2, 2],
+        curve: 'smooth'
+    },
+    colors: ["rgb(" + myVarVal + ")", "#04cad0"],
+    title: {
+        // text: 'Performance Statistics',
+        align: 'left',
+        style: {
+            fontSize: '13px',
+            fontWeight: 'bold',
+            color: '#8c9097'
+        },
+    },
+    legend: {
+        show: true,
+        position: 'top',
+        horizontalAlign: 'right',
+        fontWeight: 600,
+        fontSize: '11px',
+        tooltipHoverFormatter: function (val, opts) {
+            return val + ' - ' + opts.w.globals.series[opts.seriesIndex][opts.dataPointIndex] + ''
+        },
+        labels: {
+            colors: '#74767c',
+        },
+        markers: {
+            width: 10,
+            height: 10,
+            strokeWidth: 0,
+            radius: 12,
+            offsetX: 0,
+            offsetY: 1
+        },
+    },
+    markers: {
+        discrete: [{
+            seriesIndex: 0,
+            dataPointIndex: 4,
+            fillColor: '#fff',
+            strokeColor: "rgb(" + myVarVal + ")",
+            size: 3,
+            shape: "circle"
+        }, {
+            seriesIndex: 1,
+            dataPointIndex: 6,
+            fillColor: '#fff',
+            strokeColor: '#27a5fe',
+            size: 3,
+            shape: "circle"
+        }],
+        hover: {
+            sizeOffset: 6
+        }
+    },
+    xaxis: {
+        categories: ['01 Jan', '02 Jan', '03 Jan', '04 Jan', '05 Jan', '06 Jan', '07 Jan', '08 Jan', '09 Jan',
+            '10 Jan', '11 Jan', '12 Jan'
+        ],
+        axisBorder: {
+            show: true,
+            color: 'rgba(119, 119, 142, 0.05)',
+        },
+        axisTicks: {
+            show: true,
+            color: 'rgba(119, 119, 142, 0.05)',
+        },
+        labels: {
+            show: true,
+            rotate: -90,
+            style: {
+                colors: "#8c9097",
+                fontSize: '11px',
+                fontWeight: 600,
+                cssClass: 'apexcharts-xaxis-label',
+            },
+        }
+    },
+    yaxis: {
+        labels: {
+            show: true,
+            style: {
+                colors: "#8c9097",
+                fontSize: '11px',
+                fontWeight: 600,
+                cssClass: 'apexcharts-xaxis-label',
+            },
+        }
+    },
+    tooltip: {
+        y: [
+            {
+                title: {
+                    formatter: function (val) {
+                        return val + " (mins)"
+                    }
+                }
+            },
+            {
+                title: {
+                    formatter: function (val) {
+                        return val + " per session"
+                    }
+                }
+            },
+            {
+                title: {
+                    formatter: function (val) {
+                        return val;
+                    }
+                }
+            }
+        ]
+    }
+};
+function loadPhishingReportChart() {
+    document.querySelector("#phishingReportChart").innerHTML = "";
+    var chart = new ApexCharts(document.querySelector("#phishingReportChart"), options);
+    chart.render();
+}

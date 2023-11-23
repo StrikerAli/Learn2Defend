@@ -1,5 +1,5 @@
 function loadPhishingCampaignsReportTable() {
-    debugger;
+    
     $('#phishingCampaignReportsTbl').DataTable({
         language: {
             searchPlaceholder: 'Search...',
@@ -9,7 +9,7 @@ function loadPhishingCampaignsReportTable() {
     });
 }
 function loadPhishingCampaignsTable() {
-    debugger;
+  
     $('#phishingCampaignsTbl').DataTable({
         language: {
             searchPlaceholder: 'Search...',
