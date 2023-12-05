@@ -1,0 +1,23 @@
+﻿@page "/Admin/QuizPage"
+@layout TemplateLayout
+<!-- START PAGE-HEADER -->
+<div class="page-header main-container container-fluid px-5 container">
+	<h4 class="page-title">Quiz</h4>
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
+		<li class="breadcrumb-item active" aria-current="page">Quiz</li>
+	</ol>
+</div>
+<!-- END PAGE-HEADER -->
+<!-- START MAIN-CONTAINER -->
+<div class="main-container container-fluid">
+	<div class="row">
+		<QuizOverview />
+		<QuizCampaignsTable />
+	</div>
+
+</div>
+<!-- END MAIN-CONTAONER -->
+@code {
+
+}
