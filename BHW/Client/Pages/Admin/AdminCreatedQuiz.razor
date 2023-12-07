@@ -1,4 +1,4 @@
-﻿                                          @page "/Admin/QuizReport"
+﻿@page "/Admin/QuizReport"
 @using Microsoft.AspNetCore.Components
 @inject IAdminQuiz _adminServices
 @using BHW.Common.DTO.AdminDTO
@@ -7,7 +7,7 @@
 @inject IJSRuntime jsRuntime
 @layout AdminLayout
 @attribute [Authorize]
-@inject NavigationManager _navigationManager;
+@inject NavigationManager _navigationManager
 
 
 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H2" Class="my-4">Quiz Reports</RadzenText>
