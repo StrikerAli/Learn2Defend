@@ -1,0 +1,54 @@
+﻿@page "/QuizReport"
+@layout TemplateLayout
+@inject IJSRuntime _jsRuntime
+<!-- START PAGE-HEADER -->
+<div class="page-header main-container container-fluid px-5 container">
+	<h4 class="page-title">Phishing</h4>
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
+		<li class="breadcrumb-item"><NavLink href="Admin/QuizPage">Quiz</NavLink></li>
+		<li class="breadcrumb-item active" aria-current="page">Reports</li>
+	</ol>
+</div>
+<!-- END PAGE-HEADER -->
+
+	<!-- START ROW -->
+
+		<div class="col-lg-12">
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Quiz Report</h3>
+				</div>
+				<div class="card-body">
+					<div class="panel panel-primary">
+						<div>
+							<div class="tabs-menu1 ">
+								<!-- Tabs -->
+								<ul class="nav panel-tabs">
+									<li><a href="#tab-anaylytics" class="active" data-bs-toggle="tab">Analytics Overview</a></li>
+									<li><a href="#tab-campaign" data-bs-toggle="tab">Reports</a></li>
+								</ul>
+							</div>
+						</div>
+						<div class="panel-body tabs-menu-body">
+							<div class="tab-content">
+								<div class="tab-pane active " id="tab-anaylytics">
+									<QuizReportAnalytics />
+									
+								</div>
+								<div class="tab-pane  " id="tab-campaign">
+									<QuizCampaignReport />
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div><!-- COL-END -->
+	
+	<!-- END ROW -->
+
+
+@code {
+
+}

@@ -8,6 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+    <Content Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+    <EmbeddedResource Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+    <None Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Blazor.LocalStorage" Version="7.0.0" />
     <PackageReference Include="Blazored.LocalStorage" Version="4.3.0" />
     <PackageReference Include="Custom.Radzen.Blazor" Version="4.3.6" />

@@ -1,0 +1,24 @@
+﻿@page "/Admin/TrainingPage"
+@layout TemplateLayout
+<!-- START PAGE-HEADER -->
+<div class="page-header main-container container-fluid px-5 container">
+	<h4 class="page-title">Training</h4>
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
+		<li class="breadcrumb-item active" aria-current="page">Training</li>
+	</ol>
+</div>
+<!-- END PAGE-HEADER -->
+<!-- START MAIN-CONTAINER -->
+<div class="main-container container-fluid">
+	<div class="row">
+		<TrainingOverview />
+		<TrainingCampaignsTable />
+	</div>
+
+</div>
+<!-- END MAIN-CONTAONER -->
+
+@code {
+
+}

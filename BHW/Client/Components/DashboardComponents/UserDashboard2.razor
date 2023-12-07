@@ -1,0 +1,21 @@
+﻿@page "/UserDashboard2"
+@inject IJSRuntime jsRuntime
+@using Microsoft.AspNetCore.Components
+@using BHW.Client.Components
+@layout TemplateLayout
+
+<div class="main-content app-content">
+	<div class="main-container container">
+		<DashboardHeader />
+		<DashboardOverview />
+		<DashboardRisk />
+		<DashboardPhishing />
+		<DashboardTrainning />
+	</div>
+	
+</div>
+
+
+@code {
+
+}
