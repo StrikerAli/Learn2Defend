@@ -349,3 +349,47 @@ function loadPhishingReportChart() {
     var chart = new ApexCharts(document.querySelector("#phishingReportChart"), options);
     chart.render();
 }
+function loadUserRiskFactorChart() {
+    var ctx = document.getElementById("userRiskFactorId");
+    var myChart = new Chart(ctx, {
+        type: 'radar',
+        data: {
+            labels: [
+
+                 "Training", "Booster", "Exposure", "Job Function","Behaviour"
+
+            ],
+            datasets: [{
+
+                label: "Data1",
+                data: [65, 59, 66, 45, 56, 55, 40],
+                borderColor: "rgba(86, 78, 193, .8)",
+                borderWidth: "1",
+                backgroundColor: "rgba(86, 78, 193, .4)"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            legend: {
+                display: false
+            },
+            scale: {
+                angleLines: { color: '#9ba6b5' },
+                grid: {
+                    display: true,
+                    color: 'rgba(119, 119, 142, 0.08)',
+                    drawBorder: false,
+                },
+                ticks: {
+                    beginAtZero: true,
+                    color: 'rgba(119, 119, 142, 0.2)'
+                },
+                pointLabels: {
+                    color: '#9ba6b5',
+                },
+            },
+
+        }
+    });
+}

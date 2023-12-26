@@ -1,5 +1,218 @@
-﻿<h3>UserTable</h3>
+﻿@inject IJSRuntime _jsRuntime
+@inject NavigationManager _navigate
+
+<div class="col-md-12 col-xl-12 col-lg-12">
+	<div class="card">
+		<div class="card-header d-flex justify-content-between align-items-center">
+			<div class="card-title">Users</div>
+			<div class="btn-list d-sm-flex">
+
+				<button class="btn  btn-primary" type="button"><i class="fa fa-pencil-square-o ms-1"></i>Create New User</button>
+			</div>
+		</div>
+		<div class="card-body">
+			<div class="table-responsive">
+				<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="userTbl">
+					<thead>
+						<tr>
+							<th scope="col" class="w-9">S.NO</th>
+							<th scope="col" class="w-10">Product Id</th>
+							<th scope="col" class="w-25">Name</th>
+							<th scope="col">Date</th>
+							<th scope="col" class="w-15">Payment Method</th>
+							<th scope="col">Amount</th>
+							<th scope="col" class="w-15">Info</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr>
+							<td>01</td>
+							<td>#242021</td>
+							<td>
+								<div class="d-flex">
+									<img src="../assets/images/users/male/32.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
+									<div class="d-flex mt-1 flex-column ms-2">
+										<h6 class="mb-0 fs-14 fw-semibold text-dark">Phil Watson</h6>
+										<span class="fs-12 text-muted">philwatson@gmail.com</span>
+									</div>
+								</div>
+							</td>
+							<td>31-05-2019</td>
+							<td class="text-success">Transfer</td>
+							<td>$2,48,960.00</td>
+							<td>
+								<div class="btn-list float-end">
+									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>02</td>
+							<td>#242022</td>
+							<td>
+								<div class="d-flex">
+									<span class="avatar avatar-md">
+										<img src="../assets/images/users/female/22.jpg" class="rounded-circle" alt="person-image">
+									</span>
+									<div class="flex-grow-1 ms-2">
+										<h6 class="mb-0 fs-14 fw-semibold text-dark">Sonia Robertson</h6>
+										<span class="fs-12 text-muted">soniarobertson@gmail.com</span>
+									</div>
+								</div>
+							</td>
+							<td>02-06-2019</td>
+							<td class="text-secondary">Shares</td>
+							<td>$78,956.00</td>
+							<td>
+								<div class="btn-list float-end">
+									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>03</td>
+							<td>#242023</td>
+							<td>
+								<div class="d-flex">
+									<img src="../assets/images/users/female/17.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
+									<div class="d-flex mt-1 flex-column ms-2">
+										<h6 class="mb-0 fs-14 fw-semibold text-dark">Matt Arnold</h6>
+										<span class="fs-12 text-muted">mattarnold@gmail.com</span>
+									</div>
+								</div>
+							</td>
+							<td>12-06-2019</td>
+							<td class="text-danger">Bonds</td>
+							<td>$5,85,976.00</td>
+							<td>
+								<div class="btn-list float-end">
+									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>04</td>
+							<td>#242024</td>
+							<td>
+								<div class="d-flex">
+									<img src="../assets/images/users/male/23.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
+									<div class="d-flex mt-1 flex-column ms-2">
+										<h6 class="mb-0 fs-14 fw-semibold text-dark">Adam Hamilton</h6>
+										<span class="fs-12 text-muted">adamhamilton@gmail.com</span>
+									</div>
+								</div>
+							</td>
+							<td>16-06-2019</td>
+							<td class="text-danger">Bonds</td>
+							<td>$34,692.00</td>
+							<td>
+								<div class="btn-list float-end">
+									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>05</td>
+							<td>#242025</td>
+							<td>
+								<div class="d-flex">
+									<img src="../assets/images/users/male/21.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
+									<div class="d-flex mt-1 flex-column ms-2">
+										<h6 class="mb-0 fs-14 fw-semibold text-dark">Leah Morgan</h6>
+										<span class="fs-12 text-muted">leahmorgan@gmail.com</span>
+									</div>
+								</div>
+							</td>
+							<td>17-06-2019</td>
+							<td class="text-success">Transfer</td>
+							<td>$7,89,465.00</td>
+							<td>
+								<div class="btn-list float-end">
+									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>06</td>
+							<td>#242026</td>
+							<td>
+								<div class="d-flex">
+									<img src="../assets/images/users/male/35.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
+									<div class="d-flex mt-1 flex-column ms-2">
+										<h6 class="mb-0 fs-14 fw-semibold text-dark">Amelia	McDonald</h6>
+										<span class="fs-12 text-muted">ameliamcDonald@gmail.com</span>
+									</div>
+								</div>
+							</td>
+							<td>21-06-2019</td>
+							<td class="text-secondary">Shares</td>
+							<td>$89,365.00</td>
+							<td>
+								<div class="btn-list float-end">
+									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<td>07</td>
+							<td>#242027</td>
+							<td>
+								<div class="d-flex">
+									<img src="../assets/images/users/female/8.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
+									<div class="d-flex mt-1 flex-column ms-2">
+										<h6 class="mb-0 fs-14 fw-semibold text-dark">Simon Clark</h6>
+										<span class="fs-12 text-muted">simonclark@gmail.com</span>
+									</div>
+								</div>
+							</td>
+							<td>22-06-2019</td>
+							<td class="text-secondary">Shares</td>
+							<td>$1,23,567.00</td>
+							<td>
+								<div class="btn-list float-end">
+									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+		</div>
+	</div>
+</div>
 
 @code {
 
+}
+@functions {
+	protected override Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			LoadTable();
+		}
+		return base.OnAfterRenderAsync(firstRender);
+	}
+	protected void LoadTable()
+	{
+		_jsRuntime.InvokeVoidAsync("loadUserTable");
+	}
+	protected void GoToUserReport()
+	{
+		_navigate.NavigateTo("/UserReport");
+	}
 }
