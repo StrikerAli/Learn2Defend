@@ -1,103 +1,39 @@
-﻿@* <div class="row">
-	<div class="col-sm-12 col-md-12 col-lg-6 col-xl-3 ">
-		<div class="card service">
-			<div class="card-body">
-				<div class="item-box text-center">
-					<div class=" text-center  mb-4 text-primary"><i class="icon icon-people"></i></div>
-					<div class="item-box-wrap">
-						<h5 class="mb-2">Creative solutions</h5>
-						<p class="text-muted mb-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="col-sm-12 col-md-12 col-lg-6 col-xl-3">
-		<div class="card service">
-			<div class="card-body">
-				<div class="item-box text-center">
-					<div class=" text-center text-danger-gradient mb-4"><i class="icon icon-clock"></i></div>
-					<div class="item-box-wrap">
-						<h5 class="mb-2">Trace your time</h5>
-						<p class="text-muted mb-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="col-sm-12 col-md-12 col-lg-6 col-xl-3">
-		<div class="card service">
-			<div class="card-body">
-				<div class="item-box text-center">
-					<div class=" text-center text-success mb-4"><i class="fa fa-building-o"></i></div>
-					<div class="item-box-wrap">
-						<h5 class="mb-2">Business FrameWork</h5>
-						<p class="text-muted mb-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-	<div class="col-sm-12 col-md-12 col-lg-6 col-xl-3">
-		<div class="card service">
-			<div class="card-body">
-				<div class="item-box text-center">
-					<div class="text-center text-warning-gradient mb-4"><i class="icon icon-action-redo"></i></div>
-					<div class="item-box-wrap">
-						<h5 class="mb-2">Shares</h5>
-						<p class="text-muted mb-0">Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium</p>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
-</div> *@
+﻿@using BHW.Common.DTO.DashboardDTO;
+@inject IDashboardServices _dashboardService
+
 <div class="row">
 	<div class="col-md-12">
 		<div class="card">
 			<div class="row">
 				<div class="col-xl-3 col-lg-6 col-sm-6 ">
 					<div class="card-body border-end text-center">
-						<h6 class="mb-3">Revenue</h6>
-						<div class="chart-circle chart-circle-md" data-value="0.75" data-thickness="10" data-color="#564ec1">
-							<div class="chart-circle-value text-center "><h6 class="mb-0">75%</h6></div>
-						</div>
-						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">$6,246</h2>
-						<p class="mb-3 text-muted"> For Last month</p>
-						<a href="javascript:void(0);" class="btn btn-primary btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></a>
+						<h6 class="mb-3">Organization Phishing Risk</h6>
+						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">@data.PhishingRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.PhishingLevel?  "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!data.PhishingLevel?  "fe-arrow-down" : "fe-arrow-up")"></i>@data.PhishingGrowth%</span> for Last month</p>
+						<NavLink href="Admin/PhishingPage" class="btn btn-primary btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></NavLink>
 					</div>
 				</div>
 				<div class="col-xl-3 col-lg-6  col-sm-6">
 					<div class="card-body text-center border-end">
-						<h6 class="mb-3">Costs</h6>
-						<div class="chart-circle chart-circle-md" data-value="0.25" data-thickness="10" data-color="#04cad0">
-							<div class="chart-circle-value text-center "><h6 class="mb-0">25%</h6></div>
-						</div>
-						<h2 class="mb-1 mt-3 display-4 fw-semibold text-dark">$8,361</h2>
-						<p class="mb-3 text-muted"> For Last month</p>
-						<a href="javascript:void(0);" class="btn btn-secondary btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></a>
+						<h6 class="mb-3">Organization Training Risk</h6>
+						<h2 class="mb-1 mt-3 display-4 fw-semibold text-dark">@data.TrainingRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.TrainingLevel? "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!data.TrainingLevel? "fe-arrow-down" : "fe-arrow-up")"></i>@data.TrainingGrowth%</span> for Last month</p>
+						<NavLink href="Admin/TrainingPage" class="btn btn-secondary btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></NavLink>
 					</div>
 				</div>
 				<div class="col-xl-3 col-lg-6 col-sm-6">
 					<div class="card-body text-center border-end">
-						<h6 class="mb-3">Profit</h6>
-						<div class="chart-circle chart-circle-md" data-value="0.38" data-thickness="10" data-color="#f5334f">
-							<div class="chart-circle-value text-center "><h6 class="mb-0">38%</h6></div>
-						</div>
-						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">$3,678</h2>
-						<p class="mb-3 text-muted"> For Last month</p>
-						<a href="javascript:void(0);" class="btn btn-danger btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></a>
+						<h6 class="mb-3">Organization Assessment Risk</h6>
+						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">@data.AssessmentRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.AssessmentLevel? "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!data.AssessmentLevel? "fe-arrow-down" : "fe-arrow-up")"></i>@data.AssessmentGrowth%</span> for Last month</p>
+						<NavLink href="Admin/QuizPage" class="btn btn-danger btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></NavLink>
 					</div>
 				</div>
 				<div class="col-xl-3 col-lg-6  col-sm-6">
 					<div class="card-body text-center border-end">
-						<h6 class="mb-3">Shipments</h6>
-						<div class="chart-circle chart-circle-md" data-value="0.58" data-thickness="10" data-color="#f7b731">
-							<div class="chart-circle-value text-center "><h6 class="mb-0">58%</h6></div>
-						</div>
-						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">397</h2>
-						<p class="mb-3 text-muted"> For Last month</p>
-						<a href="javascript:void(0);" class="btn btn-warning btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></a>
+						<h6 class="mb-3">Overall Organization Risk</h6>
+						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">@data.OverallRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.OverallLevel? "text-danger" : "text-success") text-success fs-13 ms-1"><i class="fe @(!data.OverallLevel? "fe-arrow-up": "fe-arrow-down")"></i>@data.OverallGrowth%</span> for Last month</p>
 					</div>
 				</div>
 			</div>
@@ -105,5 +41,15 @@
 	</div>
 </div>
 @code {
+	OrganizationDTO data = new();
+}
+@functions{
 
+	protected override async Task OnInitializedAsync()
+	{
+		data =await  _dashboardService.GetOrganizationOverview();
+		StateHasChanged();
+		base.OnInitializedAsync();
+	}
+	
 }

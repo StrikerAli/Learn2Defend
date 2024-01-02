@@ -21,30 +21,20 @@ var optionpie = {
         animateRotate: true
     }
 };
-function loadChartLine() {
+function loadDashBoardChartLine() {
    
     /*LIne-Chart */
     var ctx = document.getElementById("chartLine").getContext('2d');
     var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ["Sun", "Mon", "Tus", "Wed", "Thu", "Fri", "Sat"],
+            labels: ["11-12-2023", "12-12-2023", "13-12-2023", "14-12-2023", "15-12-2023", "16-12-2023", "17-12-2023"],
             datasets: [{
-                label: 'Profits',
+                label: 'Risk Score',
                 data: [100, 420, 210, 420, 210, 320, 350],
                 borderWidth: 2,
                 backgroundColor: 'transparent',
                 borderColor: '#564ec1',
-                borderWidth: 3,
-                lineTension: 0.3,
-                pointBackgroundColor: '#ffffff',
-                pointRadius: 2
-            }, {
-                label: 'Expenses',
-                data: [450, 200, 350, 250, 480, 200, 400],
-                borderWidth: 2,
-                backgroundColor: 'transparent',
-                borderColor: '#04cad0',
                 borderWidth: 3,
                 lineTension: 0.3,
                 pointBackgroundColor: '#ffffff',

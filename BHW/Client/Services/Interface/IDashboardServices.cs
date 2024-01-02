@@ -1,0 +1,9 @@
+﻿using BHW.Common.DTO.DashboardDTO;
+
+namespace BHW.Client.Services.Interface
+{
+	public interface IDashboardServices
+	{
+		Task<OrganizationDTO> GetOrganizationOverview();
+	}
+}
