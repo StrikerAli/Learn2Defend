@@ -5,5 +5,7 @@ namespace BHW.Client.Services.Interface
 	public interface IDashboardServices
 	{
 		Task<OrganizationDTO> GetOrganizationOverview();
-	}
+		Task<RiskHistoryDTO> GetOrganizationRiskHistory();
+		Task<PhishingRiskDTO> GetPhishingRisk();
+    }
 }

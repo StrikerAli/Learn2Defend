@@ -21,17 +21,16 @@ var optionpie = {
         animateRotate: true
     }
 };
-function loadDashBoardChartLine() {
-   
+function loadDashBoardChartLine(dates, list) {
     /*LIne-Chart */
     var ctx = document.getElementById("chartLine").getContext('2d');
     var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ["11-12-2023", "12-12-2023", "13-12-2023", "14-12-2023", "15-12-2023", "16-12-2023", "17-12-2023"],
+            labels: dates,
             datasets: [{
-                label: 'Risk Score',
-                data: [100, 420, 210, 420, 210, 320, 350],
+                label: 'Risk Score %',
+                data: list,
                 borderWidth: 2,
                 backgroundColor: 'transparent',
                 borderColor: '#564ec1',

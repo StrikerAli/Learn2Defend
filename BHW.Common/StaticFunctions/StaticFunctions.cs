@@ -34,7 +34,7 @@ namespace BHW.Common.StaticFunctions
 			if (total != 0 && totalClicks != 0)
 			{
 				decimal passingPercenate = (decimal)(totalClicks / total * 100);
-				return (100 - passingPercenate);
+				return Math.Round(100 - passingPercenate,2);
 			}
 			return 0;
 		}
@@ -42,7 +42,7 @@ namespace BHW.Common.StaticFunctions
 		{
 			if (currentMonth != 0 && lastMonth != 0)
 			{
-				return (currentMonth - lastMonth / lastMonth) * 100;
+				return Math.Round((currentMonth - lastMonth / lastMonth) * 100,2);
 			}
 			return 0;
 		}
@@ -51,7 +51,7 @@ namespace BHW.Common.StaticFunctions
 			if (totalTime.TotalSeconds != 0 && watchedTime.TotalSeconds != 0)
 			{
 				decimal percenatage = (decimal)Math.Min(Math.Max((watchedTime.TotalSeconds / totalTime.TotalSeconds) * 100, 0), 100);
-				return (percenatage - 100);
+				return Math.Round(percenatage - 100, 2);
 			}
 			return 0;
 		}
@@ -60,7 +60,7 @@ namespace BHW.Common.StaticFunctions
 			if (totalMarks != 0 && obtainedMarks != 0)
 			{
 				decimal totalPercentage = (obtainedMarks / totalMarks) * 100;
-				return (100 - totalPercentage);
+				return Math.Round(100 - totalPercentage, 2);
 			}
 			return 0;
 		}
@@ -68,7 +68,7 @@ namespace BHW.Common.StaticFunctions
 		{
 			if (values.Any())
 			{
-				return (values.Sum(x => x) / values.Count());
+				return Math.Round(values.Sum(x => x) / values.Count(),2);
 			}
 			return 0;
 		}

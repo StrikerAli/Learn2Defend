@@ -21,5 +21,17 @@ namespace BHW.Client.Services
 			var organization =await _httpService.Get<ServiceResponse<OrganizationDTO>>(url);
 			return organization.Data;
 		}
-	}
+        public async Task<RiskHistoryDTO> GetOrganizationRiskHistory()
+        {
+            string url = "/api/Dashboard/GetOrganizationRiskHistory";
+            var organization = await _httpService.Get<ServiceResponse<RiskHistoryDTO>>(url);
+            return organization.Data;
+        }
+        public async Task<PhishingRiskDTO> GetPhishingRisk()
+        {
+            string url = "/api/Dashboard/GetPhishingRisk";
+            var organization = await _httpService.Get<ServiceResponse<PhishingRiskDTO>>(url);
+            return organization.Data;
+        }
+    }
 }
