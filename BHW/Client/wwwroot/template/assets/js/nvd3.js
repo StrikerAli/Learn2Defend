@@ -1,7 +1,12 @@
 /*-----nvd3-chart1-----*/
 historicalBarChart = [{
 	key: "Cumulative Return",
-	values: [{
+	values: [
+		{
+			"label": "",
+			"value": 0,
+			"color": ""
+		},{
 		"label": "Clicks",
 		"value": 24,
 		"color": "#0052cc"
@@ -15,11 +20,11 @@ historicalBarChart = [{
 		"color": "#d45c95"
 	}, {
 		"label": "Opened",
-		"value": 150,
+		"value": 50,
 		"color": "#0099ff"
 	}, {
 		"label": "Data Entered",
-		"value": 120,
+		"value": 25,
 		"color": "#2bcbba"
 	}, {
 		"label": "F",
@@ -33,7 +38,12 @@ historicalBarChart = [{
 		"label": "H",
 		"value": 5,
 		"color": "#ecb403"
-	}]
+		},
+		{
+			"label": "",
+			"value": 100,
+			"color": ""
+		}]
 }];
 function multiColorChart() {
 	nv.addGraph(function () {

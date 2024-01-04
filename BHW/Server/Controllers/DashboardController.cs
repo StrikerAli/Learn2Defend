@@ -185,7 +185,7 @@ namespace BHW.Server.Controllers
                     currentRisks.Add(StaticFunctions.CalculateTrainingRisk(totalCurrentTime, totalCurrentWatch));
                     var currentAssessmentRecords = (from p in assessmentCampigns
                                                     join r in assessmentRecords
-                                                  on p.QuizUniqueId equals r.QuizUniqueId
+                                                    on p.QuizUniqueId equals r.QuizUniqueId
                                                     where p.DateCreated >= startDate && p.DateCreated <= endDate
                                                     select new { r }).ToList();
                     currentRisks.Add(StaticFunctions.CalculateAssessmentRisk(currentAssessmentRecords.Sum(x => x.r.TotalScore), currentAssessmentRecords.Sum(x => x.r.ObtainScore)));
@@ -289,5 +289,15 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-    }
+        [HttpGet("GetPhishingChartData")]
+        public async Task<ServiceResponse<List<decimal>>> GetPhishingChartData()
+        {
+            ServiceResponse<List<decimal>> response = new();
+            response.Data = new();
+            return response;
+
+		}
+
+
+	}
 }
