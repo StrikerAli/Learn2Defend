@@ -101,17 +101,13 @@ var options = {
         }
     },
     series: [{
-        name: 'Users',
+        name: 'Training Risk',
         type: 'column',
-        data: [148, 268, 157, 248, 179, 284, 185, 289, 158, 102, 325, 78]
+        data: [48, 68, 57, 48, 79, 84]
     }, {
-        name: 'Sessions',
+        name: 'Employee',
         type: 'line',
-        data: [245, 340, 270, 380, 310, 260, 360, 240, 320, 240, 220, 280]
-    }, {
-        name: 'Pageviews',
-        type: 'line',
-        data: [190, 240, 340, 260, 390, 280, 340, 270, 380, 340, 350, 420]
+        data: [45, 40, 70, 80, 10, 60]
     }],
     stroke: {
         width: [0, 3, 2],
@@ -149,7 +145,7 @@ var options = {
         text: undefined
     },
     xaxis: {
-        categories: ['01 Jan 2001', '02 Jan 2001', '03 Jan 2001', '04 Jan 2001', '05 Jan 2001', '06 Jan 2001', '07 Jan 2001', '08 Jan 2001', '09 Jan 2001', '10 Jan 2001', '11 Jan 2001', '12 Jan 2001'],
+        categories: ['Jul-23', 'Aug-23', 'Sep-23', 'Oct-23', 'Nov-23', 'Dec-23'],
         type: 'datetime',
         axisBorder: {
             show: true,
@@ -168,16 +164,132 @@ var options = {
     },
     yaxis: [{
         title: {
-            text: 'Users/Sessions',
+            text: 'Training Risk %/ Employees %',
         },
     }],
     colors: ['#564ec1', '#04cad0', '#f7b731'],
 }
 
-function loadAnalyticsChart() {
-   
-    var chart2 = new ApexCharts(document.querySelector("#analytic"), options);
-    chart2.render();
+function loadTrainingAnalyticsChart() {
+
+    /* Area Chart*/
+    var ctx = document.getElementById("analyticTraining");
+    var myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ["Jul-23", "Aug-23", "Sep-23", "Oct-23", "Nov-23", "Dec-23"],
+            datasets: [{
+                label: "Training Risk %",
+                borderColor: "#564ec1",
+                borderWidth: "3",
+                lineTension: 0.3,
+                backgroundColor: "rgba(108, 95, 252, .1)",
+                fill: true,
+                data: [0,22, 44, 67, 43, 76, 45,100]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            tooltips: {
+                mode: 'index',
+                intersect: false
+            },
+            hover: {
+                mode: 'nearest',
+                intersect: true
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                },
+                yAxes: {
+                    ticks: {
+                        beginAtZero: true,
+                        color: "#9ba6b5",
+                    },
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                }
+            },
+            legend: {
+                labels: {
+                    color: "#9ba6b5"
+                },
+            },
+        }
+    });
+}
+function loadAssessmentChart() {
+
+    /* Area Chart*/
+    var ctx = document.getElementById("analyticAssessment");
+    var myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ["Jul-23", "Aug-23", "Sep-23", "Oct-23", "Nov-23", "Dec-23"],
+            datasets: [{
+                label: "Assessment Risk %",
+                borderColor: "rgba(4, 202, 208 ,0.9)",
+                borderWidth: "3",
+                lineTension: 0.3,
+                backgroundColor: "rgba(4, 202, 208, 0.7)",
+                pointHighlightStroke: "rgba(4, 202, 208 ,1)",
+                fill: true,
+                data: [0,16, 32, 18, 26, 42, 33, 44,100]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            tooltips: {
+                mode: 'index',
+                intersect: false
+            },
+            hover: {
+                mode: 'nearest',
+                intersect: true
+            },
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                },
+                yAxes: {
+                    ticks: {
+                        beginAtZero: true,
+                        color: "#9ba6b5",
+                    },
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                }
+            },
+            legend: {
+                labels: {
+                    color: "#9ba6b5"
+                },
+            },
+        }
+    });
 }
 function analyticsChart() {
     

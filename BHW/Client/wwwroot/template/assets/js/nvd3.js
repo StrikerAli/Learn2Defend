@@ -19,7 +19,7 @@ historicalBarChart = [{
 		"value": 35,
 		"color": "#d45c95"
 	}, {
-		"label": "Opened",
+		"label": "Attachments Opened",
 		"value": 50,
 		"color": "#0099ff"
 	}, {
@@ -27,23 +27,30 @@ historicalBarChart = [{
 		"value": 25,
 		"color": "#2bcbba"
 	}, {
-		"label": "F",
+		"label": "CallBack",
 		"value": 95,
 		"color": "#fc7303"
 	}, {
-		"label": "G",
+		"label": "CallBack Data Entered",
 		"value": 13,
 		"color": "#17a2b8"
 	}, {
-		"label": "H",
+		"label": "Reported",
 		"value": 5,
 		"color": "#ecb403"
-		},
-		{
-			"label": "",
-			"value": 100,
-			"color": ""
-		}]
+	}, {
+		"label": "Phish-prone %",
+		"value": 5,
+		"color": "#ecb403"
+	}, {
+		"label": "Industry Average",
+		"value": 5,
+		"color": "#ecb403"
+	},{
+		"label": "",
+		"value": 100,
+		"color": ""
+	}]
 }];
 function multiColorChart() {
 	nv.addGraph(function () {

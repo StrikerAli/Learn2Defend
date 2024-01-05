@@ -11,7 +11,7 @@
 				</ul>
 			</div>
 			<div class="card-body">
-				<div id="analytic" class="chartwidget"></div>
+				<canvas id="analyticAssessment" class="h-275"></canvas>
 			</div>
 		</div>
 	</div>
@@ -67,7 +67,7 @@
 	{
 		if (firstRender)
 		{
-			jsRuntime.InvokeVoidAsync("loadAnalyticsChart");
+			jsRuntime.InvokeVoidAsync("loadAssessmentChart");
 		}
 		return base.OnAfterRenderAsync(firstRender);
 	}

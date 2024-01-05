@@ -3,7 +3,7 @@
 	<div class="col-sm-12 col-lg-12 col-xl-8">
 		<div class="card">
 			<div class="card-header d-flex justify-content-between align-items-center">
-				<div class="card-title">Trainning Analytics</div>
+				<div class="card-title">Training Analytics</div>
 				<button type="button" class="btn btn-primary btn-sm dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-sort-down me-1"></i>Filter</button>
 				<ul class="dropdown-menu dropdown-menu-end" role="menu">
 					<li><a href="javascript:void(0);">Daily</a></li>
@@ -11,7 +11,7 @@
 				</ul>
 			</div>
 			<div class="card-body">
-				<div id="analytic" class="chartwidget"></div>
+				<canvas id="analyticTraining" class="h-275"></canvas>
 			</div>
 		</div>
 	</div>
@@ -71,7 +71,7 @@
 	{
 		if (firstRender)
 		{
-			jsRuntime.InvokeVoidAsync("loadAnalyticsChart");
+			jsRuntime.InvokeVoidAsync("loadTrainingAnalyticsChart");
 		}
 		return base.OnAfterRenderAsync(firstRender);
 	}
