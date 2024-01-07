@@ -3,10 +3,6 @@ historicalBarChart = [{
 	key: "Cumulative Return",
 	values: [
 		{
-			"label": "",
-			"value": 0,
-			"color": ""
-		},{
 		"label": "Clicks",
 		"value": 24,
 		"color": "#0052cc"
@@ -46,10 +42,6 @@ historicalBarChart = [{
 		"label": "Industry Average",
 		"value": 5,
 		"color": "#ecb403"
-	},{
-		"label": "",
-		"value": 100,
-		"color": ""
 	}]
 }];
 function multiColorChart() {

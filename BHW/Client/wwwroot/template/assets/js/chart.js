@@ -179,7 +179,7 @@ function loadTrainingAnalyticsChart() {
         data: {
             labels: ["Jul-23", "Aug-23", "Sep-23", "Oct-23", "Nov-23", "Dec-23"],
             datasets: [{
-                label: "Training Risk %",
+                label: "Overall Training Progeress",
                 borderColor: "#564ec1",
                 borderWidth: "3",
                 lineTension: 0.3,
@@ -232,36 +232,28 @@ function loadTrainingAnalyticsChart() {
 }
 function loadAssessmentChart() {
 
-    /* Area Chart*/
     var ctx = document.getElementById("analyticAssessment");
     var myChart = new Chart(ctx, {
-        type: 'line',
+        type: 'bar',
         data: {
-            labels: ["Jul-23", "Aug-23", "Sep-23", "Oct-23", "Nov-23", "Dec-23"],
+            labels: ["Incident Reporting", "Mobile Devices", "Internet Use", "Social Media", "Email Security", "Passwords and Authentication", "Human Firewall"],
             datasets: [{
-                label: "Assessment Risk %",
-                borderColor: "rgba(4, 202, 208 ,0.9)",
-                borderWidth: "3",
-                lineTension: 0.3,
-                backgroundColor: "rgba(4, 202, 208, 0.7)",
-                pointHighlightStroke: "rgba(4, 202, 208 ,1)",
-                fill: true,
-                data: [0,16, 32, 18, 26, 42, 33, 44,100]
+                label: "RAA(Risk-Awareness Assessment) %",
+                data: [65, 59, 80, 81, 56, 55, 40],
+                borderColor: "#564ec1",
+                borderWidth: "0",
+                backgroundColor: "#564ec1"
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            tooltips: {
-                mode: 'index',
-                intersect: false
-            },
-            hover: {
-                mode: 'nearest',
-                intersect: true
-            },
             scales: {
                 x: {
+                    barPercentage: 0.4,
+                    barValueSpacing: 0,
+                    barDatasetSpacing: 0,
+                    barRadius: 0,
                     ticks: {
                         color: "#9ba6b5",
                     },
@@ -271,7 +263,7 @@ function loadAssessmentChart() {
                         drawBorder: false,
                     },
                 },
-                yAxes: {
+                y: {
                     ticks: {
                         beginAtZero: true,
                         color: "#9ba6b5",
@@ -493,4 +485,166 @@ function loadUserRiskFactorChart() {
 
         }
     });
+}
+/*Dashboard Assessment Charts */
+function loadDashboardAssessmentLineChart() {
+    // linegraph1
+    var options = {
+        chart: {
+            type: 'line',
+            height: 30,
+            width: 100,
+            sparkline: {
+                enabled: true
+            },
+            dropShadow: {
+                enabled: false,
+                blur: 3,
+                opacity: 0.2,
+            }
+        },
+        stroke: {
+            show: true,
+            curve: 'smooth',
+            lineCap: 'butt',
+            colors: undefined,
+            width: 2,
+            dashArray: 0,
+        },
+        fill: {
+            gradient: {
+                enabled: false
+            }
+        },
+        series: [{
+            name: 'Total Income',
+            data: [0, 30, 10, 35, 26, 31, 14, 22, 40, 12]
+        }],
+        yaxis: {
+            min: 0
+        },
+        colors: ['#305cfc'],
+    };
+    var chart = new ApexCharts(document.querySelector("#line-graph1"), options);
+    chart.render();
+
+    //linegarph2
+    var options = {
+        chart: {
+            type: 'line',
+            height: 30,
+            width: 100,
+            sparkline: {
+                enabled: true
+            },
+            dropShadow: {
+                enabled: false,
+                blur: 3,
+                opacity: 0.2,
+            }
+        },
+        stroke: {
+            show: true,
+            curve: 'smooth',
+            lineCap: 'butt',
+            colors: undefined,
+            width: 2,
+            dashArray: 0,
+        },
+        fill: {
+            gradient: {
+                enabled: false
+            }
+        },
+        series: [{
+            name: 'Total Income',
+            data: [0, 20, 15, 25, 15, 25, 6, 25, 32, 15]
+        }],
+        yaxis: {
+            min: 0
+        },
+        colors: ['#f95b3f'],
+    };
+    var chart = new ApexCharts(document.querySelector("#line-graph2"), options);
+    chart.render();
+
+    //linegraph3
+    var options = {
+        chart: {
+            type: 'line',
+            height: 30,
+            width: 100,
+            sparkline: {
+                enabled: true
+            },
+            dropShadow: {
+                enabled: false,
+                blur: 3,
+                opacity: 0.2,
+            }
+        },
+        stroke: {
+            show: true,
+            curve: 'smooth',
+            lineCap: 'butt',
+            colors: undefined,
+            width: 2,
+            dashArray: 0,
+        },
+        fill: {
+            gradient: {
+                enabled: false
+            }
+        },
+        series: [{
+            name: 'Total Income',
+            data: [0, 10, 30, 12, 16, 25, 4, 35, 26, 15]
+        }],
+        yaxis: {
+            min: 0
+        },
+        colors: ['#1fae60'],
+    };
+    var chart = new ApexCharts(document.querySelector("#line-graph3"), options);
+    chart.render();
+
+    //linegraph4
+    var options = {
+        chart: {
+            type: 'line',
+            height: 30,
+            width: 100,
+            sparkline: {
+                enabled: true
+            },
+            dropShadow: {
+                enabled: false,
+                blur: 3,
+                opacity: 0.2,
+            }
+        },
+        stroke: {
+            show: true,
+            curve: 'smooth',
+            lineCap: 'butt',
+            colors: undefined,
+            width: 2,
+            dashArray: 0,
+        },
+        fill: {
+            gradient: {
+                enabled: false
+            }
+        },
+        series: [{
+            name: 'Total Income',
+            data: [0, 12, 19, 26, 10, 18, 8, 17, 35, 14]
+        }],
+        yaxis: {
+            min: 0
+        },
+        colors: ['#30c2fc'],
+    };
+    var chart = new ApexCharts(document.querySelector("#line-graph4"), options);
+    chart.render();
 }
