@@ -1,4 +1,7 @@
 ﻿@inject IJSRuntime jsRuntime
+@inject NavigationManager _navigation
+
+
 <div class="row">
 	<div class="col-sm-12 col-lg-12 col-xl-8">
 		<div class="card">
@@ -16,30 +19,52 @@
 			<div class="card-header">
 				<div class="card-title">Recent Training Campaigns Progress</div>
 			</div>
-			<div class="card-body">
+			<div class="card-body overflow-auto">
 				<ul class="list-group Work-load">
 					<li class="list-group-item">
-						<p class="mb-2">Phishing<span class="float-end fw-semibold">80%</span></p>
+						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
+							<p class="mb-2">Phishing<span class="float-end fw-semibold">80%</span></p>
 						<div class="progress h-2">
 							<div class="progress-bar bg-primary w-80 " role="progressbar"></div>
 						</div>
+						</a>
 					</li>
 					<li class="list-group-item border-top-0">
-						<p class="mb-2">Scam<span class="float-end fw-semibold">50%</span></p>
+						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
+							<p class="mb-2">Scam<span class="float-end fw-semibold">50%</span></p>
 						<div class="progress h-2">
 							<div class="progress-bar bg-secondary w-50 " role="progressbar"></div>
 						</div>
+						</a>
 					</li>
 					<li class="list-group-item border-top-0">
+						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
 						<p class="mb-2">Testing<span class="float-end fw-semibold">60%</span></p>
 						<div class="progress h-2">
 							<div class="progress-bar bg-danger w-60 " role="progressbar"></div>
 						</div>
+						</a>
+					</li>
+					<li class="list-group-item border-top-0">
+						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
+						<p class="mb-2">Testing<span class="float-end fw-semibold">60%</span></p>
+						<div class="progress h-2">
+							<div class="progress-bar bg-danger w-60 " role="progressbar"></div>
+						</div>
+						</a>
+					</li>
+					<li class="list-group-item border-top-0">
+						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
+							<p class="mb-2">Testing<span class="float-end fw-semibold">60%</span></p>
+							<div class="progress h-2">
+								<div class="progress-bar bg-danger w-60 " role="progressbar"></div>
+							</div>
+						</a>
 					</li>
 					
 				</ul>
 			</div>
-			<div class="card-footer justify-content-end">
+			<div class="card-footer" style="direction:rtl">
 				<div>
 					<NavLink href="Admin/TrainingPage" class="btn btn-primary btn-sm"><i class="fa fa-list-ul"></i> View All</NavLink>
 				</div>
@@ -59,5 +84,9 @@
 			jsRuntime.InvokeVoidAsync("loadTrainingAnalyticsChart");
 		}
 		return base.OnAfterRenderAsync(firstRender);
+	}
+	void GoToCampaignDetail()
+	{
+		_navigation.NavigateTo("/TrainingReport");
 	}
 }

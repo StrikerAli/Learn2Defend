@@ -901,7 +901,8 @@ function transparentBgColor() {
 }
 
 // chart colors
-let myVarVal, myVarVal2, myVarVal1,primaryColorVal,primaryColorVal1
+let 
+, myVarVal2, myVarVal1,primaryColorVal,primaryColorVal1
 function names() {
 
     primaryColorVal = getComputedStyle(document.documentElement).getPropertyValue('--primary-bg-color-rgb').trim();

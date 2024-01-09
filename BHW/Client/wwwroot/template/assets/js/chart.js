@@ -285,7 +285,7 @@ function loadAssessmentChart() {
 }
 function analyticsChart() {
     
-    chart2.updateOptions({ colors: ["rgb(" + myVarVal + ")", "#f7b731", "#04cad0"] });
+    chart2.updateOptions({ colors: ["rgb(#564EC1)", "#f7b731", "#04cad0"] });
 }
 /* Apex chart closed */
 /* phishing Report Chart Analytics */
@@ -326,7 +326,7 @@ var options = {
         width: [2, 2],
         curve: 'smooth'
     },
-    colors: ["rgb(" + myVarVal + ")", "#04cad0"],
+    colors: ["rgb(#564EC1)", "#04cad0"],
     title: {
         // text: 'Performance Statistics',
         align: 'left',
@@ -362,7 +362,7 @@ var options = {
             seriesIndex: 0,
             dataPointIndex: 4,
             fillColor: '#fff',
-            strokeColor: "rgb(" + myVarVal + ")",
+            strokeColor: "rgb(#564EC1)",
             size: 3,
             shape: "circle"
         }, {

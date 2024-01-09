@@ -289,15 +289,184 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        [HttpGet("GetPhishingChartData")]
-        public async Task<ServiceResponse<List<decimal>>> GetPhishingChartData()
+        [HttpGet("GetTrainingChartData")]
+        public async Task<ServiceResponse<PhishingRiskDTO>> GetTrainingChartData()
         {
-            ServiceResponse<List<decimal>> response = new();
-            response.Data = new();
-            return response;
+			ServiceResponse<PhishingRiskDTO> response = new();
+			response.Data = new();
+			try
+			{
+				List<decimal> currentRisks = new();
+				List<decimal> lastRisk = new();
+				DateTime startOfCurrentMonth = new DateTime(DateTime.Now.Date.Year, DateTime.Now.Date.Month, 1);
+				DateTime startOfLastMonth = new DateTime(DateTime.Now.Date.Year, DateTime.Now.AddMonths(-1).Date.Month, 1);
+				DateTime endOfLastMonth = startOfLastMonth.AddMonths(1).AddDays(-1);
+				int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+				var phishingCampaigns = await _unitOfWork.AdminPhishingRepository.GetAll(x => x.AdminUserID == userId);
+				var phishingRecords = await _unitOfWork.PhishingRecordRepository.GetAll();
+				//Calculate Phishing Account Prone
+				var currentPhishingAccountsRecords = (from p in phishingCampaigns
+													  join r in phishingRecords
+													  on p.PhishingUniqueId equals r.PhishingUniqueId
+													  where p.DateCreated >= startOfCurrentMonth && p.DateCreated <= DateTime.Now && p.CategoryId == 4
+													  select new { r }).ToList();
+				var lastPhishingAccountsRecords = (from p in phishingCampaigns
+												   join r in phishingRecords
+												   on p.PhishingUniqueId equals r.PhishingUniqueId
+												   where p.DateCreated >= startOfLastMonth && p.DateCreated <= endOfLastMonth && p.CategoryId == 4
+												   select new { r }).ToList();
+				decimal phishingAccountCurrentProne = StaticFunctions.CalculatePhishingRisk(currentPhishingAccountsRecords.Count(), currentPhishingAccountsRecords.Count(x => x.r.IsClick));
+				currentRisks.Add(phishingAccountCurrentProne);
+				decimal phishingAccountLastProne = StaticFunctions.CalculatePhishingRisk(lastPhishingAccountsRecords.Count(), lastPhishingAccountsRecords.Count(x => x.r.IsClick));
+				lastRisk.Add(phishingAccountLastProne);
+				decimal phishingAccountGrowth = StaticFunctions.CalculateGrowth(phishingAccountCurrentProne, phishingAccountLastProne);
+				//Calculate Phishing Campaign Prone
+				var currentPhishingCampaignRecords = (from p in phishingCampaigns
+													  join r in phishingRecords
+													  on p.PhishingUniqueId equals r.PhishingUniqueId
+													  where p.DateCreated >= startOfCurrentMonth && p.DateCreated <= DateTime.Now && p.CategoryId == 7
+													  select new { r }).ToList();
+				var lastPhishingCampaignRecords = (from p in phishingCampaigns
+												   join r in phishingRecords
+												   on p.PhishingUniqueId equals r.PhishingUniqueId
+												   where p.DateCreated >= startOfLastMonth && p.DateCreated <= endOfLastMonth && p.CategoryId == 7
+												   select new { r }).ToList();
+				decimal phishingCampaignCurrentProne = StaticFunctions.CalculatePhishingRisk(currentPhishingCampaignRecords.Count(), currentPhishingCampaignRecords.Count(x => x.r.IsClick));
+				currentRisks.Add(phishingCampaignCurrentProne);
+				decimal phishingCampaignLastProne = StaticFunctions.CalculatePhishingRisk(lastPhishingCampaignRecords.Count(), lastPhishingCampaignRecords.Count(x => x.r.IsClick));
+				lastRisk.Add(phishingCampaignLastProne);
+				decimal phishingCampaignGrowth = StaticFunctions.CalculateGrowth(phishingCampaignCurrentProne, phishingCampaignLastProne);
+				//Calculate Phishing Industry Prone
+				var currentPhishingIndustryRecords = (from p in phishingCampaigns
+													  join r in phishingRecords
+													  on p.PhishingUniqueId equals r.PhishingUniqueId
+													  where p.DateCreated >= startOfCurrentMonth && p.DateCreated <= DateTime.Now && p.CategoryId == 5
+													  select new { r }).ToList();
+				var lastPhishingIndustryRecords = (from p in phishingCampaigns
+												   join r in phishingRecords
+												   on p.PhishingUniqueId equals r.PhishingUniqueId
+												   where p.DateCreated >= startOfLastMonth && p.DateCreated <= endOfLastMonth && p.CategoryId == 5
+												   select new { r }).ToList();
+				decimal phishingIndustryCurrentProne = StaticFunctions.CalculatePhishingRisk(currentPhishingIndustryRecords.Count(), currentPhishingIndustryRecords.Count(x => x.r.IsClick));
+				currentRisks.Add(phishingIndustryCurrentProne);
+				decimal phishingIndustryLastProne = StaticFunctions.CalculatePhishingRisk(lastPhishingIndustryRecords.Count(), lastPhishingIndustryRecords.Count(x => x.r.IsClick));
+				lastRisk.Add(phishingIndustryLastProne);
+				decimal phishingIndustryGrowth = StaticFunctions.CalculateGrowth(phishingIndustryCurrentProne, phishingIndustryLastProne);
+				//Calculate Overall Risk
+				decimal overallCurrentRisk = currentRisks.CalcualteOverallRisk();
+				decimal overallLastRisk = lastRisk.CalcualteOverallRisk();
+				decimal overallGrowth = StaticFunctions.CalculateGrowth(overallCurrentRisk, overallLastRisk);
+				response.Data = new()
+				{
+					AccountPhishingProne = phishingAccountCurrentProne,
+					AccountPhishingGrowth = phishingAccountGrowth,
+					AccountPhishingLevel = phishingAccountCurrentProne > phishingAccountLastProne ? false : true,
+					LastCampaignsProne = phishingCampaignCurrentProne,
+					LastCampaignsGrowth = phishingCampaignGrowth,
+					LastCampaignsLevel = phishingCampaignCurrentProne > phishingCampaignLastProne ? false : true,
+					IndustryCampaignProne = phishingIndustryCurrentProne,
+					IndustryCampaignGrowth = phishingIndustryGrowth,
+					IndustryCampaignLevel = phishingIndustryCurrentProne > phishingIndustryLastProne ? false : true,
+					OverallProne = overallCurrentRisk,
+					OverallGrowth = overallGrowth,
+					OverallLevel = overallCurrentRisk > overallLastRisk ? false : true,
+				};
+			}
+			catch (Exception ex)
+			{
 
+			}
+			return response;
 		}
+		[HttpGet("GetTrainingRecentCampaignProgress")]
+		public async Task<ServiceResponse<PhishingRiskDTO>> GetTrainingRecentCampaignProgress()
+		{
+			ServiceResponse<PhishingRiskDTO> response = new();
+			response.Data = new();
+			try
+			{
+				List<decimal> currentRisks = new();
+				List<decimal> lastRisk = new();
+				DateTime startOfCurrentMonth = new DateTime(DateTime.Now.Date.Year, DateTime.Now.Date.Month, 1);
+				DateTime startOfLastMonth = new DateTime(DateTime.Now.Date.Year, DateTime.Now.AddMonths(-1).Date.Month, 1);
+				DateTime endOfLastMonth = startOfLastMonth.AddMonths(1).AddDays(-1);
+				int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+				var phishingCampaigns = await _unitOfWork.AdminPhishingRepository.GetAll(x => x.AdminUserID == userId);
+				var phishingRecords = await _unitOfWork.PhishingRecordRepository.GetAll();
+				//Calculate Phishing Account Prone
+				var currentPhishingAccountsRecords = (from p in phishingCampaigns
+													  join r in phishingRecords
+													  on p.PhishingUniqueId equals r.PhishingUniqueId
+													  where p.DateCreated >= startOfCurrentMonth && p.DateCreated <= DateTime.Now && p.CategoryId == 4
+													  select new { r }).ToList();
+				var lastPhishingAccountsRecords = (from p in phishingCampaigns
+												   join r in phishingRecords
+												   on p.PhishingUniqueId equals r.PhishingUniqueId
+												   where p.DateCreated >= startOfLastMonth && p.DateCreated <= endOfLastMonth && p.CategoryId == 4
+												   select new { r }).ToList();
+				decimal phishingAccountCurrentProne = StaticFunctions.CalculatePhishingRisk(currentPhishingAccountsRecords.Count(), currentPhishingAccountsRecords.Count(x => x.r.IsClick));
+				currentRisks.Add(phishingAccountCurrentProne);
+				decimal phishingAccountLastProne = StaticFunctions.CalculatePhishingRisk(lastPhishingAccountsRecords.Count(), lastPhishingAccountsRecords.Count(x => x.r.IsClick));
+				lastRisk.Add(phishingAccountLastProne);
+				decimal phishingAccountGrowth = StaticFunctions.CalculateGrowth(phishingAccountCurrentProne, phishingAccountLastProne);
+				//Calculate Phishing Campaign Prone
+				var currentPhishingCampaignRecords = (from p in phishingCampaigns
+													  join r in phishingRecords
+													  on p.PhishingUniqueId equals r.PhishingUniqueId
+													  where p.DateCreated >= startOfCurrentMonth && p.DateCreated <= DateTime.Now && p.CategoryId == 7
+													  select new { r }).ToList();
+				var lastPhishingCampaignRecords = (from p in phishingCampaigns
+												   join r in phishingRecords
+												   on p.PhishingUniqueId equals r.PhishingUniqueId
+												   where p.DateCreated >= startOfLastMonth && p.DateCreated <= endOfLastMonth && p.CategoryId == 7
+												   select new { r }).ToList();
+				decimal phishingCampaignCurrentProne = StaticFunctions.CalculatePhishingRisk(currentPhishingCampaignRecords.Count(), currentPhishingCampaignRecords.Count(x => x.r.IsClick));
+				currentRisks.Add(phishingCampaignCurrentProne);
+				decimal phishingCampaignLastProne = StaticFunctions.CalculatePhishingRisk(lastPhishingCampaignRecords.Count(), lastPhishingCampaignRecords.Count(x => x.r.IsClick));
+				lastRisk.Add(phishingCampaignLastProne);
+				decimal phishingCampaignGrowth = StaticFunctions.CalculateGrowth(phishingCampaignCurrentProne, phishingCampaignLastProne);
+				//Calculate Phishing Industry Prone
+				var currentPhishingIndustryRecords = (from p in phishingCampaigns
+													  join r in phishingRecords
+													  on p.PhishingUniqueId equals r.PhishingUniqueId
+													  where p.DateCreated >= startOfCurrentMonth && p.DateCreated <= DateTime.Now && p.CategoryId == 5
+													  select new { r }).ToList();
+				var lastPhishingIndustryRecords = (from p in phishingCampaigns
+												   join r in phishingRecords
+												   on p.PhishingUniqueId equals r.PhishingUniqueId
+												   where p.DateCreated >= startOfLastMonth && p.DateCreated <= endOfLastMonth && p.CategoryId == 5
+												   select new { r }).ToList();
+				decimal phishingIndustryCurrentProne = StaticFunctions.CalculatePhishingRisk(currentPhishingIndustryRecords.Count(), currentPhishingIndustryRecords.Count(x => x.r.IsClick));
+				currentRisks.Add(phishingIndustryCurrentProne);
+				decimal phishingIndustryLastProne = StaticFunctions.CalculatePhishingRisk(lastPhishingIndustryRecords.Count(), lastPhishingIndustryRecords.Count(x => x.r.IsClick));
+				lastRisk.Add(phishingIndustryLastProne);
+				decimal phishingIndustryGrowth = StaticFunctions.CalculateGrowth(phishingIndustryCurrentProne, phishingIndustryLastProne);
+				//Calculate Overall Risk
+				decimal overallCurrentRisk = currentRisks.CalcualteOverallRisk();
+				decimal overallLastRisk = lastRisk.CalcualteOverallRisk();
+				decimal overallGrowth = StaticFunctions.CalculateGrowth(overallCurrentRisk, overallLastRisk);
+				response.Data = new()
+				{
+					AccountPhishingProne = phishingAccountCurrentProne,
+					AccountPhishingGrowth = phishingAccountGrowth,
+					AccountPhishingLevel = phishingAccountCurrentProne > phishingAccountLastProne ? false : true,
+					LastCampaignsProne = phishingCampaignCurrentProne,
+					LastCampaignsGrowth = phishingCampaignGrowth,
+					LastCampaignsLevel = phishingCampaignCurrentProne > phishingCampaignLastProne ? false : true,
+					IndustryCampaignProne = phishingIndustryCurrentProne,
+					IndustryCampaignGrowth = phishingIndustryGrowth,
+					IndustryCampaignLevel = phishingIndustryCurrentProne > phishingIndustryLastProne ? false : true,
+					OverallProne = overallCurrentRisk,
+					OverallGrowth = overallGrowth,
+					OverallLevel = overallCurrentRisk > overallLastRisk ? false : true,
+				};
+			}
+			catch (Exception ex)
+			{
 
+			}
+			return response;
+		}
 
 	}
 }
