@@ -33,5 +33,17 @@ namespace BHW.Client.Services
             var organization = await _httpService.Get<ServiceResponse<PhishingRiskDTO>>(url);
             return organization.Data;
         }
-    }
+		public async Task<PhishingChartDTO> GetPhishingChartData()
+		{
+			string url = "/api/Dashboard/GetPhishingChartData";
+			var organization = await _httpService.Get<ServiceResponse<PhishingChartDTO>>(url);
+			return organization.Data;
+		}
+		public async Task<TrainingChartAnalyticDTO> GetTrainingChartAnalytics()
+		{
+			string url = "/api/Dashboard/GetTrainingChartAnalytics";
+			var organization = await _httpService.Get<ServiceResponse<TrainingChartAnalyticDTO>>(url);
+			return organization.Data;
+		}
+	}
 }

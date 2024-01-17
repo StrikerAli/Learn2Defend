@@ -1,5 +1,7 @@
-﻿@inject IJSRuntime jsRuntime
+﻿@using BHW.Common.DTO.DashboardDTO;
+@inject IJSRuntime jsRuntime
 @inject NavigationManager _navigation
+@inject IDashboardServices _dashboardServices
 
 
 <div class="row">
@@ -74,9 +76,14 @@
 </div>
 
 @code {
-
+	TrainingChartAnalyticDTO data = new();
 }
 @functions {
+	protected override async Task OnInitializedAsync()
+	{
+		data = await _dashboardServices.GetTrainingChartAnalytics();
+		 base.OnInitializedAsync();
+	}
 	protected override Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)

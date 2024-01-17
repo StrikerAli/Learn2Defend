@@ -55,6 +55,15 @@ namespace BHW.Common.StaticFunctions
 			}
 			return 0;
 		}
+		public static decimal CalculateTrainingAveragePercentage(TimeSpan totalTime, TimeSpan watchedTime)
+		{
+			if (totalTime.TotalSeconds != 0 && watchedTime.TotalSeconds != 0)
+			{
+				decimal percenatage = (decimal)Math.Min(Math.Max((watchedTime.TotalSeconds / totalTime.TotalSeconds) * 100, 0), 100);
+				return Math.Round(percenatage, 2);
+			}
+			return 0;
+		}
 		public static decimal CalculateAssessmentRisk(decimal totalMarks, decimal obtainedMarks)
 		{
 			if (totalMarks != 0 && obtainedMarks != 0)
@@ -72,5 +81,14 @@ namespace BHW.Common.StaticFunctions
 			}
 			return 0;
 		}
-	}
+        public static decimal CalculateAveragePercentage(decimal total, decimal totalClicks)
+        {
+            if (total != 0 && totalClicks != 0)
+            {
+                decimal passingPercenate = (decimal)(totalClicks / total * 100);
+                return Math.Round(passingPercenate, 2);
+            }
+            return 0;
+        }
+    }
 }

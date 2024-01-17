@@ -4,9 +4,9 @@
 //Pie Chart Data
 /* Pie Chart*/
 var datapie = {
-    labels: ['High Risk', 'Medium Risk', 'Low Risk', 'Accurate'],
+    labels: ['Chrome', 'Edge', 'Safari', 'Firefox'],
     datasets: [{
-        data: [20, 20, 30, 5, 25],
+        data: [20, 30, 5, 25],
         backgroundColor: ['#f5334f', '#04cad0', '#1170e4','#09ad95']
     }]
 };
@@ -79,14 +79,6 @@ function loadDashBoardChartLine(dates, list) {
                 },
             },
         }
-    });
-
-    /* Doughbut Chart*/
-    var ctx6 = document.getElementById('chartPie');
-    var myPieChart6 = new Chart(ctx6, {
-        type: 'doughnut',
-        data: datapie,
-        options: optionpie
     });
 }
 /* Chartjs (#users) closed */
@@ -170,14 +162,14 @@ var options = {
     colors: ['#564ec1', '#04cad0', '#f7b731'],
 }
 
-function loadTrainingAnalyticsChart() {
+function loadTrainingAnalyticsChart(dataObj) {
 
     /* Area Chart*/
     var ctx = document.getElementById("analyticTraining");
     var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ["Jul-23", "Aug-23", "Sep-23", "Oct-23", "Nov-23", "Dec-23"],
+            labels: dataObj.Dates,
             datasets: [{
                 label: "Overall Training Progeress",
                 borderColor: "#564ec1",
@@ -185,7 +177,7 @@ function loadTrainingAnalyticsChart() {
                 lineTension: 0.3,
                 backgroundColor: "rgba(108, 95, 252, .1)",
                 fill: true,
-                data: [0,22, 44, 67, 43, 76, 45,100]
+                data: dataObj.Data
             }]
         },
         options: {
@@ -647,4 +639,60 @@ function loadDashboardAssessmentLineChart() {
     };
     var chart = new ApexCharts(document.querySelector("#line-graph4"), options);
     chart.render();
+}
+function loadPhishingPageChart() {
+    /*---- morris chart----*/
+    new Morris.Bar({
+        element: 'phishingCampaignChart',
+        data: [{
+            x: '2011 Q1',
+            y: 0
+        }, {
+            x: '2011 Q2',
+            y: 1
+        }, {
+            x: '2011 Q3',
+            y: 2
+        }, {
+            x: '2011 Q4',
+            y: 3
+        }, {
+            x: '2012 Q1',
+            y: 4
+        }, {
+            x: '2012 Q2',
+            y: 5
+        }, {
+            x: '2012 Q3',
+            y: 6
+        }, {
+            x: '2012 Q4',
+            y: 7
+        }, {
+            x: '2013 Q1',
+            y: 8
+        }],
+        gridLineColor: ['rgba(119, 119, 142, 0.15)'],
+        xkey: 'x',
+        ykeys: ['y'],
+        labels: ['Y'],
+        resize: true,
+        barColors: function (row, series, type) {
+            if (type === 'bar') {
+                var red = Math.ceil(0 * row.y / this.ymax);
+                return '#564ec1';
+            } else {
+                return '#9493a9';
+            }
+        }
+    });
+}
+function loadPhishingCampaignpieChart() {
+    /* Doughbut Chart*/
+    var ctx6 = document.getElementById('phishingChartPie');
+    var myPieChart6 = new Chart(ctx6, {
+        type: 'pie',
+        data: datapie,
+        options: optionpie
+    });
 }

@@ -7,5 +7,8 @@ namespace BHW.Client.Services.Interface
 		Task<OrganizationDTO> GetOrganizationOverview();
 		Task<RiskHistoryDTO> GetOrganizationRiskHistory();
 		Task<PhishingRiskDTO> GetPhishingRisk();
-    }
+		Task<PhishingChartDTO> GetPhishingChartData();
+		Task<TrainingChartAnalyticDTO> GetTrainingChartAnalytics();
+
+	}
 }
