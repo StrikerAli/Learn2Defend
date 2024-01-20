@@ -430,9 +430,124 @@ var options = {
     }
 };
 function loadPhishingReportChart() {
-    document.querySelector("#phishingReportChart").innerHTML = "";
-    var chart = new ApexCharts(document.querySelector("#phishingReportChart"), options);
-    chart.render();
+    /*LIne-Chart */
+    var ctx = document.getElementById("phishingReportChart").getContext('2d');
+    var myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ["","01-14-2024", "01-15-2024", "01-16-2024", "01-17-2024", "01-18-2024"],
+            datasets: [{
+                label: 'Phishing-prone % OverTime',
+                data: [0,50, 20, 35, 25, 48,100],
+                borderWidth: 2,
+                backgroundColor: 'transparent',
+                borderColor: '#04cad0',
+                borderWidth: 3,
+                lineTension: 0.3,
+                pointBackgroundColor: '#ffffff',
+                pointRadius: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    display: true,
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                },
+                y: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    display: true,
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                    scaleLabel: {
+                        display: false,
+                        labelString: 'Thousands',
+                        fontColor: 'rgba(119, 119, 142, 0.2)'
+                    }
+                }
+            },
+            legend: {
+                labels: {
+                    fontColor: "#9ba6b5"
+                },
+            },
+        }
+    });
+}
+function loadPhishingCampaignDetailChart() {
+    /*LIne-Chart */
+    var ctx = document.getElementById("phishingCampaignDetailChart").getContext('2d');
+    var myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: ["", "01-14-2024", "01-15-2024", "01-16-2024", "01-17-2024", "01-18-2024"],
+            datasets: [{
+                label: 'Failures Overview',
+                data: [0, 50, 20, 35, 25, 48, 100],
+                borderWidth: 2,
+                backgroundColor: 'transparent',
+                borderColor: '#04cad0',
+                borderWidth: 3,
+                lineTension: 0.3,
+                pointBackgroundColor: '#ffffff',
+                pointRadius: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    display: true,
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                },
+                y: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    display: true,
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                    scaleLabel: {
+                        display: false,
+                        labelString: 'Thousands',
+                        fontColor: 'rgba(119, 119, 142, 0.2)'
+                    }
+                }
+            },
+            legend: {
+                labels: {
+                    fontColor: "#9ba6b5"
+                },
+            },
+        }
+    });
 }
 function loadUserRiskFactorChart() {
     var ctx = document.getElementById("userRiskFactorId");
