@@ -317,7 +317,14 @@
 			names();
 		}
 	});
+
+	//_____________ Email Template Modal ____________//
+	
 	
 })(jQuery);
 
 
+$("#openModalBtn").click(function () {
+	debugger;
+	$("#largeModal").modal('show');
+});

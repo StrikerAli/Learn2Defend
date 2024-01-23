@@ -1,5 +1,7 @@
 ﻿@page "/Admin/CreatePhishingCampaign"
 @layout TemplateLayout
+@inject IJSRuntime JS
+
 <!-- START PAGE-HEADER -->
 <div class="page-header main-container container-fluid px-5 container">
     <h4 class="page-title">Phishing</h4>
@@ -57,8 +59,15 @@
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Phishing Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
+                                    <div class="d-flex justify-content-between">
+                                        <label class="form-label">Phishing Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
+                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
+                                    </div>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                        <optgroup label="Template">
+                                            <option value="hr1-training1">Fully Random</option>
+                                            <option value="hr1-training2">Random</option>
+                                        </optgroup>
                                         <optgroup label="Training">
                                             <option value="hr1-training1">Security Awareness</option>
                                             <option value="hr1-training2">Onboarding Program</option>
@@ -207,7 +216,49 @@
 
 </div>
 <!-- END MAIN-CONTAONER -->
+<!-- View Email Template Modal Open -->
+<div id="emailTemplateModal" class="modal fade" style="position:absolute">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content ">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Email Templates</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+            <div class="modal-body pd-20">
+                <PreviewEmailTemplate />
+            </div><!-- modal-body -->
+           
+        </div>
+    </div><!-- MODAL DIALOG -->
+</div>
+<!--  View Email Template Modal Closed -->
 @code {
     DateTime startDate = DateTime.Now;
     string textArea = string.Empty;
+    private bool isShown = false;
+    private string? showModalClass => isShown ? "show d-block" : string.Empty;
+}
+@functions{
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("import", "./template/assets/js/custom.js");
+        }
+         base.OnAfterRenderAsync(firstRender);
+    }
+    void ShowEmailMpodal()
+    {
+        if (isShown)
+        {
+            isShown = false;
+        }
+        else
+        {
+            isShown = true;    
+        }
+
+    }
+
 }

@@ -1,0 +1,5 @@
+﻿
+/*Modal Indexing because its overlapping with the tmeplate header*/
+.modal-backdrop {
+display:contents;
+}
