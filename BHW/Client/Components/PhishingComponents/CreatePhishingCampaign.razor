@@ -29,63 +29,173 @@
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Select Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Tooltip on top"></i></label>
+                                    <label class="form-label">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">Country</option>
-                                        <option value="1">Germany</option>
-                                        <option value="2">Canada</option>
-                                        <option value="3">Usa</option>
-                                        <option value="4">Aus</option>
+                                        <optgroup label="HR Department">
+                                            <option value="hr1">HR Training</option>
+                                            <option value="hr2">Employee Benefits</option>
+                                        </optgroup>
+                                        <optgroup label="IT Department">
+                                            <option value="it1">Security Awareness</option>
+                                            <option value="it2">Software Updates</option>
+                                            <option value="it3">Phishing Tests</option>
+                                        </optgroup>
+                                        <optgroup label="Finance Department">
+                                            <option value="finance1">Expense Reports</option>
+                                            <option value="finance2">Budget Updates</option>
+                                        </optgroup>
+                                        <optgroup label="Marketing Department">
+                                            <option value="marketing1">Campaigns</option>
+                                            <option value="marketing2">Product Launches</option>
+                                        </optgroup>
+                                        <optgroup label="Legal Department">
+                                            <option value="legal1">Contract Reviews</option>
+                                            <option value="legal2">Compliance Updates</option>
+                                        </optgroup>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Select Phishing Template <i class="fa fa-info-circle text-info"></i></label>
+                                    <label class="form-label">Phishing Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">Country</option>
-                                        <option value="1">Germany</option>
-                                        <option value="2">Canada</option>
-                                        <option value="3">Usa</option>
-                                        <option value="4">Aus</option>
+                                        <optgroup label="Training">
+                                            <option value="hr1-training1">Security Awareness</option>
+                                            <option value="hr1-training2">Onboarding Program</option>
+                                        </optgroup>
+                                        <optgroup label="Benefits">
+                                            <option value="hr1-benefits1">Health Insurance</option>
+                                            <option value="hr1-benefits2">Retirement Plans</option>
+                                        </optgroup>
+                                        <optgroup label="Security Awareness">
+                                            <option value="it1-security1">Phishing Tests</option>
+                                            <option value="it1-security2">Password Updates</option>
+                                        </optgroup>
+                                        <optgroup label="Software Updates">
+                                            <option value="it2-software1">Application Updates</option>
+                                            <option value="it2-software2">Operating System Updates</option>
+                                        </optgroup>
+                                        <optgroup label="Phishing Tests">
+                                            <option value="it3-tests1">Simulated Phishing Campaigns</option>
+                                            <option value="it3-tests2">Employee Training</option>
+                                        </optgroup>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Select Domain <i class="fa fa-info-circle text-info"></i></label>
+                                    <label class="form-label">Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">Country</option>
-                                        <option value="1">Germany</option>
-                                        <option value="2">Canada</option>
-                                        <option value="3">Usa</option>
-                                        <option value="4">Aus</option>
+                                        <option label="Select">www.google.com</option>
+                                        <option value="1">www.hotmail.com</option>
+                                        <option value="2">www.facebook.com</option>
+                                        <option value="3">www.blackhatwing.com</option>
+                                        <option value="4">www.learn2defend.com</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Select Landing Page <i class="fa fa-info-circle text-info"></i></label>
+                                    <label class="form-label">Landing Page <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">Country</option>
-                                        <option value="1">Germany</option>
-                                        <option value="2">Canada</option>
-                                        <option value="3">Usa</option>
-                                        <option value="4">Aus</option>
+                                        <option label="Select">Google Login</option>
+                                        <option value="1">Hotmail Login</option>
+                                        <option value="2">Facebook Login</option>
+                                        <option value="3">BlackHatWing Login</option>
+                                        <option value="4">Learn2Defend Login</option>
                                     </select>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Select Users Groups <i class="fa fa-info-circle text-info"></i></label>
+                                    <label class="form-label">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Specific users groups" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">Country</option>
-                                        <option value="1">Germany</option>
-                                        <option value="2">Canada</option>
-                                        <option value="3">Usa</option>
-                                        <option value="4">Aus</option>
+                                        <option label="Select">Group 1</option>
+                                        <option value="1">Group 2</option>
+                                        <option value="2">Group 3</option>
+                                        <option value="3">Group 4</option>
+                                        <option value="4">Group 5</option>
                                     </select>
                                 </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <label class="form-label">Campaign Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Schedule campaigns with multiple options only the schedule periodically all the other options will send only one time." aria-describedby="tooltip"></i></label>
+                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                        <option value="0" selected>Send Now</option>
+                                        <option value="1">Schedule One-Time</option>
+                                        <option value="2">Schedule Weekly</option>
+                                        <option value="3">Schedule BiWeekly</option>
+                                        <option value="4">Schdeule Monthly</option>
+                                        <option value="5">Schdeule BiAnnually</option>
+                                        <option value="5">Schdeule Annually</option>
+                                        <option value="0">Custom Period</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <label class="form-label">Start Date: </label>
+                                    <InputDate Type="InputDateType.Date" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <label class="form-label">Start Time: </label>
+                                    <InputDate Type="InputDateType.Time" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <label class="form-label">Time Zone </label>
+                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                        <option value="America/New_York">Eastern Time (ET)</option>
+                                        <option value="America/Chicago">Central Time (CT)</option>
+                                        <option value="America/Denver">Mountain Time (MT)</option>
+                                        <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                                        <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                                        <option value="Europe/Paris">Central European Time (CET)</option>
+                                        <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
+                                        <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
+                                        <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
+                                        <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <label class="form-label">End Date: </label>
+                                    <InputDate Type="InputDateType.Date" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <label class="form-label">End Time: </label>
+                                    <InputDate Type="InputDateType.Time" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
+                                </div>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                </div>
+                                <div>
+                                    <button class="btn btn-secondary btn-sm">Send Test Email</button>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-12 col-sm-12 col-xl-6">
+                                <div class="form-group" style="height:150%">
+                                    <label class="form-label">Please enter emails of recipients below, one per line: </label>
+                                    <InputTextArea Type="InputDateType.Time" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@textArea />
+                                </div>
+                            </div>
+                            <div class="col-md-12 col-sm-12 col-xl-6">
+                               
                             </div>
                         </div>
                         <button class="btn btn-primary mt-4 mb-0">Submit</button>
@@ -98,5 +208,6 @@
 </div>
 <!-- END MAIN-CONTAONER -->
 @code {
-
+    DateTime startDate = DateTime.Now;
+    string textArea = string.Empty;
 }
