@@ -13,9 +13,9 @@
 </div>
 <!-- END PAGE-HEADER -->
 <!-- START MAIN-CONTAINER -->
-<div class="main-container container-fluid">
-    <div class="row">
-        <div class="col-md-12 col-xl-12">
+<div class="main-container container">
+    <div class="row justify-content-center">
+        <div class="col-md-12 col-xl-10">
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">Create Phishing Campaign</h4>
@@ -23,48 +23,48 @@
                 <div class="card-body">
                     <form>
                         <div class="row">
-                            <div class="col-md-6 col-sm-12 col-xl-4">
+                            <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Campaign Name </label>
-                                    <input type="text" class="form-control select2" placeholder="Enter Campaign Name"/>
+                                    <InputText class="form-control select2" placeholder="Enter Campaign Name" @bind-Value=@textArea />
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
+                            <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
                                         <optgroup label="HR Department">
-                                            <option value="hr1">HR Training</option>
-                                            <option value="hr2">Employee Benefits</option>
+                                            <option value="1">HR Training</option>
+                                            <option value="2">Employee Benefits</option>
                                         </optgroup>
                                         <optgroup label="IT Department">
-                                            <option value="it1">Security Awareness</option>
-                                            <option value="it2">Software Updates</option>
-                                            <option value="it3">Phishing Tests</option>
+                                            <option value="3">Security Awareness</option>
+                                            <option value="4">Software Updates</option>
+                                            <option value="5">Phishing Tests</option>
                                         </optgroup>
                                         <optgroup label="Finance Department">
-                                            <option value="finance1">Expense Reports</option>
-                                            <option value="finance2">Budget Updates</option>
+                                            <option value="6">Expense Reports</option>
+                                            <option value="7">Budget Updates</option>
                                         </optgroup>
                                         <optgroup label="Marketing Department">
-                                            <option value="marketing1">Campaigns</option>
-                                            <option value="marketing2">Product Launches</option>
+                                            <option value="8">Campaigns</option>
+                                            <option value="9">Product Launches</option>
                                         </optgroup>
                                         <optgroup label="Legal Department">
-                                            <option value="legal1">Contract Reviews</option>
-                                            <option value="legal2">Compliance Updates</option>
+                                            <option value="10">Contract Reviews</option>
+                                            <option value="11">Compliance Updates</option>
                                         </optgroup>
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
+                            <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <div class="d-flex justify-content-between">
                                         <label class="form-label">Phishing Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
                                         <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
                                     </div>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <optgroup label="Template">
+                                        <optgroup label="">
                                             <option value="hr1-training1">Fully Random</option>
                                             <option value="hr1-training2">Random</option>
                                         </optgroup>
@@ -91,11 +91,12 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
+                            <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">www.google.com</option>
+                                        <option value="-1" selected>Random</option>
+                                        <option value="0">www.google.com</option>
                                         <option value="1">www.hotmail.com</option>
                                         <option value="2">www.facebook.com</option>
                                         <option value="3">www.blackhatwing.com</option>
@@ -103,7 +104,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
+                            <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Landing Page <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
@@ -115,7 +116,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
+                            <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Specific users groups" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select">
@@ -130,6 +131,19 @@
                         </div>
                         <hr>
                         <div class="row">
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <InputCheckbox id="schedule" @bind-Value="@isShown" class="form-control"/>
+                                    <label for="schedule">Dou You</label>
+                                  
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                <div class="form-group">
+                                    <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="true" checked />
+                                    <span class="custom-control-label">Do you want</span>
+                                </div>
+                            </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
                                     <label class="form-label">Campaign Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Schedule campaigns with multiple options only the schedule periodically all the other options will send only one time." aria-describedby="tooltip"></i></label>
@@ -187,27 +201,7 @@
                                 </div>
                             </div>
                         </div>
-                        <hr>
-                        <div class="row">
-                            <div class="d-flex justify-content-between">
-                                <div>
-                                </div>
-                                <div>
-                                    <button class="btn btn-secondary btn-sm">Send Test Email</button>
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-12 col-sm-12 col-xl-6">
-                                <div class="form-group" style="height:150%">
-                                    <label class="form-label">Please enter emails of recipients below, one per line: </label>
-                                    <InputTextArea Type="InputDateType.Time" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@textArea />
-                                </div>
-                            </div>
-                            <div class="col-md-12 col-sm-12 col-xl-6">
-                               
-                            </div>
-                        </div>
-                        <button class="btn btn-primary mt-4 mb-0">Submit</button>
+                        <button class="btn btn-primary mt-4 mb-0">Create Campaign</button>
                     </form>
                 </div>
             </div>
@@ -217,7 +211,7 @@
 </div>
 <!-- END MAIN-CONTAONER -->
 <!-- View Email Template Modal Open -->
-<div id="emailTemplateModal" class="modal fade" style="position:absolute">
+<div id="emailTemplateModal" class="modal fade" style="position:absolute;margin-top:-26px">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content ">
             <div class="modal-header pd-x-20">
@@ -238,6 +232,7 @@
     string textArea = string.Empty;
     private bool isShown = false;
     private string? showModalClass => isShown ? "show d-block" : string.Empty;
+    List<int> selectedPersonIds = new List<int>();
 }
 @functions{
     protected override async Task OnAfterRenderAsync(bool firstRender)
