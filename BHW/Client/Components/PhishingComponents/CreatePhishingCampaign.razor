@@ -133,71 +133,221 @@
                         <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <InputCheckbox id="schedule" @bind-Value="@isShown" class="form-control"/>
-                                    <label for="schedule">Dou You</label>
-                                  
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
-                                    <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="true" checked />
-                                    <span class="custom-control-label">Do you want</span>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
                                     <label class="form-label">Campaign Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Schedule campaigns with multiple options only the schedule periodically all the other options will send only one time." aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                    <select class="form-control form-select select2" data-bs-placeholder="Select" @onchange=@((e)=> OnScheduleSelectChange(e))>
                                         <option value="0" selected>Send Now</option>
                                         <option value="1">Schedule One-Time</option>
-                                        <option value="2">Schedule Weekly</option>
-                                        <option value="3">Schedule BiWeekly</option>
-                                        <option value="4">Schdeule Monthly</option>
-                                        <option value="5">Schdeule BiAnnually</option>
-                                        <option value="5">Schdeule Annually</option>
-                                        <option value="0">Custom Period</option>
+                                        <option value="2">Schedule Daily</option>
+                                        <option value="3">Schedule Weekly</option>
+                                        <option value="4">Schedule BiWeekly</option>
+                                        <option value="5">Schdeule Monthly</option>
+                                        <option value="6">Schdeule BiAnnually</option>
+                                        <option value="7">Schdeule Annually</option>
+                                        <option value="8">Custom Period</option>
                                     </select>
                                 </div>
                             </div>
+                            @{
+                                if (scheduleValue != 8)
+                                {
+                                    
+                                        @if (scheduleValue == 0)
+                                        {
+                                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                                <div class="form-group">
+                                                    <label class="form-label">Expiry Date: </label>
+                                                    <div class="input-group">
+                                                        <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
+                                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="form-label">Time Zone </label>
+                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                                    <option value="America/New_York">Eastern Time (ET)</option>
+                                                    <option value="America/Chicago">Central Time (CT)</option>
+                                                    <option value="America/Denver">Mountain Time (MT)</option>
+                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                                                    <option value="Europe/Paris">Central European Time (CET)</option>
+                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
+                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
+                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
+                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        }
+                                        else if (scheduleValue == 2)
+                                        {
+                                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                                <div class="form-group">
+                                                    <label class="form-label">Start Time: </label>
+                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
+                                                </div>
+                                            </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="form-label">Time Zone </label>
+                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                                    <option value="America/New_York">Eastern Time (ET)</option>
+                                                    <option value="America/Chicago">Central Time (CT)</option>
+                                                    <option value="America/Denver">Mountain Time (MT)</option>
+                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                                                    <option value="Europe/Paris">Central European Time (CET)</option>
+                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
+                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
+                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
+                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        }
+                                        else if (scheduleValue == 3)
+                                        {
+                                        <div class="row">
+
+                                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                                <div class="form-group">
+                                                    <label class="form-label">Start Time: </label>
+                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                                <div class="form-group">
+                                                    <label class="form-label">Select Week Day <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Schedule campaigns with multiple options only the schedule periodically all the other options will send only one time." aria-describedby="tooltip"></i></label>
+                                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                                        <option value="1" selected>Monday</option>
+                                                        <option value="2">Tuesday</option>
+                                                        <option value="3">Wednesday</option>
+                                                        <option value="4">Thursday</option>
+                                                        <option value="5">Friday</option>
+                                                        <option value="6">Saturday</option>
+                                                        <option value="7">Sunday</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                                <div class="form-group">
+                                                    <label class="form-label">Time Zone </label>
+                                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                                        <option value="America/New_York">Eastern Time (ET)</option>
+                                                        <option value="America/Chicago">Central Time (CT)</option>
+                                                        <option value="America/Denver">Mountain Time (MT)</option>
+                                                        <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                                                        <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                                                        <option value="Europe/Paris">Central European Time (CET)</option>
+                                                        <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
+                                                        <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
+                                                        <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
+                                                        <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                              </div>
+                                        }
+                                        else
+                                        {
+                                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                                <div class="form-group">
+                                                    <label class="form-label">Start Date: </label>
+                                                    <div class="input-group">
+                                                        <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
+                                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="form-label">Time Zone </label>
+                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                                    <option value="America/New_York">Eastern Time (ET)</option>
+                                                    <option value="America/Chicago">Central Time (CT)</option>
+                                                    <option value="America/Denver">Mountain Time (MT)</option>
+                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                                                    <option value="Europe/Paris">Central European Time (CET)</option>
+                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
+                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
+                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
+                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        }
+                                       
+                                  
+                                }
+                                else
+                                {
+                                    <div class="row" style="background:#e2e2e2">
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="form-label">Start Date: </label>
+                                                <div class="input-group">
+                                                    <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
+                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="form-label">End Date: </label>
+                                                <div class="input-group">
+                                                    <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
+                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="form-label">Time Zone </label>
+                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                                    <option value="America/New_York">Eastern Time (ET)</option>
+                                                    <option value="America/Chicago">Central Time (CT)</option>
+                                                    <option value="America/Denver">Mountain Time (MT)</option>
+                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                                                    <option value="Europe/Paris">Central European Time (CET)</option>
+                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
+                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
+                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
+                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-4">
+                                        <div class="form-group">
+                                            <label class="custom-control custom-checkbox">
+                                                <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
+                                                <span class="custom-control-label">Send Email in Bussiness Days</span>
+                                            </label>
+                                        </div>
+                                    </div>
+
+                                }
+                            }
+
+
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Start Date: </label>
-                                    <InputDate Type="InputDateType.Date" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
+                                    <label class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
+                                        <span class="custom-control-label">Track Activity</span>
+                                    </label>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-4">
                                 <div class="form-group">
-                                    <label class="form-label">Start Time: </label>
-                                    <InputDate Type="InputDateType.Time" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
-                                    <label class="form-label">Time Zone </label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option value="America/New_York">Eastern Time (ET)</option>
-                                        <option value="America/Chicago">Central Time (CT)</option>
-                                        <option value="America/Denver">Mountain Time (MT)</option>
-                                        <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                        <option value="Europe/London">GMT (Greenwich Mean Time)</option>
-                                        <option value="Europe/Paris">Central European Time (CET)</option>
-                                        <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
-                                        <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
-                                        <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
-                                        <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
-                                    <label class="form-label">End Date: </label>
-                                    <InputDate Type="InputDateType.Date" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
-                                    <label class="form-label">End Time: </label>
-                                    <InputDate Type="InputDateType.Time" class="form-control" id="tpBasic" placeholder="Set time" @bind-Value=@startDate />
+                                    <label class="custom-control custom-checkbox">
+                                        <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
+                                        <span class="custom-control-label">Hide From The Reports</span>
+                                    </label>
                                 </div>
                             </div>
                         </div>
@@ -222,7 +372,7 @@
             <div class="modal-body pd-20">
                 <PreviewEmailTemplate />
             </div><!-- modal-body -->
-           
+
         </div>
     </div><!-- MODAL DIALOG -->
 </div>
@@ -233,15 +383,18 @@
     private bool isShown = false;
     private string? showModalClass => isShown ? "show d-block" : string.Empty;
     List<int> selectedPersonIds = new List<int>();
+    bool scheduleNow = true;
+    bool scheduleInterval = true;
+    int scheduleValue = 0;
 }
-@functions{
+@functions {
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             await JS.InvokeVoidAsync("import", "./template/assets/js/custom.js");
         }
-         base.OnAfterRenderAsync(firstRender);
+        base.OnAfterRenderAsync(firstRender);
     }
     void ShowEmailMpodal()
     {
@@ -251,9 +404,14 @@
         }
         else
         {
-            isShown = true;    
+            isShown = true;
         }
 
+    }
+    void OnScheduleSelectChange(ChangeEventArgs e)
+    {
+        scheduleValue = Convert.ToInt32(e.Value);
+        StateHasChanged();
     }
 
 }
