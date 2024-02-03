@@ -324,7 +324,3 @@
 })(jQuery);
 
 
-$("#openModalBtn").click(function () {
-	debugger;
-	$("#largeModal").modal('show');
-});

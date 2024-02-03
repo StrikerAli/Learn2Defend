@@ -1,7 +1,11 @@
 ﻿@page "/Admin/CreatePhishingCampaign"
 @layout TemplateLayout
+@using BHW.Common.DTO.PhishingDTO
+@using BHW.Common.Enum
+@using BHW.Common.Models
 @inject IJSRuntime JS
 
+<!--Note: The JS file which is used for custom functions is Admin.js and customMultiSelect-->
 <!-- START PAGE-HEADER -->
 <div class="page-header main-container container-fluid px-5 container">
     <h4 class="page-title">Phishing</h4>
@@ -15,26 +19,30 @@
 <!-- START MAIN-CONTAINER -->
 <div class="main-container container">
     <div class="row justify-content-center">
-        <div class="col-md-12 col-xl-10">
+        <div class="col-md-12 col-xl-8">
             <div class="card">
                 <div class="card-header">
                     <h4 class="card-title">Create Phishing Campaign</h4>
                 </div>
                 <div class="card-body">
-                    <form>
+                    <span class="tag" style="width:100%;font-size:14px;padding:7px">
+                        <strong>Note: </strong>  A compaign will start 10 minutes after its is activated or created.
+                    </span>
+                    <EditForm Model="@campaign">
                         <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Campaign Name </label>
-                                    <InputText class="form-control select2" placeholder="Enter Campaign Name" @bind-Value=@textArea />
+                                    <InputText class="form-control" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
+                                    <ValidationMessage For="@(() =>campaign.Name)" />
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                    <select class="customMultipleSelect" id="categoryValue" multiple>
                                         <optgroup label="HR Department">
-                                            <option value="1">HR Training</option>
+                                            <option value="1" selected>HR Training</option>
                                             <option value="2">Employee Benefits</option>
                                         </optgroup>
                                         <optgroup label="IT Department">
@@ -63,7 +71,7 @@
                                         <label class="form-label">Phishing Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
                                         <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
                                     </div>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
+                                    <InputSelect class="form-control form-select select2-show-search"  TValue="int" data-bs-placeholder="Select" @bind-Value="campaign.TemplateId">
                                         <optgroup label="">
                                             <option value="hr1-training1">Fully Random</option>
                                             <option value="hr1-training2">Random</option>
@@ -88,20 +96,20 @@
                                             <option value="it3-tests1">Simulated Phishing Campaigns</option>
                                             <option value="it3-tests2">Employee Training</option>
                                         </optgroup>
-                                    </select>
+                                    </InputSelect>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option value="-1" selected>Random</option>
-                                        <option value="0">www.google.com</option>
-                                        <option value="1">www.hotmail.com</option>
-                                        <option value="2">www.facebook.com</option>
-                                        <option value="3">www.blackhatwing.com</option>
-                                        <option value="4">www.learn2defend.com</option>
-                                    </select>
+                                    <InputSelect class="form-control form-select select2" TValue="int" data-bs-placeholder="Select" @bind-Value="@campaign.DomainId">
+                                        <option value="1" selected>Random</option>
+                                        <option value="2">www.google.com</option>
+                                        <option value="3">www.hotmail.com</option>
+                                        <option value="4">www.facebook.com</option>
+                                        <option value="5">www.blackhatwing.com</option>
+                                        <option value="6">www.learn2defend.com</option>
+                                    </InputSelect>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
@@ -118,241 +126,196 @@
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Specific users groups" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">Group 1</option>
-                                        <option value="1">Group 2</option>
-                                        <option value="2">Group 3</option>
-                                        <option value="3">Group 4</option>
-                                        <option value="4">Group 5</option>
+                                    <label class="form-label">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                    <select class="customMultipleSelect" data-bs-placeholder="Select" id="userGroup" multiple>
+                                        <optgroup label="">
+                                            <option value="0" selected>All Users</option>
+                                        </optgroup>
+                                        <optgroup label="Groups">
+                                            <option value="1">Group 1</option>
+                                            <option value="2">Group 2</option>
+                                            <option value="3">Group 3</option>
+                                            <option value="4">Group 4</option>
+                                            <option value="5">Group 5</option>
+                                        </optgroup>
                                     </select>
                                 </div>
                             </div>
                         </div>
-                        <hr>
                         <div class="row">
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
-                                    <label class="form-label">Campaign Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Schedule campaigns with multiple options only the schedule periodically all the other options will send only one time." aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select" @onchange=@((e)=> OnScheduleSelectChange(e))>
-                                        <option value="0" selected>Send Now</option>
-                                        <option value="1">Schedule One-Time</option>
-                                        <option value="2">Schedule Daily</option>
-                                        <option value="3">Schedule Weekly</option>
-                                        <option value="4">Schedule BiWeekly</option>
-                                        <option value="5">Schdeule Monthly</option>
-                                        <option value="6">Schdeule BiAnnually</option>
-                                        <option value="7">Schdeule Annually</option>
-                                        <option value="8">Custom Period</option>
-                                    </select>
+                            <div class="col-md-6 col-sm-12 col-xl-12">
+                                <div class="selectgroup">
+                                    <InputRadioGroup @bind-Value=scheduleValue>
+                                        <label class="selectgroup-item">
+                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.OneTime" class="selectgroup-input" />
+                                            <span class="selectgroup-button">One-Time</span>
+                                        </label>
+                                        <label class="selectgroup-item">
+                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.Weekly" class="selectgroup-input" />
+                                            <span class="selectgroup-button">Weekly</span>
+                                        </label>
+                                        <label class="selectgroup-item">
+                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.BiWeekly" class="selectgroup-input" />
+                                            <span class="selectgroup-button">Bi-Weekly</span>
+                                        </label>
+                                        <label class="selectgroup-item">
+                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.Monthly" class="selectgroup-input" />
+                                            <span class="selectgroup-button">Monthly</span>
+                                        </label>
+                                        <label class="selectgroup-item">
+                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.Querterly" class="selectgroup-input" />
+                                            <span class="selectgroup-button">Querterly</span>
+                                        </label>
+                                        <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
+                                    </InputRadioGroup>
+
+                                </div>
+
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Start Date  <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Users will receive emails at the same time." aria-describedby="tooltip"></i></label>
+                                        <div class="input-group">
+                                            <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
+                                            <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-12 col-xl-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Time Zone </label>
+                                        <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" @bind=@zoneValue>
+                                            <option value="America/New_York" selected>Eastern Time (ET)</option>
+                                            <option value="America/Chicago">Central Time (CT)</option>
+                                            <option value="America/Denver">Mountain Time (MT)</option>
+                                            <option value="America/Los_Angeles">Pacific Time (PT)</option>
+                                            <option value="Europe/London">GMT (Greenwich Mean Time)</option>
+                                            <option value="Europe/Paris">Central European Time (CET)</option>
+                                            <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
+                                            <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
+                                            <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
+                                            <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
-                            @{
-                                if (scheduleValue != 8)
-                                {
-                                    
-                                        @if (scheduleValue == 0)
-                                        {
-                                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                                <div class="form-group">
-                                                    <label class="form-label">Expiry Date: </label>
-                                                    <div class="input-group">
-                                                        <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
-                                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        <div class="col-md-6 col-sm-12 col-xl-4">
-                                            <div class="form-group">
-                                                <label class="form-label">Time Zone </label>
-                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                                    <option value="America/New_York">Eastern Time (ET)</option>
-                                                    <option value="America/Chicago">Central Time (CT)</option>
-                                                    <option value="America/Denver">Mountain Time (MT)</option>
-                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
-                                                    <option value="Europe/Paris">Central European Time (CET)</option>
-                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
-                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
-                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
-                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        }
-                                        else if (scheduleValue == 2)
-                                        {
-                                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                                <div class="form-group">
-                                                    <label class="form-label">Start Time: </label>
-                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
-                                                </div>
-                                            </div>
-                                        <div class="col-md-6 col-sm-12 col-xl-4">
-                                            <div class="form-group">
-                                                <label class="form-label">Time Zone </label>
-                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                                    <option value="America/New_York">Eastern Time (ET)</option>
-                                                    <option value="America/Chicago">Central Time (CT)</option>
-                                                    <option value="America/Denver">Mountain Time (MT)</option>
-                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
-                                                    <option value="Europe/Paris">Central European Time (CET)</option>
-                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
-                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
-                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
-                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        }
-                                        else if (scheduleValue == 3)
-                                        {
-                                        <div class="row">
-
-                                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                                <div class="form-group">
-                                                    <label class="form-label">Start Time: </label>
-                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                                <div class="form-group">
-                                                    <label class="form-label">Select Week Day <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Schedule campaigns with multiple options only the schedule periodically all the other options will send only one time." aria-describedby="tooltip"></i></label>
-                                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                                        <option value="1" selected>Monday</option>
-                                                        <option value="2">Tuesday</option>
-                                                        <option value="3">Wednesday</option>
-                                                        <option value="4">Thursday</option>
-                                                        <option value="5">Friday</option>
-                                                        <option value="6">Saturday</option>
-                                                        <option value="7">Sunday</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-                                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                                <div class="form-group">
-                                                    <label class="form-label">Time Zone </label>
-                                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                                        <option value="America/New_York">Eastern Time (ET)</option>
-                                                        <option value="America/Chicago">Central Time (CT)</option>
-                                                        <option value="America/Denver">Mountain Time (MT)</option>
-                                                        <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                                        <option value="Europe/London">GMT (Greenwich Mean Time)</option>
-                                                        <option value="Europe/Paris">Central European Time (CET)</option>
-                                                        <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
-                                                        <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
-                                                        <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
-                                                        <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
-                                                    </select>
-                                                </div>
-                                            </div>
-
-                                              </div>
-                                        }
-                                        else
-                                        {
-                                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                                <div class="form-group">
-                                                    <label class="form-label">Start Date: </label>
-                                                    <div class="input-group">
-                                                        <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
-                                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        <div class="col-md-6 col-sm-12 col-xl-4">
-                                            <div class="form-group">
-                                                <label class="form-label">Time Zone </label>
-                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                                    <option value="America/New_York">Eastern Time (ET)</option>
-                                                    <option value="America/Chicago">Central Time (CT)</option>
-                                                    <option value="America/Denver">Mountain Time (MT)</option>
-                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
-                                                    <option value="Europe/Paris">Central European Time (CET)</option>
-                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
-                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
-                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
-                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                        }
-                                       
-                                  
-                                }
-                                else
-                                {
-                                    <div class="row" style="background:#e2e2e2">
-                                        <div class="col-md-6 col-sm-12 col-xl-4">
-                                            <div class="form-group">
-                                                <label class="form-label">Start Date: </label>
-                                                <div class="input-group">
-                                                    <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
-                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6 col-sm-12 col-xl-4">
-                                            <div class="form-group">
-                                                <label class="form-label">End Date: </label>
-                                                <div class="input-group">
-                                                    <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
-                                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startDate />
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6 col-sm-12 col-xl-4">
-                                            <div class="form-group">
-                                                <label class="form-label">Time Zone </label>
-                                                <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                                    <option value="America/New_York">Eastern Time (ET)</option>
-                                                    <option value="America/Chicago">Central Time (CT)</option>
-                                                    <option value="America/Denver">Mountain Time (MT)</option>
-                                                    <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                                    <option value="Europe/London">GMT (Greenwich Mean Time)</option>
-                                                    <option value="Europe/Paris">Central European Time (CET)</option>
-                                                    <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
-                                                    <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
-                                                    <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
-                                                    <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6 col-sm-12 col-xl-4">
-                                        <div class="form-group">
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-6">
+                                    <div class="form-group">
+                                        <InputRadioGroup @bind-Value=@isNow>
                                             <label class="custom-control custom-checkbox">
-                                                <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
-                                                <span class="custom-control-label">Send Email in Bussiness Days</span>
+                                                <InputRadio Value="false" class="custom-control-input" />
+                                                <span class="custom-control-label form-label">Send all emails when the campaign starts  </span>
                                             </label>
+                                            <label class="custom-control custom-checkbox">
+                                                <InputRadio Value="true" class="custom-control-input" />
+                                                <span class="custom-control-label form-label">Send Email in Bussiness Days </span>
+                                            </label>
+                                        </InputRadioGroup>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-6">
+                                    <div class="form-group">
+                                    </div>
+                                </div>
+                            </div>
+
+                            @{
+                                if (isNow)
+                                {
+                                    <div class="row" style="background-color:#e5e5e5">
+                                        <label class="form-label">Define Business Days And  Hours <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Choose the days and hours when your users will be active and checking emails, or when you'd prefer emails to be sent." aria-describedby="tooltip"></i></label>
+                                        <div class="col-md-6 col-sm-12 col-xl-3">
+                                            <div class="form-group">
+
+                                                <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@fromTime />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-1">
+                                            <div class="form-group">
+                                                to
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-3">
+                                            <div class="form-group">
+
+                                                <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@toTime />
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-md-6 col-sm-12 col-xl-12">
+                                                <div class="form-group d-flex" id="bussinessDays">
+                                                    <label class="custom-control custom-checkbox m-1">
+                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Mon" checked>
+                                                        <span class="custom-control-label">Mon</span>
+                                                    </label>
+                                                    <label class="custom-control custom-checkbox m-1">
+                                                        <input type="checkbox" class="custom-control-input"  value="@BussinessDays.Tue" checked>
+                                                        <span class="custom-control-label">Tues</span>
+                                                    </label>
+                                                    <label class="custom-control custom-checkbox m-1">
+                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Wed" checked>
+                                                        <span class="custom-control-label">Wed</span>
+                                                    </label>
+                                                    <label class="custom-control custom-checkbox m-1">
+                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Thur" checked>
+                                                        <span class="custom-control-label">Thur</span>
+                                                    </label>
+                                                    <label class="custom-control custom-checkbox m-1">
+                                                        <input type="checkbox" class="custom-control-input"  value="@BussinessDays.Fri" checked>
+                                                        <span class="custom-control-label">Fri</span>
+                                                    </label>
+                                                    <label class="custom-control custom-checkbox m-1">
+                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sat">
+                                                        <span class="custom-control-label">Sat</span>
+                                                    </label>
+                                                    <label class="custom-control custom-checkbox m-1">
+                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sun">
+                                                        <span class="custom-control-label">Sun</span>
+                                                    </label>
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
-
                                 }
                             }
-
-
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
-                                    <label class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
-                                        <span class="custom-control-label">Track Activity</span>
-                                    </label>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-4">
+                                    <div class="form-group">
+                                        <label class="custom-control custom-checkbox form-label">
+                                            <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
+                                            <label class="custom-control-label">Track Activity <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i></label>
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12 col-xl-4">
-                                <div class="form-group">
-                                    <label class="custom-control custom-checkbox">
-                                        <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
-                                        <span class="custom-control-label">Hide From The Reports</span>
-                                    </label>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-4">
+                                    <div class="form-group">
+                                        <label class="custom-control custom-checkbox form-label">
+                                            <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
+                                            <label class="custom-control-label">Hide From The Reports <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                        </label>
+                                    </div>
                                 </div>
+                            </div>
+
+
+                        </div>
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <button class="btn btn-secondary mt-4 mb-0">Cancel</button>
+                            </div>
+                            <div>
+                                <button class="btn btn-primary mt-4 mb-0" type="button" @onclick=SaveCampaign>Create Campaign</button>
                             </div>
                         </div>
-                        <button class="btn btn-primary mt-4 mb-0">Create Campaign</button>
-                    </form>
+
+                    </EditForm>
                 </div>
             </div>
         </div>
@@ -378,24 +341,89 @@
 </div>
 <!--  View Email Template Modal Closed -->
 @code {
-    DateTime startDate = DateTime.Now;
+    //Entities
+    PhishingCampaignDTO campaign = new();
+
+    //Properties
     string textArea = string.Empty;
     private bool isShown = false;
     private string? showModalClass => isShown ? "show d-block" : string.Empty;
     List<int> selectedPersonIds = new List<int>();
-    bool scheduleNow = true;
-    bool scheduleInterval = true;
-    int scheduleValue = 0;
+    bool isPeriod = false;
+    bool isNow = false;
+    int scheduleValue = 1;
+    string? zoneValue = string.Empty;
+    DateTime date = DateTime.UtcNow;
+    DateOnly startDate = DateOnly.FromDateTime(DateTime.UtcNow);
+    TimeOnly startTime = TimeOnly.FromDateTime(DateTime.UtcNow);
+    TimeOnly fromTime = TimeOnly.FromDateTime(DateTime.UtcNow);
+    TimeOnly toTime = TimeOnly.FromDateTime(DateTime.UtcNow);
+    //Multi-select
+    public string[] selectedCategories { get; set; } = { };
+    //Objects
+    List<Zone> timeZones = new List<Zone>();
+
+
 }
 @functions {
+    //Events
+    protected override async Task OnInitializedAsync()
+    {
+        //Initialize Global DotNet variable for calling C# from JS
+        var lDotNetReference = DotNetObjectReference.Create(this);
+        await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", lDotNetReference);
+        //Initial Page Load Functions
+        GetTimeZones();
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             await JS.InvokeVoidAsync("import", "./template/assets/js/custom.js");
+            await JS.InvokeVoidAsync("import", "./template/assets/js/customMultiSelect.js");
+            await JS.InvokeVoidAsync("import", "./js/phishingScript.js");
         }
         base.OnAfterRenderAsync(firstRender);
     }
+    //Save Campaign Value
+    async Task SaveCampaign()
+    {
+        SelectTimeZone();
+        await SetUserGroups();
+        await SetBusinessDays();
+        await SetCategoryValue();
+    }
+    //Selecting Elements Functions
+    async Task SetCategoryValue()
+    {
+        var val = scheduleValue;
+        await JS.InvokeVoidAsync("getSelectValue");
+    }
+    async Task SetBusinessDays()
+    {
+        await JS.InvokeVoidAsync("getBussinessDays");
+    }
+    async Task SetUserGroups()
+    {
+        await JS.InvokeVoidAsync("getgroupsValue");
+    }
+    //JS Invokable Functions
+    [JSInvokable("GetCategoryValue")]
+    public void GetCategoryValue(List<string> value)
+    {
+        campaign.CategoryIdList = String.Join(',', value);
+    }
+    [JSInvokable("GetBusinessDays")]
+    public void GetBusinessDays(List<string> value)
+    {
+        campaign.BusinessDays = String.Join(',', value);
+    }
+    [JSInvokable("GetUserGroups")]
+    public void GetUserGroups(List<string> value)
+    {
+        campaign.GroupIdList = String.Join(',', value);   
+    }
+    //Other Functions
     void ShowEmailMpodal()
     {
         if (isShown)
@@ -408,10 +436,19 @@
         }
 
     }
-    void OnScheduleSelectChange(ChangeEventArgs e)
+    public void GetTimeZones()
     {
-        scheduleValue = Convert.ToInt32(e.Value);
-        StateHasChanged();
-    }
+        //var poland = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "Central European Standard Time");
+        foreach (var zone in TimeZoneInfo.GetSystemTimeZones())
+        {
+            timeZones.Add(new Zone { Id = zone.Id, Name = zone.DisplayName });
+        }
 
+    }
+    void SelectTimeZone()
+    {
+        var ca = zoneValue;
+        DateTime date = startDate.ToDateTime(startTime);
+        //campaign.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(date), TimeZoneInfo.FindSystemTimeZoneById(zoneValue));
+    }
 }

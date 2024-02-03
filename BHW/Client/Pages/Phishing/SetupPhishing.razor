@@ -1,6 +1,7 @@
 ﻿@page "/Admin/SetupPhishing"
 @using Microsoft.AspNetCore.Components
 @using System.Collections
+@using BHW.Common.Models
 @using BHW.Client.Pages.Admin
 @using BHW.Common.AdminModels
 @using BHW.Common.DTO.AdminDTO
@@ -338,11 +339,6 @@
     List<UserGroup> groups = new List<UserGroup>();
     List<long> groupsValues = new List<long>();
     List<Zone> timeZones = new List<Zone>();
-    class Zone
-    {
-        public string? Id { get; set; }   
-        public string? Name { get; set; }   
-    }
     class GroupData
     {
         public string? PageTypeName { get; set; }

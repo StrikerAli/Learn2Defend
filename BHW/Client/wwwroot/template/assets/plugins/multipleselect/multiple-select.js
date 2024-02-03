@@ -720,8 +720,8 @@
     $.fn.multipleSelect.defaults = {
         name: '',
         isOpen: false,
-        placeholder: '',
-        selectAll: true,
+        placeholder: 'Select',
+        selectAll: false,
         selectAllDelimiter: ['[', ']'],
         minimumCountSelected: 3,
         ellipsis: false,
@@ -740,7 +740,7 @@
         delimiter: ', ',
         addTitle: false,
         filterAcceptOnEnter: false,
-        hideOptgroupCheckboxes: false,
+        hideOptgroupCheckboxes: true,
 
         selectAllText: 'Select all',
         allSelected: 'All selected',

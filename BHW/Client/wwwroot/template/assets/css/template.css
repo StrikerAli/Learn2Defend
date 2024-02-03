@@ -3,3 +3,13 @@
 .modal-backdrop {
 display:contents;
 }
+.ms-choice > span {
+white-space: normal !important;
+overflow: hidden !important
+}
+.select2-results__option {
+    font-size: 0.8rem !important
+}
+.select2-selection__rendered {
+    font-size: 0.8rem !important
+}
