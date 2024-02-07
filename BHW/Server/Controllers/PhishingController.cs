@@ -127,7 +127,7 @@ namespace BHW.Server.Controllers
             try
             {
                 var list = await _unitOfWork.PhishingCategoryRepository.GetAll();
-                var categoryList = list.ToList().OrderByDescending(x => x.DateCreated);
+                var categoryList = list.ToList();
                 response.Message = "Record not found";
                 if (categoryList.Count() > 0)
                 {

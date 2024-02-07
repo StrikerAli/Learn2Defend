@@ -3,6 +3,8 @@
 @using BHW.Common.DTO.PhishingDTO
 @using BHW.Common.Enum
 @using BHW.Common.Models
+@inject IPhishingServices _phishingService
+@inject IUserServices _userService
 @inject IJSRuntime JS
 
 <!--Note: The JS file which is used for custom functions is Admin.js and customMultiSelect-->
@@ -25,10 +27,10 @@
                     <h4 class="card-title">Create Phishing Campaign</h4>
                 </div>
                 <div class="card-body">
-                    <span class="tag" style="width:100%;font-size:14px;padding:7px">
-                        <strong>Note: </strong>  A compaign will start 10 minutes after its is activated or created.
-                    </span>
-                    <EditForm Model="@campaign">
+                    <p class="tag" style="width:100%;font-size:14px;padding:7px">
+                        <strong>Note:&nbsp; </strong>  A compaign will start 10 minutes after its is activated or created.
+                    </p>
+                    <EditForm Model="@campaign" OnSubmit="@((campaign)=> SaveCampaign())">
                         <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
@@ -40,28 +42,14 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
-                                    <select class="customMultipleSelect" id="categoryValue" multiple>
-                                        <optgroup label="HR Department">
-                                            <option value="1" selected>HR Training</option>
-                                            <option value="2">Employee Benefits</option>
-                                        </optgroup>
-                                        <optgroup label="IT Department">
-                                            <option value="3">Security Awareness</option>
-                                            <option value="4">Software Updates</option>
-                                            <option value="5">Phishing Tests</option>
-                                        </optgroup>
-                                        <optgroup label="Finance Department">
-                                            <option value="6">Expense Reports</option>
-                                            <option value="7">Budget Updates</option>
-                                        </optgroup>
-                                        <optgroup label="Marketing Department">
-                                            <option value="8">Campaigns</option>
-                                            <option value="9">Product Launches</option>
-                                        </optgroup>
-                                        <optgroup label="Legal Department">
-                                            <option value="10">Contract Reviews</option>
-                                            <option value="11">Compliance Updates</option>
-                                        </optgroup>
+                                    <select class="select2" id="categoryValue" multiple>
+                          
+                                        @{
+                                            foreach (var item in phishingCategories)
+                                            {
+                                                <option value="@item.Id">@item.Title</option>
+                                            }
+                                        }
                                     </select>
                                 </div>
                             </div>
@@ -71,31 +59,13 @@
                                         <label class="form-label">Phishing Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
                                         <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
                                     </div>
-                                    <InputSelect class="form-control form-select select2-show-search"  TValue="int" data-bs-placeholder="Select" @bind-Value="campaign.TemplateId">
-                                        <optgroup label="">
-                                            <option value="hr1-training1">Fully Random</option>
-                                            <option value="hr1-training2">Random</option>
-                                        </optgroup>
-                                        <optgroup label="Training">
-                                            <option value="hr1-training1">Security Awareness</option>
-                                            <option value="hr1-training2">Onboarding Program</option>
-                                        </optgroup>
-                                        <optgroup label="Benefits">
-                                            <option value="hr1-benefits1">Health Insurance</option>
-                                            <option value="hr1-benefits2">Retirement Plans</option>
-                                        </optgroup>
-                                        <optgroup label="Security Awareness">
-                                            <option value="it1-security1">Phishing Tests</option>
-                                            <option value="it1-security2">Password Updates</option>
-                                        </optgroup>
-                                        <optgroup label="Software Updates">
-                                            <option value="it2-software1">Application Updates</option>
-                                            <option value="it2-software2">Operating System Updates</option>
-                                        </optgroup>
-                                        <optgroup label="Phishing Tests">
-                                            <option value="it3-tests1">Simulated Phishing Campaigns</option>
-                                            <option value="it3-tests2">Employee Training</option>
-                                        </optgroup>
+                                    <InputSelect class="form-control form-select select2"  TValue="int" data-bs-placeholder="Select" @bind-Value="campaign.TemplateId">
+                                        @{
+                                            foreach (var item in emailTemplates)
+                                            {
+                                                <option value="@item.Id">@item.Title</option>
+                                            }
+                                        }
                                     </InputSelect>
                                 </div>
                             </div>
@@ -103,41 +73,38 @@
                                 <div class="form-group">
                                     <label class="form-label">Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
                                     <InputSelect class="form-control form-select select2" TValue="int" data-bs-placeholder="Select" @bind-Value="@campaign.DomainId">
-                                        <option value="1" selected>Random</option>
-                                        <option value="2">www.google.com</option>
-                                        <option value="3">www.hotmail.com</option>
-                                        <option value="4">www.facebook.com</option>
-                                        <option value="5">www.blackhatwing.com</option>
-                                        <option value="6">www.learn2defend.com</option>
+                                        @{
+                                            foreach (var item in domains)
+                                            {
+                                                <option value="@item.Id">@item.DomainLink</option>
+                                            }
+                                        }
                                     </InputSelect>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Landing Page <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select">
-                                        <option label="Select">Google Login</option>
-                                        <option value="1">Hotmail Login</option>
-                                        <option value="2">Facebook Login</option>
-                                        <option value="3">BlackHatWing Login</option>
-                                        <option value="4">Learn2Defend Login</option>
-                                    </select>
+                                    <InputSelect TValue="int" class="form-control form-select select2" @bind-value=@campaign.LandingPageId>
+                                        @{
+                                            foreach (var item in landingDomains)
+                                            {
+                                                <option value="@item.Id">@item.PageName</option>
+                                            }
+                                        }
+                                    </InputSelect>
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                                    <select class="customMultipleSelect" data-bs-placeholder="Select" id="userGroup" multiple>
-                                        <optgroup label="">
-                                            <option value="0" selected>All Users</option>
-                                        </optgroup>
-                                        <optgroup label="Groups">
-                                            <option value="1">Group 1</option>
-                                            <option value="2">Group 2</option>
-                                            <option value="3">Group 3</option>
-                                            <option value="4">Group 4</option>
-                                            <option value="5">Group 5</option>
-                                        </optgroup>
+                                    <select class="select2" data-bs-placeholder="Select" id="userGroup" multiple>
+                                        @{
+                                            foreach (var item in groups)
+                                            {
+                                                <option value="@item.Id">@item.Name</option>
+                                            }
+                                        }
                                     </select>
                                 </div>
                             </div>
@@ -145,7 +112,7 @@
                         <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-12">
                                 <div class="selectgroup">
-                                    <InputRadioGroup @bind-Value=scheduleValue>
+                                    <InputRadioGroup @bind-Value=@campaign.Frequency>
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)CampaignFrequency.OneTime" class="selectgroup-input" />
                                             <span class="selectgroup-button">One-Time</span>
@@ -164,7 +131,7 @@
                                         </label>
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)CampaignFrequency.Querterly" class="selectgroup-input" />
-                                            <span class="selectgroup-button">Querterly</span>
+                                            <span class="selectgroup-button">Quarterly</span>
                                         </label>
                                         <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                     </InputRadioGroup>
@@ -176,26 +143,25 @@
                                 <div class="col-md-6 col-sm-12 col-xl-4">
                                     <div class="form-group">
                                         <label class="form-label">Start Date  <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Users will receive emails at the same time." aria-describedby="tooltip"></i></label>
-                                        <div class="input-group">
                                             <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
-                                            <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
-                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 col-sm-12 col-xl-4">
+                                    <div class="form-group">
+                                        <label class="form-label">Start Date  <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Users will receive emails at the same time." aria-describedby="tooltip"></i></label>
+                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-12 col-xl-4">
                                     <div class="form-group">
                                         <label class="form-label">Time Zone </label>
-                                        <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" @bind=@zoneValue>
-                                            <option value="America/New_York" selected>Eastern Time (ET)</option>
-                                            <option value="America/Chicago">Central Time (CT)</option>
-                                            <option value="America/Denver">Mountain Time (MT)</option>
-                                            <option value="America/Los_Angeles">Pacific Time (PT)</option>
-                                            <option value="Europe/London">GMT (Greenwich Mean Time)</option>
-                                            <option value="Europe/Paris">Central European Time (CET)</option>
-                                            <option value="Asia/Tokyo">Japan Standard Time (JST)</option>
-                                            <option value="Australia/Sydney">Australian Eastern Standard Time (AEST)</option>
-                                            <option value="Africa/Cairo">Eastern Africa Time (EAT)</option>
-                                            <option value="Pacific/Honolulu">Hawaii-Aleutian Time (HST)</option>
+                                        <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" onchange="getTimeZoneId()" id="zoneId">
+                                            @{
+                                                foreach (var zone in timeZones)
+                                                {
+                                                    <option value="@zone.Id">@zone.Name</option>
+                                                }
+                                            }
                                         </select>
                                     </div>
                                 </div>
@@ -287,7 +253,7 @@
                                 <div class="col-md-6 col-sm-12 col-xl-4">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
+                                            <InputCheckbox class="custom-control-input" name="example-checkbox1" @bind-Value=@campaign.TrackActivity />
                                             <label class="custom-control-label">Track Activity <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i></label>
                                         </label>
                                     </div>
@@ -297,7 +263,7 @@
                                 <div class="col-md-6 col-sm-12 col-xl-4">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" name="example-checkbox1" value="option1" checked>
+                                            <InputCheckbox @bind-Value=@campaign.Hide class="custom-control-input" name="example-checkbox1" />
                                             <label class="custom-control-label">Hide From The Reports <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
                                         </label>
                                     </div>
@@ -311,7 +277,7 @@
                                 <button class="btn btn-secondary mt-4 mb-0">Cancel</button>
                             </div>
                             <div>
-                                <button class="btn btn-primary mt-4 mb-0" type="button" @onclick=SaveCampaign>Create Campaign</button>
+                                <button class="btn btn-primary mt-4 mb-0" type="submit">Create Campaign</button>
                             </div>
                         </div>
 
@@ -348,11 +314,12 @@
     string textArea = string.Empty;
     private bool isShown = false;
     private string? showModalClass => isShown ? "show d-block" : string.Empty;
+    public List<string> categoryList { get; set; } = new();
     List<int> selectedPersonIds = new List<int>();
     bool isPeriod = false;
     bool isNow = false;
     int scheduleValue = 1;
-    string? zoneValue = string.Empty;
+    private string? zoneValue { get; set; }
     DateTime date = DateTime.UtcNow;
     DateOnly startDate = DateOnly.FromDateTime(DateTime.UtcNow);
     TimeOnly startTime = TimeOnly.FromDateTime(DateTime.UtcNow);
@@ -360,20 +327,24 @@
     TimeOnly toTime = TimeOnly.FromDateTime(DateTime.UtcNow);
     //Multi-select
     public string[] selectedCategories { get; set; } = { };
-    //Objects
+    //Page Load Objects
     List<Zone> timeZones = new List<Zone>();
-
-
+    List<PhishingCategoryDTO> phishingCategories = new();
+    List<UserGroup> groups = new();
+    List<EmailTemplateDTO> emailTemplates = new();
+    List<PhishingDomainDTO> domains = new();
+    List<RootDomainDTO> landingDomains = new();
 }
 @functions {
     //Events
     protected override async Task OnInitializedAsync()
     {
-        //Initialize Global DotNet variable for calling C# from JS
-        var lDotNetReference = DotNetObjectReference.Create(this);
-        await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", lDotNetReference);
         //Initial Page Load Functions
         GetTimeZones();
+        LoadPhishingCategories();
+        LoadUserGroups();
+        LoadPhishingDomain();
+        LoadLandingPages();
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -382,16 +353,20 @@
             await JS.InvokeVoidAsync("import", "./template/assets/js/custom.js");
             await JS.InvokeVoidAsync("import", "./template/assets/js/customMultiSelect.js");
             await JS.InvokeVoidAsync("import", "./js/phishingScript.js");
+            //Initialize Global DotNet variable for calling C# from JS
+            var lDotNetReference = DotNetObjectReference.Create(this);
+            await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", lDotNetReference);
+            //  await JS.InvokeVoidAsync("loadMultipleSelect");
+            StateHasChanged();
         }
         base.OnAfterRenderAsync(firstRender);
     }
     //Save Campaign Value
     async Task SaveCampaign()
     {
-        SelectTimeZone();
-        await SetUserGroups();
+        campaign.IsSchedule = isNow;
         await SetBusinessDays();
-        await SetCategoryValue();
+        var formObj = campaign;
     }
     //Selecting Elements Functions
     async Task SetCategoryValue()
@@ -412,6 +387,7 @@
     public void GetCategoryValue(List<string> value)
     {
         campaign.CategoryIdList = String.Join(',', value);
+        GetTemplateByCategoryId(!string.IsNullOrEmpty(value[0])? value[0] : "0"); 
     }
     [JSInvokable("GetBusinessDays")]
     public void GetBusinessDays(List<string> value)
@@ -422,6 +398,25 @@
     public void GetUserGroups(List<string> value)
     {
         campaign.GroupIdList = String.Join(',', value);   
+    }
+    [JSInvokable("SelectTimeZone")]
+    public void SelectTimeZone(string value)
+    {
+        DateOnly utcNow = DateOnly.FromDateTime(DateTime.UtcNow);
+        DateTime date = startDate.ToDateTime(startTime);
+        campaign.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(date), TimeZoneInfo.FindSystemTimeZoneById(value));
+        TimeZoneInfo timeZone = TimeZoneInfo.FindSystemTimeZoneById(value);
+        DateTime utcToTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(toTime), timeZone);
+        campaign.ToTime = utcToTime.TimeOfDay;
+        DateTime utcfromTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(fromTime), timeZone);
+        campaign.FromTime = utcfromTime.TimeOfDay;
+    }
+    public async void GetTemplateByCategoryId(string Id)
+    {
+        emailTemplates = await _phishingService.GetEmailTemplatesByCategoryId(Convert.ToInt32(Id));
+        if (emailTemplates == null)
+            emailTemplates = new();
+        StateHasChanged();
     }
     //Other Functions
     void ShowEmailMpodal()
@@ -434,8 +429,8 @@
         {
             isShown = true;
         }
-
     }
+    //Page Load Functions
     public void GetTimeZones()
     {
         //var poland = TimeZoneInfo.ConvertTimeBySystemTimeZoneId(DateTimeOffset.UtcNow, "Central European Standard Time");
@@ -443,12 +438,25 @@
         {
             timeZones.Add(new Zone { Id = zone.Id, Name = zone.DisplayName });
         }
-
     }
-    void SelectTimeZone()
+    private async void LoadPhishingCategories()
     {
-        var ca = zoneValue;
-        DateTime date = startDate.ToDateTime(startTime);
-        //campaign.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(date), TimeZoneInfo.FindSystemTimeZoneById(zoneValue));
+        phishingCategories =await _phishingService.GetPhishingCategoryList();
+        StateHasChanged();
+    }
+    private async void LoadUserGroups()
+    {
+        groups = await _userService.GetAllUserGroups();
+        StateHasChanged();
+    }
+    private async void LoadPhishingDomain()
+    {
+        domains = await _phishingService.GetPhishingDomainList();
+        StateHasChanged();
+    }
+    private async void LoadLandingPages()
+    {
+        landingDomains = await _phishingService.GetRootDomainList();
+        StateHasChanged();
     }
 }

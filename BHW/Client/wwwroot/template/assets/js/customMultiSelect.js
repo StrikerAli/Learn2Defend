@@ -1,6 +1,9 @@
 ﻿$(document).ready(function () {
 	//multiple Select
-    $(".customMultipleSelect").multipleSelect();
+var delay =	setTimeout(function () {
+		$(".customMultipleSelect").multipleSelect();
+	}, 1000);
+	
 	$('.select2').select2({
 		minimumResultsForSearch: Infinity
 	});

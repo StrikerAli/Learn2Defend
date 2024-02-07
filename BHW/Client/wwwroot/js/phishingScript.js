@@ -1,40 +1,53 @@
 ﻿'use strict'
 //Initialize Globale Variable for calling c# functions from JS
-$(document).ready(function () {
-
-
-});
-var GLOBAL = {};
-GLOBAL.DotNetReference = null;
-GLOBAL.SetDotnetReference = function (pDotNetReference) {
-    GLOBAL.DotNetReference = pDotNetReference;
+window.GLOBAL = window.GLOBAL || {};
+window.GLOBAL.DotNetReference = null;
+window.GLOBAL.SetDotnetReference = function (pDotNetReference) {
+    window.GLOBAL.DotNetReference = pDotNetReference;
 };
+$(document).ready(function () {
+   
+    
+});
+
 //--Create Phishing Camoaign Page Start--
 //for opening view email template modal in create phishing page
 $("#openModalBtn").click(function () {
-    debugger;
+    
     $("#largeModal").modal('show');
 });
 //Get category values send to c# function
-async function getSelectValue() {
-    debugger;
-    var val = $("#categoryValue").val();
-    await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
-}
+$(document).on('change', '#categoryValue', function () {
+    var val = $(this).val();
+    val = val == null ? [''] : val;
+     GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
+});
 //Get user groups Ids list
-async function getgroupsValue() {
-    debugger;
+$(document).on('change', '#userGroup', async function () {
     var val = $("#userGroup").val();
     await GLOBAL.DotNetReference.invokeMethodAsync('GetUserGroups', val);
-}
+});
 //Get bussiness days and send to C# function
 async function getBussinessDays() {
-    debugger;
+    
     var checkDays = [];
     $('#bussinessDays input[type="checkbox"]:checked').each(function () {
         var value = $(this).val();
         checkDays.push($(this).val());
     });
-    GLOBAL.DotNetReference.invokeMethodAsync('GetBusinessDays', checkDays)
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetBusinessDays', checkDays)
+}
+//Get Time Zone value
+async function getTimeZoneId() {
+    var value = $("#zoneId").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('SelectTimeZone', value);
+}
+//load Custom Select 
+function loadMultipleSelect() {
+    //multiple Select
+    $(".customMultipleSelect").multipleSelect();
+    $('.select2').select2({
+        minimumResultsForSearch: Infinity
+    });
 }
 //--End--

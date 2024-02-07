@@ -21,8 +21,8 @@ namespace BHW.Common.DTO.PhishingDTO
         public string? GroupIdList { get; set; }
         public CampaignFrequency Frequency { get; set; }
         public DateTime StartDate { get; set; }
-        public TimeOnly FromTime { get; set; }
-        public TimeOnly ToTime { get; set; }
+        public TimeSpan FromTime { get; set; }
+        public TimeSpan ToTime { get; set; }
         public string? BusinessDays { get; set; }
         public bool IsSchedule { get; set; }
         public bool TrackActivity { get; set; }

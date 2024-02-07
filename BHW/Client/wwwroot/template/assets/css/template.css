@@ -13,3 +13,6 @@ overflow: hidden !important
 .select2-selection__rendered {
     font-size: 0.8rem !important
 }
+.selectgroup-button {
+    font-size: 0.8rem !important
+}
