@@ -19,7 +19,7 @@ namespace BHW.Common.DTO.PhishingDTO
         public int DomainId { get; set; }
         public int LandingPageId { get; set; }
         public string? GroupIdList { get; set; }
-        public CampaignFrequency Frequency { get; set; }
+        public CampaignFrequency Frequency { get; set; } = CampaignFrequency.OneTime;
         public DateTime StartDate { get; set; }
         public TimeSpan FromTime { get; set; }
         public TimeSpan ToTime { get; set; }

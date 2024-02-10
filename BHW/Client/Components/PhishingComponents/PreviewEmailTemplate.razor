@@ -1,4 +1,5 @@
-﻿<!-- START MAIN-CONTAINER -->
+﻿@using BHW.Common.DTO.PhishingDTO;
+<!-- START MAIN-CONTAINER -->
 <div>
     <!-- START ROW -->
     <div class="row">
@@ -13,28 +14,13 @@
                         </div>
                         <div class="product-grid6 card-body">
                             <div style="height: 400px; overflow: auto;">
-                                <div>
-                                    <label for="to"><strong>To:</strong> kaleem@gamil.com</label>
-                                    <p></p>
-
-                                    <label for="cc"><strong>Cc:</strong> anwar@gmail.com</label>
-                                    <p></p>
-
-                                    <label for="bcc"><strong>Bcc:</strong> ali@gmail.com</label>
-                                    <p></p>
-
-                                    <label for="subject"><strong>Subject:</strong> Email Template</label>
-                                    <p></p>
-
+                                <div style="display:grid">
+                                    <label for="from"><strong>From:</strong> @previewEmail.From</label>
+                                    <label for="cc"><strong>Reply To:</strong> @previewEmail.ReplyTo</label>
+                                    <label for="subject"><strong>Subject:</strong> @previewEmail.Subject</label>
                                     <label for="body"><strong>Body:</strong></label>
                                     <div>
-                                        <p>
-                                            What is Lorem Ipsum?
-                                            Lorem Ipsum is simply dummy text of the printing and type setting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s, when an unknown printer took a galley of type and scrambled it to make a type specimen book. It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages, and more recently with desktop publishing software like Aldus PageMaker including versions of Lorem Ipsum.
-
-                                            Why do we use it?
-                                            It is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to using 'Content here, content here', making it look like readable English. Many desktop publishing packages and web page editors now use Lorem Ipsum as their default model text, and a search for 'lorem ipsum' will uncover many web sites still in their infancy. Various versions have evolved over the years, sometimes by accident, sometimes on purpose (injected humour and the like).
-                                        </p>
+                                        @markupString
                                     </div>
                                 </div>
                             </div>
@@ -49,7 +35,7 @@
                 </div>
                 <ul class="pagination ">
                     <li class="page-item page-prev disabled">
-                        <a class="page-link" href="#" tabindex="-1">Prev</a>
+                        <a class="page-link" href="javascript:void(0)" tabindex="-1" @onclick=@Previous>Prev</a>
                     </li>
                     <li class="page-item active"><a class="page-link" href="#">1</a></li>
                     <li class="page-item"><a class="page-link" href="#">2</a></li>
@@ -57,7 +43,7 @@
                     <li class="page-item"><a class="page-link" href="#">4</a></li>
                     <li class="page-item"><a class="page-link" href="#">5</a></li>
                     <li class="page-item page-next">
-                        <a class="page-link" href="javascript:void(0)">Next</a>
+                        <a class="page-link" href="javascript:void(0)" @onclick=@Next>Next</a>
                     </li>
                 </ul>
             </div>
@@ -67,5 +53,39 @@
 </div>
 <!-- END MAIN-CONTAINER -->
 @code {
+    [Parameter]
+    public List<PreviewEmailDTO>? Templates { get; set; } = new();
+    PreviewEmailDTO previewEmail = new();
+    public MarkupString markupString { get; set; } = new();
 
+
+}
+@functions{
+    protected override Task OnInitializedAsync()
+    {
+        previewEmail = Templates?.FirstOrDefault()?? new();
+        return base.OnInitializedAsync();
+    }
+    private MarkupString GetFormattedTemplate(string template)
+    {
+        if (string.IsNullOrEmpty(template))
+            return new MarkupString(string.Empty);
+
+        return new MarkupString(template);
+    }
+    private void Next()
+    {
+        var indexOf = Templates?.IndexOf(previewEmail);
+        previewEmail = Templates[(int)indexOf + 1]?? new();
+        markupString = GetFormattedTemplate(previewEmail.Body);
+    }
+    private void Previous()
+    {
+        var indexOf = Templates?.IndexOf(previewEmail);
+        if (indexOf != 0)
+        {
+            previewEmail = Templates[(int)indexOf - 1] ?? new();
+            markupString = GetFormattedTemplate(previewEmail.Body);
+        }
+    }
 }
