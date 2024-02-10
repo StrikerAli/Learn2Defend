@@ -996,5 +996,20 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
+        #region Send Test Email to Admin User
+        [HttpGet("SendPhishingEmailToAdmin")]
+        public async Task<ServiceResponse<string>> SendPhishingEmailToAdmin(int Id)
+        {
+            ServiceResponse<string> response = new();
+            var template = await _unitOfWork.EmailTemplateRepository.GetById(Id);
+            if (template != null) 
+            {
+                EmailServices.SendEmailByPostmark(_config, template.TemplateString, "thecodetime0101@gmail.com", "Phishing Test Email Template");
+                response.Success = true;
+                response.Message = "Test email has been sent.";
+            }
+            return response;
+        }
+        #endregion
     }
 }

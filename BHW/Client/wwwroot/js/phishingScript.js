@@ -12,41 +12,42 @@ $(document).ready(function () {
 
 //--Create Phishing Campaign Page Start--
 //for opening view email template modal in create phishing page
-var categoryList
 $("#openModalBtn").click(function () {
     
     $("#largeModal").modal('show');
 });
-//Get category values send to c# function
-$(document).on('change', '#categoryValue', function () {
-    var val = $(this).val();
-    val = val == null ? [''] : val;
-    categoryList = val;
-     GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
-});
-//Get user groups Ids list
-$(document).on('change', '#userGroup', async function () {
-    var val = $("#userGroup").val();
-    await GLOBAL.DotNetReference.invokeMethodAsync('GetUserGroups', val);
-});
-//Set Template Value
-$(document).on('change', "#templateId", async function () {
-    var id = $("#templateId").val();
-    id = id == null ? 0 : id;
-    await GLOBAL.DotNetReference.invokeMethodAsync('SetTemplateValue', parseInt( id));
-});
-//Set Domain Value
-$(document).on('change', '#domainId', async function () {
-    var id = ("#domainId").val();
-    id = id == null ? 0 : id;
-    await GLOBAL.DotNetReference.invokeMethodAsync('SetDomainValue', parseInt(id));
-});
-//Set Landing Page Value
-$(document).on('change', '#landingPageId', async function () {
-    var id = $("#landingPageId").val();
-    id = id == null ? 0 : id;
-    await GLOBAL.DotNetReference.invokeMethodAsync('SetLandingPageValue', parseInt(id));
-});
+function initializeCounterComponent() {
+    //Get category values send to c# function
+    $(document).on('change', '#categoryValue', async function () {
+        var val = $(this).val();
+        val = val == null ? [''] : val;
+        await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
+    });
+    //Get user groups Ids list
+    $(document).on('change', '#userGroup', async function () {
+        var val = $("#userGroup").val();
+        await GLOBAL.DotNetReference.invokeMethodAsync('GetUserGroups', val);
+    });
+    //Set Template Value
+    $(document).on('change', "#templateId", async function () {
+        var id = $("#templateId").val();
+        id = id == null ? 0 : id;
+        await GLOBAL.DotNetReference.invokeMethodAsync('SetTemplateValue', parseInt(id));
+    });
+    //Set Domain Value
+    $(document).on('change', '#domainId', async function () {
+        var id = ("#domainId").val();
+        id = id == null ? 0 : id;
+        await GLOBAL.DotNetReference.invokeMethodAsync('SetDomainValue', parseInt(id));
+    });
+    //Set Landing Page Value
+    $(document).on('change', '#landingPageId', async function () {
+        var id = $("#landingPageId").val();
+        id = id == null ? 0 : id;
+        await GLOBAL.DotNetReference.invokeMethodAsync('SetLandingPageValue', parseInt(id));
+    });
+}
+
 //Get bussiness days and send to C# function
 async function getBussinessDays() {
     

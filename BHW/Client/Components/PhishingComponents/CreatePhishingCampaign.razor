@@ -7,7 +7,7 @@
 @inject IUserServices _userService
 @inject IJSRuntime JS
 
-<!--Note: The JS file which is used for custom functions is Admin.js and customMultiSelect-->
+<!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
 <!-- START PAGE-HEADER -->
 <div class="page-header main-container container-fluid px-5 container">
     <h4 class="page-title">Phishing</h4>
@@ -43,19 +43,19 @@
                                 <div class="form-group">
                                     <label class="form-label">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select" id="userGroup" multiple>
-                                        
-                                            <optgroup label=" ">
+
+                                        <optgroup label=" ">
                                             <option value="0">All Users</option>
-                                            </optgroup>
-                                            <optgroup label="Groups">
-                                                @{
+                                        </optgroup>
+                                        <optgroup label="Groups">
+                                            @{
                                                 foreach (var item in groups)
                                                 {
                                                     <option value="@item.Id">@item.Name</option>
                                                 }
-                                                }
-                                            </optgroup>
-                                        
+                                            }
+                                        </optgroup>
+
                                     </select>
                                 </div>
                             </div>
@@ -214,7 +214,7 @@
                                 <div class="form-group">
                                     <label class="form-label">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" id="categoryValue" multiple>
-                          
+
                                         @{
                                             foreach (var item in phishingCategories)
                                             {
@@ -228,7 +228,7 @@
                                 <div class="form-group">
                                     <div class="d-flex justify-content-between">
                                         <label class="form-label">Email Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
-                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
+                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowEmailComponent><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
                                     </div>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select" id="templateId">
                                         <optgroup label=" ">
@@ -243,12 +243,12 @@
                                                 <optgroup label="@group.Key">
                                                     @foreach (var item in group)
                                                     {
-                                                    <option value="@item.Id">@item.Title</option>
+                                                        <option value="@item.Id">@item.Title</option>
                                                     }
                                                 </optgroup>
                                             }
-                                            
-                                            
+
+
                                         }
                                     </select>
                                 </div>
@@ -279,14 +279,14 @@
                                     </select>
                                 </div>
                             </div>
-                          
+
                         </div>
                         <div class="row">
                             <div class="row">
                                 <div class="col-md-6 col-sm-12 col-xl-4">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
-                                            <input  type="checkbox" class="custom-control-input" @bind-value=@campaign.Hide name="example-checkbox1" />
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.Hide name="example-checkbox1" />
                                             <span class="custom-control-label">Hide from Reports <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
                                     </div>
@@ -332,7 +332,7 @@
                 </button>
             </div>
             <div class="modal-body pd-20">
-                <PreviewEmailTemplate />
+                    @previewEmailTemplate
             </div><!-- modal-body -->
 
         </div>
@@ -352,6 +352,7 @@
     bool isPeriod = false;
     bool isNow = false;
     int scheduleValue = 1;
+    private RenderFragment? previewEmailTemplate;
     private string? zoneValue { get; set; }
     DateTime date = DateTime.UtcNow;
     DateOnly startDate = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -365,8 +366,10 @@
     List<PhishingCategoryDTO> phishingCategories = new();
     List<UserGroup> groups = new();
     List<EmailTemplateDTO> emailTemplates = new();
+    List<EmailTemplateDTO> allTemplates = new();
     List<PhishingDomainDTO> domains = new();
     List<RootDomainDTO> landingDomains = new();
+    List<PreviewEmailDTO> previewEmails = new();
 }
 @functions {
     //Events
@@ -378,6 +381,8 @@
         LoadUserGroups();
         LoadPhishingDomain();
         LoadLandingPages();
+        LoadAllEmailTemplates();
+        StateHasChanged();
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -389,6 +394,7 @@
             //Initialize Global DotNet variable for calling C# from JS
             var lDotNetReference = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", lDotNetReference);
+            await JS.InvokeVoidAsync("initializeCounterComponent");
             //  await JS.InvokeVoidAsync("loadMultipleSelect");
             StateHasChanged();
         }
@@ -403,25 +409,16 @@
         var formObj = campaign;
     }
     //Selecting Elements Functions
-    async Task SetCategoryValue()
-    {
-        var val = scheduleValue;
-        await JS.InvokeVoidAsync("getSelectValue");
-    }
     async Task SetBusinessDays()
     {
         await JS.InvokeVoidAsync("getBussinessDays");
     }
-    async Task SetUserGroups()
-    {
-        await JS.InvokeVoidAsync("getgroupsValue");
-    }
     //JS Invokable Functions
     [JSInvokable("GetCategoryValue")]
-    public void GetCategoryValue(List<string> value)
+    public async Task GetCategoryValue(List<string> value)
     {
         campaign.CategoryIdList = String.Join(',', value);
-        GetTemplateByCategoryId(value); 
+        await GetTemplateByCategoryId(value);
     }
     [JSInvokable("GetBusinessDays")]
     public void GetBusinessDays(List<string> value)
@@ -431,7 +428,7 @@
     [JSInvokable("GetUserGroups")]
     public void GetUserGroups(List<string> value)
     {
-        campaign.GroupIdList = String.Join(',', value);   
+        campaign.GroupIdList = String.Join(',', value);
     }
     [JSInvokable("SelectTimeZone")]
     public void SelectTimeZone(string value)
@@ -448,7 +445,31 @@
     [JSInvokable("SetTemplateValue")]
     public void SetTemplateValue(int value)
     {
-        campaign.TemplateId = value; 
+        previewEmails = new();
+        campaign.TemplateId = value;
+        if (value > 0)
+        {
+            previewEmails.AddRange(allTemplates.Where(x => x.Id == value).Select(x => new PreviewEmailDTO
+                {
+                    Id = (int)x.Id,
+                    From = "anwarlord@blackhatwing.com",
+                    ReplyTo = "anwarlord@blackhatwing.com",
+                    Subject = x.Subject,
+                    Body = x.TemplateString
+                }).ToList());
+            StateHasChanged();
+        }
+        else
+        {
+            previewEmails.AddRange(allTemplates.Select(x => new PreviewEmailDTO
+                {
+                    Id = (int)x.Id,
+                    From = "anwarlord@blackhatwing.com",
+                    ReplyTo = "anwarlord@blackhatwing.com",
+                    Subject = x.Subject,
+                    Body = x.TemplateString
+            }).ToList());
+        }
     }
     [JSInvokable("SetDomainValue")]
     public void SetDomainValue(int value)
@@ -460,18 +481,22 @@
     {
         campaign.LandingPageId = value;
     }
+
     //End
-    public async void GetTemplateByCategoryId(List<string> Ids)
+    public async Task GetTemplateByCategoryId(List<string> Ids)
     {
         emailTemplates = new();
+
         foreach (var Id in Ids)
         {
-          var  emailTemplate = await _phishingService.GetEmailTemplatesByCategoryId(Convert.ToInt32(Id));
-            if (emailTemplate == null)
-                emailTemplate = new();
-                emailTemplates.AddRange(emailTemplate); 
+            if (!string.IsNullOrWhiteSpace(Id))
+            {
+                var emailTemplate = await _phishingService.GetEmailTemplatesByCategoryId(Convert.ToInt32(Id));
+                if (emailTemplate == null)
+                    emailTemplate = new();
+                emailTemplates.AddRange(emailTemplate);
+            }
         }
-       
         StateHasChanged();
     }
     //Other Functions
@@ -486,6 +511,16 @@
             isShown = true;
         }
     }
+    public void ShowEmailComponent()
+    {
+        previewEmailTemplate = builder =>
+        {
+
+            builder.OpenComponent(0, typeof(PreviewEmailTemplate));
+            builder.AddAttribute(1, "Templates", previewEmails);
+            builder.CloseComponent();
+        };
+    }
     //Page Load Functions
     public void GetTimeZones()
     {
@@ -497,22 +532,31 @@
     }
     private async void LoadPhishingCategories()
     {
-        phishingCategories =await _phishingService.GetPhishingCategoryList();
-        StateHasChanged();
+        phishingCategories = await _phishingService.GetPhishingCategoryList();
     }
     private async void LoadUserGroups()
     {
         groups = await _userService.GetAllUserGroups();
-        StateHasChanged();
     }
     private async void LoadPhishingDomain()
     {
         domains = await _phishingService.GetPhishingDomainList();
-        StateHasChanged();
     }
     private async void LoadLandingPages()
     {
         landingDomains = await _phishingService.GetRootDomainList();
-        StateHasChanged();
+    }
+    private async void LoadAllEmailTemplates()
+    {
+        previewEmails = new();
+        allTemplates = await _phishingService.GetEmailTemplateList();
+        previewEmails.AddRange(allTemplates.Select(x => new PreviewEmailDTO
+            {
+                Id =(int)x.Id,
+                From = "anwarlord@blackhatwing.com",
+                ReplyTo = "anwarlord@blackhatwing.com",
+                Subject = x.Subject,
+                Body = x.TemplateString
+            }).ToList());
     }
 }

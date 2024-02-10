@@ -34,5 +34,6 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> DeleteRootDomain(int Id);
         Task<List<RootDomainDTO>> GetRootDomainList();
         Task<ServiceResponse<PhishingAnalyticsData>> GetPhishingAnalyticsById(string id);
+        Task<ServiceResponse<string>> SendPhishingEmailToAdmin(int id);
     }
 }
