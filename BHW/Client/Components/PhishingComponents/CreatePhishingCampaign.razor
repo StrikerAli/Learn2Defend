@@ -28,7 +28,7 @@
                 </div>
                 <div class="card-body">
                     <p class="tag" style="width:100%;font-size:14px;padding:7px">
-                        <strong>Note:&nbsp; </strong>  A compaign will start 10 minutes after it is activated or created.
+                        <strong>Note:&nbsp; </strong>  A campaign will start 10 minutes after it is activated or created.
                     </p>
                     <EditForm Model="@campaign" OnSubmit="@((campaign)=> SaveCampaign())">
                         <div class="row">
@@ -323,8 +323,8 @@
 </div>
 <!-- END MAIN-CONTAONER -->
 <!-- View Email Template Modal Open -->
-<div id="emailTemplateModal" class="modal fade" style="position:absolute;margin-top:-26px">
-    <div class="modal-dialog modal-lg" role="document">
+<div id="emailTemplateModal" class="modal fade mt-5 mt-md-0" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
         <div class="modal-content ">
             <div class="modal-header pd-x-20">
                 <h6 class="modal-title">Email Templates</h6>
@@ -338,6 +338,7 @@
         </div>
     </div><!-- MODAL DIALOG -->
 </div>
+
 <!--  View Email Template Modal Closed -->
 @code {
     //Entities
@@ -457,7 +458,6 @@
                     Subject = x.Subject,
                     Body = x.TemplateString
                 }).ToList());
-            StateHasChanged();
         }
         else
         {
@@ -470,6 +470,8 @@
                     Body = x.TemplateString
             }).ToList());
         }
+        ShowEmailComponent();
+        StateHasChanged();
     }
     [JSInvokable("SetDomainValue")]
     public void SetDomainValue(int value)
@@ -533,18 +535,22 @@
     private async void LoadPhishingCategories()
     {
         phishingCategories = await _phishingService.GetPhishingCategoryList();
+        StateHasChanged();
     }
     private async void LoadUserGroups()
     {
         groups = await _userService.GetAllUserGroups();
+        StateHasChanged();
     }
     private async void LoadPhishingDomain()
     {
         domains = await _phishingService.GetPhishingDomainList();
+        StateHasChanged();
     }
     private async void LoadLandingPages()
     {
         landingDomains = await _phishingService.GetRootDomainList();
+        StateHasChanged();
     }
     private async void LoadAllEmailTemplates()
     {
@@ -557,6 +563,7 @@
                 ReplyTo = "anwarlord@blackhatwing.com",
                 Subject = x.Subject,
                 Body = x.TemplateString
-            }).ToList());
+        }).ToList());
+        StateHasChanged();
     }
 }

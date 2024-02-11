@@ -1,7 +1,7 @@
 ﻿
 /*Modal Indexing because its overlapping with the tmeplate header*/
 .modal-backdrop {
-display:contents;
+  
 }
 .ms-choice > span {
 white-space: normal !important;
@@ -16,3 +16,7 @@ overflow: hidden !important
 .selectgroup-button {
     font-size: 0.8rem !important
 }
+.label-font label {
+font-size:14px !important;
+margin-bottom:-3px !important;
+} 
