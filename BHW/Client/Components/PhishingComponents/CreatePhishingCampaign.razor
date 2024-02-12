@@ -60,6 +60,7 @@
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-12">
+                                <label class="form-label">Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                 <div class="selectgroup">
                                     <InputRadioGroup @bind-Value=@campaign.Frequency>
                                         <label class="selectgroup-item">
@@ -88,7 +89,7 @@
                                 </div>
 
                             </div>
-                            <div class="row">
+                            
                                 <div class="col-md-6 col-sm-12 col-xl-3">
                                     <div class="form-group">
                                         <label class="form-label">Start Date  </label>
@@ -114,20 +115,20 @@
                                         </select>
                                     </div>
                                 </div>
-                            </div>
+                           
                             <div class="row">
                                 <div class="">
                                     <div class="form-group">
                                         <InputRadioGroup @bind-Value=@isNow>
                                             <label class="custom-control custom-checkbox">
                                                 <InputRadio Value="false" class="custom-control-input" />
-                                                <span class="custom-control-label form-label">Send all emails when the campaign starts <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i> </span>
+                                                <span class="custom-control-label form-label label-weight">Send all emails when the campaign starts <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i> </span>
                                             </label>
                                             <div class="row">
                                                 <div class="col-md-6 col-sm-12 col-xl-3">
                                                     <label class="custom-control custom-checkbox">
                                                         <InputRadio Value="true" class="custom-control-input" />
-                                                        <span class="custom-control-label form-label">Send emails over </span>
+                                                        <span class="custom-control-label form-label label-weight">Send emails over </span>
                                                     </label>
                                                 </div>
                                                 <div class="col-md-6 col-sm-12 col-xl-2" style="margin-left:-69px !important">
@@ -156,53 +157,44 @@
                                 {
                                     <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important">
                                         <label class="form-label">Define Business Days and  Hours <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Choose the days and hours when your users will be active and checking emails, or when you'd prefer emails to be sent." aria-describedby="tooltip"></i></label>
-                                        <div class="col-md-6 col-sm-12 col-xl-3">
-                                            <div class="form-group">
+                                        <div class="col-md-6 col-sm-12 col-xl-12">
+                                            <div class="form-group business-time">
 
                                                 <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@fromTime />
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6 col-sm-12 col-xl-1">
-                                            <div class="form-group">
-                                                to
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6 col-sm-12 col-xl-3">
-                                            <div class="form-group">
-
+                                                <p>to</p>
                                                 <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@toTime />
                                             </div>
                                         </div>
-                                        <div class="row">
+                                        <div class="row" style="margin-top:-15px !important">
                                             <div class="col-md-6 col-sm-12 col-xl-12">
                                                 <div class="form-group d-flex" id="bussinessDays">
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Mon" checked>
-                                                        <span class="custom-control-label">Mon</span>
+                                                        <span class="custom-control-label days-label-size">Mon</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Tue" checked>
-                                                        <span class="custom-control-label">Tues</span>
+                                                        <span class="custom-control-label days-label-size">Tues</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Wed" checked>
-                                                        <span class="custom-control-label">Wed</span>
+                                                        <span class="custom-control-label days-label-size">Wed</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Thur" checked>
-                                                        <span class="custom-control-label">Thur</span>
+                                                        <span class="custom-control-label days-label-size">Thur</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Fri" checked>
-                                                        <span class="custom-control-label">Fri</span>
+                                                        <span class="custom-control-label days-label-size">Fri</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sat">
-                                                        <span class="custom-control-label">Sat</span>
+                                                        <span class="custom-control-label days-label-size">Sat</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sun">
-                                                        <span class="custom-control-label">Sun</span>
+                                                        <span class="custom-control-label days-label-size">Sun</span>
                                                     </label>
                                                 </div>
                                             </div>
@@ -287,7 +279,7 @@
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
                                             <input type="checkbox" class="custom-control-input" @bind-value=@campaign.Hide name="example-checkbox1" />
-                                            <span class="custom-control-label">Hide from Reports <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                            <span class="custom-control-label label-weight">Hide from Reports <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
                                     </div>
                                 </div>
@@ -297,7 +289,7 @@
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
                                             <input type="checkbox" class="custom-control-input" @bind-value=@campaign.Hide name="example-checkbox1" />
-                                            <span class="custom-control-label">Track Replies to Phishing Email <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                            <span class="custom-control-label label-weight">Track Replies to Phishing Email <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
                                     </div>
                                 </div>
@@ -325,17 +317,7 @@
 <!-- View Email Template Modal Open -->
 <div id="emailTemplateModal" class="modal fade mt-5 mt-md-0" tabindex="-1">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content ">
-            <div class="modal-header pd-x-20">
-                <h6 class="modal-title">Email Templates</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                </button>
-            </div>
-            <div class="modal-body pd-20">
-                    @previewEmailTemplate
-            </div><!-- modal-body -->
-
-        </div>
+        @previewEmailTemplate
     </div><!-- MODAL DIALOG -->
 </div>
 
@@ -456,7 +438,8 @@
                     From = "anwarlord@blackhatwing.com",
                     ReplyTo = "anwarlord@blackhatwing.com",
                     Subject = x.Subject,
-                    Body = x.TemplateString
+                    Body = x.TemplateString,
+                    TemplateTitle = x.CategoryName
                 }).ToList());
         }
         else
@@ -467,7 +450,8 @@
                     From = "anwarlord@blackhatwing.com",
                     ReplyTo = "anwarlord@blackhatwing.com",
                     Subject = x.Subject,
-                    Body = x.TemplateString
+                    Body = x.TemplateString,
+                    TemplateTitle = x.CategoryName
             }).ToList());
         }
         ShowEmailComponent();
@@ -497,6 +481,10 @@
                 if (emailTemplate == null)
                     emailTemplate = new();
                 emailTemplates.AddRange(emailTemplate);
+            }
+            else
+            {
+                LoadAllEmailTemplates();
             }
         }
         StateHasChanged();
@@ -562,7 +550,8 @@
                 From = "anwarlord@blackhatwing.com",
                 ReplyTo = "anwarlord@blackhatwing.com",
                 Subject = x.Subject,
-                Body = x.TemplateString
+                Body = x.TemplateString,
+                TemplateTitle = x.CategoryName
         }).ToList());
         StateHasChanged();
     }

@@ -13,5 +13,6 @@ namespace BHW.Common.DTO.PhishingDTO
         public string? ReplyTo { get; set; }
         public string? Subject { get; set; }
         public string? Body { get; set; }
+        public string? TemplateTitle { get; set; }
     }
 }

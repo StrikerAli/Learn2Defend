@@ -1,7 +1,7 @@
 ﻿
 /*Modal Indexing because its overlapping with the tmeplate header*/
 .modal-backdrop {
-  
+  display:contents;
 }
 .ms-choice > span {
 white-space: normal !important;
@@ -19,4 +19,16 @@ overflow: hidden !important
 .label-font label {
 font-size:14px !important;
 margin-bottom:-3px !important;
-} 
+}
+.label-weight {
+    font-weight:500 !important;
+}
+.days-label-size {
+font-size:14px !important;
+}
+.business-time {
+    display: flex;
+    width: max-content;
+    align-items: baseline;
+    gap: 10px;
+}

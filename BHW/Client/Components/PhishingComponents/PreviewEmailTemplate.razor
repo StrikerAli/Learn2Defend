@@ -2,9 +2,17 @@
 @using Microsoft.AspNetCore.Components
 @inject IPhishingServices _phishingService
 <!-- START MAIN-CONTAINER -->
-<div>
-    <!-- START ROW -->
-   
+
+<div class="modal-content ">
+    <div class="modal-header pd-x-20">
+        <h6 class="modal-title">@previewEmail.TemplateTitle</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+        </button>
+    </div>
+    <div class="modal-body pd-20">
+        <div>
+            <!-- START ROW -->
+
 
             <div class="row">
                 <div class="col-sm-12 col-md-6 col-lg-4 col-xl-12">
@@ -20,7 +28,7 @@
                                         <label for="from"><strong>From:</strong> @previewEmail.From</label>
                                         <label for="cc"><strong>Reply To:</strong> @previewEmail.ReplyTo</label>
                                         <label for="subject"><strong>Subject:</strong> @previewEmail.Subject</label>
-                                        
+
                                     </div>
                                     <div class="col-xl-6 label-font" style="display:inline-grid">
                                         <label for="subject"><strong>Template Id:</strong> @previewEmail.Id</label>
@@ -30,8 +38,8 @@
                                 <div>
                                     @markupString
                                 </div>
-                                </div>
-                            
+                            </div>
+
                         </div>
 
                     </div>
@@ -39,7 +47,6 @@
             </div>
             <div class="mb-3 d-flex justify-content-between">
                 <div>
-                   
                 </div>
                 <ul class="pagination ">
                     <li class="page-item page-prev @prevDisableClass">
@@ -50,8 +57,11 @@
                     </li>
                 </ul>
             </div>
-     
-    <!-- END ROW -->
+
+            <!-- END ROW -->
+        </div>
+    </div><!-- modal-body -->
+
 </div>
 <!-- END MAIN-CONTAINER -->
 @code {
@@ -75,6 +85,8 @@
         {
             previewEmail = new();
         }
+        isPrev = false;
+        isNext = true;
         await base.OnParametersSetAsync();
     }
     private MarkupString GetFormattedTemplate(string template)
