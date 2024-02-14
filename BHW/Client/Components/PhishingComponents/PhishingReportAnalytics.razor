@@ -1,14 +1,23 @@
 ﻿@inject IJSRuntime _jsRuntime
+
 <div class="row">
-    <div class="col-md-12 col-lg-12 col-xl-8">
-        <div class="" style="height:370px">
-            <div id="phishingReportChart" class=""></div>
+    <div class="col-lg-7 col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Phishing Overview</h3>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="phishingReportChart" class="h-275"></canvas>
+
+                </div>
+            </div>
         </div>
     </div>
-    <div class="col-md-12 col-lg-12 col-xl-4">
-        <div class="">
+    <div class="col-lg-5 col-md-12">
+        <div class="card" style="height:94%">
             <div class="card-header">
-                <div class="card-title">Campaign Details</div>
+                <h3 class="card-title">Phishing Campaign Details</h3>
             </div>
             <div class="card-body">
                 <div class="row text-start mb-2">

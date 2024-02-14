@@ -1,6 +1,7 @@
 ﻿@page "/Admin/SetupPhishing"
 @using Microsoft.AspNetCore.Components
 @using System.Collections
+@using BHW.Common.Models
 @using BHW.Client.Pages.Admin
 @using BHW.Common.AdminModels
 @using BHW.Common.DTO.AdminDTO
@@ -112,7 +113,7 @@
                     </div>
                 </div>
             </RadzenStepsItem>
-            <RadzenStepsItem Text="Settings" Disabled="@(data.CategoryId == 0)">
+            <RadzenStepsItem Text="Settings">
                 <RadzenText TextStyle="TextStyle.H5" TagName="TagName.H3" Class="my-4">Setup phishing settings to continue</RadzenText>
                 <RadzenFieldset Text="Settings">
                     <div class="row">
@@ -338,11 +339,6 @@
     List<UserGroup> groups = new List<UserGroup>();
     List<long> groupsValues = new List<long>();
     List<Zone> timeZones = new List<Zone>();
-    class Zone
-    {
-        public string? Id { get; set; }   
-        public string? Name { get; set; }   
-    }
     class GroupData
     {
         public string? PageTypeName { get; set; }

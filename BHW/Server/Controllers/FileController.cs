@@ -5,6 +5,8 @@ using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using OfficeOpenXml;
+using System.Text.RegularExpressions;
 using APIURLs = BHW.QueryResource.APIUrls.APIUrls;
 
 namespace BHW.Server.Controllers
@@ -156,6 +158,50 @@ namespace BHW.Server.Controllers
             string imageUrl = $"{baseUrl}/{imageFile.FileName}"; 
 
             return Ok(new {Url = imageUrl });
+        }
+        //Upload Categories in database
+        [HttpPost("UploadCategories")]
+        public async Task<ActionResult> UploadCategories()
+        {
+            string filePath = @"E:\ProjectFiles\Learn2Defend\categories.xlsx";
+            try
+            {
+                ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
+
+                using (ExcelPackage package = new ExcelPackage(new FileInfo(filePath)))
+                    {
+                        var sheet = package.Workbook.Worksheets[0];
+                        foreach (var row in sheet.Cells["A:A"].Skip(1))
+                        {
+                            PhishingCategory category = new()
+                            {
+                                Title = RemoveNumbers(row.Value.ToString()),
+                            };
+                            await _unitOfWork.PhishingCategoryRepository.Add(category);
+                        }
+                        foreach (var row in sheet.Cells["B:B"].Skip(1))
+                        {
+                            NotificationType type = new()
+                            {
+                                Name = RemoveNumbers(row.Value.ToString()),
+                            };
+                            await _unitOfWork.NotifyTypeRepository.Add(type);
+                        }
+                    }
+               
+            }
+            catch (Exception)
+            {
+
+                throw;
+            }
+          
+                return Ok();
+        }
+        static string RemoveNumbers(string input)
+        {
+            // Use regular expression to replace all numeric characters with an empty string
+            return Regex.Replace(input, @"\d", "");
         }
     }
 }   

@@ -1,0 +1,29 @@
+﻿@page "/PhishingCampaignDetailPage"
+@layout TemplateLayout
+@inject IJSRuntime _jsRuntime
+
+<!-- START PAGE-HEADER -->
+<div class="page-header main-container container-fluid px-5 container">
+	<h4 class="page-title">Campaign Details</h4>
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
+		<li class="breadcrumb-item"><NavLink href="Admin/PhishingPage">Phishing</NavLink></li>
+		<li class="breadcrumb-item active" aria-current="page">Campaigns</li>
+		<li class="breadcrumb-item active" aria-current="page">Campaign Details</li>
+	</ol>
+</div>
+<!-- END PAGE-HEADER -->
+	<!-- START ROW -->
+<div class="main-container container-fluid">
+	<div class="row">
+		<PhishingCampaignDetailAnalytics />
+		<PhishingCampaignUsersReport />
+	</div>
+
+</div>
+	
+	<!-- END ROW -->
+
+@code {
+
+}

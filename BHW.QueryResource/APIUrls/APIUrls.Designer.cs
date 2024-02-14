@@ -853,6 +853,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/SendPhishingEmailToAdmin?Id=.
+        /// </summary>
+        public static string SendPhishingEmailToAdmin {
+            get {
+                return ResourceManager.GetString("SendPhishingEmailToAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/TrackUserPhishingClick.
         /// </summary>
         public static string TrackUserPhishingClick {

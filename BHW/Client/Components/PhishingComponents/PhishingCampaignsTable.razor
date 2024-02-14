@@ -2,197 +2,107 @@
 @inject NavigationManager _navigate
 
 <div class="col-md-12 col-xl-12 col-lg-12">
-	<div class="card">
-		<div class="card-header d-flex justify-content-between align-items-center">
-			<div class="card-title">Phishing Campaigns</div>
-			<div class="btn-list d-sm-flex">
-				<button class="btn btn-primary" type="button"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</button>
+	<div class="row">
+		<div class="col-lg-7 col-md-12">
+			<div class="card">
+				<div class="card-header">
+					<h3 class="card-title">Phishing Risk History</h3>
+				</div>
+				<div class="card-body">
+					<div class="chart-container">
+						<div id="phishingCampaignChart" class="chartsh"></div>
+					</div>
+				</div>
 			</div>
 		</div>
-		<div class="card-body">
-			<div class="table-responsive">
-				<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="phishingCampaignsTbl">
-					<thead>
-						<tr>
-							<th scope="col" class="w-9">S.NO</th>
-							<th scope="col" class="w-10">Product Id</th>
-							<th scope="col" class="w-25">Name</th>
-							<th scope="col">Date</th>
-							<th scope="col" class="w-15">Payment Method</th>
-							<th scope="col">Amount</th>
-							<th scope="col" class="w-15">Info</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>01</td>
-							<td>#242021</td>
-							<td>
-								<div class="d-flex">
-									<img src="../assets/images/users/male/32.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
-									<div class="d-flex mt-1 flex-column ms-2">
-										<h6 class="mb-0 fs-14 fw-semibold text-dark">Phil Watson</h6>
-										<span class="fs-12 text-muted">philwatson@gmail.com</span>
-									</div>
-								</div>
-							</td>
-							<td>31-05-2019</td>
-							<td class="text-success">Transfer</td>
-							<td>$2,48,960.00</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToPhishingReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td>02</td>
-							<td>#242022</td>
-							<td>
-								<div class="d-flex">
-									<span class="avatar avatar-md">
-										<img src="../assets/images/users/female/22.jpg" class="rounded-circle" alt="person-image">
-									</span>
-									<div class="flex-grow-1 ms-2">
-										<h6 class="mb-0 fs-14 fw-semibold text-dark">Sonia Robertson</h6>
-										<span class="fs-12 text-muted">soniarobertson@gmail.com</span>
-									</div>
-								</div>
-							</td>
-							<td>02-06-2019</td>
-							<td class="text-secondary">Shares</td>
-							<td>$78,956.00</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToPhishingReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td>03</td>
-							<td>#242023</td>
-							<td>
-								<div class="d-flex">
-									<img src="../assets/images/users/female/17.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
-									<div class="d-flex mt-1 flex-column ms-2">
-										<h6 class="mb-0 fs-14 fw-semibold text-dark">Matt Arnold</h6>
-										<span class="fs-12 text-muted">mattarnold@gmail.com</span>
-									</div>
-								</div>
-							</td>
-							<td>12-06-2019</td>
-							<td class="text-danger">Bonds</td>
-							<td>$5,85,976.00</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToPhishingReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td>04</td>
-							<td>#242024</td>
-							<td>
-								<div class="d-flex">
-									<img src="../assets/images/users/male/23.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
-									<div class="d-flex mt-1 flex-column ms-2">
-										<h6 class="mb-0 fs-14 fw-semibold text-dark">Adam Hamilton</h6>
-										<span class="fs-12 text-muted">adamhamilton@gmail.com</span>
-									</div>
-								</div>
-							</td>
-							<td>16-06-2019</td>
-							<td class="text-danger">Bonds</td>
-							<td>$34,692.00</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToPhishingReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td>05</td>
-							<td>#242025</td>
-							<td>
-								<div class="d-flex">
-									<img src="../assets/images/users/male/21.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
-									<div class="d-flex mt-1 flex-column ms-2">
-										<h6 class="mb-0 fs-14 fw-semibold text-dark">Leah Morgan</h6>
-										<span class="fs-12 text-muted">leahmorgan@gmail.com</span>
-									</div>
-								</div>
-							</td>
-							<td>17-06-2019</td>
-							<td class="text-success">Transfer</td>
-							<td>$7,89,465.00</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToPhishingReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td>06</td>
-							<td>#242026</td>
-							<td>
-								<div class="d-flex">
-									<img src="../assets/images/users/male/35.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
-									<div class="d-flex mt-1 flex-column ms-2">
-										<h6 class="mb-0 fs-14 fw-semibold text-dark">Amelia	McDonald</h6>
-										<span class="fs-12 text-muted">ameliamcDonald@gmail.com</span>
-									</div>
-								</div>
-							</td>
-							<td>21-06-2019</td>
-							<td class="text-secondary">Shares</td>
-							<td>$89,365.00</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToPhishingReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-						<tr>
-							<td>07</td>
-							<td>#242027</td>
-							<td>
-								<div class="d-flex">
-									<img src="../assets/images/users/female/8.jpg" class="avatar avatar-md rounded-circle" alt="person-image">
-									<div class="d-flex mt-1 flex-column ms-2">
-										<h6 class="mb-0 fs-14 fw-semibold text-dark">Simon Clark</h6>
-										<span class="fs-12 text-muted">simonclark@gmail.com</span>
-									</div>
-								</div>
-							</td>
-							<td>22-06-2019</td>
-							<td class="text-secondary">Shares</td>
-							<td>$1,23,567.00</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToPhishingReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-					</tbody>
-				</table>
+		<div class="col-lg-5 col-md-12">
+			<div class="card" style="height:89%">
+				<div class="card-header">
+					<h3 class="card-title">Phishing Risk Levels</h3>
+				</div>
+				<div class="card-body">
+					<div class="chart-container">
+						<canvas id="phishingChartPie" class="h-275"></canvas>
+
+
+					</div>
+				</div>
 			</div>
 		</div>
 	</div>
+
+	<div class="card">
+		<div class="row">
+			<div class="col-md-12 col-xl-12 col-lg-12">
+				<div class="">
+					<div class="card-header d-flex justify-content-between align-items-center">
+						<div class="card-title">Phishing Campaigns</div>
+						<div class="btn-list d-sm-flex">
+							<div class="dropdown ms-auto">
+								<button class="btn btn-outline-default btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false"> 
+									<i class="bi bi-calendar-date fw-semibold mx-1"></i> Status </button> 
+									<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton1">
+										<li><a class="dropdown-item" href="javascript:void(0)">All</a></li>
+									<li><a class="dropdown-item" href="javascript:void(0)">Active</a></li>
+									<li><a class="dropdown-item" href="javascript:void(0)">Inactive</a></li>
+									</ul>
+									</div>
+							<NavLink class="btn btn-primary btn-sm" href="Admin/CreatePhishingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
+						</div>
+						
+					</div>
+					<div class="card-body">
+						<div class="table-responsive">
+							<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="phishingCampaignsTbl">
+								<thead>
+									<tr>
+										<th scope="col" class="w-25">Name</th>
+										<th scope="col" class="w-10">User Group</th>
+										<th scope="col">Phish-prone %</th>
+										<th scope="col" class="w-15">Previous Run</th>
+										<th scope="col" class="w-15">Next Run</th>
+										<th scope="col">Status</th>
+										<th scope="col" class="w-15">Progress</th>
+										<th scope="col" class="w-15">Action</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td><a class="text-info" href="javascript:void(0);" @onclick=GoToPhishingReport> Bank Fraud</a></td>
+										<td>Accountants</td>
+										<td>23%</td>
+										<td>2024-01-13</td>
+										<td>2024-01-18</td>
+										<td><span class="badge bg-warning  me-1 mb-1 mt-1">Incomplete</span></td>
+										<td style="display:grid">
+											<small class="mb-0 text-muted"><span class="float-end text-muted">40%</span></small>
+											<div class="progress h-1 mt-1"> <div class="progress-bar bg-primary w-40 " role="progressbar"></div> </div>
+										</td>
+										<td>
+											<div class="btn-list float-center">
+												
+													<button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
+														<i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+													</button>
+													<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
+														<li><a class="dropdown-item" href="javascript:void(0)">Edit</a></li>
+														<li><a class="dropdown-item" href="javascript:void(0)">Clone</a></li>
+														<li><a class="dropdown-item" href="javascript:void(0)">Delete</a></li>
+													</ul>
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		</div>
 </div>
+</div>
+
 
 @code {
 
@@ -203,6 +113,9 @@
 		if (firstRender)
 		{
 			LoadTable();
+			_jsRuntime.InvokeVoidAsync("loadPhishingPageChart");
+			_jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart");
+
 		}
 		return base.OnAfterRenderAsync(firstRender);
 	}

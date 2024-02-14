@@ -317,6 +317,9 @@
 			names();
 		}
 	});
+
+	//_____________ Email Template Modal ____________//
+	
 	
 })(jQuery);
 

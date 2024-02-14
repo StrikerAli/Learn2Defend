@@ -192,6 +192,15 @@ namespace BHW.Client.Services
             return result;
         }
         #endregion
+        #region Send Test Email
+        public async Task<ServiceResponse<string>> SendPhishingEmailToAdmin(int id)
+        {
+            ServiceResponse<PhishingAnalyticsData> response = new ServiceResponse<PhishingAnalyticsData>();
+            string url = APIURL.SendPhishingEmailToAdmin + id;
+            var result = await _httpService.Get<ServiceResponse<string>>(url);
+            return result;
+        }
+        #endregion
 
     }
 }

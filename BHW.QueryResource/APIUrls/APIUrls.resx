@@ -391,6 +391,9 @@
   <data name="SendEmployeeReportEmailUrl" xml:space="preserve">
     <value>/api/AdminQuiz/SendEmployeeReportEmail</value>
   </data>
+  <data name="SendPhishingEmailToAdmin" xml:space="preserve">
+    <value>/api/Phishing/SendPhishingEmailToAdmin?Id=</value>
+  </data>
   <data name="TrackUserPhishingClick" xml:space="preserve">
     <value>/api/Phishing/TrackUserPhishingClick</value>
   </data>
