@@ -1,45 +1,55 @@
-﻿@inject IJSRuntime jsRuntime
+﻿@using BHW.Common.DTO.DashboardDTO;
+@inject IJSRuntime jsRuntime
+@inject IDashboardServices _dashboardService
+
 <div class="row">
 	<div class="col-12">
 		<div class="card Relatedpost nested-media">
-			<div class="card-header">
+			<div class="card-header justify-content-between">
 				<h4 class="card-title">Phishing Security</h4>
+				<button type="button" class="btn btn-primary btn-sm"><i class="fa fa-plus-circle"></i> Create New Campaign</button>
+
 			</div>
 			<div class="card-body">
 				<div class="row">
 					<div class="col-md-12">
-						<div class="card">
+						<div class="">
 							<div class="row">
 								<div class="col-xl-3 col-lg-6 col-sm-6 pe-0 ps-0">
 									<div class="card-body text-center border-end">
 										<h6 class="mb-0">Account Average Phish-prone %</h6>
-										<h2 class="mb-1 mt-2">15.7%</h2>
-										<p class="mb-0 text-muted"><span class="mb-0 text-danger fs-13 ms-1"><i class="fe fe-arrow-down"></i> 15.68%</span> for Last month</p>
+										<h2 class="mb-1 mt-2">@phishingRiskDTO.AccountPhishingProne%</h2>
+										<p class="mb-0 text-muted"><span class="mb-0 @(!phishingRiskDTO.AccountPhishingLevel?  "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!phishingRiskDTO.AccountPhishingLevel?  "fe-arrow-down" : "fe-arrow-up")"></i> @phishingRiskDTO.AccountPhishingGrowth%</span> for Last month</p>
 									</div>
 								</div>
 								<div class="col-xl-3 col-lg-6 col-sm-6 pe-0 ps-0">
 									<div class="card-body text-center border-end">
 										<h6 class="mb-0">Last Campaign Phish-prone %</h6>
-										<h2 class="mb-1 mt-2">16.1%</h2>
-										<p class="mb-0 text-muted"><span class="mb-0 text-success fs-13 ms-1"><i class="fe fe-arrow-up"></i> 0.27%</span> for Last month</p>
+										<h2 class="mb-1 mt-2">@phishingRiskDTO.LastCampaignsProne%</h2>
+										<p class="mb-0 text-muted"><span class="mb-0 @(!phishingRiskDTO.LastCampaignsLevel?  "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!phishingRiskDTO.LastCampaignsLevel?  "fe-arrow-down" : "fe-arrow-up")"></i>@phishingRiskDTO.LastCampaignsGrowth%</span> for Last month</p>
 									</div>
 								</div>
 								<div class="col-xl-3 col-lg-6 col-sm-6 pe-0 ps-0">
 									<div class="card-body text-center border-end">
 										<h6 class="mb-0">Industry Phish-prone %</h6>
-										<h2 class="mb-1 mt-2 ">20.6%</h2>
-										<p class="mb-0 text-muted"><span class="mb-0 text-danger fs-13 ms-1"><i class="fe fe-arrow-down"></i> 0.87%</span> for Last month</p>
+										<h2 class="mb-1 mt-2 ">@phishingRiskDTO.IndustryCampaignProne%</h2>
+										<p class="mb-0 text-muted"><span class="mb-0 @(!phishingRiskDTO.IndustryCampaignLevel?  "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!phishingRiskDTO.IndustryCampaignLevel?  "fe-arrow-down" : "fe-arrow-up")"></i> @phishingRiskDTO.IndustryCampaignGrowth%</span> for Last month</p>
 									</div>
 								</div>
 								<div class="col-xl-3 col-lg-6 col-sm-6 pe-0 ps-0">
 									<div class="card-body text-center border-end">
 										<h6 class="mb-0">Overall Phish-prone %</h6>
-										<h2 class="mb-1 mt-2">56.67%</h2>
-										<p class="mb-0 text-muted"><span class="mb-0 text-success fs-13 ms-1"><i class="fe fe-arrow-up"></i> 22%</span> for Last month</p>
+										<h2 class="mb-1 mt-2">@phishingRiskDTO.OverallProne%</h2>
+										<p class="mb-0 text-muted"><span class="mb-0 @(!phishingRiskDTO.OverallLevel?  "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!phishingRiskDTO.OverallLevel?  "fe-arrow-down" : "fe-arrow-up")"></i> @phishingRiskDTO.OverallGrowth%</span> for Last month</p>
 									</div>
 								</div>
 								<!--Chart Multi-Color-->
 								<div>
+									<div class="d-flex flex-column align-items-center">
+										<div class="d-flex align-items-center">
+											<h3 class="text-center">Phishing Security - Last 6 Months</h3>
+										</div>
+									</div>
 									<div id="nvd3-chart1" class="h-400"> <svg></svg></div>
 								</div>
 							</div>
@@ -53,15 +63,22 @@
 </div>
 
 @code {
-
+	PhishingRiskDTO phishingRiskDTO = new();
+	PhishingChartDTO chartData = new();
 }
 @functions {
-	protected override Task OnAfterRenderAsync(bool firstRender)
+	protected override async Task OnInitializedAsync()
+	{
+		phishingRiskDTO = await _dashboardService.GetPhishingRisk();
+		base.OnInitializedAsync();
+	}
+	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)
 		{
-			jsRuntime.InvokeVoidAsync("multiColorChart");
+			chartData = await _dashboardService.GetPhishingChartData();
+			jsRuntime.InvokeVoidAsync("multiColorChart",chartData);
 		}
-		return base.OnAfterRenderAsync(firstRender);		
+	 base.OnAfterRenderAsync(firstRender);		
 	}
 }		

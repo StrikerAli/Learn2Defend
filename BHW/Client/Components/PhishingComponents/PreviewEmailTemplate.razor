@@ -1,0 +1,164 @@
+﻿@using BHW.Common.DTO.PhishingDTO;
+@using Microsoft.AspNetCore.Components
+@inject IPhishingServices _phishingService
+<!-- START MAIN-CONTAINER -->
+
+<div class="modal-content ">
+    <div class="modal-header pd-x-20" style="height:43px !important;align-items:end !important">
+        <h6 class="modal-title">@previewEmail.TemplateTitle</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size:10px !important">
+        </button>
+    </div>
+    <div class="modal-body">
+        <div style="margin-top:-10px !important">
+            <!-- START ROW -->
+            <div class="row">
+                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-12" style="padding:0px">
+
+                    <div class="" style="padding:12px;overflow:scroll">
+                        <div class="">
+                            <div style="height: 549px;">
+                                <div class="row" style="margin-bottom:-24px !important">
+                                    <div style="display:grid" class="col-xl-6 label-font">
+                                        <label for="from" class="template-font-size"><strong>From:</strong> @previewEmail.From</label>
+                                        <label for="cc" class="template-font-size"><strong>Reply To:</strong> @previewEmail.ReplyTo</label>
+                                        <label for="subject" class="template-font-size"><strong>Subject:</strong> @previewEmail.Subject</label>
+
+                                    </div>
+                                    <div class="col-xl-6 label-font" style="display:inline-grid;justify-content:end">
+                                        <label for="subject" class="template-font-size"><strong>Template ID:</strong> @previewEmail.Id</label>
+                                        <button class="btn btn-secondary btn-sm template-font-size" style="width:max-content;height:max-content" @onclick=@SendTestEmail>Send Test Email</button>
+                                    </div>
+                                </div>
+                                <hr>
+                              @*   <div class="mb-3 d-flex justify-content-between" style="margin-top:-29px">
+                                    <div>
+                                        @if (isPrev)
+                                        {
+                                            <a class="" href="javascript:void(0)" tabindex="-1" @onclick=@Previous><i class="fa fa-angle-double-left arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-double-left arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+                                    <div>
+                                        @if (isNext)
+                                        {
+                                            <a class="@nextDisableClass" href="javascript:void(0)" @onclick=@Next><i class="fa fa-angle-double-right arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-double-right arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+
+                                </div> *@
+                                <div class="row">
+                                    <div class="col-1">
+                                        @if (isPrev)
+                                        {
+                                            <a class="" href="javascript:void(0)" tabindex="-1" @onclick=@Previous><i class="fa fa-angle-left arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-left arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+                                    <div class="col-10 template-font-size">@markupString</div>
+                                    <div class="col-1 d-flex justify-content-end">
+                                        @if (isNext)
+                                        {
+                                            <a class="@nextDisableClass" href="javascript:void(0)" @onclick=@Next><i class="fa fa-angle-right arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-right arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+                                    
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+            <!-- END ROW -->
+        </div>
+    </div><!-- modal-body -->
+
+</div>
+<!-- END MAIN-CONTAINER -->
+@code {
+    [Parameter]
+    public List<PreviewEmailDTO>? Templates { get; set; } = new();
+    PreviewEmailDTO previewEmail = new();
+    public MarkupString markupString { get; set; } = new();
+    private bool isPrev = false;
+    private bool isNext = true;
+    private string prevDisableClass => isPrev ? string.Empty : "disabled";
+    private string nextDisableClass => isNext ? string.Empty : "disabled";
+}
+@functions {
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Templates != null && Templates.Any())
+        {
+            previewEmail = Templates?.FirstOrDefault() ?? new();
+        }
+        else
+        {
+            previewEmail = new();
+        }
+        isPrev = false;
+        isNext = true;
+        await base.OnParametersSetAsync();
+    }
+    private MarkupString GetFormattedTemplate(string template)
+    {
+        if (string.IsNullOrEmpty(template))
+            return new MarkupString(string.Empty);
+
+        return new MarkupString(template);
+    }
+    private void Next()
+    {
+        int indexOf = Templates?.IndexOf(previewEmail) ?? -1;
+        if (Templates != null && Templates.Count() != indexOf + 1 && indexOf != -1)
+        {
+            previewEmail = Templates[indexOf + 1] ?? new();
+            markupString = GetFormattedTemplate(previewEmail.Body ?? string.Empty);
+            indexOf = indexOf + 1;
+            isPrev = indexOf == 0 ? false : true;
+            isNext = Templates != null && Templates.Count() == indexOf + 1 ? false : true;
+        }
+        StateHasChanged();
+    }
+    private void Previous()
+    {
+        int indexOf = Templates?.IndexOf(previewEmail) ?? -1;
+        if (Templates != null && Templates.Count() != indexOf - 1 && indexOf != 0)
+        {
+            previewEmail = Templates[indexOf - 1] ?? new();
+            markupString = GetFormattedTemplate(previewEmail.Body ?? string.Empty);
+            indexOf = indexOf - 1;
+            isPrev = indexOf == 0 ? false : true;
+            isNext = Templates != null && Templates.Count() == indexOf - 1 ? false : true;
+        }
+        StateHasChanged();
+    }
+    public async void SendTestEmail()
+    {
+        if (previewEmail != null)
+        {
+            var response =await _phishingService.SendPhishingEmailToAdmin(previewEmail.Id);
+        }
+
+    }
+}

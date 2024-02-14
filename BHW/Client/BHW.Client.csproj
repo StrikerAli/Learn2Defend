@@ -47,5 +47,11 @@
   <ItemGroup>
     <Content Update="wwwroot\emailImages\**" CopyToOutputDirectory="Always" />
   </ItemGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\template\assets\js\vendors\circle-progress.min.js">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
 
 </Project>
