@@ -4,39 +4,83 @@
 <!-- START MAIN-CONTAINER -->
 
 <div class="modal-content ">
-    <div class="modal-header pd-x-20">
+    <div class="modal-header pd-x-20" style="height:43px !important;align-items:end !important">
         <h6 class="modal-title">@previewEmail.TemplateTitle</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size:10px !important">
         </button>
     </div>
-    <div class="modal-body pd-20">
-        <div>
+    <div class="modal-body">
+        <div style="margin-top:-10px !important">
             <!-- START ROW -->
-
-
             <div class="row">
-                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-12">
+                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-12" style="padding:0px">
 
-                    <div class="card item-card">
-                        <div class="ribbone">
-                            <div class="ribbon float-start"><span>Sample Email</span></div>
-                        </div>
-                        <div class="product-grid6 card-body overflow-auto">
-                            <div style="height: 435px;">
-                                <div class="row">
+                    <div class="" style="padding:12px;overflow:scroll">
+                        <div class="">
+                            <div style="height: 549px;">
+                                <div class="row" style="margin-bottom:-24px !important">
                                     <div style="display:grid" class="col-xl-6 label-font">
-                                        <label for="from"><strong>From:</strong> @previewEmail.From</label>
-                                        <label for="cc"><strong>Reply To:</strong> @previewEmail.ReplyTo</label>
-                                        <label for="subject"><strong>Subject:</strong> @previewEmail.Subject</label>
+                                        <label for="from" class="template-font-size"><strong>From:</strong> @previewEmail.From</label>
+                                        <label for="cc" class="template-font-size"><strong>Reply To:</strong> @previewEmail.ReplyTo</label>
+                                        <label for="subject" class="template-font-size"><strong>Subject:</strong> @previewEmail.Subject</label>
 
                                     </div>
-                                    <div class="col-xl-6 label-font" style="display:inline-grid">
-                                        <label for="subject"><strong>Template Id:</strong> @previewEmail.Id</label>
-                                        <button class="btn btn-secondary btn-sm" style="width:max-content;height:max-content" @onclick=@SendTestEmail>Send Test Email</button>
+                                    <div class="col-xl-6 label-font" style="display:inline-grid;justify-content:end">
+                                        <label for="subject" class="template-font-size"><strong>Template ID:</strong> @previewEmail.Id</label>
+                                        <button class="btn btn-secondary btn-sm template-font-size" style="width:max-content;height:max-content" @onclick=@SendTestEmail>Send Test Email</button>
                                     </div>
                                 </div>
-                                <div>
-                                    @markupString
+                                <hr>
+                              @*   <div class="mb-3 d-flex justify-content-between" style="margin-top:-29px">
+                                    <div>
+                                        @if (isPrev)
+                                        {
+                                            <a class="" href="javascript:void(0)" tabindex="-1" @onclick=@Previous><i class="fa fa-angle-double-left arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-double-left arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+                                    <div>
+                                        @if (isNext)
+                                        {
+                                            <a class="@nextDisableClass" href="javascript:void(0)" @onclick=@Next><i class="fa fa-angle-double-right arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-double-right arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+
+                                </div> *@
+                                <div class="row">
+                                    <div class="col-1">
+                                        @if (isPrev)
+                                        {
+                                            <a class="" href="javascript:void(0)" tabindex="-1" @onclick=@Previous><i class="fa fa-angle-left arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-left arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+                                    <div class="col-10 template-font-size">@markupString</div>
+                                    <div class="col-1 d-flex justify-content-end">
+                                        @if (isNext)
+                                        {
+                                            <a class="@nextDisableClass" href="javascript:void(0)" @onclick=@Next><i class="fa fa-angle-right arrow-size text-dark"></i></a>
+                                        }
+                                        else
+                                        {
+                                            <i class="fa fa-angle-right arrow-size" style="color:#b7b5b5"></i>
+                                        }
+
+                                    </div>
+                                    
                                 </div>
                             </div>
 
@@ -45,19 +89,6 @@
                     </div>
                 </div>
             </div>
-            <div class="mb-3 d-flex justify-content-between">
-                <div>
-                </div>
-                <ul class="pagination ">
-                    <li class="page-item page-prev @prevDisableClass">
-                        <a class="page-link" href="javascript:void(0)" tabindex="-1" @onclick=@Previous>Prev</a>
-                    </li>
-                    <li class="page-item page-next">
-                        <a class="page-link @nextDisableClass" href="javascript:void(0)" @onclick=@Next>Next</a>
-                    </li>
-                </ul>
-            </div>
-
             <!-- END ROW -->
         </div>
     </div><!-- modal-body -->
@@ -112,7 +143,7 @@
     private void Previous()
     {
         int indexOf = Templates?.IndexOf(previewEmail) ?? -1;
-        if (Templates != null && Templates.Count() != indexOf - 1 && indexOf != -1)
+        if (Templates != null && Templates.Count() != indexOf - 1 && indexOf != 0)
         {
             previewEmail = Templates[indexOf - 1] ?? new();
             markupString = GetFormattedTemplate(previewEmail.Body ?? string.Empty);

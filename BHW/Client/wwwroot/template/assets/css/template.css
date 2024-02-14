@@ -21,7 +21,8 @@ font-size:14px !important;
 margin-bottom:-3px !important;
 }
 .label-weight {
-    font-weight:500 !important;
+    font-weight:400 !important;
+    color:black !important;
 }
 .days-label-size {
 font-size:14px !important;
@@ -31,4 +32,10 @@ font-size:14px !important;
     width: max-content;
     align-items: baseline;
     gap: 10px;
+}
+.arrow-size {
+font-size:22px;
+}
+.template-font-size,option {
+    font-size:0.8rem !important;
 }

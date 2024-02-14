@@ -23,29 +23,30 @@
     <div class="row justify-content-center">
         <div class="col-md-12 col-xl-8">
             <div class="card">
-                <div class="card-header">
-                    <h4 class="card-title">Create Phishing Campaign</h4>
+                <div class="card-header justify-content-between">
+                    <h4 class="card-title">New Phishing Campaign</h4>
+                    <NavLink href="" class="text-primary"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
                 </div>
                 <div class="card-body">
-                    <p class="tag" style="width:100%;font-size:14px;padding:7px">
+                    <p class="tag template-font-size" style="width:100%;padding:7px">
                         <strong>Note:&nbsp; </strong>  A campaign will start 10 minutes after it is activated or created.
                     </p>
                     <EditForm Model="@campaign" OnSubmit="@((campaign)=> SaveCampaign())">
                         <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label">Campaign Name </label>
-                                    <InputText class="form-control" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
+                                    <label class="form-label template-font-size">Campaign Name </label>
+                                    <InputText class="form-control template-font-size" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
                                     <ValidationMessage For="@(() =>campaign.Name)" />
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select" id="userGroup" multiple>
+                                    <label class="form-label template-font-size">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                    <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select" id="userGroup" multiple>
 
                                         <optgroup label=" ">
-                                            <option value="0">All Users</option>
+                                            <option value="0" class="template-font-size">All Users</option>
                                         </optgroup>
                                         <optgroup label="Groups">
                                             @{
@@ -60,28 +61,28 @@
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-12">
-                                <label class="form-label">Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
+                                <label class="form-label template-font-size">Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                 <div class="selectgroup">
                                     <InputRadioGroup @bind-Value=@campaign.Frequency>
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)CampaignFrequency.OneTime" class="selectgroup-input" />
-                                            <span class="selectgroup-button">One-time</span>
+                                            <span class="selectgroup-button template-font-size">One-time</span>
                                         </label>
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)CampaignFrequency.Weekly" class="selectgroup-input" />
-                                            <span class="selectgroup-button">Weekly</span>
+                                            <span class="selectgroup-button template-font-size">Weekly</span>
                                         </label>
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)CampaignFrequency.BiWeekly" class="selectgroup-input" />
-                                            <span class="selectgroup-button">Biweekly</span>
+                                            <span class="selectgroup-button template-font-size">Biweekly</span>
                                         </label>
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)CampaignFrequency.Monthly" class="selectgroup-input" />
-                                            <span class="selectgroup-button">Monthly</span>
+                                            <span class="selectgroup-button template-font-size">Monthly</span>
                                         </label>
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)CampaignFrequency.Querterly" class="selectgroup-input" />
-                                            <span class="selectgroup-button">Quarterly</span>
+                                            <span class="selectgroup-button template-font-size">Quarterly</span>
                                         </label>
                                         <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                     </InputRadioGroup>
@@ -92,24 +93,24 @@
                             
                                 <div class="col-md-6 col-sm-12 col-xl-3">
                                     <div class="form-group">
-                                        <label class="form-label">Start Date  </label>
+                                    <label class="form-label template-font-size">Start Date  </label>
                                         <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-12 col-xl-3">
                                     <div class="form-group">
-                                        <label class="form-label">Start Time </label>
+                                    <label class="form-label template-font-size">Start Time </label>
                                         <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
                                     </div>
                                 </div>
                                 <div class="col-md-6 col-sm-12 col-xl-6">
                                     <div class="form-group">
-                                        <label class="form-label">Time Zone </label>
+                                    <label class="form-label template-font-size">Time Zone </label>
                                         <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" onchange="getTimeZoneId()" id="zoneId">
                                             @{
                                                 foreach (var zone in timeZones)
                                                 {
-                                                    <option value="@zone.Id">@zone.Name</option>
+                                                <option value="@zone.Id">@zone.Name</option>
                                                 }
                                             }
                                         </select>
@@ -122,19 +123,19 @@
                                         <InputRadioGroup @bind-Value=@isNow>
                                             <label class="custom-control custom-checkbox">
                                                 <InputRadio Value="false" class="custom-control-input" />
-                                                <span class="custom-control-label form-label label-weight">Send all emails when the campaign starts <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i> </span>
+                                                <span class="custom-control-label form-label label-weight template-font-size">Send all emails when the campaign starts <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i> </span>
                                             </label>
-                                            <div class="row">
+                                            <div class="row no-gutters">
                                                 <div class="col-md-6 col-sm-12 col-xl-3">
                                                     <label class="custom-control custom-checkbox">
                                                         <InputRadio Value="true" class="custom-control-input" />
-                                                        <span class="custom-control-label form-label label-weight">Send emails over </span>
+                                                        <span class="custom-control-label form-label label-weight template-font-size">Send emails over </span>
                                                     </label>
                                                 </div>
-                                                <div class="col-md-6 col-sm-12 col-xl-2" style="margin-left:-69px !important">
-                                                    <input type="number" class="form-control" max="6" min="0" value="0" />
+                                                <div class="col-md-6 col-sm-12 col-xl-1" style="margin-left:-54px !important">
+                                                    <input type="number" class="form-control template-font-size" max="6" min="0" value="0" />
                                                 </div>
-                                                <div class="col-md-6 col-sm-12 col-xl-3 d-flex">
+                                                <div class="col-md-6 col-sm-12 col-xl-3 d-flex" style="margin-left:20px !important">
                                                     <select class="form-control form-select select2">
                                                         <option value="1">Days</option>
                                                         <option value="2">Weeks</option>
@@ -156,7 +157,7 @@
                                 if (isNow)
                                 {
                                     <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important">
-                                        <label class="form-label">Define Business Days and  Hours <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Choose the days and hours when your users will be active and checking emails, or when you'd prefer emails to be sent." aria-describedby="tooltip"></i></label>
+                                        <label class="form-label template-font-size">Define Business Days and  Hours <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Choose the days and hours when your users will be active and checking emails, or when you'd prefer emails to be sent." aria-describedby="tooltip"></i></label>
                                         <div class="col-md-6 col-sm-12 col-xl-12">
                                             <div class="form-group business-time">
 
@@ -170,31 +171,31 @@
                                                 <div class="form-group d-flex" id="bussinessDays">
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Mon" checked>
-                                                        <span class="custom-control-label days-label-size">Mon</span>
+                                                        <span class="custom-control-label template-font-size">Mon</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Tue" checked>
-                                                        <span class="custom-control-label days-label-size">Tues</span>
+                                                        <span class="custom-control-label template-font-size">Tues</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Wed" checked>
-                                                        <span class="custom-control-label days-label-size">Wed</span>
+                                                        <span class="custom-control-label template-font-size">Wed</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Thur" checked>
-                                                        <span class="custom-control-label days-label-size">Thur</span>
+                                                        <span class="custom-control-label template-font-size">Thur</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Fri" checked>
-                                                        <span class="custom-control-label days-label-size">Fri</span>
+                                                        <span class="custom-control-label template-font-size">Fri</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sat">
-                                                        <span class="custom-control-label days-label-size">Sat</span>
+                                                        <span class="custom-control-label template-font-size">Sat</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
                                                         <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sun">
-                                                        <span class="custom-control-label days-label-size">Sun</span>
+                                                        <span class="custom-control-label template-font-size">Sun</span>
                                                     </label>
                                                 </div>
                                             </div>
@@ -204,7 +205,7 @@
                             }
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
+                                    <label class="form-label template-font-size">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" id="categoryValue" multiple>
 
                                         @{
@@ -219,13 +220,13 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <div class="d-flex justify-content-between">
-                                        <label class="form-label">Email Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
+                                        <label class="form-label template-font-size">Email Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
                                         <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowEmailComponent><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
                                     </div>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select" id="templateId">
                                         <optgroup label=" ">
-                                            <option value="-1">Full Random</option>
-                                            <option value="0">Random</option>
+                                            <option value="-1" class="template-font-size">Full Random</option>
+                                            <option value="0" class="template-font-size">Random</option>
                                         </optgroup>
 
                                         @{
@@ -247,7 +248,7 @@
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label">Phishing Link Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
+                                    <label class="form-label template-font-size">Phishing Link Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select" id="domainId">
                                         @{
                                             foreach (var item in domains)
@@ -260,7 +261,7 @@
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label">Landing Page <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i></label>
+                                    <label class="form-label template-font-size">Landing Page <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2" id="landingPageId">
                                         @{
                                             foreach (var item in landingDomains)
@@ -299,9 +300,6 @@
                         </div>
                         <div class="d-flex" style="justify-content:end;gap:4px">
                             <div>
-                                <button class="btn btn-secondary mt-4 mb-0">Cancel</button>
-                            </div>
-                            <div>
                                 <button class="btn btn-primary mt-4 mb-0" type="submit">Create Campaign</button>
                             </div>
                         </div>
@@ -316,7 +314,7 @@
 <!-- END MAIN-CONTAONER -->
 <!-- View Email Template Modal Open -->
 <div id="emailTemplateModal" class="modal fade mt-5 mt-md-0" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="margin-top:46px !important">
         @previewEmailTemplate
     </div><!-- MODAL DIALOG -->
 </div>
