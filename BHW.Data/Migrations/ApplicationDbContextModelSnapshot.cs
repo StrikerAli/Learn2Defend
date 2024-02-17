@@ -805,6 +805,94 @@ namespace BHW.Data.Migrations
                     b.ToTable("NotificationType");
                 });
 
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.PhishingCampaign", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("BusinessDays")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CategoryIdList")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DomainId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Frequency")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FromTime")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("GroupIdList")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("Hide")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSchedule")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("LandingPageId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("OverDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OverPeriod")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TemplateId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ToTime")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("TrackReplies")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PhishingCampaign");
+                });
+
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.PhishingCategory", b =>
                 {
                     b.Property<long>("Id")

@@ -6,6 +6,7 @@
 @inject IPhishingServices _phishingService
 @inject IUserServices _userService
 @inject IJSRuntime JS
+@inject NavigationManager _navigate
 
 <!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
 <!-- START PAGE-HEADER -->
@@ -25,13 +26,15 @@
             <div class="card">
                 <div class="card-header justify-content-between">
                     <h4 class="card-title">New Phishing Campaign</h4>
-                    <NavLink href="" class="text-primary"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
+                    <NavLink href="" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
                 </div>
                 <div class="card-body">
                     <p class="tag template-font-size" style="width:100%;padding:7px">
                         <strong>Note:&nbsp; </strong>  A campaign will start 10 minutes after it is activated or created.
                     </p>
-                    <EditForm Model="@campaign" OnSubmit="@((campaign)=> SaveCampaign())">
+                    <EditForm Model="campaign" OnInvalidSubmit="SaveCampaign">
+                        <DataAnnotationsValidator />
+                       
                         <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
@@ -43,21 +46,23 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select" id="userGroup" multiple>
+                                    <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
 
                                         <optgroup label=" ">
+                                   
                                             <option value="0" class="template-font-size">All Users</option>
                                         </optgroup>
                                         <optgroup label="Groups">
                                             @{
                                                 foreach (var item in groups)
                                                 {
-                                                    <option value="@item.Id">@item.Name</option>
+                                                    <option value="@item.Id" class="template-font-size">@item.Name</option>
                                                 }
                                             }
                                         </optgroup>
 
                                     </select>
+                                    <ValidationMessage For="@(() =>campaign.GroupIdList)" />
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-12">
@@ -86,37 +91,37 @@
                                         </label>
                                         <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                     </InputRadioGroup>
-
+                                    <ValidationMessage For="@(() =>campaign.Frequency)" />
                                 </div>
 
                             </div>
-                            
-                                <div class="col-md-6 col-sm-12 col-xl-3">
-                                    <div class="form-group">
+
+                            <div class="col-md-6 col-sm-12 col-xl-3">
+                                <div class="form-group">
                                     <label class="form-label template-font-size">Start Date  </label>
-                                        <InputDate Type="InputDateType.Date" class="form-control" placeholder="Set Date" @bind-Value=@startDate />
-                                    </div>
+                                    <input type="date" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control" placeholder="Set Date" @bind=@startDate />
                                 </div>
-                                <div class="col-md-6 col-sm-12 col-xl-3">
-                                    <div class="form-group">
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-3">
+                                <div class="form-group">
                                     <label class="form-label template-font-size">Start Time </label>
-                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
-                                    </div>
+                                    <InputDate Type="InputDateType.Time"  class="form-control" placeholder="Set Time" @bind-Value=@startTime />
                                 </div>
-                                <div class="col-md-6 col-sm-12 col-xl-6">
-                                    <div class="form-group">
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-6">
+                                <div class="form-group">
                                     <label class="form-label template-font-size">Time Zone </label>
-                                        <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" onchange="getTimeZoneId()" id="zoneId">
-                                            @{
-                                                foreach (var zone in timeZones)
-                                                {
+                                    <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" onchange="getTimeZoneId()" id="zoneId">
+                                        @{
+                                            foreach (var zone in timeZones)
+                                            {
                                                 <option value="@zone.Id">@zone.Name</option>
-                                                }
                                             }
-                                        </select>
-                                    </div>
+                                        }
+                                    </select>
                                 </div>
-                           
+                            </div>
+
                             <div class="row">
                                 <div class="">
                                     <div class="form-group">
@@ -133,13 +138,13 @@
                                                     </label>
                                                 </div>
                                                 <div class="col-md-6 col-sm-12 col-xl-1" style="margin-left:-54px !important">
-                                                    <input type="number" class="form-control template-font-size" max="6" min="0" value="0" />
+                                                    <InputNumber  class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverDays />
                                                 </div>
                                                 <div class="col-md-6 col-sm-12 col-xl-3 d-flex" style="margin-left:20px !important">
-                                                    <select class="form-control form-select select2">
-                                                        <option value="1">Days</option>
-                                                        <option value="2">Weeks</option>
-                                                        <option value="3">Months</option>
+                                                    <select class="form-control form-select select2" id="overPeriodId">
+                                                        <option value="@EmailPeriod.Days">Days</option>
+                                                        <option value="@EmailPeriod.Weeks">Weeks</option>
+                                                        <option value="@EmailPeriod.Months">Months</option>
                                                     </select>
                                                     <label class="form-label m-2">
                                                         <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="The maximum sending period is 6 months." aria-describedby="tooltip"></i>
@@ -206,22 +211,23 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" id="categoryValue" multiple>
+                                    <select class="form-control select2 form-select" id="categoryValue" multiple>
 
                                         @{
                                             foreach (var item in phishingCategories)
                                             {
-                                                <option value="@item.Id">@item.Title</option>
+                                                    <option value="@item.Id">@item.Title</option>
                                             }
                                         }
                                     </select>
+                                    <ValidationMessage For="@(() =>campaign.CategoryIdList)" />
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <div class="d-flex justify-content-between">
                                         <label class="form-label template-font-size">Email Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
-                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowEmailComponent><span class="tag tag-rounded" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
+                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowEmailComponent><span class="tag tag-rounded bg-primary" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
                                     </div>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select" id="templateId">
                                         <optgroup label=" ">
@@ -240,8 +246,6 @@
                                                     }
                                                 </optgroup>
                                             }
-
-
                                         }
                                     </select>
                                 </div>
@@ -289,7 +293,7 @@
                                 <div class="col-md-6 col-sm-12 col-xl-4">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.Hide name="example-checkbox1" />
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
                                             <span class="custom-control-label label-weight">Track Replies to Phishing Email <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
                                     </div>
@@ -351,6 +355,14 @@
     List<PhishingDomainDTO> domains = new();
     List<RootDomainDTO> landingDomains = new();
     List<PreviewEmailDTO> previewEmails = new();
+    //Form Class
+    public class PhishingForm
+    {
+        public int TemplateId { get; set; }
+        public int DomainId { get; set; }
+        public int LandingPageId { get; set; }
+        public int OverPeriod { get; set; }
+    }
 }
 @functions {
     //Events
@@ -376,7 +388,7 @@
             var lDotNetReference = DotNetObjectReference.Create(this);
             await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", lDotNetReference);
             await JS.InvokeVoidAsync("initializeCounterComponent");
-            //  await JS.InvokeVoidAsync("loadMultipleSelect");
+            await JS.InvokeVoidAsync("loadMultipleSelect");
             StateHasChanged();
         }
         base.OnAfterRenderAsync(firstRender);
@@ -384,10 +396,22 @@
     //Save Campaign Value
     async Task SaveCampaign()
     {
+
         await JS.InvokeVoidAsync("saveCampaign");
         campaign.IsSchedule = isNow;
-        await SetBusinessDays();
-        var formObj = campaign;
+        if (validateForm())
+        {
+            var result = await _phishingService.CreatePhishingCampaignV2(campaign);
+            if (result.Success)
+            {
+                await JS.InvokeVoidAsync("successAlert", "Success", result.Message);
+                _navigate.NavigateTo("/Admin/PhishingPage");
+            }
+            else
+            {
+                await JS.InvokeVoidAsync("errorAlert", "Error", result.Message);
+            }
+        }
     }
     //Selecting Elements Functions
     async Task SetBusinessDays()
@@ -404,12 +428,18 @@
     [JSInvokable("GetBusinessDays")]
     public void GetBusinessDays(List<string> value)
     {
-        campaign.BusinessDays = String.Join(',', value);
+        if (value != null)
+        {
+            campaign.BusinessDays = String.Join(',', value);
+        }
     }
     [JSInvokable("GetUserGroups")]
     public void GetUserGroups(List<string> value)
     {
-        campaign.GroupIdList = String.Join(',', value);
+        if (value != null)
+        {
+            campaign.GroupIdList = String.Join(',', value);
+        }
     }
     [JSInvokable("SelectTimeZone")]
     public void SelectTimeZone(string value)
@@ -419,9 +449,9 @@
         campaign.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(date), TimeZoneInfo.FindSystemTimeZoneById(value));
         TimeZoneInfo timeZone = TimeZoneInfo.FindSystemTimeZoneById(value);
         DateTime utcToTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(toTime), timeZone);
-        campaign.ToTime = utcToTime.TimeOfDay;
+        campaign.ToTime = utcToTime.TimeOfDay.ToString();
         DateTime utcfromTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(fromTime), timeZone);
-        campaign.FromTime = utcfromTime.TimeOfDay;
+        campaign.FromTime = utcfromTime.TimeOfDay.ToString();
     }
     [JSInvokable("SetTemplateValue")]
     public void SetTemplateValue(int value)
@@ -450,7 +480,7 @@
                     Subject = x.Subject,
                     Body = x.TemplateString,
                     TemplateTitle = x.CategoryName
-            }).ToList());
+                }).ToList());
         }
         ShowEmailComponent();
         StateHasChanged();
@@ -465,7 +495,11 @@
     {
         campaign.LandingPageId = value;
     }
-
+    [JSInvokable("SetOverPeriodValue")]
+    public void SetOverPeriodValue(string value)
+    {
+        campaign.OverPeriod = value;
+    }
     //End
     public async Task GetTemplateByCategoryId(List<string> Ids)
     {
@@ -544,13 +578,20 @@
         allTemplates = await _phishingService.GetEmailTemplateList();
         previewEmails.AddRange(allTemplates.Select(x => new PreviewEmailDTO
             {
-                Id =(int)x.Id,
+                Id = (int)x.Id,
                 From = "anwarlord@blackhatwing.com",
                 ReplyTo = "anwarlord@blackhatwing.com",
                 Subject = x.Subject,
                 Body = x.TemplateString,
                 TemplateTitle = x.CategoryName
-        }).ToList());
+            }).ToList());
         StateHasChanged();
+    }
+    private bool validateForm()
+    {
+        return !string.IsNullOrEmpty(campaign.Name) &&
+               !string.IsNullOrEmpty(campaign.GroupIdList) &&
+               !string.IsNullOrEmpty(campaign.Frequency.ToString()) &&
+               !string.IsNullOrEmpty(campaign.CategoryIdList);
     }
 }

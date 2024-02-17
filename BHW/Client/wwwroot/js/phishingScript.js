@@ -16,6 +16,13 @@ $("#openModalBtn").click(function () {
     
     $("#largeModal").modal('show');
 });
+//Page Load 
+async function pageLoad() {
+  
+    var val = $('#categoryValue').val();
+    val = val == null ? [''] : val;
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
+}
 function initializeCounterComponent() {
     //Get category values send to c# function
     $(document).on('change', '#categoryValue', async function () {
@@ -23,29 +30,13 @@ function initializeCounterComponent() {
         val = val == null ? [''] : val;
         await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
     });
-    //Get user groups Ids list
-    $(document).on('change', '#userGroup', async function () {
-        var val = $("#userGroup").val();
-        await GLOBAL.DotNetReference.invokeMethodAsync('GetUserGroups', val);
-    });
     //Set Template Value
     $(document).on('change', "#templateId", async function () {
         var id = $("#templateId").val();
         id = id == null ? 0 : id;
         await GLOBAL.DotNetReference.invokeMethodAsync('SetTemplateValue', parseInt(id));
     });
-    //Set Domain Value
-    $(document).on('change', '#domainId', async function () {
-        var id = ("#domainId").val();
-        id = id == null ? 0 : id;
-        await GLOBAL.DotNetReference.invokeMethodAsync('SetDomainValue', parseInt(id));
-    });
-    //Set Landing Page Value
-    $(document).on('change', '#landingPageId', async function () {
-        var id = $("#landingPageId").val();
-        id = id == null ? 0 : id;
-        await GLOBAL.DotNetReference.invokeMethodAsync('SetLandingPageValue', parseInt(id));
-    });
+    const setTime = setTimeout(async () => { await pageLoad() }, 2000);
 }
 
 //Get bussiness days and send to C# function
@@ -68,14 +59,35 @@ function loadMultipleSelect() {
     //multiple Select
     $(".customMultipleSelect").multipleSelect();
     $('.select2').select2({
-        minimumResultsForSearch: Infinity
+        minimumResultsForSearch: 10,
+        placeholder:"Please Select....",
     });
 }
 //Save Phishing Compaign
 async function saveCampaign() {
+    
+    // Set Business Days
+    getBussinessDays();
+    //Set Time Zone Id
     await getTimeZoneId();
-    var id = $("#templateId").val();
-    id = id == null ? 0 : id;
-    await GLOBAL.DotNetReference.invokeMethodAsync('SetTemplateValue', parseInt(id));
+    // set Group Value
+    var userGroup = $("#userGroup").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetUserGroups', userGroup);
+    //Set Template Value
+    var templateId = $("#templateId").val();
+    templateId = templateId == null ? 0 : templateId;
+    await GLOBAL.DotNetReference.invokeMethodAsync('SetTemplateValue', parseInt(templateId));
+    //Set Domain Value
+    var domainId = $("#domainId").val();
+    domainId = domainId == null ? 0 : domainId;
+    await GLOBAL.DotNetReference.invokeMethodAsync('SetDomainValue', parseInt(domainId));
+    //Set Landing Page Value
+    var landingPageId = $("#landingPageId").val();
+    landingPageId = landingPageId == null ? 0 : landingPageId;
+    await GLOBAL.DotNetReference.invokeMethodAsync('SetLandingPageValue', parseInt(landingPageId));
+    // set Over Period value
+    var overPeriodId = $("#overPeriodId").val();
+    overPeriodId == overPeriodId == null ? '' : overPeriodId;
+    await GLOBAL.DotNetReference.invokeMethodAsync('SetOverPeriodValue', overPeriodId)
 }
 //--End--
