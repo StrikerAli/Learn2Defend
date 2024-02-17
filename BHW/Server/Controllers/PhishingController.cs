@@ -1,4 +1,5 @@
-﻿using BHW.Client.Pages.Phishing;
+﻿using AutoMapper;
+using BHW.Client.Pages.Phishing;
 using BHW.Common.AdminModels;
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.PhishingDTO;
@@ -33,14 +34,16 @@ namespace BHW.Server.Controllers
         private readonly ILogger<QuizController> _logger;
         private readonly IUnitOfWork _unitOfWork;
         private readonly IConfiguration _config;
+        private readonly IMapper _mapper;
         private readonly string rootDirectory;
         private static string templateString = string.Empty;
         private static string logo = string.Empty;
-        public PhishingController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config)
+        public PhishingController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config, IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _config = config;
+            _mapper = mapper;
             rootDirectory = @"C:\Learn2DefendData\";
         }
         #region Phishing Category
@@ -1007,6 +1010,33 @@ namespace BHW.Server.Controllers
                 EmailServices.SendEmailByPostmark(_config, template.TemplateString, "thecodetime0101@gmail.com", "Phishing Test Email Template");
                 response.Success = true;
                 response.Message = "Test email has been sent.";
+            }
+            return response;
+        }
+        #endregion
+        #region Phishing version 2
+        [HttpPost("CreatePhishingCampaignV2")]
+        public async Task<ServiceResponse<string>> CreatePhishingCampaignV2(PhishingCampaignDTO data)
+        {
+            ServiceResponse<string> response = new();
+            PhishingCampaign campaign = new();
+            try
+            {
+                if (data is not null)
+                {
+                    _mapper.Map(data, campaign);
+                    var result = await _unitOfWork.PhishingCampaignRepository.Add(campaign);
+                    if (result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Campiagn created successfully.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Error! Something went wrong";
             }
             return response;
         }

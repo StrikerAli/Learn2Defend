@@ -13,16 +13,17 @@ namespace BHW.Data.Infrastructure.Entities
         public string? CategoryIdList { get; set; }
         public int TemplateId { get; set; }
         public int DomainId { get; set; }
-        public int MyProperty { get; set; }
         public int LandingPageId { get; set; }
         public string? GroupIdList { get; set; }
         public CampaignFrequency Frequency { get; set; }
         public DateTime StartDate { get; set; }
-        public TimeOnly FromTime { get; set; }
-        public TimeOnly ToTime { get; set; }
+        public string? FromTime { get; set; }
+        public string? ToTime { get; set; }
+        public int OverDays { get; set; }
+        public string? OverPeriod { get; set; }
         public string? BusinessDays { get; set; }
         public bool IsSchedule { get; set; }
-        public bool TrackActivity { get; set; }
+        public bool TrackReplies { get; set; }
         public bool Hide { get; set; }
     }
 }
