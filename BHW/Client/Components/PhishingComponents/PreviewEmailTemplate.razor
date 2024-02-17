@@ -19,7 +19,7 @@
                         <div class="">
                             <div style="height: 549px;">
                                 <div class="row" style="margin-bottom:-24px !important">
-                                    <div style="display:grid" class="col-xl-6 label-font">
+                                    <div style="display:grid;gap:2px !important" class="col-xl-6 label-font">
                                         <label for="from" class="template-font-size"><strong>From:</strong> @previewEmail.From</label>
                                         <label for="cc" class="template-font-size"><strong>Reply To:</strong> @previewEmail.ReplyTo</label>
                                         <label for="subject" class="template-font-size"><strong>Subject:</strong> @previewEmail.Subject</label>
@@ -27,7 +27,7 @@
                                     </div>
                                     <div class="col-xl-6 label-font" style="display:inline-grid;justify-content:end">
                                         <label for="subject" class="template-font-size"><strong>Template ID:</strong> @previewEmail.Id</label>
-                                        <button class="btn btn-secondary btn-sm template-font-size" style="width:max-content;height:max-content" @onclick=@SendTestEmail>Send Test Email</button>
+                                        <button class="btn btn-primary btn-sm template-font-size" style="width:max-content;height:33px" @onclick=@SendTestEmail><i class="fa fa-envelope mt-1"></i> Send Me a Test Email</button>
                                     </div>
                                 </div>
                                 <hr>

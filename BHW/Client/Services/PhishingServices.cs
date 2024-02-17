@@ -8,6 +8,7 @@ using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.QueryResource.APIUrls;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using PhishingUrl = BHW.QueryResource.APIUrls.PhishingUrls;
 
 namespace BHW.Client.Services
 {
@@ -199,6 +200,15 @@ namespace BHW.Client.Services
             string url = APIURL.SendPhishingEmailToAdmin + id;
             var result = await _httpService.Get<ServiceResponse<string>>(url);
             return result;
+        }
+        #endregion
+        //User Dashbord V2
+        #region Create Phishing Campaign
+        public async Task<ServiceResponse<string>> CreatePhishingCampaignV2(PhishingCampaignDTO data)
+        {
+            string url = PhishingUrl.CreatePhishingCampaignV2;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
+            return response;
         }
         #endregion
 

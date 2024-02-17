@@ -9,6 +9,7 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using BHW.Server.Utility;
 using BHW.Server.SignalR;
+using BHW.Server.Mappers;
 
 var builder = WebApplication.CreateBuilder(args);
 ConfigurationManager configuration = builder.Configuration;
@@ -91,6 +92,9 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 });
+//IMapper 
+builder.Services.AddAutoMapper(typeof(MapperServices));
+builder.Services.AddSingleton<MapperServices>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddAuthorization();
