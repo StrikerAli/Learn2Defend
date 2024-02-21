@@ -120,4 +120,7 @@
   <data name="CreatePhishingCampaignV2" xml:space="preserve">
     <value>/api/Phishing/CreatePhishingCampaignV2</value>
   </data>
+  <data name="GetAllPhishingCampaignsV2" xml:space="preserve">
+    <value>/api/Phishing/GetAllPhishingCampaignsV2</value>
+  </data>
 </root>

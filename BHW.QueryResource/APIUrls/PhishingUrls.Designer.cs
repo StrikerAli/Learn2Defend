@@ -68,5 +68,14 @@ namespace BHW.QueryResource.APIUrls {
                 return ResourceManager.GetString("CreatePhishingCampaignV2", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetAllPhishingCampaignsV2.
+        /// </summary>
+        public static string GetAllPhishingCampaignsV2 {
+            get {
+                return ResourceManager.GetString("GetAllPhishingCampaignsV2", resourceCulture);
+            }
+        }
     }
 }

@@ -24,6 +24,7 @@ async function pageLoad() {
     await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
 }
 function initializeCounterComponent() {
+
     //Get category values send to c# function
     $(document).on('change', '#categoryValue', async function () {
         var val = $(this).val();
@@ -89,5 +90,95 @@ async function saveCampaign() {
     var overPeriodId = $("#overPeriodId").val();
     overPeriodId == overPeriodId == null ? '' : overPeriodId;
     await GLOBAL.DotNetReference.invokeMethodAsync('SetOverPeriodValue', overPeriodId)
+    // set Track Period value
+    var overPeriodId = $("#trackPeriodId").val();
+    overPeriodId == overPeriodId == null ? '' : overPeriodId;
+    await GLOBAL.DotNetReference.invokeMethodAsync('SetTrackPeriodValue', overPeriodId)
 }
 //--End--
+
+ // Phishing Page --Start--
+//Phishing Campaign Data Table 
+function loadPhishingPage() {
+    var setTime = setTimeout(loadPhishingCampaignsTable, 2000);
+}
+async function loadPhishingCampaignsTable() {
+    var tableLength = $("#phishingCampaignsTbl tbody tr").length;
+    if (tableLength > 0) {
+        $('#phishingCampaignsTbl').DataTable({
+            language: {
+                searchPlaceholder: 'Search...',
+                scrollX: "100%",
+                sSearch: '',
+            }
+        });
+        await GLOBAL.DotNetReference.invokeMethodAsync('HideLoader');
+    }
+    else {
+        loadPhishingPage();
+    }
+}
+function loadPhishingPageChart() {
+    /*---- morris chart----*/
+    new Morris.Bar({
+        element: 'phishingCampaignChart',
+        data: [{
+            x: '2011 Q1',
+            y: 0
+        }, {
+            x: '2011 Q2',
+            y: 1
+        }, {
+            x: '2011 Q3',
+            y: 2
+        }, {
+            x: '2011 Q4',
+            y: 3
+        }, {
+            x: '2012 Q1',
+            y: 4
+        }, {
+            x: '2012 Q2',
+            y: 5
+        }, {
+            x: '2012 Q3',
+            y: 6
+        }, {
+            x: '2012 Q4',
+            y: 7
+        }, {
+            x: '2013 Q1',
+            y: 8
+        }],
+        gridLineColor: ['rgba(119, 119, 142, 0.15)'],
+        xkey: 'x',
+        ykeys: ['y'],
+        labels: ['Y'],
+        resize: true,
+        barColors: function (row, series, type) {
+            if (type === 'bar') {
+                var red = Math.ceil(0 * row.y / this.ymax);
+                return '#564ec1';
+            } else {
+                return '#9493a9';
+            }
+        }
+    });
+}
+function loadPhishingCampaignpieChart() {
+    /* Doughbut Chart*/
+    var ctx6 = document.getElementById('phishingChartPie');
+    var myPieChart6 = new Chart(ctx6, {
+        type: 'pie',
+        data: datapie,
+        options: optionpie
+    });
+}
+ //--End--
+//--Form Validation--
+function validateForm() {
+    var forms = document.getElementsByClassName('needs-validation');
+    for (var i = 0; i < forms.length; i++) {
+        forms[i].classList.add('was-validated');
+    }
+}
