@@ -13134,7 +13134,14 @@ a.tag-addon:hover {
     text-align: center;
     margin: 0 auto;
 }
-
+.page-loader-img {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 45%;
+    text-align: center;
+    margin: -100px auto;
+    z-index:99999 !important;
+}
 .app-header {
     background: var(--header-bg);
     width: 100%;

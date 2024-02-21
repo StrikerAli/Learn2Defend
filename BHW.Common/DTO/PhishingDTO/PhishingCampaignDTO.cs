@@ -11,7 +11,7 @@ namespace BHW.Common.DTO.PhishingDTO
     public class PhishingCampaignDTO
     {
         public Int64 Id { get; set; }
-        public Guid RowId { get; set; }
+        public Guid RowId { get; set; } = Guid.NewGuid();
         [Required(ErrorMessage = "Campaign Name is required.")]
         public string? Name { get; set; } = string.Empty;
         [Required(ErrorMessage = "Category is required.")]
@@ -26,11 +26,20 @@ namespace BHW.Common.DTO.PhishingDTO
         public DateTime StartDate { get; set; }
         public string? FromTime { get; set; }
         public string? ToTime { get; set; }
+     //   [Range(1, int.MaxValue, ErrorMessage = "Value must be greater than zero.")]
         public int OverDays { get; set; }
         public string? OverPeriod { get; set; }
+        [Required]
+        [Range(1,int.MaxValue , ErrorMessage = "Value must be greater than zero.")]
+        public int TrackDays { get; set; }
+        public string? TrackPeriod { get; set; }
         public string? BusinessDays { get; set; }
         public bool IsSchedule { get; set; }
         public bool TrackReplies { get; set; }
         public bool Hide { get; set; }
+        public int AdminId { get; set; }
+        public decimal Phishprone { get; set; }
+        public int Progress { get; set; }
+        public CampaignStatus Status { get; set; }
     }
 }

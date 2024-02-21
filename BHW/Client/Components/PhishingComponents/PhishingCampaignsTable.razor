@@ -1,6 +1,19 @@
-﻿@inject IJSRuntime _jsRuntime
+﻿@using BHW.Common.DTO.PhishingDTO;
+@using BHW.Common.Enum;
+@inject IJSRuntime _jsRuntime
 @inject NavigationManager _navigate
+@inject IPhishingServices _phishingService
+@implements IAsyncDisposable
 
+
+<!--Loader component-->
+@if (isLoader)
+{
+	<div>
+		<img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+	</div>
+}
 <div class="col-md-12 col-xl-12 col-lg-12">
 	<div class="row">
 		<div class="col-lg-7 col-md-12">
@@ -62,36 +75,53 @@
 										<th scope="col" class="w-15">Previous Run</th>
 										<th scope="col" class="w-15">Next Run</th>
 										<th scope="col">Status</th>
-										<th scope="col" class="w-15">Progress</th>
+										<th scope="col" class="w-15">Tracking</th>
 										<th scope="col" class="w-15">Action</th>
 									</tr>
 								</thead>
 								<tbody>
-									<tr>
-										<td><a class="text-info" href="javascript:void(0);" @onclick=GoToPhishingReport> Bank Fraud</a></td>
-										<td>Accountants</td>
-										<td>23%</td>
-										<td>2024-01-13</td>
-										<td>2024-01-18</td>
-										<td><span class="badge bg-warning  me-1 mb-1 mt-1">Incomplete</span></td>
-										<td style="display:grid">
-											<small class="mb-0 text-muted"><span class="float-end text-muted">40%</span></small>
-											<div class="progress h-1 mt-1"> <div class="progress-bar bg-primary w-40 " role="progressbar"></div> </div>
-										</td>
-										<td>
-											<div class="btn-list float-center">
-												
-													<button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
-														<i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
-													</button>
-													<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
-														<li><a class="dropdown-item" href="javascript:void(0)">Edit</a></li>
-														<li><a class="dropdown-item" href="javascript:void(0)">Clone</a></li>
-														<li><a class="dropdown-item" href="javascript:void(0)">Delete</a></li>
-													</ul>
-											</div>
-										</td>
-									</tr>
+									@if (CampaignsData is not null && CampaignsData.Any())
+									{
+										foreach (var item in CampaignsData)
+										{
+											<tr>
+												<td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToPhishingReport(item.RowId.ToString()))>@item.Name</a></td>
+												<td>@item.GroupIdList</td>
+												<td>@item.Phishprone</td>
+												<td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+												<td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+												@{
+													string statusClass = item.Status switch
+													{
+														CampaignStatus.Inactive => "bg-warning",
+														CampaignStatus.Active => "bg-success",
+														_ => "bg-primary"
+													};												
+												}
+												<td><span class="badge @statusClass  me-1 mb-1 mt-1">@item.Status.ToString()</span></td>
+												<td style="display:grid">
+													<small class="mb-0 text-muted"><span class="float-end text-muted">@item.TrackDays @item.TrackPeriod</span></small>
+													@{
+														string progressClass = $"w-{item.Progress.ToString()}";
+													}
+													<div class="progress h-1 mt-1"> <div class="progress-bar bg-primary @progressClass " role="progressbar"></div> </div>
+												</td>
+												<td>
+													<div class="btn-list float-center">
+
+														<button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
+															<i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+														</button>
+														<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
+															<li><a class="dropdown-item" href="javascript:void(0)">Edit</a></li>
+															<li><a class="dropdown-item" href="javascript:void(0)">Clone</a></li>
+															<li><a class="dropdown-item" href="javascript:void(0)">Delete</a></li>
+														</ul>
+													</div>
+												</td>
+											</tr>
+										}
+									}
 								</tbody>
 							</table>
 						</div>
@@ -105,26 +135,53 @@
 
 
 @code {
+	//Parameters
+	[Parameter]
+	public List<PhishingCampaignTableDTO> CampaignsData { get; set; } = new();
+	bool isLoader = false;
+	private DotNetObjectReference<PhishingCampaignsTable>? objRef;
+	private IJSObjectReference? module;
 
 }
 @functions {
-	protected override Task OnAfterRenderAsync(bool firstRender)
+	protected override async Task OnInitializedAsync()
+	{
+		isLoader = true;
+		//Initialize Global DotNet variable for calling C# from JS
+	    objRef = DotNetObjectReference.Create(this);
+	}
+	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)
 		{
-			LoadTable();
-			_jsRuntime.InvokeVoidAsync("loadPhishingPageChart");
-			_jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart");
+			module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+			await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+			await _jsRuntime.InvokeVoidAsync("loadPhishingPageChart");
+			await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart");
+			await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
 
+			StateHasChanged();
 		}
-		return base.OnAfterRenderAsync(firstRender);
 	}
-	protected void LoadTable()
+	protected void GoToPhishingReport(string Id)
 	{
-		_jsRuntime.InvokeVoidAsync("loadPhishingCampaignsTable");
+		_navigate.NavigateTo($"/PhishingReport/{Id}");
 	}
-	protected void GoToPhishingReport()
+	[JSInvokable("HideLoader")]
+	public void HideLoader()
 	{
-		_navigate.NavigateTo("/PhishingReport");
+		isLoader = false;
+		StateHasChanged();
+	}
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		if (module is not null)
+		{
+			await module.DisposeAsync();
+		}
+	}
+	public void Dispose()
+	{
+		objRef?.Dispose();
 	}
 }
