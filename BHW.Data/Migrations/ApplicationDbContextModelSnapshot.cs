@@ -813,11 +813,14 @@ namespace BHW.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
                     b.Property<string>("BusinessDays")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(100)");
 
                     b.Property<string>("CategoryIdList")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(260)");
 
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
@@ -841,10 +844,10 @@ namespace BHW.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("FromTime")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(20)");
 
                     b.Property<string>("GroupIdList")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(260)");
 
                     b.Property<bool>("Hide")
                         .HasColumnType("bit");
@@ -862,13 +865,13 @@ namespace BHW.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(100)");
 
                     b.Property<int>("OverDays")
                         .HasColumnType("int");
 
                     b.Property<string>("OverPeriod")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(20)");
 
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
@@ -876,11 +879,21 @@ namespace BHW.Data.Migrations
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(25)");
+
                     b.Property<int>("TemplateId")
                         .HasColumnType("int");
 
                     b.Property<string>("ToTime")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(20)");
+
+                    b.Property<int>("TrackDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TrackPeriod")
+                        .HasColumnType("varchar(20)");
 
                     b.Property<bool>("TrackReplies")
                         .HasColumnType("bit");

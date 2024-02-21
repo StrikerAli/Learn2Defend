@@ -11,6 +11,7 @@ namespace BHW.Server.Mappers
         {
             CreateMap<PhishingCampaignDTO, PhishingCampaign>();
             CreateMap<PhishingCampaign, PhishingCampaignDTO>();
+            CreateMap<PhishingCampaign, PhishingCampaignTableDTO>();
         }
     }
 }

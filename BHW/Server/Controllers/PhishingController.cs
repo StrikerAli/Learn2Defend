@@ -8,6 +8,7 @@ using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Enum;
 using BHW.Common.Models;
 using BHW.Common.ResponseModel;
+using BHW.Common.StaticFunctions;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
@@ -19,6 +20,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
@@ -679,29 +681,6 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-
-        [HttpGet("GetPhishingRecordByPhishingId")]
-        public async Task<ServiceResponse<List<PhishingRecord>>> GetPhishingRecordByPhishingId(string Id)
-        {
-            ServiceResponse<List<PhishingRecord>> response = new ServiceResponse<List<PhishingRecord>>();
-            try
-            {
-                var list =await _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == Id);
-                response.Message = "Record not found";
-                if (list.Count() > 0)
-                {
-                    response.Data = list.OrderByDescending(x => x.DateCreated).ToList();
-                    response.Success = true;
-                    response.Message = "Phishing record.";
-                }
-            }
-            catch (Exception ex)
-            {
-                response.Success = false;
-                response.Message = ex.Message;
-            }
-            return response;
-        }
         #endregion
 
         #region User Phishing Link Tracking
@@ -1022,8 +1001,11 @@ namespace BHW.Server.Controllers
             PhishingCampaign campaign = new();
             try
             {
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
                 if (data is not null)
                 {
+                    data.AdminId = userId;
+                    data.Status = CampaignStatus.Active;
                     _mapper.Map(data, campaign);
                     var result = await _unitOfWork.PhishingCampaignRepository.Add(campaign);
                     if (result.Success)
@@ -1036,7 +1018,67 @@ namespace BHW.Server.Controllers
             catch (Exception ex)
             {
                 response.Exception = ex.Message;
-                response.Message = "Error! Something went wrong";
+                response.Message = "Something went wrong while saving data.";
+            }
+            return response;
+        }
+        [HttpGet("GetAllPhishingCampaignsV2")]
+        public async Task<ServiceResponse<List<PhishingCampaignTableDTO>>> GetAllPhishingcCampaignsV2()
+        {
+            ServiceResponse<List<PhishingCampaignTableDTO>> response = new();
+            response.Data = new();
+            List<PhishingCampaignTableDTO> campaignDTO = new();
+            try
+            {
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var campaigns = await _unitOfWork.PhishingCampaignRepository.GetAll(x => x.AdminId == userId);
+                if (campaigns is not null && campaigns.Any())
+                {
+                    _mapper.Map(campaigns.OrderByDescending(x => x.DateCreated).ToList(), campaignDTO);
+                    var groups = await _unitOfWork.UserGroupRepository.GetAll();
+                    var phishingRecords = await _unitOfWork.PhishingRecordRepository.GetAll();
+                    foreach (var campaign in campaignDTO)
+                    {
+                        var groupIds = new HashSet<string>(campaign.GroupIdList.Split(','));
+                        var groupNames = groups.Where(g => groupIds.Contains(g.Id.ToString()))
+                                                .Select(g => g.Name)
+                                                .ToList();
+                        campaign.GroupIdList = String.Join(",", groupNames);
+                        //Calculate Phishi-prone
+                        var records = phishingRecords.Where(x => x.PhishingUniqueId.Equals(campaign.RowId.ToString()));
+                        campaign.Phishprone = StaticFunctions.CalculatePhishingRisk(records.Count(), records.Count(x => x.IsClick));
+                        campaign.Progress = (int)StaticFunctions.CalculatePhishingRisk(records.Count(), records.Count(x => x.IsDeliverd));
+                    }
+                    response.Data.AddRange(campaignDTO);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Something went wrong while fetching data.";
+                response.Success = false;
+            }
+            return response;
+        }
+        [HttpGet("GetPhishingRecordByPhishingId")]
+        public async Task<ServiceResponse<List<PhishingRecord>>> GetPhishingRecordByPhishingId(string Id)
+        {
+            ServiceResponse<List<PhishingRecord>> response = new ServiceResponse<List<PhishingRecord>>();
+            try
+            {
+                var list = await _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == Id);
+                response.Message = "Record not found";
+                if (list.Count() > 0)
+                {
+                    response.Data = list.OrderByDescending(x => x.DateCreated).ToList();
+                    response.Success = true;
+                    response.Message = "Phishing record.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
             }
             return response;
         }

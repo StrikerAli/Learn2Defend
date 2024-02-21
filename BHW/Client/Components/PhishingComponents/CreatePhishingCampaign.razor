@@ -7,6 +7,7 @@
 @inject IUserServices _userService
 @inject IJSRuntime JS
 @inject NavigationManager _navigate
+@implements IAsyncDisposable
 
 <!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
 <!-- START PAGE-HEADER -->
@@ -26,7 +27,7 @@
             <div class="card">
                 <div class="card-header justify-content-between">
                     <h4 class="card-title">New Phishing Campaign</h4>
-                    <NavLink href="" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
+                    <NavLink href="Admin/PhishingPage" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
                 </div>
                 <div class="card-body">
                     <p class="tag template-font-size" style="width:100%;padding:7px">
@@ -34,7 +35,7 @@
                     </p>
                     <EditForm Model="campaign" OnInvalidSubmit="SaveCampaign">
                         <DataAnnotationsValidator />
-                       
+
                         <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
@@ -49,7 +50,7 @@
                                     <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
 
                                         <optgroup label=" ">
-                                   
+
                                             <option value="0" class="template-font-size">All Users</option>
                                         </optgroup>
                                         <optgroup label="Groups">
@@ -105,7 +106,7 @@
                             <div class="col-md-6 col-sm-12 col-xl-3">
                                 <div class="form-group">
                                     <label class="form-label template-font-size">Start Time </label>
-                                    <InputDate Type="InputDateType.Time"  class="form-control" placeholder="Set Time" @bind-Value=@startTime />
+                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
@@ -138,7 +139,7 @@
                                                     </label>
                                                 </div>
                                                 <div class="col-md-6 col-sm-12 col-xl-1" style="margin-left:-54px !important">
-                                                    <InputNumber  class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverDays />
+                                                    <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverDays />
                                                 </div>
                                                 <div class="col-md-6 col-sm-12 col-xl-3 d-flex" style="margin-left:20px !important">
                                                     <select class="form-control form-select select2" id="overPeriodId">
@@ -153,7 +154,13 @@
                                             </div>
 
                                         </InputRadioGroup>
+                                        @{
+                                            if (isNow)
+                                            {
+                                                <ValidationMessage For="@(() =>campaign.OverPeriod)" />
 
+                                            }                                        
+                                        }
                                     </div>
                                 </div>
                             </div>
@@ -208,6 +215,27 @@
                                     </div>
                                 }
                             }
+                            <div class="col-md-6 col-sm-12 col-xl-7 row">
+                                <label class="form-label template-font-size">Track Activity </label>
+                                <div class="col-md-6 col-sm-12 col-xl-2">
+                                    <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.TrackDays />
+                                </div>
+                                <div class="col-md-6 col-sm-12 col-xl-4">
+                                    <select class="form-control form-select select2" id="trackPeriodId">
+                                        <option value="@EmailPeriod.Days">Days</option>
+                                        <option value="@EmailPeriod.Weeks">Weeks</option>
+                                        <option value="@EmailPeriod.Months">Months</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 col-sm-12 col-xl-6" style="margin-left:-10px !important;">
+                                    <label class="form-label m-2 label-weight template-font-size">
+                                        After the sending period ends
+                                        <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i>
+                                    </label>
+                                </div>
+                                <ValidationMessage For="@(() =>campaign.TrackDays)" />
+
+                            </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
@@ -216,7 +244,7 @@
                                         @{
                                             foreach (var item in phishingCategories)
                                             {
-                                                    <option value="@item.Id">@item.Title</option>
+                                                <option value="@item.Id">@item.Title</option>
                                             }
                                         }
                                     </select>
@@ -327,7 +355,8 @@
 @code {
     //Entities
     PhishingCampaignDTO campaign = new();
-
+    private DotNetObjectReference<CreatePhishingCampaign>? objRef;
+    private IAsyncDisposable? module;
     //Properties
     string textArea = string.Empty;
     private bool isShown = false;
@@ -368,6 +397,7 @@
     //Events
     protected override async Task OnInitializedAsync()
     {
+        objRef = DotNetObjectReference.Create(this);
         //Initial Page Load Functions
         GetTimeZones();
         LoadPhishingCategories();
@@ -381,26 +411,21 @@
     {
         if (firstRender)
         {
-            await JS.InvokeVoidAsync("import", "./template/assets/js/custom.js");
-            await JS.InvokeVoidAsync("import", "./template/assets/js/customMultiSelect.js");
-            await JS.InvokeVoidAsync("import", "./js/phishingScript.js");
-            //Initialize Global DotNet variable for calling C# from JS
-            var lDotNetReference = DotNetObjectReference.Create(this);
-            await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", lDotNetReference);
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+
             await JS.InvokeVoidAsync("initializeCounterComponent");
             await JS.InvokeVoidAsync("loadMultipleSelect");
             StateHasChanged();
         }
-        base.OnAfterRenderAsync(firstRender);
     }
     //Save Campaign Value
     async Task SaveCampaign()
     {
-
         await JS.InvokeVoidAsync("saveCampaign");
-        campaign.IsSchedule = isNow;
         if (validateForm())
-        {
+        {    
+            campaign.IsSchedule = isNow;
             var result = await _phishingService.CreatePhishingCampaignV2(campaign);
             if (result.Success)
             {
@@ -500,6 +525,11 @@
     {
         campaign.OverPeriod = value;
     }
+    [JSInvokable("SetTrackPeriodValue")]
+    public void SetTrackPeriodValue(string value)
+    {
+        campaign.TrackPeriod = value;
+    }
     //End
     public async Task GetTemplateByCategoryId(List<string> Ids)
     {
@@ -592,6 +622,18 @@
         return !string.IsNullOrEmpty(campaign.Name) &&
                !string.IsNullOrEmpty(campaign.GroupIdList) &&
                !string.IsNullOrEmpty(campaign.Frequency.ToString()) &&
-               !string.IsNullOrEmpty(campaign.CategoryIdList);
+               !string.IsNullOrEmpty(campaign.CategoryIdList) &&
+               campaign.TrackDays != 0;
+    }
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        } 
+    }
+    public void Dispose()
+    {
+        objRef?.Dispose();
     }
 }
