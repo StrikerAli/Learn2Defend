@@ -43,6 +43,8 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IEmailDeliveryStatusRepository EmailDeliveryStatusRepository {  get; }
         //User Dashboard V2
         IPhishingCampaignRepository PhishingCampaignRepository { get; }
+        IUserPhishingReportRepository UserPhishingReportRepository { get; }
+        IPhishingHistoryRepository PhishingHistoryRepository { get; }
         Task Save();
         Task<int> SaveChanges();
        

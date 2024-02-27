@@ -91,7 +91,7 @@ namespace BHW.Server.Controllers
                     //Setup Background job
                     if (data.IsSchedule)
                     {
-                        BackgroundJob job = new()
+                        BHW.Data.Infrastructure.Entities.BackgroundJob job = new()
                         {
                             UserId = userId,
                             ModuleType = Convert.ToInt32(ModuleType.QuizModule),
@@ -593,7 +593,7 @@ namespace BHW.Server.Controllers
                     // Setup BackGround Job
                     if (data.IsSchedule)
                     {
-                        BackgroundJob job = new()
+                        BHW.Data.Infrastructure.Entities.BackgroundJob job = new()
                         {
                             UserId = userId,
                             ModuleType = Convert.ToInt32(ModuleType.TrainingModule),

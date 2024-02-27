@@ -9,6 +9,6 @@ namespace BHW.Common.Enum
     public enum CampaignStatus
     {
         Active = 1,
-        Inactive = 2
+        Closed = 2,
     }
 }
