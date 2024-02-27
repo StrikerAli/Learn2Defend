@@ -16,10 +16,12 @@ using BHW.Data.Migrations;
 using BHW.QueryResource.APIUrls;
 using BHW.QueryResource.Common;
 using BHW.Server.Utility;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
+using System;
 using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
@@ -37,16 +39,28 @@ namespace BHW.Server.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IConfiguration _config;
         private readonly IMapper _mapper;
+        private readonly IBackgroundJobClient _backgroundJobClient;
+        private readonly IRecurringJobManager _recurringJobManager;
+        private readonly HangfireServices _hangfireServices;
         private readonly string rootDirectory;
         private static string templateString = string.Empty;
         private static string logo = string.Empty;
-        public PhishingController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config, IMapper mapper)
+        public PhishingController(
+            IUnitOfWork unitOfWork,
+            ILogger<QuizController> logger,
+            IConfiguration config,
+            IMapper mapper,
+            IBackgroundJobClient backgroundJobClient,
+            IRecurringJobManager recurringJobManager)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _config = config;
             _mapper = mapper;
-            rootDirectory = @"C:\Learn2DefendData\";
+			_backgroundJobClient = backgroundJobClient;
+			_recurringJobManager = recurringJobManager;
+			rootDirectory = @"C:\Learn2DefendData\";
+            _hangfireServices = new HangfireServices(_backgroundJobClient, _recurringJobManager, _unitOfWork,_config);
         }
         #region Phishing Category
 
@@ -429,7 +443,7 @@ namespace BHW.Server.Controllers
                     // Setup Background job
                     if (data.IsSchedule)
                     {
-                        BackgroundJob job = new()
+                       BHW.Data.Infrastructure.Entities.BackgroundJob job = new()
                         {
                             UserId = userId,
                             ModuleType = Convert.ToInt32(ModuleType.PhishingModule),
@@ -999,6 +1013,7 @@ namespace BHW.Server.Controllers
         {
             ServiceResponse<string> response = new();
             PhishingCampaign campaign = new();
+            List<UserPhishingReport> userReports = new();
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
@@ -1010,8 +1025,36 @@ namespace BHW.Server.Controllers
                     var result = await _unitOfWork.PhishingCampaignRepository.Add(campaign);
                     if (result.Success)
                     {
+                        List<int> groupsIds = new List<int>(Array.ConvertAll(campaign.GroupIdList.Split(','), int.Parse));
+                        var adminUsers = await _unitOfWork.AdminUserRepository.GetAll(x=> x.AdminId == userId);
+                        var users =groupsIds.Contains(0) ? adminUsers.ToList() : adminUsers.Where(obj => groupsIds.Contains(obj.GroupId)).ToList();
+                        // Set Email Template and save user records
+                        foreach (var user in users) 
+                        {
+                            string link = APIURL.BaseUrl + "service" + "/" + result.Data.RowId.ToString() + "/" + user.RowId.ToString();
+                            UserPhishingReport report = new()
+                            {
+                              UserRowId = user.RowId.ToString(),
+                              FullName = user.FirstName + " " + user.LastName,
+                              Email = user.Email,
+                              CampaignId = campaign.RowId.ToString(),
+                              AdminId = userId,
+                              AnchorLink = link
+                            };
+                            userReports.Add(report);
+                        }
+                        await _unitOfWork.UserPhishingReportRepository.AddMultiple(userReports);
+                        switch (data.Frequency)
+                        {
+                            case CampaignFrequency.OneTime:
+                                _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate);
+                                break;
+                            default:
+                                _hangfireServices.ScheduleCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.Frequency, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                break;
+                        }
                         response.Success = true;
-                        response.Message = "Campiagn created successfully.";
+                        response.Message = "Campaign created successfully.";
                     }
                 }
             }

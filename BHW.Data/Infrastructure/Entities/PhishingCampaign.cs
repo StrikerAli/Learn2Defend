@@ -40,5 +40,6 @@ namespace BHW.Data.Infrastructure.Entities
         public int AdminId { get; set; }
         [Column(TypeName ="varchar(25)")]
         public CampaignStatus Status { get; set; }
+        public int OverDaysStatus { get; set; }
     }
 }
