@@ -194,7 +194,7 @@
                                                         <span class="custom-control-label template-font-size">Wed</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Thur" checked>
+                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Thu" checked>
                                                         <span class="custom-control-label template-font-size">Thur</span>
                                                     </label>
                                                     <label class="custom-control custom-checkbox m-1">
@@ -259,8 +259,7 @@
                                     </div>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select" id="templateId">
                                         <optgroup label=" ">
-                                            <option value="-1" class="template-font-size">Full Random</option>
-                                            <option value="0" class="template-font-size">Random</option>
+                                            <option value="0" class="template-font-size">Full Random</option>
                                         </optgroup>
 
                                         @{
@@ -332,7 +331,7 @@
                         </div>
                         <div class="d-flex" style="justify-content:end;gap:4px">
                             <div>
-                                <button class="btn btn-primary mt-4 mb-0" type="submit">Create Campaign</button>
+                                <button class="btn btn-primary mt-4 mb-0" type="submit" @onclick=SaveCampaign>Create Campaign</button>
                             </div>
                         </div>
 
@@ -364,7 +363,7 @@
     public List<string> categoryList { get; set; } = new();
     List<int> selectedPersonIds = new List<int>();
     bool isPeriod = false;
-    bool isNow = false;
+    bool isNow = true;
     int scheduleValue = 1;
     private RenderFragment? previewEmailTemplate;
     private string? zoneValue { get; set; }

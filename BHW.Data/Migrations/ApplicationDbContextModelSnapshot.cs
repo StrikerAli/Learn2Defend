@@ -870,6 +870,9 @@ namespace BHW.Data.Migrations
                     b.Property<int>("OverDays")
                         .HasColumnType("int");
 
+                    b.Property<int>("OverDaysStatus")
+                        .HasColumnType("int");
+
                     b.Property<string>("OverPeriod")
                         .HasColumnType("varchar(20)");
 
@@ -904,6 +907,64 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("PhishingCampaign");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.PhishingCampaignHistory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CampaignRowId")
+                        .HasColumnType("varchar(260)");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("NumberOfUsers")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PhishProne")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
+                        .HasColumnType("varchar(max)");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("PhishingCampaignHistory");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.PhishingCategory", b =>
@@ -1777,6 +1838,103 @@ namespace BHW.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("UserGroup");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.UserPhishingReport", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("AdminId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("AnchorLink")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("AttachmentOpend")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Bounced")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CallBack")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("CallBackDataEntered")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("CampaignHistoryRowId")
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<string>("CampaignId")
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<bool>("Click")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("DataEntered")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("Deliverd")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<string>("FullName")
+                        .HasColumnType("varchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Macro")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Opened")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("QRCodesScanned")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Reply")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("Reported")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("UserRowId")
+                        .HasColumnType("varchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UserPhishingReport");
                 });
 
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.UserRoles", b =>
