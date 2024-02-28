@@ -1103,13 +1103,35 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        [HttpGet("GetPhishingRecordByPhishingId")]
-        public async Task<ServiceResponse<List<PhishingRecord>>> GetPhishingRecordByPhishingId(string Id)
+        [HttpGet("GetPhishingReportsByCampaignId")]
+        public async Task<ServiceResponse<List<UserPhishingReport>>> GetPhishingReportsByCampaignId(string Id)
         {
-            ServiceResponse<List<PhishingRecord>> response = new ServiceResponse<List<PhishingRecord>>();
+            ServiceResponse<List<UserPhishingReport>> response = new ServiceResponse<List<UserPhishingReport>>();
             try
             {
-                var list = await _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == Id);
+                var list = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignId == Id);
+                response.Message = "Record not found";
+                if (list.Count() > 0)
+                {
+                    response.Data = list.OrderByDescending(x => x.DateCreated).ToList();
+                    response.Success = true;
+                    response.Message = "Phishing record.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        [HttpGet("GetPhishingHistoryByCampaignId")]
+        public async Task<ServiceResponse<List<PhishingCampaignHistory>>> GetPhishingHistoryByCampaignId(string Id)
+        {
+            ServiceResponse<List<PhishingCampaignHistory>> response = new ServiceResponse<List<PhishingCampaignHistory>>();
+            try
+            {
+                var list = await _unitOfWork.PhishingHistoryRepository.GetAll(x => x.CampaignRowId == Id);
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {
