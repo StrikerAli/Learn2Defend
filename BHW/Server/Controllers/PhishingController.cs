@@ -1047,7 +1047,12 @@ namespace BHW.Server.Controllers
                         switch (data.Frequency)
                         {
                             case CampaignFrequency.OneTime:
-                                _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate);
+                                //send emails in overdays , the purpose of loop here is that it set campaign according to overdays and send emails in multiple days in batches
+                                for (int i = 1; i <= data.OverDays; i++)
+                                {
+                                    _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                    data.StartDate.AddDays(i);
+                                }
                                 break;
                             default:
                                 _hangfireServices.ScheduleCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.Frequency, data.StartDate, data.IsSchedule, data.BusinessDays);

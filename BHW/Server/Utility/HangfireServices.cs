@@ -3,6 +3,7 @@ using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using BHW.QueryResource.APIUrls;
 using Hangfire;
+using OfficeOpenXml.FormulaParsing.Excel.Functions.DateTime;
 using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BHW.Server.Utility
@@ -55,6 +56,26 @@ namespace BHW.Server.Utility
 		public bool ScheduleCampaign(int campaignId, ModuleType moduleType, CampaignFrequency frequency, DateTime fromDate, bool isSchdule,string days)
 		{
 			bool response = false;
+			//check campaign day within business days 
+            string scheduleDay = fromDate.ToString("ddd");
+            if (isSchdule)
+			{
+				bool isThatDay = true;
+				int dayCount = 1;
+				while (isThatDay)
+				{
+                    isThatDay = days.Contains(scheduleDay);
+					if (isThatDay)
+					{
+					  isThatDay = false;
+					}
+					else
+					{
+                        scheduleDay = fromDate.AddDays(dayCount).ToString("ddd");
+                    }
+					dayCount++;
+                } 
+			}
 			string cronExp = GenerateCronExpression(fromDate, frequency,isSchdule,days);
 			try
 			{
@@ -83,28 +104,42 @@ namespace BHW.Server.Utility
 			}
 			return response;		
 		}
-		public bool SchduleOneTimeCampaign(int campaignId, ModuleType moduleType, DateTime fromDate)
+		public bool SchduleOneTimeCampaign(int campaignId, ModuleType moduleType, DateTime fromDate, bool isSchdule, string days)
 		{ 
 			bool response = false;
-			DateTime date = fromDate.DayOfWeek switch
-			{
-				DayOfWeek.Saturday => fromDate.AddDays(2),
-				DayOfWeek.Sunday => fromDate.AddDays(1),
-				_ => fromDate.AddMinutes(10)
-			};
-			try
+            //check campaign day within business days 
+            string scheduleDay = fromDate.ToString("ddd");
+            if (isSchdule)
+            {
+                bool isThatDay = true;
+                int dayCount = 1;
+                while (isThatDay)
+                {
+                    isThatDay = days.Contains(scheduleDay);
+                    if (isThatDay)
+                    {
+                        isThatDay = false;
+                    }
+                    else
+                    {
+                        fromDate = fromDate.AddDays(dayCount);
+                    }
+                    dayCount++;
+                }
+            }
+            try
 			{
 				switch (moduleType)
 				{
 					case ModuleType.PhishingModule:
-						Hangfire.BackgroundJob.Schedule(() => SchedulePhishingCampagin(campaignId), date);
+						Hangfire.BackgroundJob.Schedule(() => SchedulePhishingCampagin(campaignId), fromDate);
 						response = true;
 						break;
 					case ModuleType.TrainingModule:
-						Hangfire.BackgroundJob.Schedule(() => ScheduleTrainingCampagin(campaignId), date);
+						Hangfire.BackgroundJob.Schedule(() => ScheduleTrainingCampagin(campaignId), fromDate);
 						break;
 					case ModuleType.QuizModule:
-						Hangfire.BackgroundJob.Schedule(() => ScheduleQuizCampagin(campaignId), date);
+						Hangfire.BackgroundJob.Schedule(() => ScheduleQuizCampagin(campaignId), fromDate);
 						response = true;
 						break;
 					default:
@@ -146,7 +181,7 @@ namespace BHW.Server.Utility
                     ScheduleCampaign((int)campaign.Id, ModuleType.PhishingModule, campaign.Frequency, campaign.StartDate.AddDays(1), campaign.IsSchedule, campaign.BusinessDays);
                 }
                 // Get users batch based on overd days in which admin can send emails in multiple days in chunks.
-                var userBatch = campaign.IsSchedule ? users.Skip(users.Count() / campaign.OverDays).ToList() : users.ToList();
+                var userBatch = campaign.OverDays > 1 ? users.Skip(users.Count() / campaign.OverDays).ToList() : users.ToList();
                 // Get phishing categories name
                 List<int> categoryIds= new List<int>(Array.ConvertAll(campaign.CategoryIdList.Split(','),int.Parse));
 				var campaignCategories = phishingCategories.Where(obj => categoryIds.Contains((int)obj.Id)).Select(x=> x.Title).ToList();
