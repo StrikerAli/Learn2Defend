@@ -38,5 +38,7 @@ namespace BHW.Client.Services.Interface
         //Dashboard V2
         Task<ServiceResponse<string>> CreatePhishingCampaignV2(PhishingCampaignDTO data);
         Task<ServiceResponse<List<PhishingCampaignTableDTO>>> GetAllPhishingCampaignsV2();
+        Task<List<UserPhishingReport>> GetPhishingReportsByCampaignId(string Id);
+        Task<List<PhishingCampaignHistory>> GetPhishingHistoryByCampaignId(string Id);
     }
 }

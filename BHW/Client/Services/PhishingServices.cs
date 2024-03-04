@@ -218,6 +218,21 @@ namespace BHW.Client.Services
             return result;
         }
         #endregion
-
+        #region Get user phishing reports by campaign id
+        public async Task<List<UserPhishingReport>> GetPhishingReportsByCampaignId(string Id)
+        {
+            string url = PhishingUrl.GetPhishingReportsByCampaignId + Id;
+            var result = await _httpService.Get<ServiceResponse<List<UserPhishingReport>>>(url);
+            return result.Data;
+        }
+        #endregion
+        #region Get user phishing reports by campaign id
+        public async Task<List<PhishingCampaignHistory>> GetPhishingHistoryByCampaignId(string Id)
+        {
+            string url = PhishingUrl.GetPhishingHistoryByCampaignId + Id;
+            var result = await _httpService.Get<ServiceResponse<List<PhishingCampaignHistory>>>(url);
+            return result.Data;
+        }
+        #endregion
     }
 }

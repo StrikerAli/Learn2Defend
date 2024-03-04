@@ -1,4 +1,5 @@
 ﻿@page "/PhishingReport"
+@page "/PhishingReport/{Id}"
 @layout TemplateLayout
 @inject IJSRuntime _jsRuntime
 @inject IPhishingServices _phishingService
@@ -17,8 +18,8 @@
 <div class="main-container container-fluid">
 	<div class="row">
 		<PhishingReportAnalytics />
-		<PhishingCampaignReport PhishingRecords="phishingRecords" />
-		<PhishingCampaignDetails />
+		@* <PhishingCampaignReport PhishingRecords="phishingRecords" /> *@
+		<PhishingCampaignHistoryReport PhishingHistory="phishingHistory" PhishingRecords="phishingRecords" />
 	</div>
 
 </div>
@@ -31,19 +32,20 @@
 	[Parameter]
 	public string? Id { get; set; }
 	//Objects
-	List<PhishingRecord> phishingRecords = new();
+	List<UserPhishingReport> phishingRecords = new();
+	List<PhishingCampaignHistory> phishingHistory = new();
 }
 @functions{
-	protected override Task OnInitializedAsync()
+	protected override async Task OnInitializedAsync()
 	{
-		LoadPhishingRecords();
-		return base.OnInitializedAsync();
+		await LoadPhishingRecordsAndHistory();
 	}
-	private async Task LoadPhishingRecords()
+	private async Task LoadPhishingRecordsAndHistory()
 	{
 		if (!string.IsNullOrEmpty(Id))
 		{
-			phishingRecords = await _phishingService.GetPhishingRecordByPhishingId(Id);
+			phishingRecords = await _phishingService.GetPhishingReportsByCampaignId(Id);
+			phishingHistory = await _phishingService.GetPhishingHistoryByCampaignId(Id);
 		}
 	
 	}

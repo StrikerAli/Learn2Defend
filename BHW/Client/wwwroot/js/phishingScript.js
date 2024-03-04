@@ -100,7 +100,7 @@ async function saveCampaign() {
  // Phishing Page --Start--
 //Phishing Campaign Data Table 
 function loadPhishingPage() {
-    var setTime = setTimeout(loadPhishingCampaignsTable, 2000);
+    var setTime = setTimeout(loadPhishingCampaignsTable, 1000);
 }
 async function loadPhishingCampaignsTable() {
     var tableLength = $("#phishingCampaignsTbl tbody tr").length;
@@ -180,5 +180,37 @@ function validateForm() {
     var forms = document.getElementsByClassName('needs-validation');
     for (var i = 0; i < forms.length; i++) {
         forms[i].classList.add('was-validated');
+    }
+}
+//Phishing Reports Page
+//async function loadPhishingCampaignsReportTable() {
+//    var tblLength = $("#phishingCampaignReportsTbl tbody tr").length;
+//    if (tblLength > 0) {
+//        $('#phishingCampaignReportsTbl').DataTable({
+//            language: {
+//                searchPlaceholder: 'Search...',
+//                scrollX: "100%",
+//                sSearch: '',
+//            }
+//        });
+//    }
+//    else {
+//        var setTime = setTimeout(loadPhishingCampaignsReportTable, 2000); 
+//    }
+//}
+async function loadPhishingCampaignsHistoryTable() {
+    var tblLength = $("#phishingCampaignHistoryTbl tbody tr").length;
+    if (tblLength > 0) {
+        $('.campaignHistoryTable').DataTable({
+            language: {
+                searchPlaceholder: 'Search...',
+                scrollX: "100%",
+                sSearch: '',
+            }
+        });
+        await GLOBAL.DotNetReference.invokeMethodAsync('HideLoader');
+    }
+    else {
+        var setTime = setTimeout(loadPhishingCampaignsHistoryTable, 2000);
     }
 }

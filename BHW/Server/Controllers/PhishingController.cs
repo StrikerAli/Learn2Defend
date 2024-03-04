@@ -1047,7 +1047,12 @@ namespace BHW.Server.Controllers
                         switch (data.Frequency)
                         {
                             case CampaignFrequency.OneTime:
-                                _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate);
+                                //send emails in overdays , the purpose of loop here is that it set campaign according to overdays and send emails in multiple days in batches
+                                for (int i = 1; i <= data.OverDays; i++)
+                                {
+                                    _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                    data.StartDate.AddDays(i);
+                                }
                                 break;
                             default:
                                 _hangfireServices.ScheduleCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.Frequency, data.StartDate, data.IsSchedule, data.BusinessDays);
@@ -1103,13 +1108,35 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        [HttpGet("GetPhishingRecordByPhishingId")]
-        public async Task<ServiceResponse<List<PhishingRecord>>> GetPhishingRecordByPhishingId(string Id)
+        [HttpGet("GetPhishingReportsByCampaignId")]
+        public async Task<ServiceResponse<List<UserPhishingReport>>> GetPhishingReportsByCampaignId(string Id)
         {
-            ServiceResponse<List<PhishingRecord>> response = new ServiceResponse<List<PhishingRecord>>();
+            ServiceResponse<List<UserPhishingReport>> response = new ServiceResponse<List<UserPhishingReport>>();
             try
             {
-                var list = await _unitOfWork.PhishingRecordRepository.GetAll(x => x.PhishingUniqueId == Id);
+                var list = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignId == Id);
+                response.Message = "Record not found";
+                if (list.Count() > 0)
+                {
+                    response.Data = list.OrderByDescending(x => x.DateCreated).ToList();
+                    response.Success = true;
+                    response.Message = "Phishing record.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        [HttpGet("GetPhishingHistoryByCampaignId")]
+        public async Task<ServiceResponse<List<PhishingCampaignHistory>>> GetPhishingHistoryByCampaignId(string Id)
+        {
+            ServiceResponse<List<PhishingCampaignHistory>> response = new ServiceResponse<List<PhishingCampaignHistory>>();
+            try
+            {
+                var list = await _unitOfWork.PhishingHistoryRepository.GetAll(x => x.CampaignRowId == Id);
                 response.Message = "Record not found";
                 if (list.Count() > 0)
                 {

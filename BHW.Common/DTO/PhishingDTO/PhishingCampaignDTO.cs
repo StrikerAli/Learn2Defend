@@ -26,12 +26,12 @@ namespace BHW.Common.DTO.PhishingDTO
         public DateTime StartDate { get; set; }
         public string? FromTime { get; set; }
         public string? ToTime { get; set; }
-     //   [Range(1, int.MaxValue, ErrorMessage = "Value must be greater than zero.")]
-        public int OverDays { get; set; }
+        //[Range(1, int.MaxValue, ErrorMessage = "Value must be greater than zero.")]
+        public int OverDays { get; set; } = 3;
         public string? OverPeriod { get; set; }
         [Required]
-        [Range(1,int.MaxValue , ErrorMessage = "Value must be greater than zero.")]
-        public int TrackDays { get; set; }
+        [Range(1, int.MaxValue, ErrorMessage = "Value must be greater than zero.")]
+        public int TrackDays { get; set; } = 3;
         public string? TrackPeriod { get; set; }
         public string? BusinessDays { get; set; }
         public bool IsSchedule { get; set; }
