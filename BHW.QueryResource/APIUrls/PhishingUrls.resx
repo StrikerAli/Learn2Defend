@@ -123,4 +123,10 @@
   <data name="GetAllPhishingCampaignsV2" xml:space="preserve">
     <value>/api/Phishing/GetAllPhishingCampaignsV2</value>
   </data>
+  <data name="GetPhishingHistoryByCampaignId" xml:space="preserve">
+    <value>/api/Phishing/GetPhishingHistoryByCampaignId?Id=</value>
+  </data>
+  <data name="GetPhishingReportsByCampaignId" xml:space="preserve">
+    <value>/api/Phishing/GetPhishingReportsByCampaignId?Id=</value>
+  </data>
 </root>
