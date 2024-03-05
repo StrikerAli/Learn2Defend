@@ -174,11 +174,17 @@ namespace BHW.Server.Utility
 						break;
                 }
                 //Update the overdays of phishing campaign and again schedule for next round.
-                if (campaign.OverDays != campaign.OverDaysStatus)
+                if (campaign.Frequency != CampaignFrequency.OneTime)
                 {
-					campaign.OverDaysStatus = campaign.OverDaysStatus + 1;
-					await _unitOfWork.PhishingCampaignRepository.Update(campaign);
-                    ScheduleCampaign((int)campaign.Id, ModuleType.PhishingModule, campaign.Frequency, campaign.StartDate.AddDays(1), campaign.IsSchedule, campaign.BusinessDays);
+					DateTime scheduleDate = DateTime.UtcNow;
+                    for (int i = 1; i <= campaign.OverDays; i++)
+                    {
+                        scheduleDate.AddDays(i);
+                        SchduleOneTimeCampaign((int)campaign.Id, ModuleType.PhishingModule, scheduleDate, campaign.IsSchedule, campaign.BusinessDays);                        
+                    }
+                    //campaign.OverDaysStatus = campaign.OverDaysStatus + 1;
+                    //await _unitOfWork.PhishingCampaignRepository.Update(campaign);
+                    //               ScheduleCampaign((int)campaign.Id, ModuleType.PhishingModule, campaign.Frequency, campaign.StartDate.AddDays(1), campaign.IsSchedule, campaign.BusinessDays);
                 }
                 // Get users batch based on overd days in which admin can send emails in multiple days in chunks.
                 var userBatch = campaign.OverDays > 1 ? users.Skip(users.Count() / campaign.OverDays).ToList() : users.ToList();
