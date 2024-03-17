@@ -1,5 +1,7 @@
 ﻿@page "/PhishingReport"
 @page "/PhishingReport/{Id}"
+@using BHW.Common.DTO.DashboardDTO;
+@using BHW.Common.DTO.PhishingDTO;
 @layout TemplateLayout
 @inject IJSRuntime _jsRuntime
 @inject IPhishingServices _phishingService
@@ -13,11 +15,18 @@
 	</ol>
 </div>
 <!-- END PAGE-HEADER -->
+<!--Loader component-->
+@if (isLoader)
+{
+	<div>
+		<img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
 
+	</div>
+}
 	<!-- START ROW -->
 <div class="main-container container-fluid">
 	<div class="row">
-		<PhishingReportAnalytics />
+		<PhishingReportAnalytics CampaignDetails=campaignReportDTO CampaignGraphData=campaignGraphData />
 		@* <PhishingCampaignReport PhishingRecords="phishingRecords" /> *@
 		<PhishingCampaignHistoryReport PhishingHistory="phishingHistory" PhishingRecords="phishingRecords" />
 	</div>
@@ -34,11 +43,16 @@
 	//Objects
 	List<UserPhishingReport> phishingRecords = new();
 	List<PhishingCampaignHistory> phishingHistory = new();
+	PhishingCampaignReportDTO campaignReportDTO = new();
+	RiskHistoryDTO campaignGraphData = new();
+	bool isLoader = false;
 }
 @functions{
 	protected override async Task OnInitializedAsync()
 	{
+		isLoader = true;
 		await LoadPhishingRecordsAndHistory();
+		isLoader = false;
 	}
 	private async Task LoadPhishingRecordsAndHistory()
 	{
@@ -46,7 +60,10 @@
 		{
 			phishingRecords = await _phishingService.GetPhishingReportsByCampaignId(Id);
 			phishingHistory = await _phishingService.GetPhishingHistoryByCampaignId(Id);
+			campaignReportDTO = await _phishingService.GetPhishingCampaignDetailsById(Id);
+			campaignGraphData = await _phishingService.GetSinglePhishingCampaignGraphDataById(Id);
 		}
-	
+		StateHasChanged();
+
 	}
 }

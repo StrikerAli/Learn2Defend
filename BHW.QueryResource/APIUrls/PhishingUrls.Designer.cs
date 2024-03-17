@@ -61,11 +61,29 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/ClonePhishingCampaignV2.
+        /// </summary>
+        public static string ClonePhishingCampaignV2 {
+            get {
+                return ResourceManager.GetString("ClonePhishingCampaignV2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/CreatePhishingCampaignV2.
         /// </summary>
         public static string CreatePhishingCampaignV2 {
             get {
                 return ResourceManager.GetString("CreatePhishingCampaignV2", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/DeletePhishingCampaignById?Id=.
+        /// </summary>
+        public static string DeletePhishingCampaignById {
+            get {
+                return ResourceManager.GetString("DeletePhishingCampaignById", resourceCulture);
             }
         }
         
@@ -79,6 +97,42 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingCampaignById?Id=.
+        /// </summary>
+        public static string GetPhishingCampaignById {
+            get {
+                return ResourceManager.GetString("GetPhishingCampaignById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingCampaignDetailsById?Id=.
+        /// </summary>
+        public static string GetPhishingCampaignDetailsById {
+            get {
+                return ResourceManager.GetString("GetPhishingCampaignDetailsById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingCampaignHistoryDetailsById?Id=.
+        /// </summary>
+        public static string GetPhishingCampaignHistoryDetailsById {
+            get {
+                return ResourceManager.GetString("GetPhishingCampaignHistoryDetailsById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingCampaignHistoryUserReoprtsOverviewById?Id=.
+        /// </summary>
+        public static string GetPhishingCampaignHistoryUserReoprtsOverviewById {
+            get {
+                return ResourceManager.GetString("GetPhishingCampaignHistoryUserReoprtsOverviewById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/GetPhishingHistoryByCampaignId?Id=.
         /// </summary>
         public static string GetPhishingHistoryByCampaignId {
@@ -88,11 +142,47 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingHistoryUserReportListById?Id=.
+        /// </summary>
+        public static string GetPhishingHistoryUserReportListById {
+            get {
+                return ResourceManager.GetString("GetPhishingHistoryUserReportListById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/GetPhishingReportsByCampaignId?Id=.
         /// </summary>
         public static string GetPhishingReportsByCampaignId {
             get {
                 return ResourceManager.GetString("GetPhishingReportsByCampaignId", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetSinglePhishingCampaignGraphDataById?Id=.
+        /// </summary>
+        public static string GetSinglePhishingCampaignGraphDataById {
+            get {
+                return ResourceManager.GetString("GetSinglePhishingCampaignGraphDataById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetSinglePhishingCampaignHistoryGraphDataById?Id=.
+        /// </summary>
+        public static string GetSinglePhishingCampaignHistoryGraphDataById {
+            get {
+                return ResourceManager.GetString("GetSinglePhishingCampaignHistoryGraphDataById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/UpdatePhishingCampaignV2.
+        /// </summary>
+        public static string UpdatePhishingCampaignV2 {
+            get {
+                return ResourceManager.GetString("UpdatePhishingCampaignV2", resourceCulture);
             }
         }
     }
