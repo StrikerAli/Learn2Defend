@@ -1,4 +1,5 @@
 ﻿using BHW.Common.AdminModels;
+using BHW.Common.DTO.DashboardDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Models;
@@ -40,5 +41,15 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<List<PhishingCampaignTableDTO>>> GetAllPhishingCampaignsV2();
         Task<List<UserPhishingReport>> GetPhishingReportsByCampaignId(string Id);
         Task<List<PhishingCampaignHistory>> GetPhishingHistoryByCampaignId(string Id);
+        Task<PhishingCampaignReportDTO> GetPhishingCampaignDetailsById(string Id);
+        Task<RiskHistoryDTO> GetSinglePhishingCampaignGraphDataById(string Id);
+        Task<PhishingCampaignReportDTO> GetPhishingCampaignHistoryDetailsById(string Id);
+        Task<RiskHistoryDTO> GetSinglePhishingCampaignHistoryGraphDataById(string Id);
+        Task<PhishingUserReportOverviewDTO> GetPhishingCampaignHistoryUserReoprtsOverviewById(string Id);
+        Task<List<UserPhishingReport>> GetPhishingHistoryUserReportListById(string Id);
+        Task<ServiceResponse<string>> DeletePhishingCampaignById(long Id);
+        Task<ServiceResponse<PhishingCampaignDTO>> GetPhishingCampaignById(string Id);
+        Task<ServiceResponse<string>> UpdatePhishingCampaignV2(PhishingCampaignDTO data);
+        Task<ServiceResponse<string>> ClonePhishingCampaignV2(PhishingCampaignDTO data);
     }
 }

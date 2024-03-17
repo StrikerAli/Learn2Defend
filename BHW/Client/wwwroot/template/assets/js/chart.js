@@ -429,16 +429,16 @@ var options = {
         ]
     }
 };
-function loadPhishingReportChart() {
+function loadPhishingReportChart(values,dates) {
     /*LIne-Chart */
     var ctx = document.getElementById("phishingReportChart").getContext('2d');
     var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ["","01-14-2024", "01-15-2024", "01-16-2024", "01-17-2024", "01-18-2024"],
+            labels: dates,
             datasets: [{
                 label: 'Phishing-prone % OverTime',
-                data: [0,50, 20, 35, 25, 48,100],
+                data: values,
                 borderWidth: 2,
                 backgroundColor: 'transparent',
                 borderColor: '#04cad0',
@@ -489,16 +489,16 @@ function loadPhishingReportChart() {
         }
     });
 }
-function loadPhishingCampaignDetailChart() {
+function loadPhishingCampaignDetailChart(values,dates) {
     /*LIne-Chart */
     var ctx = document.getElementById("phishingCampaignDetailChart").getContext('2d');
     var myChart = new Chart(ctx, {
         type: 'line',
         data: {
-            labels: ["", "01-14-2024", "01-15-2024", "01-16-2024", "01-17-2024", "01-18-2024"],
+            labels: dates,
             datasets: [{
                 label: 'Failures Overview',
-                data: [0, 50, 20, 35, 25, 48, 100],
+                data: values,
                 borderWidth: 2,
                 backgroundColor: 'transparent',
                 borderColor: '#04cad0',

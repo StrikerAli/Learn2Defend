@@ -12,16 +12,19 @@ namespace BHW.Common.DTO.PhishingDTO
     {
         public Int64 Id { get; set; }
         public Guid RowId { get; set; } = Guid.NewGuid();
-        [Required(ErrorMessage = "Campaign Name is required.")]
+        [Required(ErrorMessage = "This field cannot be blank.")]
         public string? Name { get; set; } = string.Empty;
-        [Required(ErrorMessage = "Category is required.")]
+        [Required(ErrorMessage = "This field cannot be blank.")]
         public string? CategoryIdList { get; set; } = string.Empty;
         public int TemplateId { get; set; }
+        public string? TemplateName { get; set; }
         public int DomainId { get; set; }
+        public string? DomainName { get; set; }
         public int LandingPageId { get; set; }
-        [Required(ErrorMessage = "User Group is required.")]
+        public string? LandingPageName { get; set; }
+        [Required(ErrorMessage = "This field cannot be blank.")]
         public string? GroupIdList { get; set; } = string.Empty;
-        [Required(ErrorMessage = "Frequency is required.")]
+        [Required(ErrorMessage = "This field cannot be blank.")]
         public CampaignFrequency Frequency { get; set; } = CampaignFrequency.OneTime;
         public DateTime StartDate { get; set; }
         public string? FromTime { get; set; }
@@ -30,7 +33,7 @@ namespace BHW.Common.DTO.PhishingDTO
         public int OverDays { get; set; } = 3;
         public string? OverPeriod { get; set; }
         [Required]
-        [Range(1, int.MaxValue, ErrorMessage = "Value must be greater than zero.")]
+        [Range(1, int.MaxValue, ErrorMessage = "This field cannot be blank.")]
         public int TrackDays { get; set; } = 3;
         public string? TrackPeriod { get; set; }
         public string? BusinessDays { get; set; }
@@ -41,5 +44,6 @@ namespace BHW.Common.DTO.PhishingDTO
         public decimal Phishprone { get; set; }
         public int Progress { get; set; }
         public CampaignStatus Status { get; set; }
+        public string? TimeZone { get; set; }
     }
 }
