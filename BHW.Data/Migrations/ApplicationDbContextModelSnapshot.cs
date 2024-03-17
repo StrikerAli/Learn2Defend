@@ -889,6 +889,9 @@ namespace BHW.Data.Migrations
                     b.Property<int>("TemplateId")
                         .HasColumnType("int");
 
+                    b.Property<string>("TimeZone")
+                        .HasColumnType("varchar(50)");
+
                     b.Property<string>("ToTime")
                         .HasColumnType("varchar(20)");
 

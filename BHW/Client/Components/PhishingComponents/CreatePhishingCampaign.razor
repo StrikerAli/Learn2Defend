@@ -468,6 +468,7 @@
     [JSInvokable("SelectTimeZone")]
     public void SelectTimeZone(string value)
     {
+        campaign.TimeZone = timeZones.FirstOrDefault(x=> x.Id == value)?.Name;
         DateOnly utcNow = DateOnly.FromDateTime(DateTime.UtcNow);
         DateTime date = startDate.ToDateTime(startTime);
         campaign.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(date), TimeZoneInfo.FindSystemTimeZoneById(value));

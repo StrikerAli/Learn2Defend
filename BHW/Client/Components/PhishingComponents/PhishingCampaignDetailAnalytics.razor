@@ -1,4 +1,6 @@
-﻿@inject IJSRuntime _jsRuntime
+﻿@using BHW.Common.DTO.DashboardDTO;
+@using BHW.Common.DTO.PhishingDTO;
+@inject IJSRuntime _jsRuntime
 
 
 <div class="row">
@@ -25,24 +27,20 @@
                     <table class="table">
                         <tbody>
                             <tr>
-                                <td>Status</td>
-                                <td><span class="badge bg-danger-transparent">Closed</span></td>
+                                <td>Campaign Status</td>
+                                <td><span class="badge @(CampaignDetails?.Status == Common.Enum.CampaignStatus.Closed ? "bg-danger-transparent": "bg-success-transparent")">@CampaignDetails?.Status.ToString()</span></td>
                             </tr>
                             <tr>
-                                <td>Phish-prone %</td>
-                                <td><span class="text-danger"><i class="fa fa-chevron-circle-down text-danger ms-1"></i> 0.3%</span></td>
+                                <td>Phish-prone</td>
+                                <td><span class="@(CampaignDetails.PhishGrowth ? "text-danger" : "text-success")"><i class="fa @(CampaignDetails.PhishGrowth ? "fa-chevron-circle-up text-danger" : "fa-chevron-circle-down text-success") ms-1"></i> @CampaignDetails.PhisProne%</span></td>
+                            </tr>
+                            <tr>
+                                <td>Start Date</td>
+                                <td>@CampaignDetails.StartDate</td>
                             </tr>
                             <tr>
                                 <td>Recipients</td>
-                                <td>2023-09-01</td>
-                            </tr>
-                            <tr>
-                                <td>Failuers</td>
-                                <td>20</td>
-                            </tr>
-                            <tr>
-                                <td>Campaign End</td>
-                                <td>2023-10-01</td>
+                                <td>@CampaignDetails.Enrolled</td>
                             </tr>
                         </tbody>
                     </table>
@@ -52,7 +50,10 @@
     </div>
 </div>
 @code {
-
+    [Parameter]
+    public PhishingCampaignReportDTO? CampaignDetails { get; set; }
+    [Parameter]
+    public RiskHistoryDTO? CampaignGraphData { get; set; }
 }
 @functions {
     protected override Task OnAfterRenderAsync(bool firstRender)
@@ -65,7 +66,7 @@
     }
     protected void LoadPhishingReportChart()
     {
-        _jsRuntime.InvokeVoidAsync("loadPhishingCampaignDetailChart");
+        _jsRuntime.InvokeVoidAsync("loadPhishingCampaignDetailChart", CampaignGraphData?.Data, CampaignGraphData?.Dates);
     }
 }
 

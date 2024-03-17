@@ -6,7 +6,7 @@ function successAlert(title, message) {
 		type: "success"
 	});
 }
-function errorAlert(itle, message) {
+function errorAlert(title, message) {
 	swal({
 		title: title,
 		text: message,

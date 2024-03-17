@@ -113,9 +113,9 @@
 															<i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
 														</button>
 														<ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
-															<li><a class="dropdown-item" href="javascript:void(0)">Edit</a></li>
-															<li><a class="dropdown-item" href="javascript:void(0)">Clone</a></li>
-															<li><a class="dropdown-item" href="javascript:void(0)">Delete</a></li>
+															<li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> EditCampaign(item.RowId.ToString()))">Edit</a></li>
+															<li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> CloneCampaign(item.RowId.ToString()))">Clone</a></li>
+															<li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> DeletePhishingCampaign(item.Id))>Delete</a></li>
 														</ul>
 													</div>
 												</td>
@@ -138,6 +138,8 @@
 	//Parameters
 	[Parameter]
 	public List<PhishingCampaignTableDTO> CampaignsData { get; set; } = new();
+	[Parameter]
+	public EventCallback ReloadList { get; set; }
 	bool isLoader = false;
 	private DotNetObjectReference<PhishingCampaignsTable>? objRef;
 	private IJSObjectReference? module;
@@ -148,7 +150,7 @@
 	{
 		isLoader = true;
 		//Initialize Global DotNet variable for calling C# from JS
-	    objRef = DotNetObjectReference.Create(this);
+		objRef = DotNetObjectReference.Create(this);
 	}
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
@@ -166,6 +168,28 @@
 	protected void GoToPhishingReport(string Id)
 	{
 		_navigate.NavigateTo($"/PhishingReport/{Id}");
+	}
+	protected async void DeletePhishingCampaign(long Id)
+	{
+		var response = await _phishingService.DeletePhishingCampaignById(Id);
+		if (response.Success)
+		{
+			await _jsRuntime.InvokeVoidAsync("successAlert","Success",response.Message);
+			await ReloadList.InvokeAsync();
+		}
+		else
+		{
+			await _jsRuntime.InvokeVoidAsync("errorAlert", "Error", response.Message);
+		}
+		StateHasChanged();
+	}
+	protected void EditCampaign(string Id)
+	{
+		_navigate.NavigateTo($"/Admin/EditPhishingCampaign/{Id}");
+	}
+	protected void CloneCampaign(string Id)
+	{
+		_navigate.NavigateTo($"/Admin/ClonePhishinhCampaign/{Id}");
 	}
 	[JSInvokable("HideLoader")]
 	public void HideLoader()

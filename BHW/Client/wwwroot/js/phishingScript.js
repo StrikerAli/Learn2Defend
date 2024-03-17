@@ -214,3 +214,29 @@ async function loadPhishingCampaignsHistoryTable() {
         var setTime = setTimeout(loadPhishingCampaignsHistoryTable, 2000);
     }
 }
+async function loadPhishingCampaignuserReportTable() {
+    var tblLength = $("#phishingCampaignUserReportTbl tbody tr").length;
+    if (tblLength > 0) {
+        $('.campaignHistoryTable').DataTable({
+            language: {
+                searchPlaceholder: 'Search...',
+                scrollX: "100%",
+                sSearch: '',
+            }
+        });
+    }
+    else {
+        var setTime = setTimeout(loadPhishingCampaignuserReportTable, 1000);
+    }
+}
+//Edit and Clone page 
+function focusCampaignName() {
+    var name = $("#campaignName").val()
+    if (name == '') {
+        var timeOut = setTimeout(focusCampaignName, 2000);
+    }
+    else {
+        $("#campaignName").focus();
+    }
+    
+}
