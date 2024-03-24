@@ -1,6 +1,7 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
 using BHW.Common.AdminModels;
+using BHW.Common.DTO.CommonDTO;
 using BHW.Common.DTO.DashboardDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
@@ -124,9 +125,9 @@ namespace BHW.Client.Services
         #endregion
 
         #region User Phishing Tracking
-        public async Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId)
+        public async Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId, string browser)
         {
-            string url = APIURL.TrackUserPhishingClick + "?phishingId=" + phishingId + "&userId=" + userId;
+            string url = APIURL.TrackUserPhishingClick + "?phishingId=" + phishingId + "&userId=" + userId + "&browser=" + browser;
             ServiceResponse<string> response = await _httpService.Get<ServiceResponse<string>>(url);
             return response;
         }
@@ -211,11 +212,27 @@ namespace BHW.Client.Services
             return response;
         }
         #endregion
+        #region Get Phishing Risk History
+        public async Task<ServiceResponse<RiskHistoryDTO>> GetPhishingRiskHistory()
+        {
+            string url = PhishingUrl.GetPhishingRiskHistory;
+            var result = await _httpService.Get<ServiceResponse<RiskHistoryDTO>>(url);
+            return result;
+        }
+        #endregion
         #region GetAllPhishingCampaigns
         public async Task<ServiceResponse<List<PhishingCampaignTableDTO>>> GetAllPhishingCampaignsV2()
         {
             string url = PhishingUrl.GetAllPhishingCampaignsV2;
             var result = await _httpService.Get<ServiceResponse<List<PhishingCampaignTableDTO>>>(url);
+            return result;
+        }
+        #endregion
+        #region GetAllPhishingCampaigns
+        public async Task<ServiceResponse<CampaignsProgressDTO>> GetPhishingCampaignsProgress()
+        {
+            string url = PhishingUrl.GetPhishingCampaignsProgress;
+            var result = await _httpService.Get<ServiceResponse<CampaignsProgressDTO>>(url);
             return result;
         }
         #endregion
@@ -305,6 +322,14 @@ namespace BHW.Client.Services
             string url = PhishingUrl.ClonePhishingCampaignV2;
             ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
             return response;
+        }
+        #endregion
+        #region Get Phishing Browser Data
+        public async Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData()
+        {
+            string url = PhishingUrl.GetUserPhishingBroswerData;
+            var result = await _httpService.Get<ServiceResponse<BrowserDTO>>(url);
+            return result;
         }
         #endregion
     }

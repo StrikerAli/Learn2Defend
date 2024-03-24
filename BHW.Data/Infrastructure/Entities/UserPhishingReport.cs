@@ -33,5 +33,6 @@ namespace BHW.Data.Infrastructure.Entities
         public bool Reported { get; set; }
         public bool Bounced { get; set; }
         public string? AnchorLink { get; set; }
+        public string? Browser { get; set; }
     }
 }

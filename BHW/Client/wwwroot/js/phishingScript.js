@@ -6,19 +6,19 @@ window.GLOBAL.SetDotnetReference = function (pDotNetReference) {
     window.GLOBAL.DotNetReference = pDotNetReference;
 };
 $(document).ready(function () {
-   
-    
+
+
 });
 
 //--Create Phishing Campaign Page Start--
 //for opening view email template modal in create phishing page
 $("#openModalBtn").click(function () {
-    
+
     $("#largeModal").modal('show');
 });
 //Page Load 
 async function pageLoad() {
-  
+
     var val = $('#categoryValue').val();
     val = val == null ? [''] : val;
     await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryValue', val);
@@ -42,7 +42,7 @@ function initializeCounterComponent() {
 
 //Get bussiness days and send to C# function
 async function getBussinessDays() {
-    
+
     var checkDays = [];
     $('#bussinessDays input[type="checkbox"]:checked').each(function () {
         var value = $(this).val();
@@ -61,12 +61,12 @@ function loadMultipleSelect() {
     $(".customMultipleSelect").multipleSelect();
     $('.select2').select2({
         minimumResultsForSearch: 10,
-        placeholder:"Please Select....",
+        placeholder: "Please Select....",
     });
 }
 //Save Phishing Compaign
 async function saveCampaign() {
-    
+
     // Set Business Days
     getBussinessDays();
     //Set Time Zone Id
@@ -97,7 +97,7 @@ async function saveCampaign() {
 }
 //--End--
 
- // Phishing Page --Start--
+// Phishing Page --Start--
 //Phishing Campaign Data Table 
 function loadPhishingPage() {
     var setTime = setTimeout(loadPhishingCampaignsTable, 1000);
@@ -118,38 +118,20 @@ async function loadPhishingCampaignsTable() {
         loadPhishingPage();
     }
 }
-function loadPhishingPageChart() {
-    /*---- morris chart----*/
+function loadPhishingPageChartData(dates, values) {
+
+    var list = [];
+    for (var i = 0; i < dates.length; i++) {
+
+        var obj = {
+            x: dates[i],
+            y: values[i]
+        };
+        list.push(obj);
+    }
     new Morris.Bar({
         element: 'phishingCampaignChart',
-        data: [{
-            x: '2011 Q1',
-            y: 0
-        }, {
-            x: '2011 Q2',
-            y: 1
-        }, {
-            x: '2011 Q3',
-            y: 2
-        }, {
-            x: '2011 Q4',
-            y: 3
-        }, {
-            x: '2012 Q1',
-            y: 4
-        }, {
-            x: '2012 Q2',
-            y: 5
-        }, {
-            x: '2012 Q3',
-            y: 6
-        }, {
-            x: '2012 Q4',
-            y: 7
-        }, {
-            x: '2013 Q1',
-            y: 8
-        }],
+        data: list,
         gridLineColor: ['rgba(119, 119, 142, 0.15)'],
         xkey: 'x',
         ykeys: ['y'],
@@ -165,16 +147,23 @@ function loadPhishingPageChart() {
         }
     });
 }
-function loadPhishingCampaignpieChart() {
+function loadPhishingCampaignpieChart(data) {
+    var data = {
+        labels: ['Chrome', 'Edge', 'Safari', 'Firefox'],
+        datasets: [{
+            data: [data.Chrome, data.Edge, data.Safari, data.Firefox],
+            backgroundColor: ['#f5334f', '#04cad0', '#1170e4', '#09ad95']
+        }]
+    };
     /* Doughbut Chart*/
     var ctx6 = document.getElementById('phishingChartPie');
     var myPieChart6 = new Chart(ctx6, {
         type: 'pie',
-        data: datapie,
+        data: data,
         options: optionpie
     });
 }
- //--End--
+//--End--
 //--Form Validation--
 function validateForm() {
     var forms = document.getElementsByClassName('needs-validation');
@@ -238,5 +227,20 @@ function focusCampaignName() {
     else {
         $("#campaignName").focus();
     }
-    
+
+}
+function getBrowserName() {
+    debugger;
+    var userAgent = window.navigator.userAgent;
+    if (userAgent.indexOf("Firefox") !== -1) {
+        return "Firefox";
+    } else if (userAgent.indexOf("Chrome") !== -1) {
+        return "Chrome";
+    } else if (userAgent.indexOf("Safari") !== -1) {
+        return "Safari";
+    } else if (userAgent.indexOf("Edge") !== -1 || userAgent.indexOf("Trident/") !== -1) {
+        return "Edge";
+    } else {
+        return "Unknown";
+    }
 }

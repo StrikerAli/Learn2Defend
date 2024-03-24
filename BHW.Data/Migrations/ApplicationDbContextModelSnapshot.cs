@@ -1863,6 +1863,9 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("Bounced")
                         .HasColumnType("bit");
 
+                    b.Property<string>("Browser")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<bool>("CallBack")
                         .HasColumnType("bit");
 

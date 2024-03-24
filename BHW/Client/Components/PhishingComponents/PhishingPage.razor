@@ -1,9 +1,10 @@
 ﻿@page "/Admin/PhishingPage"
 @layout TemplateLayout
+@using BHW.Common.DTO.DashboardDTO;
 @using BHW.Common.DTO.PhishingDTO;
 @inject IPhishingServices _phishingService
 @inject IJSRuntime JS
-@implements IAsyncDisposable
+
 
 <!--Loader component-->
 @if (isLoader)
@@ -26,58 +27,45 @@
 <div class="main-container container-fluid">
 	<div class="row">
 		<PhishingOverview />
-		<PhishingCampaignsTable CampaignsData=phishingCampaigns ReloadList="OnInitializedAsync" />
+		<PhishingCampaignsTable ReloadList="OnInitializedAsync" />
 	</div>
 
 </div>
 <!-- END MAIN-CONTAONER -->
 @code {
-	private IJSObjectReference? module;
+	//private IJSObjectReference? module;
 
 	//Objects
 	List<PhishingCampaignTableDTO> phishingCampaigns = new();
+	RiskHistoryDTO riskHistoryDTO = new();
 	bool isLoader = false;
-	private DotNetObjectReference<PhishingPage>? objRef;
+	//private DotNetObjectReference<PhishingPage>? objRef;
 
 }
 @functions{
 	protected override async Task OnInitializedAsync()
 	{
-		LoadAllCampaigns();
 		//Initialize Global DotNet variable for calling C# from JS
-		objRef = DotNetObjectReference.Create(this);
+		//objRef = DotNetObjectReference.Create(this);
 	}
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)
 		{
-			await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+			//await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
 
-			module  = await JS.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+		//	module  = await JS.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
 		}
 	}
-	protected async void LoadAllCampaigns()
-	{
-		var response = await _phishingService.GetAllPhishingCampaignsV2();
-		if (response is not null && response.Success)
-		{
-			phishingCampaigns = response.Data;
-		}
-		else
-		{
-			await JS.InvokeVoidAsync("errorAlert", "Error",response.Message);
-		}
-		StateHasChanged();
-	}
-	async ValueTask IAsyncDisposable.DisposeAsync()
-	{
-		if (module is not null)
-		{
-			await module.DisposeAsync();
-		}
-	}
-	public void Dispose()
-	{
-		objRef?.Dispose();
-	}
+	// async ValueTask IAsyncDisposable.DisposeAsync()
+	// {
+	// 	if (module is not null)
+	// 	{
+	// 		await module.DisposeAsync();
+	// 	}
+	// }
+	// public void Dispose()
+	// {
+	// 	objRef?.Dispose();
+	// }
 }
