@@ -164,7 +164,7 @@
            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
             await LoadPhishingRiskHistory();
             await LoadAllCampaigns();
-           await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart");
+            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
             await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
             await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
          
