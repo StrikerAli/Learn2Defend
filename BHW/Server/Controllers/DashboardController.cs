@@ -311,13 +311,13 @@ namespace BHW.Server.Controllers
 													  where p.DateCreated >= startOfCurrentMonth && p.DateCreated <= DateTime.Now
 													  select new { r }).ToList();
                 response.Data.Clicks = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
-                response.Data.Replies = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
-                response.Data.QRCodesScanned = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
-                response.Data.AttachmentOpend = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
-                response.Data.DataEntered = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
-                response.Data.CallBack = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
-                response.Data.CallBackDataEntered = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
-                response.Data.Reported = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
+                response.Data.Replies = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Reply), phishingAllRecords.Count());
+                response.Data.QRCodesScanned = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.QRCodesScanned), phishingAllRecords.Count());
+                response.Data.AttachmentOpend = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.AttachmentOpend), phishingAllRecords.Count());
+                response.Data.DataEntered = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.DataEntered), phishingAllRecords.Count());
+                response.Data.CallBack = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.CallBack), phishingAllRecords.Count());
+                response.Data.CallBackDataEntered = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.CallBackDataEntered), phishingAllRecords.Count());
+                response.Data.Reported = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Reported), phishingAllRecords.Count());
                 response.Data.PhishProne = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
                 response.Data.IndustryAverage = StaticFunctions.CalculateAveragePercentage(phishingAllRecords.Count(x=> x.r.Click), phishingAllRecords.Count());
 			}

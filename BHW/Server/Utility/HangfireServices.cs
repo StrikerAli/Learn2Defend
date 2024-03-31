@@ -210,7 +210,7 @@ namespace BHW.Server.Utility
                     var randomIndex = templates.Count() > 1 ? random.Next(0, userBatch.Count) : 0;
                     var template = templates[randomIndex].TemplateString;
                     template = template.Replace("{link}", user.AnchorLink);
-					EmailServices.SendEmailByPostmark(_config, template, user.Email, templates[randomIndex].Subject);
+					EmailServices.SendEmail(_config, template, user.Email, templates[randomIndex].Subject);
 					var report = await _unitOfWork.UserPhishingReportRepository.GetById(user.Id);
 					if (report is not null)
 					{

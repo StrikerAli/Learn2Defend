@@ -119,7 +119,8 @@ async function loadPhishingCampaignsTable() {
     }
 }
 function loadPhishingPageChartData(dates, values) {
-
+    $(".loading-skeleton").addClass("d-none");
+    $("#phishingCampaignChart").removeClass("d-none");
     var list = [];
     for (var i = 0; i < dates.length; i++) {
 
@@ -147,20 +148,45 @@ function loadPhishingPageChartData(dates, values) {
         }
     });
 }
-function loadPhishingCampaignpieChart(data) {
-    var data = {
-        labels: ['Chrome', 'Edge', 'Safari', 'Firefox'],
-        datasets: [{
-            data: [data.Chrome, data.Edge, data.Safari, data.Firefox],
-            backgroundColor: ['#f5334f', '#04cad0', '#1170e4', '#09ad95']
-        }]
-    };
-    /* Doughbut Chart*/
-    var ctx6 = document.getElementById('phishingChartPie');
-    var myPieChart6 = new Chart(ctx6, {
-        type: 'pie',
-        data: data,
-        options: optionpie
+function loadPhishingCampaignpieChart(data1) {
+    $(".loading-skeleton").addClass("d-none")
+    $("#placeholder").removeClass("d-none")
+    var data = [
+        {
+            label: "Chrome",
+            data: data1.chrome
+        },
+        {
+            label: "Edge",
+            data: data1.edge
+        },
+        {
+            label: "Firefox",
+            data: data1.firefox
+        },
+        {
+            label: "Safari",
+            data: data1.safari
+        }
+
+    ]
+    var placeholder = $("#placeholder");
+    placeholder.unbind();
+    $("#title").text("Combined Slice");
+    $.plot(placeholder, data, {
+        series: {
+            pie: {
+                show: true,
+                combine: {
+                    color: "#999",
+                    threshold: 0.05
+                }
+            }
+        },
+        colors: ['#564ec1', '#04cad0', '#45aaf2', '#ecb403', '#e86a91'],
+        legend: {
+            show: false
+        }
     });
 }
 //--End--

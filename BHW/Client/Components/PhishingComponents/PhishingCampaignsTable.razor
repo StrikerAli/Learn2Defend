@@ -9,13 +9,13 @@
 
 
 <!--Loader component-->
-@if (isLoader)
+@* @if (isLoader)
 {
     <div>
         <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
 
     </div>
-}
+} *@
 <div class="col-md-12 col-xl-12 col-lg-12">
     <div class="row">
         <div class="col-lg-7 col-md-12">
@@ -25,8 +25,10 @@
                 </div>
                 <div class="card-body">
                     <div class="chart-container">
-                        <div id="phishingCampaignChart" class="chartsh"></div>
+                        <div id="phishingCampaignChart" class="chartsh d-none"></div>
+                        <div class="loading-skeleton"></div>
                     </div>
+
                 </div>
             </div>
         </div>
@@ -37,8 +39,9 @@
                 </div>
                 <div class="card-body">
                     <div class="chart-container">
-                        <canvas id="phishingChartPie" class="h-275"></canvas>
-
+                       @*  <canvas id="phishingChartPie" class="h-275"></canvas> *@
+                        <div id="placeholder" class="chartsh h-275 d-none"></div>
+                        <div class="loading-skeleton" style="height: 239px !important;margin-bottom: 17px !important;"></div>
 
                     </div>
                 </div>
@@ -125,6 +128,54 @@
                                             </tr>
                                         }
                                     }
+                                    else
+                                    {
+                                        <!-- Loading rows will be generated here -->
+                                        <tr class="row-height">
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <!-- Add more td elements for additional columns -->
+                                        </tr>
+                                        <tr class="row-height">
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <!-- Add more td elements for additional columns -->
+                                        </tr>
+                                        <tr class="row-height">
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <!-- Add more td elements for additional columns -->
+                                        </tr>
+                                        <tr class="row-height">
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <td class="loading-cell"></td>
+                                            <!-- Add more td elements for additional columns -->
+                                        </tr>
+                                    }
                                 </tbody>
                             </table>
                         </div>
@@ -154,16 +205,17 @@
     {
         isLoader = true;
         //Initialize Global DotNet variable for calling C# from JS
-      objRef = DotNetObjectReference.Create(this);
+        objRef = DotNetObjectReference.Create(this);
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
             module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
-           await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
             await LoadPhishingRiskHistory();
             await LoadAllCampaigns();
+            await LoadPhishingPieChartData();
             await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
             await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
             await _jsRuntime.InvokeVoidAsync("loadPhishingPage");

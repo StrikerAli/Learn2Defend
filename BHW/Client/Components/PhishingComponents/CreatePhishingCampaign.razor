@@ -10,6 +10,14 @@
 @implements IAsyncDisposable
 
 <!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
+<!--Loader component-->
+@if (isLoader)
+{
+    <div>
+        <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+    </div>
+}
 <!-- START PAGE-HEADER -->
 <div class="page-header main-container container-fluid px-5 container">
     <h4 class="page-title">Phishing</h4>
@@ -365,6 +373,7 @@
     bool isPeriod = false;
     bool isNow = true;
     int scheduleValue = 1;
+    bool isLoader = false;
     private RenderFragment? previewEmailTemplate;
     private string? zoneValue { get; set; }
     DateTime date = DateTime.UtcNow;
@@ -421,6 +430,7 @@
     //Save Campaign Value
     async Task SaveCampaign()
     {
+        isLoader = true;
         await JS.InvokeVoidAsync("saveCampaign");
         if (validateForm())
         {    
@@ -430,12 +440,14 @@
             {
                 await JS.InvokeVoidAsync("successAlert", "Success", result.Message);
                 _navigate.NavigateTo("/Admin/PhishingPage");
+                        isLoader = false;
             }
             else
             {
                 await JS.InvokeVoidAsync("errorAlert", "Error", result.Message);
             }
         }
+        isLoader = false;
     }
     //Selecting Elements Functions
     async Task SetBusinessDays()

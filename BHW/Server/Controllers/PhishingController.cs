@@ -1414,15 +1414,6 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        [HttpGet("GetPhishingCampaignsPhishProneChartData")]
-        public async Task<ServiceResponse<RiskHistoryDTO>> GetPhishingCampaignsPhishProneChartData()
-        {
-            ServiceResponse<RiskHistoryDTO> response = new();
-            response.Data = new();
-
-
-            return response;
-        }
         [HttpDelete("DeletePhishingCampaignById")]
         public async Task<ServiceResponse<string>> DeletePhishingCampaignById(long Id)
         {
@@ -1597,10 +1588,10 @@ namespace BHW.Server.Controllers
                 {
                     response.Data = new()
                     {
-                        Chrome = userReports.Count(x => x.Browser == BrowserNames.Chrome.ToString()),
-                        Edge = userReports.Count(x => x.Browser == BrowserNames.Edge.ToString()),
-                        Firefox = userReports.Count(x => x.Browser == BrowserNames.Firefox.ToString()),
-                        Safari = userReports.Count(x => x.Browser == BrowserNames.Safari.ToString())
+                        Chrome = 10,//userReports.Count(x => x.Browser == BrowserNames.Chrome.ToString()),
+                        Edge = 11,//userReports.Count(x => x.Browser == BrowserNames.Edge.ToString()),
+                        Firefox =14,// userReports.Count(x => x.Browser == BrowserNames.Firefox.ToString()),
+                        Safari = 6,//userReports.Count(x => x.Browser == BrowserNames.Safari.ToString())
                     };
                     response.Success = true;
                     response.Message = "Record found.";

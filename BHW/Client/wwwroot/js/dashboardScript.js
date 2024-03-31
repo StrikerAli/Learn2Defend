@@ -1,6 +1,5 @@
 ﻿"use strict"
 function multiColorChart(data) {
-	debugger;
 	var colorCodes = ["#0052cc", "#45aaf2", "#d45c95", "#0099ff", "#2bcbba", "#fc7303", "#17a2b8", "#ecb403", "#ecb403", "#ecb403"];
 	//var keys = ["Clicks", "Replies", "QRCodesScanned", "AttachmentOpend", "DataEntered", "CallBack", "CallBackDataEntered", "Reported", "PhishProne", "IndustryAverage"];
 	var keys = ["clicks", "replies", "qrCodesScanned", "attachmentOpend", "dataEntered", "callBack", "callBackDataEntered", "reported", "phishProne", "industryAverage"];
