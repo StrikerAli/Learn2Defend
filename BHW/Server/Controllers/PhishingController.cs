@@ -706,15 +706,22 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> TrackUserPhishingClick(string phishingId, string userId,string browser = null)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
-            if (phishingId.Any() && userId.Any())
+            try
             {
-                var userRecord = await _unitOfWork.UserPhishingReportRepository.GetFirst(x => x.RowId.ToString() == userId && x.CampaignHistoryRowId == phishingId);
-                if (userRecord != null)
+                if (phishingId.Any() && userId.Any())
                 {
-                    userRecord.Click = true;
-                    userRecord.Browser = browser;
-                    var result = await _unitOfWork.UserPhishingReportRepository.Update(userRecord);
+                    var userRecord = await _unitOfWork.UserPhishingReportRepository.GetFirst(x => x.UserRowId.Equals(userId) && x.CampaignId.Equals(phishingId));
+                    if (userRecord != null)
+                    {
+                        userRecord.Click = true;
+                        userRecord.Browser = browser;
+                        var result = await _unitOfWork.UserPhishingReportRepository.Update(userRecord);
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+
             }
             return response;
         }
@@ -1085,10 +1092,17 @@ namespace BHW.Server.Controllers
                         {
                             case CampaignFrequency.OneTime:
                                 //send emails in overdays , the purpose of loop here is that it set campaign according to overdays and send emails in multiple days in batches
-                                for (int i = 1; i <= data.OverDays; i++)
+                                if (data.IsSchedule)
+                                {
+                                    for (int i = 1; i <= data.OverDays; i++)
+                                    {
+                                        _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                        data.StartDate.AddDays(i);
+                                    }
+                                }
+                                else
                                 {
                                     _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
-                                    data.StartDate.AddDays(i);
                                 }
                                 break;
                             default:

@@ -24,18 +24,18 @@
 @functions{
     protected override async Task OnInitializedAsync()
     {
-        if (!string.IsNullOrEmpty(pid) && !string.IsNullOrEmpty(uid))
-        {
-            var response = await _phishingServices.TrackUserPhishingLink(pid, uid, browser);
-        }
         await base.OnInitializedAsync();
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
             browser = await _jsRuntime.InvokeAsync<string>("getBrowserName");
+            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            if (!string.IsNullOrEmpty(pid) && !string.IsNullOrEmpty(uid))
+            {
+                var response = await _phishingServices.TrackUserPhishingLink(pid, uid, browser);
+            }
         }
     }
     async ValueTask IAsyncDisposable.DisposeAsync()
