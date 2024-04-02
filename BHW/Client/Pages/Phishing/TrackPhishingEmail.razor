@@ -2,6 +2,8 @@
 @page "/service/{pid}/{uid}"
 @layout EmptyLayout
 @inject Services.Interface.IPhishingServices _phishingServices
+@inject IJSRuntime _jsRuntime
+@implements IAsyncDisposable
 <h3>We apologize for the inconvenience. </h3>
 <br>
 <p>
@@ -16,14 +18,31 @@
     public string? pid { get; set; }
     [Parameter]
     public string? uid { get; set; }
-
+    private IJSObjectReference? module;
+    string browser = string.Empty;
+}
+@functions{
     protected override async Task OnInitializedAsync()
     {
-        if (!string.IsNullOrEmpty(pid) && !string.IsNullOrEmpty(uid))
-        {
-            var response = await _phishingServices.TrackUserPhishingLink(pid, uid);
-        }
         await base.OnInitializedAsync();
     }
-
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            browser = await _jsRuntime.InvokeAsync<string>("getBrowserName");
+            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            if (!string.IsNullOrEmpty(pid) && !string.IsNullOrEmpty(uid))
+            {
+                var response = await _phishingServices.TrackUserPhishingLink(pid, uid, browser);
+            }
+        }
+    }
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
 }

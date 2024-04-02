@@ -1,6 +1,7 @@
 ﻿@using BHW.Common.DTO.DashboardDTO;
 @inject IJSRuntime jsRuntime
 @inject IDashboardServices _dashboardService
+@implements IAsyncDisposable
 
 <div class="row">
 	<div class="col-12">
@@ -65,20 +66,27 @@
 @code {
 	PhishingRiskDTO phishingRiskDTO = new();
 	PhishingChartDTO chartData = new();
+	private IJSObjectReference? module;
 }
 @functions {
 	protected override async Task OnInitializedAsync()
 	{
 		phishingRiskDTO = await _dashboardService.GetPhishingRisk();
-		base.OnInitializedAsync();
 	}
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)
 		{
+			module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
 			chartData = await _dashboardService.GetPhishingChartData();
-			jsRuntime.InvokeVoidAsync("multiColorChart",chartData);
+			await jsRuntime.InvokeVoidAsync("multiColorChart", chartData);
 		}
-	 base.OnAfterRenderAsync(firstRender);		
+	}
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		if (module is not null)
+		{
+			await module.DisposeAsync();
+		}
 	}
 }		

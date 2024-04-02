@@ -1,4 +1,5 @@
-﻿
+﻿@using BHW.Common.DTO.CommonDTO;
+@inject IPhishingServices _phishingServices
 	<div class="col-sm-12 col-lg-12 col-xl-12">
 		<div class="card">
 			<div class="card-body">
@@ -10,25 +11,25 @@
 				<div class="row mt-4">
 					<div class="col-md-3 dash-1">
 						<h5 class="mb-1"><i class="fa fa-bullhorn"></i>&nbsp &nbsp Total Campaigns</h5>
-						<h2 class="mb-1 ml-3">80</h2>
+					<h2 class="mb-1 ml-3">@progressDTO.Total</h2>
 					</div>
 					<div class="col-md-3 dash-1">
-						<h5 class="mb-1"><span class="dot-label bg-primary"></span>Completed</h5>
-						<h2 class="mb-1">40</h2>
+					<h5 class="mb-1"><span class="dot-label bg-primary"></span>Complete</h5>
+					<h2 class="mb-1">@progressDTO.Complete</h2>
 					</div>
 					<div class="col-md-3 dash-1">
-						<h5 class="mb-1"><span class="dot-label bg-secondary"></span>InProgress</h5>
-						<h2 class="mb-1">20</h2>
+					<h5 class="mb-1"><span class="dot-label bg-secondary"></span>InProgress</h5>
+					<h2 class="mb-1">@progressDTO.Inprgress</h2>
 					</div>
 					<div class="col-md-3">
-						<h5 class="mb-1"><span class="dot-label bg-danger"></span>InComplete</h5>
-						<h2 class="mb-1">20</h2>
+					<h5 class="mb-1"><span class="dot-label bg-danger"></span>InComplete</h5>
+					<h2 class="mb-1">@progressDTO.Incomplete</h2>
 					</div>
 				</div>
 				<div class="progress progress-md mt-5">
-					<div class="progress-bar bg-primary w-50"></div>
-					<div class="progress-bar bg-secondary w-25"></div>
-					<div class="progress-bar bg-danger w-25"></div>
+					<div class="progress-bar bg-primary w-@((progressDTO.Complete/progressDTO.Total)* 100)"></div>
+				<div class="progress-bar bg-secondary w-@((progressDTO.Inprgress/progressDTO.Total)* 100)"></div>
+				<div class="progress-bar bg-danger w-@((progressDTO.Incomplete/progressDTO.Total)* 100)"></div>
 				</div>
 			</div>
 		</div>
@@ -36,5 +37,15 @@
 
 
 @code {
-
+	CampaignsProgressDTO progressDTO = new();
+}
+@functions{
+	protected override async Task OnInitializedAsync()
+	{
+		var response =await _phishingServices.GetPhishingCampaignsProgress();
+		if (response is not null && response.Success)
+		{
+			progressDTO = response.Data?? new();
+		}
+	}
 }

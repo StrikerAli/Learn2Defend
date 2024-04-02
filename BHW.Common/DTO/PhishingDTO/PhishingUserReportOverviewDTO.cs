@@ -29,5 +29,7 @@ namespace BHW.Common.DTO.PhishingDTO
         public int Bounce { get; set; }
         public decimal BouncePercent { get; set; }
         public int Total { get; set; }
-    }
+		public string? Browser { get; set; }
+
+	}
 }

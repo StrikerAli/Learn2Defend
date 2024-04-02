@@ -2,6 +2,7 @@
 using BHW.Client.Pages.Phishing;
 using BHW.Common.AdminModels;
 using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.CommonDTO;
 using BHW.Common.DTO.DashboardDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.PostMarkDTO;
@@ -702,17 +703,25 @@ namespace BHW.Server.Controllers
         #region User Phishing Link Tracking
         [HttpGet("TrackUserPhishingClick")]
         [AllowAnonymous]
-        public async Task<ServiceResponse<string>> TrackUserPhishingClick(string phishingId, string userId)
+        public async Task<ServiceResponse<string>> TrackUserPhishingClick(string phishingId, string userId,string browser = null)
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
-            if (phishingId.Any() && userId.Any())
+            try
             {
-                var userRecord = await _unitOfWork.PhishingRecordRepository.GetFirst(x => x.UserUniqueId == userId && x.PhishingUniqueId == phishingId);
-                if (userRecord != null)
+                if (phishingId.Any() && userId.Any())
                 {
-                    userRecord.IsClick = true;
-                    var result = await _unitOfWork.PhishingRecordRepository.Update(userRecord);
+                    var userRecord = await _unitOfWork.UserPhishingReportRepository.GetFirst(x => x.UserRowId.Equals(userId) && x.CampaignId.Equals(phishingId));
+                    if (userRecord != null)
+                    {
+                        userRecord.Click = true;
+                        userRecord.Browser = browser;
+                        var result = await _unitOfWork.UserPhishingReportRepository.Update(userRecord);
+                    }
                 }
+            }
+            catch (Exception ex)
+            {
+
             }
             return response;
         }
@@ -1010,6 +1019,39 @@ namespace BHW.Server.Controllers
         }
         #endregion
         #region Phishing version 2
+        [HttpGet("GetPhishingRiskHistory")]
+        public async Task<ServiceResponse<RiskHistoryDTO>> GetPhishingRiskHistory()
+        {
+            ServiceResponse<RiskHistoryDTO> response = new();
+            try
+            {
+                response.Data = new();
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var phishingCampaigns = await _unitOfWork.PhishingCampaignRepository.GetAll(x => x.AdminId == userId && x.IsDeleted == false);
+                var phishingRecords = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.IsDeleted == false);
+                for (int i = 5; i >= 1; i--)
+                {
+                    List<decimal> currentRisks = new();
+                    DateTime monthStart = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+                    DateTime startDate = monthStart.AddMonths(-i);
+                    DateTime endDate = startDate.AddMonths(1).AddDays(-1);
+                    response.Data.Dates.Add(startDate.ToString("MMM-yy"));
+                    var currentPhishingRecords = (from p in phishingCampaigns
+                                                  join r in phishingRecords
+                                                  on p.RowId.ToString() equals r.CampaignId
+                                                  where p.DateCreated >= startDate && p.DateCreated <= endDate
+                                                  select new { r }).ToList();
+                    currentRisks.Add(StaticFunctions.CalculatePhishingRisk(currentPhishingRecords.Count(), currentPhishingRecords.Count(x => x.r.Click)));
+                    response.Data.Data.Add((int)currentRisks.CalcualteOverallRisk());
+                }
+               // response.Data.Data.Add(100);
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return response;
+        }
         [HttpPost("CreatePhishingCampaignV2")]
         public async Task<ServiceResponse<string>> CreatePhishingCampaignV2(PhishingCampaignDTO data)
         {
@@ -1050,10 +1092,17 @@ namespace BHW.Server.Controllers
                         {
                             case CampaignFrequency.OneTime:
                                 //send emails in overdays , the purpose of loop here is that it set campaign according to overdays and send emails in multiple days in batches
-                                for (int i = 1; i <= data.OverDays; i++)
+                                if (data.IsSchedule)
+                                {
+                                    for (int i = 1; i <= data.OverDays; i++)
+                                    {
+                                        _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                        data.StartDate.AddDays(i);
+                                    }
+                                }
+                                else
                                 {
                                     _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
-                                    data.StartDate.AddDays(i);
                                 }
                                 break;
                             default:
@@ -1100,6 +1149,38 @@ namespace BHW.Server.Controllers
                         campaign.Progress = (int)StaticFunctions.CalculatePhishingRisk(records.Count(), records.Count(x => x.IsDeliverd));
                     }
                     response.Data.AddRange(campaignDTO);
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Something went wrong while fetching data.";
+                response.Success = false;
+            }
+            return response;
+        }
+        [HttpGet("GetPhishingCampaignsProgress")]
+        public async Task<ServiceResponse<CampaignsProgressDTO>> GetPhishingCampaignsProgress()
+        {
+            ServiceResponse<CampaignsProgressDTO> response = new();
+            response.Data = new();
+            try
+            {
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var campaigns = await _unitOfWork.PhishingCampaignRepository.GetAll(x => x.AdminId == userId && x.IsDeleted == false);
+                response.Message = "Record not found.";
+                if (campaigns is not null && campaigns.Any())
+                {
+                    int total = campaigns.Count(x => x.IsActive);
+					response.Data = new()
+                    {
+                      Total = total == 0 ? 1 : total,
+                      Complete = campaigns.Count(x => x.Status == CampaignStatus.Closed),
+                      Inprgress = campaigns.Count(x => x.Status == CampaignStatus.Active),
+                      Incomplete = 0
+                    };
+                    response.Success = true;
+                    response.Message = "Campaigns progress";
                 }
             }
             catch (Exception ex)
@@ -1347,15 +1428,6 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        [HttpGet("GetPhishingCampaignsPhishProneChartData")]
-        public async Task<ServiceResponse<RiskHistoryDTO>> GetPhishingCampaignsPhishProneChartData()
-        {
-            ServiceResponse<RiskHistoryDTO> response = new();
-            response.Data = new();
-
-
-            return response;
-        }
         [HttpDelete("DeletePhishingCampaignById")]
         public async Task<ServiceResponse<string>> DeletePhishingCampaignById(long Id)
         {
@@ -1514,6 +1586,35 @@ namespace BHW.Server.Controllers
             {
                 response.Exception = ex.Message;
                 response.Message = "Something went wrong while cloning data.";
+            }
+            return response;
+        }
+        [HttpGet("GetUserPhishingBroswerData")]
+        public async Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData()
+        {
+            ServiceResponse<BrowserDTO> response = new();
+            response.Data = new();
+            try
+            {
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var userReports = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.AdminId == userId && x.IsDeleted == false);
+                if (userReports is not null && userReports.Any())
+                {
+                    response.Data = new()
+                    {
+                        Chrome = 10,//userReports.Count(x => x.Browser == BrowserNames.Chrome.ToString()),
+                        Edge = 11,//userReports.Count(x => x.Browser == BrowserNames.Edge.ToString()),
+                        Firefox =14,// userReports.Count(x => x.Browser == BrowserNames.Firefox.ToString()),
+                        Safari = 6,//userReports.Count(x => x.Browser == BrowserNames.Safari.ToString())
+                    };
+                    response.Success = true;
+                    response.Message = "Record found.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
             }
             return response;
         }

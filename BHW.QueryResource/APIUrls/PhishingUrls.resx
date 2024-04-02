@@ -141,6 +141,9 @@
   <data name="GetPhishingCampaignHistoryUserReoprtsOverviewById" xml:space="preserve">
     <value>/api/Phishing/GetPhishingCampaignHistoryUserReoprtsOverviewById?Id=</value>
   </data>
+  <data name="GetPhishingCampaignsProgress" xml:space="preserve">
+    <value>/api/Phishing/GetPhishingCampaignsProgress</value>
+  </data>
   <data name="GetPhishingHistoryByCampaignId" xml:space="preserve">
     <value>/api/Phishing/GetPhishingHistoryByCampaignId?Id=</value>
   </data>
@@ -150,11 +153,17 @@
   <data name="GetPhishingReportsByCampaignId" xml:space="preserve">
     <value>/api/Phishing/GetPhishingReportsByCampaignId?Id=</value>
   </data>
+  <data name="GetPhishingRiskHistory" xml:space="preserve">
+    <value>/api/Phishing/GetPhishingRiskHistory</value>
+  </data>
   <data name="GetSinglePhishingCampaignGraphDataById" xml:space="preserve">
     <value>/api/Phishing/GetSinglePhishingCampaignGraphDataById?Id=</value>
   </data>
   <data name="GetSinglePhishingCampaignHistoryGraphDataById" xml:space="preserve">
     <value>/api/Phishing/GetSinglePhishingCampaignHistoryGraphDataById?Id=</value>
+  </data>
+  <data name="GetUserPhishingBroswerData" xml:space="preserve">
+    <value>/api/Phishing/GetUserPhishingBroswerData</value>
   </data>
   <data name="UpdatePhishingCampaignV2" xml:space="preserve">
     <value>/api/Phishing/UpdatePhishingCampaignV2</value>
