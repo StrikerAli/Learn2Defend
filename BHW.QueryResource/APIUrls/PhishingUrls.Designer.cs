@@ -133,6 +133,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingCampaignsProgress.
+        /// </summary>
+        public static string GetPhishingCampaignsProgress {
+            get {
+                return ResourceManager.GetString("GetPhishingCampaignsProgress", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/GetPhishingHistoryByCampaignId?Id=.
         /// </summary>
         public static string GetPhishingHistoryByCampaignId {
@@ -160,6 +169,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetPhishingRiskHistory.
+        /// </summary>
+        public static string GetPhishingRiskHistory {
+            get {
+                return ResourceManager.GetString("GetPhishingRiskHistory", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/GetSinglePhishingCampaignGraphDataById?Id=.
         /// </summary>
         public static string GetSinglePhishingCampaignGraphDataById {
@@ -174,6 +192,15 @@ namespace BHW.QueryResource.APIUrls {
         public static string GetSinglePhishingCampaignHistoryGraphDataById {
             get {
                 return ResourceManager.GetString("GetSinglePhishingCampaignHistoryGraphDataById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/GetUserPhishingBroswerData.
+        /// </summary>
+        public static string GetUserPhishingBroswerData {
+            get {
+                return ResourceManager.GetString("GetUserPhishingBroswerData", resourceCulture);
             }
         }
         

@@ -1,4 +1,5 @@
 ﻿using BHW.Common.AdminModels;
+using BHW.Common.DTO.CommonDTO;
 using BHW.Common.DTO.DashboardDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
@@ -22,7 +23,7 @@ namespace BHW.Client.Services.Interface
         Task<List<EmailTemplateDTO>> GetEmailTemplatesByCategoryId(int id);
         Task<List<EmailTemplateDTO>> GetAllEmailTemplatesByNotifyTypeId(int id);
         Task<ServiceResponse<List<DeliveryStatus>>> SaveAdminPhishing(AdminPhishingDTO phishingDTO);
-        Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId);
+        Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId,string browser);
         Task<List<AdminPhishingDTO>> GetAdminPhishingCampaignList();
         Task<ServiceResponse<string>> DeleteAdminPhishingCampaign(int id);
         Task<List<PhishingRecord>> GetPhishingRecordByPhishingId(string id);
@@ -37,8 +38,10 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<PhishingAnalyticsData>> GetPhishingAnalyticsById(string id);
         Task<ServiceResponse<string>> SendPhishingEmailToAdmin(int id);
         //Dashboard V2
-        Task<ServiceResponse<string>> CreatePhishingCampaignV2(PhishingCampaignDTO data);
+        Task<ServiceResponse<RiskHistoryDTO>> GetPhishingRiskHistory();
+		Task<ServiceResponse<string>> CreatePhishingCampaignV2(PhishingCampaignDTO data);
         Task<ServiceResponse<List<PhishingCampaignTableDTO>>> GetAllPhishingCampaignsV2();
+        Task<ServiceResponse<CampaignsProgressDTO>> GetPhishingCampaignsProgress();
         Task<List<UserPhishingReport>> GetPhishingReportsByCampaignId(string Id);
         Task<List<PhishingCampaignHistory>> GetPhishingHistoryByCampaignId(string Id);
         Task<PhishingCampaignReportDTO> GetPhishingCampaignDetailsById(string Id);
@@ -51,5 +54,6 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<PhishingCampaignDTO>> GetPhishingCampaignById(string Id);
         Task<ServiceResponse<string>> UpdatePhishingCampaignV2(PhishingCampaignDTO data);
         Task<ServiceResponse<string>> ClonePhishingCampaignV2(PhishingCampaignDTO data);
+        Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData();
     }
 }
