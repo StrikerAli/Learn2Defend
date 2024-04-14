@@ -214,8 +214,8 @@
             module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
             await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
             await LoadPhishingRiskHistory();
-            await LoadAllCampaigns();
             await LoadPhishingPieChartData();
+            await LoadAllCampaigns();
             await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
             await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
             await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
