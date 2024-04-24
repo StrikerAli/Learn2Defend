@@ -1133,15 +1133,14 @@ namespace BHW.Server.Controllers
                 var campaigns = await _unitOfWork.PhishingCampaignRepository.GetAll(x => x.AdminId == userId && x.IsDeleted == false);
                 if (campaigns is not null && campaigns.Any())
                 {
-                    _mapper.Map(campaigns.OrderByDescending(x => x.DateCreated).ToList(), campaignDTO);
+                    _mapper.Map(campaigns.OrderByDescending(x => x.DateCreated), campaignDTO);
                     var groups = await _unitOfWork.UserGroupRepository.GetAll();
                     var phishingRecords = await _unitOfWork.PhishingRecordRepository.GetAll();
-                    await Task.WhenAll(campaignDTO.Select(async campaign =>
+                    campaignDTO.Select(async campaign =>
                     {
                         var groupIds = new HashSet<string>(campaign.GroupIdList.Split(','));
                         var groupNames = groups.Where(g => groupIds.Contains(g.Id.ToString()))
-                                                .Select(g => g.Name)
-                                                .ToList();
+                                                .Select(g => g.Name);
                         campaign.GroupIdList = String.Join(",", groupNames);
 
                         var records = phishingRecords.Where(x => x.PhishingUniqueId.Equals(campaign.RowId.ToString()));
@@ -1150,7 +1149,7 @@ namespace BHW.Server.Controllers
                             campaign.Phishprone = StaticFunctions.CalculatePhishingRisk(records.Count(), records.Count(x => x.IsClick));
                             campaign.Progress = (int)StaticFunctions.CalculatePhishingRisk(records.Count(), records.Count(x => x.IsDeliverd));
                         }
-                    }));
+                    });
 
                     //Parallel.ForEach(campaignDTO, campaign =>
                     //{
@@ -1178,7 +1177,7 @@ namespace BHW.Server.Controllers
                     //    campaign.Phishprone = StaticFunctions.CalculatePhishingRisk(records.Count(), records.Count(x => x.IsClick));
                     //    campaign.Progress = (int)StaticFunctions.CalculatePhishingRisk(records.Count(), records.Count(x => x.IsDeliverd));
                     //}
-                    response.Data.AddRange(campaignDTO);
+                    response.Data.AddRange(campaignDTO.ToList());
                 }
             }
             catch (Exception ex)
