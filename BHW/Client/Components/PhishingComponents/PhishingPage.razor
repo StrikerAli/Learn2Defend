@@ -43,8 +43,9 @@
                         </div>
                         <div class="card-body">
                             <div class="chart-container">
-                                <div id="phishingCampaignChart" class="chartsh d-none"></div>
-                                <div class="loading-skeleton"></div>
+                                <div id="phishingCampaignChart" class="chartsh"></div>
+                                <!--Sekelton Code-->
+                               @*  <div class="loading-skeleton"></div> *@
                             </div>
 
                         </div>
@@ -58,8 +59,9 @@
                         <div class="card-body">
                             <div class="chart-container">
                                 @*  <canvas id="phishingChartPie" class="h-275"></canvas> *@
-                                <div id="placeholder" class="chartsh h-275 d-none"></div>
-                                <div class="loading-skeleton" style="height: 239px !important;margin-bottom: 17px !important;"></div>
+                                <div id="placeholder" class="chartsh h-275"></div>
+                                <!--Sekelton Code-->
+                               @*  <div class="loading-skeleton" style="height: 239px !important;margin-bottom: 17px !important;"></div> *@
 
                             </div>
                         </div>
@@ -146,7 +148,7 @@
                                                     </tr>
                                                 }
                                             }
-                                            else
+                                          @*   else
                                             {
                                                 <!-- Loading rows will be generated here -->
                                                 <tr class="row-height">
@@ -193,7 +195,7 @@
                                                     <td class="loading-cell"></td>
                                                     <!-- Add more td elements for additional columns -->
                                                 </tr>
-                                            }
+                                            } *@
                                         </tbody>
                                     </table>
                                 </div>
@@ -224,6 +226,7 @@
 @functions{
     protected override async Task OnInitializedAsync()
     {
+        isLoader = true;
         await LoadPhishingRiskHistory();
         await LoadPhishingPieChartData();
         await LoadAllCampaigns();
@@ -331,7 +334,7 @@
     public void HideLoader()
     {
         isLoader = false;
-        //StateHasChanged();
+        StateHasChanged();
     }
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
