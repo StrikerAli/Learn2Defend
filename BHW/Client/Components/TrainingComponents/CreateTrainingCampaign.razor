@@ -54,7 +54,7 @@
                            </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label template-font-size">Content <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                    <label class="form-label template-font-size">Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
 
                                         <optgroup label=" ">
@@ -164,7 +164,7 @@
                                 {
                                     <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
                                         <label class="form-label template-font-size">Relative Enrollment Duration  <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i></label>
-                                        <div class="col-md-6 col-sm-12 col-xl-8 row">
+                                        <div class="col-md-6 col-sm-12 col-xl-8 row mb-3">
                                          
                                             <div class="col-md-6 col-sm-12 col-xl-3">
                                                 <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.TrackDays />
@@ -191,14 +191,14 @@
                                 }
                                 else if (frquencyValue.Equals(TrainingFrequency.NoEnd))
                                 {
-                                    <div class="row pt-4" style="background-color:#cdf9ff;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
+                                    <div class="row pt-4" style="background-color:#CAE8EE;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
                                      <p>If you would like to make this campaign optional, see our <a href="javascript:void(0)" class="">Optional Learning Guide.</a></p>
                                     </div>
                                 }
                             }
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label template-font-size">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                    <label class="form-label template-font-size">Content <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
 
                                         <optgroup label=" ">
@@ -221,10 +221,34 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size"> &nbsp; </label>
-                                    <button type="button" class="btn btn-success-light" data-bs-toggle="modal" data-bs-target="#emailTemplateModal">+ Add Notification</button>
+                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><i class="fa fa-plus-circle"></i> Add Notification</button>
                                 </div>
                             </div>
-                          
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-6">
+                                    <div class="form-group">
+                                        <label class="custom-control custom-checkbox form-label">
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                            <span class="custom-control-label label-weight">Enable Content Survey <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-6">
+                                    <div class="form-group">
+                                        <label class="custom-control custom-checkbox form-label">
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                            <span class="custom-control-label label-weight">Enable automatic enrollment reset for new users <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex" style="justify-content:end;gap:4px">
+                                <div>
+                                    <button class="btn btn-primary mt-4 mb-0" type="submit" @onclick=SaveCampaign>Create Campaign</button>
+                                </div>
+                            </div>
                        </div>
 
                     </EditForm>
