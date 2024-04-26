@@ -54,7 +54,7 @@
                            </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
-                                    <label class="form-label template-font-size">Content <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                    <label class="form-label template-font-size">Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
                                     <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
 
                                         <optgroup label=" ">
@@ -99,10 +99,10 @@
                                     </select>
                                 </div>
                             </div>
-                            <div class="col-md-6 col-sm-12 col-xl-12">
+                            <div class="col-md-6 col-sm-12 col-xl-12 mb-2">
                                 <label class="form-label template-font-size">End Date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                 <div class="selectgroup">
-                                    <InputRadioGroup @bind-Value=@campaign.Frequency>
+                                @*     <InputRadioGroup @bind-Value=@campaign.Frequency @onchange="SelectFrquencyChange">
                                         <label class="selectgroup-item">
                                             <InputRadio TValue="int" Value="(int)TrainingFrequency.SpecificDate" class="selectgroup-input" />
                                             <span class="selectgroup-button template-font-size">Specific Date</span>
@@ -116,32 +116,138 @@
                                             <span class="selectgroup-button template-font-size">No End</span>
                                         </label>
                                         <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
-                                    </InputRadioGroup>
+                                    </InputRadioGroup> *@
+                                    @foreach (var option in options)
+                                    {
+                                        
+                                        <label class="selectgroup-item">
+                                            <input type="radio" id="@option.Value" name="radioGroup" value="@option.Value" @onchange="OnRadioChanged" class="selectgroup-input" />
+                                            <span class="selectgroup-button template-font-size">@option.Text</span>
+                                        </label>
+                                        <br />
+                                    }
+
                                     <ValidationMessage For="@(() =>campaign.Frequency)" />
                                 </div>
 
                             </div>
-                            <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important">
-                                <div class="col-md-6 col-sm-12 col-xl-6">
-                                    <div class="form-group">
-                                        <label class="form-label template-font-size"> Date  </label>
-                                        <input type="date" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control" placeholder="Set Date" @bind=@startDate />
+                            @{
+                                if (frquencyValue.Equals(TrainingFrequency.SpecificDate))
+                                {
+                                    <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important; border-radius:3px">
+                                        <label class="form-label template-font-size">Select Date and Time <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i></label>
+                                        <div class="col-md-6 col-sm-12 col-xl-6">
+                                            <div class="form-group">
+                                       
+                                                <input type="date" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control" placeholder="Set Date" @bind=@startDate />
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-6">
+                                            <div class="form-group">
+                                               
+                                                <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="col-md-6 col-sm-12 col-xl-6">
-                                    <div class="form-group">
-                                        <label class="form-label template-font-size"> Time </label>
-                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
+                                    <div class="row">
+                                        <div class="col-md-6 col-sm-12 col-xl-6">
+                                            <div class="form-group">
+                                                <label class="custom-control custom-checkbox form-label">
+                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                                    <span class="custom-control-label label-weight"> Allow assignments to be completed after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                                </label>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                   @*              <div class="col-md-6 col-sm-12 col-xl-12">
-                                    <div class="form-group business-time">
+                                }
+                                else if (frquencyValue.Equals(TrainingFrequency.RelativeDuration))
+                                {
+                                    <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
+                                        <label class="form-label template-font-size">Relative Enrollment Duration  <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i></label>
+                                        <div class="col-md-6 col-sm-12 col-xl-8 row mb-3">
+                                         
+                                            <div class="col-md-6 col-sm-12 col-xl-3">
+                                                <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.TrackDays />
+                                            </div>
+                                            <div class="col-md-6 col-sm-12 col-xl-4">
+                                                <select class="form-control form-select select2" id="trackPeriodId">
+                                                    <option value="@EmailPeriod.Days">Days</option>
+                                                    <option value="@EmailPeriod.Weeks">Weeks</option>
+                                                    <option value="@EmailPeriod.Months">Months</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 col-sm-12 col-xl-6">
+                                            <div class="form-group">
+                                                <label class="custom-control custom-checkbox form-label">
+                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                                    <span class="custom-control-label label-weight">Allow assignments to be completed after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                                else if (frquencyValue.Equals(TrainingFrequency.NoEnd))
+                                {
+                                    <div class="row pt-4" style="background-color:#CAE8EE;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
+                                     <p>If you would like to make this campaign optional, see our <a href="javascript:void(0)" class="">Optional Learning Guide.</a></p>
+                                    </div>
+                                }
+                            }
+                            <div class="col-md-6 col-sm-12 col-xl-6">
+                                <div class="form-group">
+                                    <label class="form-label template-font-size">Content <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                    <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
 
-                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@fromTime />
-                                        <p>to</p>
-                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@toTime />
+                                        <optgroup label=" ">
+
+                                            <option value="0" class="template-font-size">All Users</option>
+                                        </optgroup>
+                                        <optgroup label="Groups">
+                                            @{
+                                                foreach (var item in groups)
+                                                {
+                                                    <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                                }
+                                            }
+                                        </optgroup>
+
+                                    </select>
+                                    <ValidationMessage For="@(() =>campaign.GroupIdList)" />
+                                </div>
+                            </div>
+                            <div class="col-md-6 col-sm-12 col-xl-6">
+                                <div class="form-group">
+                                    <label class="form-label template-font-size"> &nbsp; </label>
+                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><i class="fa fa-plus-circle"></i> Add Notification</button>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-6">
+                                    <div class="form-group">
+                                        <label class="custom-control custom-checkbox form-label">
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                            <span class="custom-control-label label-weight">Enable Content Survey <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                        </label>
                                     </div>
-                                </div> *@
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-6">
+                                    <div class="form-group">
+                                        <label class="custom-control custom-checkbox form-label">
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                            <span class="custom-control-label label-weight">Enable automatic enrollment reset for new users <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="d-flex" style="justify-content:end;gap:4px">
+                                <div>
+                                    <button class="btn btn-primary mt-4 mb-0" type="submit" @onclick=SaveCampaign>Create Campaign</button>
+                                </div>
                             </div>
                        </div>
 
@@ -183,6 +289,7 @@
     TimeOnly startTime = TimeOnly.FromDateTime(DateTime.UtcNow);
     TimeOnly fromTime = TimeOnly.FromDateTime(DateTime.UtcNow);
     TimeOnly toTime = TimeOnly.FromDateTime(DateTime.UtcNow);
+    TrainingFrequency frquencyValue = TrainingFrequency.SpecificDate;
     //Multi-select
     public string[] selectedCategories { get; set; } = { };
     //Page Load Objects
@@ -251,6 +358,38 @@
         }
         isLoader = false;
     }
+    //Blazor Functions
+    void SelectFrquencyChange(ChangeEventArgs e)
+    {
+
+    }
+    private string? selectedValue = TrainingFrequency.SpecificDate.ToString();
+
+
+    private List<RadioOption> options = new List<RadioOption>
+    {
+        new RadioOption { Value = "SpecificDate", Text = "Specific Date" },
+        new RadioOption { Value = "RelativeDuration", Text = "Relative Duration" },
+        new RadioOption { Value = "NoEnd", Text = "No End" }
+    };
+
+    private void OnRadioChanged(ChangeEventArgs e)
+    {
+        selectedValue = e.Value.ToString();
+        var eValue = (TrainingFrequency)Enum.Parse(typeof(TrainingFrequency), selectedValue);
+        if (Enum.TryParse(selectedValue, out TrainingFrequency enumValue))
+        {
+            frquencyValue = enumValue;
+        }
+        StateHasChanged();
+    }
+
+    public class RadioOption
+    {
+        public string Value { get; set; }
+        public string Text { get; set; }
+    }
+
     //Selecting Elements Functions
     async Task SetBusinessDays()
     {
