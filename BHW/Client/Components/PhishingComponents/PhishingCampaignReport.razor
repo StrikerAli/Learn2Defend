@@ -1,0 +1,79 @@
+﻿@inject IJSRuntime _jsRuntime
+@implements IAsyncDisposable
+
+
+
+    <!-- START ROW-4 -->
+    <div class="row">
+        <div class="col-md-12 col-xl-12 col-lg-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <div class="card-title">Reports</div>
+                    <button class="btn btn-sm btn-primary text-wrap" type="button">Download Report <i class="bi bi-download ms-1"></i></button>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table card-table table-bordered table-vcenter text-dark text-nowrap mb-0" id="phishingCampaignReportsTbl">
+                            <thead>
+                                <tr>
+                                    <th>Name </th>
+                                    <th>Email</th>
+                                    <th>Clicks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @{
+                                if (PhishingRecords is not null && PhishingRecords.Any())
+                                {
+                                    foreach (var item in PhishingRecords)
+                                    {
+                                        <tr>
+                                            <td>@item.FullName</td>
+                                            <td>@item.Email</td>
+                                            <td class="text-center"><i class="fa @(item.Click ? "fa-check text-primary" : "fa-minus")"></i></td>
+                                        </tr>
+                                    } 
+                                }
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- END ROW-4 -->
+@code {
+    //Parameter
+    [Parameter]
+    public List<UserPhishingReport> PhishingRecords { get; set; } = new();
+    private DotNetObjectReference<PhishingCampaignReport>? objRef;
+    private IJSObjectReference? module;
+}
+@functions {
+    protected override Task OnInitializedAsync()
+    {
+        //Initialize Global DotNet variable for calling C# from JS
+        objRef = DotNetObjectReference.Create(this);
+        return base.OnInitializedAsync();
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+           await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsReportTable");
+        }
+    }
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+    public void Dispose()
+    {
+        objRef?.Dispose();
+    }
+}

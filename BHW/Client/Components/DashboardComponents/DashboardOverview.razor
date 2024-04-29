@@ -1,0 +1,55 @@
+﻿@using BHW.Common.DTO.DashboardDTO;
+@inject IDashboardServices _dashboardService
+
+<div class="row">
+	<div class="col-md-12">
+		<div class="card">
+			<div class="row">
+				<div class="col-xl-3 col-lg-6 col-sm-6 ">
+					<div class="card-body border-end text-center">
+						<h6 class="mb-3">Organization Phishing Risk</h6>
+						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">@data.PhishingRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.PhishingLevel?  "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!data.PhishingLevel?  "fe-arrow-down" : "fe-arrow-up")"></i>@data.PhishingGrowth%</span> for Last month</p>
+						<NavLink href="Admin/PhishingPage" class="btn btn-primary btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></NavLink>
+					</div>
+				</div>
+				<div class="col-xl-3 col-lg-6  col-sm-6">
+					<div class="card-body text-center border-end">
+						<h6 class="mb-3">Organization Training Risk</h6>
+						<h2 class="mb-1 mt-3 display-4 fw-semibold text-dark">@data.TrainingRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.TrainingLevel? "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!data.TrainingLevel? "fe-arrow-down" : "fe-arrow-up")"></i>@data.TrainingGrowth%</span> for Last month</p>
+						<NavLink href="Admin/TrainingPage" class="btn btn-secondary btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></NavLink>
+					</div>
+				</div>
+				<div class="col-xl-3 col-lg-6 col-sm-6">
+					<div class="card-body text-center border-end">
+						<h6 class="mb-3">Organization Assessment Risk</h6>
+						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">@data.AssessmentRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.AssessmentLevel? "text-success" : "text-danger") fs-13 ms-1"><i class="fe @(!data.AssessmentLevel? "fe-arrow-down" : "fe-arrow-up")"></i>@data.AssessmentGrowth%</span> for Last month</p>
+						<NavLink href="Admin/QuizPage" class="btn btn-danger btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></NavLink>
+					</div>
+				</div>
+				<div class="col-xl-3 col-lg-6  col-sm-6">
+					<div class="card-body text-center border-end">
+						<h6 class="mb-3">Overall Organization Risk</h6>
+						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">@data.OverallRisk%</h2>
+						<p class="mb-0 text-muted"><span class="mb-0 @(!data.OverallLevel? "text-danger" : "text-success") text-success fs-13 ms-1"><i class="fe @(!data.OverallLevel? "fe-arrow-up": "fe-arrow-down")"></i>@data.OverallGrowth%</span> for Last month</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</div>
+@code {
+	OrganizationDTO data = new();
+}
+@functions{
+
+	protected override async Task OnInitializedAsync()
+	{
+		data =await  _dashboardService.GetOrganizationOverview();
+		StateHasChanged();
+		base.OnInitializedAsync();
+	}
+	
+}

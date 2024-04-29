@@ -1,0 +1,70 @@
+﻿@using BHW.Common.DTO.DashboardDTO;
+@using BHW.Common.DTO.PhishingDTO;
+@inject IJSRuntime _jsRuntime
+
+<div class="row">
+    <div class="col-lg-7 col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Phishing Overview</h3>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="phishingReportChart" class="h-275"></canvas>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5 col-md-12">
+        <div class="card" style="height:94%">
+            <div class="card-header">
+                <h3 class="card-title">Phishing Campaign Details</h3>
+            </div>
+            <div class="card-body">
+                <div class="row text-start mb-2">
+                    <table class="table">
+                        <tbody>
+                            <tr>
+                                <td>Campaign Status</td>
+                                <td><span class="badge @(CampaignDetails?.Status == Common.Enum.CampaignStatus.Closed ? "bg-danger-transparent": "bg-success-transparent")">@CampaignDetails?.Status.ToString()</span></td>
+                            </tr>
+                            <tr>
+                                <td>Phish-prone</td>
+                                <td><span class="@(CampaignDetails.PhishGrowth ? "text-danger" : "text-success")"><i class="fa @(CampaignDetails.PhishGrowth ? "fa-chevron-circle-up text-danger" : "fa-chevron-circle-down text-success") ms-1"></i> @CampaignDetails.PhisProne%</span></td>
+                            </tr>
+                            <tr>
+                                <td>Start Date</td>
+                                <td>@CampaignDetails.StartDate</td>
+                            </tr>
+                            <tr>
+                                <td>Enrolled</td>
+                                <td>@CampaignDetails.Enrolled</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+    [Parameter]
+    public PhishingCampaignReportDTO? CampaignDetails { get; set; }
+    [Parameter]
+    public RiskHistoryDTO? CampaignGraphData { get; set; }
+}
+@functions{
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            LoadPhishingReportChart();
+        }
+        return base.OnAfterRenderAsync(firstRender);
+    }
+    protected void LoadPhishingReportChart()
+    {
+        _jsRuntime.InvokeVoidAsync("loadPhishingReportChart", CampaignGraphData.Data, CampaignGraphData.Dates);
+    }
+}

@@ -1,0 +1,141 @@
+﻿@inject NavigationManager _navigation
+@inject IJSRuntime _jsRuntime
+@implements IAsyncDisposable
+<!--Loader component-->
+@if (isLoader)
+{
+    <div>
+        <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+    </div>
+}
+<!-- user campaign clicks report -->
+<div class="row">
+    <div class="col-md-12 col-xl-12 col-lg-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="card-title">Reports</div>
+                <button class="btn btn-sm btn-primary text-wrap" type="button">Download Report <i class="bi bi-download ms-1"></i></button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table card-table table-bordered table-vcenter text-dark text-nowrap mb-0 campaignHistoryTable" id="phishingCampaignReportsTbl">
+                        <thead>
+                            <tr>
+                                <th>Name </th>
+                                <th>Email</th>
+                                <th>Clicks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                if (PhishingRecords is not null && PhishingRecords.Any())
+                                {
+                                    foreach (var item in PhishingRecords)
+                                    {
+                                        <tr>
+                                            <td>@item.FullName</td>
+                                            <td>@item.Email</td>
+                                            <td class="text-center"><i class="fa @(item.Click ? "fa-check text-primary" : "fa-minus")"></i></td>
+                                        </tr>
+                                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- END ROW-4 -->
+<!-- START ROW-4 -->
+<div class="row">
+    <div class="col-md-12 col-xl-12 col-lg-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="card-title">Campaign: Bank Fraud</div>
+                <button class="btn btn-sm btn-primary text-wrap" type="button">Download All Failuers <i class="bi bi-download ms-1"></i></button>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table card-table table-bordered table-vcenter text-dark text-nowrap mb-0 campaignHistoryTable" id="phishingCampaignHistoryTbl">
+                        <thead>
+                            <tr>
+                                <th>Subject </th>
+                                <th>Started On</th>
+                                <th>Number Of Users</th>
+                                <th>Phish-prone %</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{
+                                if (PhishingHistory is not null && PhishingHistory.Any())
+                                {
+                                    foreach (var item in PhishingHistory)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <a class="text-info" href="javascript:void(0);" @onclick=@(()=> NavigateToCampaignDetail($"PhishingCampaignDetailPage/{item.RowId.ToString()}"))>@item.Subject</a>
+                                            </td>
+                                            <td>@item.DateCreated?.ToString("MM/dd/yyyy")</td>
+                                            <td>@item.NumberOfUsers</td>
+                                            <td class="text-primary">@item.PhishProne%</td>
+                                            <td><span class="badge @(item.Status == Common.Enum.CampaignStatus.Active ? "bg-success" : "bg-danger" )">@item.Status.ToString()</span></td>
+                                        </tr>
+                                    }   
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div><!-- END ROW-4 -->
+@code {
+    //Parameter
+    [Parameter]
+    public List<UserPhishingReport> PhishingRecords { get; set; } = new();
+    [Parameter]
+    public List<PhishingCampaignHistory> PhishingHistory { get; set; } = new();
+    bool isLoader = false;
+    private DotNetObjectReference<PhishingCampaignHistoryReport>? objRef;
+    private IJSObjectReference? module;
+}
+@functions {
+    protected override Task OnInitializedAsync()
+    {
+        isLoader = true;
+        //Initialize Global DotNet variable for calling C# from JS
+        objRef = DotNetObjectReference.Create(this);
+        return base.OnInitializedAsync();
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsHistoryTable");
+        }
+    }
+    [JSInvokable("HideLoader")]
+    public void HideLoader()
+    {
+        isLoader = false;
+        StateHasChanged();
+    }
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+    public void Dispose() => objRef?.Dispose();
+    public void NavigateToCampaignDetail(string component)
+    {
+        _navigation.NavigateTo($"/{component}");
+    }
+}

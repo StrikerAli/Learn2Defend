@@ -1,0 +1,72 @@
+﻿@page "/PhishingCampaignDetailPage"
+@page "/PhishingCampaignDetailPage/{Id}"
+@using BHW.Common.DTO.DashboardDTO;
+@using BHW.Common.DTO.PhishingDTO;
+@layout TemplateLayout
+@inject IJSRuntime _jsRuntime
+@inject IPhishingServices _phishingService
+
+
+<!--Loader component-->
+@if (isLoader)
+{
+	<div>
+		<img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+	</div>
+}
+<!-- START PAGE-HEADER -->
+<div class="page-header main-container container-fluid px-5 container">
+	<h4 class="page-title">Campaign Details</h4>
+	<ol class="breadcrumb">
+		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
+		<li class="breadcrumb-item"><NavLink href="Admin/PhishingPage">Phishing</NavLink></li>
+		<li class="breadcrumb-item active" aria-current="page">Campaigns</li>
+		<li class="breadcrumb-item active" aria-current="page">Campaign Details</li>
+	</ol>
+</div>
+<!-- END PAGE-HEADER -->
+	<!-- START ROW -->
+<div class="main-container container-fluid">
+	<div class="row">
+		<PhishingCampaignDetailAnalytics CampaignDetails="campaignReportDTO" CampaignGraphData="campaignGraphData" />
+		<PhishingCampaignUsersReport Overview=overview UserPhishingReports=userPhishingReports />
+	</div>
+
+</div>
+	
+	<!-- END ROW -->
+
+@code {
+	//Parameter
+	[Parameter]
+	public string? Id { get; set; }
+	//Objects
+	PhishingCampaignReportDTO campaignReportDTO = new();
+	RiskHistoryDTO campaignGraphData = new();
+	PhishingUserReportOverviewDTO overview = new();
+	List<UserPhishingReport> userPhishingReports = new();
+	bool isLoader = false;
+}
+@functions {
+	protected override async Task OnInitializedAsync()
+	{
+		isLoader = true;
+		await LoadPhishingRecordsAndHistory();
+		isLoader = false;
+	}
+	private async Task LoadPhishingRecordsAndHistory()
+	{
+		if (!string.IsNullOrEmpty(Id))
+		{
+			//phishingRecords = await _phishingService.GetPhishingReportsByCampaignId(Id);
+			//phishingHistory = await _phishingService.GetPhishingHistoryByCampaignId(Id);
+			campaignReportDTO = await _phishingService.GetPhishingCampaignHistoryDetailsById(Id);
+			campaignGraphData = await _phishingService.GetSinglePhishingCampaignHistoryGraphDataById(Id);
+			overview = await _phishingService.GetPhishingCampaignHistoryUserReoprtsOverviewById(Id);
+			userPhishingReports = await _phishingService.GetPhishingHistoryUserReportListById(Id);
+		}
+		StateHasChanged();
+
+	}
+}

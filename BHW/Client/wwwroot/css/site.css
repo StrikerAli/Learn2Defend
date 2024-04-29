@@ -683,3 +683,85 @@ svg.illustration {
     border-right-width: 1px;
     border-right-style: solid;
 }
+.tabs-menu ul li a {
+    color: black !important;
+}
+/* Loading skeleton styles */
+.loading-skeleton {
+    background-color: #f0f0f0;
+    border-radius: 5px;
+    overflow: hidden;
+    position: relative;
+    width: 100%;
+    height: 237px; /* Adjust height as needed */
+}
+
+    .loading-skeleton::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(-90deg, #f0f0f0, #e0e0e0, #f0f0f0);
+        animation: loading 1.5s infinite;
+    }
+
+@keyframes loading {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+/* Table loader skeleton styles */
+.table-loader {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px auto;
+}
+
+    .table-loader td {
+        padding: 8px;
+        border: 1px solid #ddd;
+    }
+
+.loading-cell {
+    position: relative;
+    overflow: hidden;
+}
+
+    .loading-cell::after {
+        content: '';
+        display: block;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(-90deg, #f0f0f0, #e0e0e0, #f0f0f0);
+        animation: loading 1.5s infinite;
+    }
+
+@keyframes loading {
+    0% {
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}
+
+.table-loader th {
+    background-color: #f2f2f2;
+}
+.row-height {
+height:36px!important;
+}

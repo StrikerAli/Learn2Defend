@@ -1,6 +1,8 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
 using BHW.Common.AdminModels;
+using BHW.Common.DTO.CommonDTO;
+using BHW.Common.DTO.DashboardDTO;
 using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Models;
@@ -8,6 +10,7 @@ using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using BHW.QueryResource.APIUrls;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using PhishingUrl = BHW.QueryResource.APIUrls.PhishingUrls;
 
 namespace BHW.Client.Services
 {
@@ -122,9 +125,9 @@ namespace BHW.Client.Services
         #endregion
 
         #region User Phishing Tracking
-        public async Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId)
+        public async Task<ServiceResponse<string>> TrackUserPhishingLink(string phishingId, string userId, string browser)
         {
-            string url = APIURL.TrackUserPhishingClick + "?phishingId=" + phishingId + "&userId=" + userId;
+            string url = APIURL.TrackUserPhishingClick + "?phishingId=" + phishingId + "&userId=" + userId + "&browser=" + browser;
             ServiceResponse<string> response = await _httpService.Get<ServiceResponse<string>>(url);
             return response;
         }
@@ -192,6 +195,142 @@ namespace BHW.Client.Services
             return result;
         }
         #endregion
-
+        #region Send Test Email
+        public async Task<ServiceResponse<string>> SendPhishingEmailToAdmin(int id)
+        {
+            string url = APIURL.SendPhishingEmailToAdmin + id;
+            var result = await _httpService.Get<ServiceResponse<string>>(url);
+            return result;
+        }
+        #endregion
+        //User Dashbord V2
+        #region Create Phishing Campaign
+        public async Task<ServiceResponse<string>> CreatePhishingCampaignV2(PhishingCampaignDTO data)
+        {
+            string url = PhishingUrl.CreatePhishingCampaignV2;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
+            return response;
+        }
+        #endregion
+        #region Get Phishing Risk History
+        public async Task<ServiceResponse<RiskHistoryDTO>> GetPhishingRiskHistory()
+        {
+            string url = PhishingUrl.GetPhishingRiskHistory;
+            var result = await _httpService.Get<ServiceResponse<RiskHistoryDTO>>(url);
+            return result;
+        }
+        #endregion
+        #region GetAllPhishingCampaigns
+        public async Task<ServiceResponse<List<PhishingCampaignTableDTO>>> GetAllPhishingCampaignsV2()
+        {
+            string url = PhishingUrl.GetAllPhishingCampaignsV2;
+            var result = await _httpService.Get<ServiceResponse<List<PhishingCampaignTableDTO>>>(url);
+            return result;
+        }
+        #endregion
+        #region GetAllPhishingCampaigns
+        public async Task<ServiceResponse<CampaignsProgressDTO>> GetPhishingCampaignsProgress()
+        {
+            string url = PhishingUrl.GetPhishingCampaignsProgress;
+            var result = await _httpService.Get<ServiceResponse<CampaignsProgressDTO>>(url);
+            return result;
+        }
+        #endregion
+        #region Get user phishing reports by campaign id
+        public async Task<List<UserPhishingReport>> GetPhishingReportsByCampaignId(string Id)
+        {
+            string url = PhishingUrl.GetPhishingReportsByCampaignId + Id;
+            var result = await _httpService.Get<ServiceResponse<List<UserPhishingReport>>>(url);
+            return result.Data;
+        }
+        #endregion
+        #region Get user phishing reports by campaign id
+        public async Task<List<PhishingCampaignHistory>> GetPhishingHistoryByCampaignId(string Id)
+        {
+            string url = PhishingUrl.GetPhishingHistoryByCampaignId + Id;
+            var result = await _httpService.Get<ServiceResponse<List<PhishingCampaignHistory>>>(url);
+            return result.Data;
+        }
+        #endregion
+        #region Get phishing campaign details 
+        public async Task<PhishingCampaignReportDTO> GetPhishingCampaignDetailsById(string Id)
+        {
+            string url = PhishingUrl.GetPhishingCampaignDetailsById + Id;
+            var result = await _httpService.Get<ServiceResponse<PhishingCampaignReportDTO>>(url);
+            return result.Data;
+        }
+        #endregion
+        #region Get single phishing campaign graph data 
+        public async Task<RiskHistoryDTO> GetSinglePhishingCampaignGraphDataById(string Id)
+        {
+            string url = PhishingUrl.GetSinglePhishingCampaignGraphDataById + Id;
+            var result = await _httpService.Get<ServiceResponse<RiskHistoryDTO>>(url);
+            return result.Data;
+        }
+		#endregion
+		#region PhishingCampaignDetailPage Services 
+		public async Task<PhishingCampaignReportDTO> GetPhishingCampaignHistoryDetailsById(string Id)
+        {
+            string url = PhishingUrl.GetPhishingCampaignHistoryDetailsById + Id;
+            var result = await _httpService.Get<ServiceResponse<PhishingCampaignReportDTO>>(url);
+            return result.Data;
+        }
+        public async Task<RiskHistoryDTO> GetSinglePhishingCampaignHistoryGraphDataById(string Id)
+        {
+            string url = PhishingUrl.GetSinglePhishingCampaignHistoryGraphDataById + Id;
+            var result = await _httpService.Get<ServiceResponse<RiskHistoryDTO>>(url);
+            return result.Data;
+        }
+        public async Task<PhishingUserReportOverviewDTO> GetPhishingCampaignHistoryUserReoprtsOverviewById(string Id)
+        {
+            string url = PhishingUrl.GetPhishingCampaignHistoryUserReoprtsOverviewById + Id;
+            var result = await _httpService.Get<ServiceResponse<PhishingUserReportOverviewDTO>>(url);
+            return result.Data;
+        }
+		public async Task<List<UserPhishingReport>> GetPhishingHistoryUserReportListById(string Id)
+		{
+			string url = PhishingUrl.GetPhishingHistoryUserReportListById + Id;
+			var result = await _httpService.Get<ServiceResponse<List<UserPhishingReport>>>(url);
+			return result.Data;
+		}
+		public async Task<ServiceResponse<string>> DeletePhishingCampaignById(long Id)
+		{
+			string url = PhishingUrl.DeletePhishingCampaignById + Id;
+			var result = await _httpService.Delete<ServiceResponse<string>>(url);
+			return result;
+		}
+		#endregion
+		#region Get Phishing Campaign By Id 
+		public async Task<ServiceResponse<PhishingCampaignDTO>> GetPhishingCampaignById(string Id)
+		{
+			string url = PhishingUrl.GetPhishingCampaignById + Id;
+			var result = await _httpService.Get<ServiceResponse<PhishingCampaignDTO>>(url);
+			return result;
+		}
+        #endregion
+        #region Update Phishing Campaign
+        public async Task<ServiceResponse<string>> UpdatePhishingCampaignV2(PhishingCampaignDTO data)
+        {
+            string url = PhishingUrl.UpdatePhishingCampaignV2;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
+            return response;
+        }
+        #endregion
+        #region Clone Phishing Campaign
+        public async Task<ServiceResponse<string>> ClonePhishingCampaignV2(PhishingCampaignDTO data)
+        {
+            string url = PhishingUrl.ClonePhishingCampaignV2;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
+            return response;
+        }
+        #endregion
+        #region Get Phishing Browser Data
+        public async Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData()
+        {
+            string url = PhishingUrl.GetUserPhishingBroswerData;
+            var result = await _httpService.Get<ServiceResponse<BrowserDTO>>(url);
+            return result;
+        }
+        #endregion
     }
 }

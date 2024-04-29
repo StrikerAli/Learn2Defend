@@ -9,6 +9,8 @@ using Microsoft.OpenApi.Models;
 using System.Text;
 using BHW.Server.Utility;
 using BHW.Server.SignalR;
+using BHW.Server.Mappers;
+using Hangfire;
 
 var builder = WebApplication.CreateBuilder(args);
 ConfigurationManager configuration = builder.Configuration;
@@ -64,6 +66,7 @@ builder.Services.AddSignalR();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHostedService<ScheduleServices>();
 builder.Services.AddHostedService<NotificationJob>();
+builder.Services.AddScoped<HangfireServices>();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo { Title = "JAMS API", Version = "v1" });
@@ -91,11 +94,15 @@ builder.Services.AddSwaggerGen(options =>
         }
     });
 });
+//IMapper 
+builder.Services.AddAutoMapper(typeof(MapperServices));
+builder.Services.AddSingleton<MapperServices>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddAuthorization();
-
-
+//Hangfire
+builder.Services.AddHangfire(x => x.UseSqlServerStorage(connectionString));
+builder.Services.AddHangfireServer();
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
@@ -123,7 +130,8 @@ app.MapHub<ChatHub>("/Chat");
 // Authentication & Authorization
 app.UseAuthentication();
 app.UseAuthorization();
-
+//Hangfire
+app.UseHangfireDashboard();
 app.MapRazorPages();
 app.MapControllers();
 app.MapFallbackToFile("index.html");

@@ -8,6 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+    <Content Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+    <EmbeddedResource Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+    <None Remove="wwwroot\template\assets\plugins\iconsfonts\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Blazor.LocalStorage" Version="7.0.0" />
     <PackageReference Include="Blazored.LocalStorage" Version="4.3.0" />
     <PackageReference Include="Custom.Radzen.Blazor" Version="4.3.6" />
@@ -39,6 +46,12 @@
   </ItemGroup>
   <ItemGroup>
     <Content Update="wwwroot\emailImages\**" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Update="wwwroot\template\assets\js\vendors\circle-progress.min.js">
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

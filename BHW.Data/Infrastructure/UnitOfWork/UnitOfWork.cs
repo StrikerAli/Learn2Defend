@@ -57,6 +57,10 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             AdminNotificationRepository = new AdminNotificationRepository(_context, _configuration, _httpContextAccessor);
             UserActiveCampaignRepository = new UserActiveCampaignRepository(_context, _configuration, _httpContextAccessor);
             EmailDeliveryStatusRepository = new EmailDeliveryStatusRepository(_context, _configuration, _httpContextAccessor);
+            //User Dashboard V2
+            PhishingCampaignRepository = new PhishingCampaignRepository(_context, _configuration, _httpContextAccessor);
+            UserPhishingReportRepository = new UserPhishingReportRepository(_context, _configuration, _httpContextAccessor);
+            PhishingHistoryRepository = new PhishingHistoryRepository(_context, _configuration, _httpContextAccessor);
 
         }
        
@@ -90,6 +94,10 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IAdminNotificationRepository AdminNotificationRepository { get; private set; }
         public IUserActiveCampaignRepository UserActiveCampaignRepository { get; private set; }
         public IEmailDeliveryStatusRepository EmailDeliveryStatusRepository { get; private set; }
+        //User Dashboard V2
+        public IPhishingCampaignRepository PhishingCampaignRepository { get; private set; }
+        public IUserPhishingReportRepository UserPhishingReportRepository { get; private set; }
+        public IPhishingHistoryRepository PhishingHistoryRepository { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();

@@ -47,6 +47,9 @@ namespace BHW.Data.Context
         public DbSet<NotificationType> NotificationType { get; set; }
         public DbSet<AdminNotification> AdminNotification { get; set; }
         public DbSet<UserActiveCampaign> UserActiveCampaign { get; set; }
+        public DbSet<PhishingCampaign> PhishingCampaign { get; set; }
+        public DbSet<UserPhishingReport> UserPhishingReport { get; set; }
+        public DbSet<PhishingCampaignHistory> PhishingCampaignHistory { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
