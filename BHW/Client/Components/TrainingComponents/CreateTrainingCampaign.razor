@@ -7,6 +7,7 @@
 @inject IUserServices _userService
 @inject IJSRuntime JS
 @inject NavigationManager _navigate
+@inject ITrainingVideoService _trainingServices
 @implements IAsyncDisposable
 
 <!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
@@ -42,14 +43,14 @@
                         <strong>Note:&nbsp; </strong>  A campaign will start 10 minutes after it is activated or created.
                     </p>
                     <EditForm Model="campaign" OnInvalidSubmit="SaveCampaign">
-                        <DataAnnotationsValidator />
+                        
 
                        <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size">Campaign Name </label>
                                     <InputText class="form-control template-font-size" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
-                                    <ValidationMessage For="@(() =>campaign.Name)" />
+                                   
                                 </div>
                            </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
@@ -71,7 +72,7 @@
                                         </optgroup>
 
                                     </select>
-                                    <ValidationMessage For="@(() =>campaign.GroupIdList)" />
+                                  
                                 </div>
                             </div>
                             <div class="col-md-3 col-sm-12 col-xl-3">
@@ -127,7 +128,6 @@
                                         <br />
                                     }
 
-                                    <ValidationMessage For="@(() =>campaign.Frequency)" />
                                 </div>
 
                             </div>
@@ -153,7 +153,7 @@
                                         <div class="col-md-6 col-sm-12 col-xl-6">
                                             <div class="form-group">
                                                 <label class="custom-control custom-checkbox form-label">
-                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.AllowAfterDueDate name="example-checkbox1" />
                                                     <span class="custom-control-label label-weight"> Allow assignments to be completed after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                                 </label>
                                             </div>
@@ -167,7 +167,7 @@
                                         <div class="col-md-6 col-sm-12 col-xl-8 row mb-3">
                                          
                                             <div class="col-md-6 col-sm-12 col-xl-3">
-                                                <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.TrackDays />
+                                                <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverPeriod />
                                             </div>
                                             <div class="col-md-6 col-sm-12 col-xl-4">
                                                 <select class="form-control form-select select2" id="trackPeriodId">
@@ -182,7 +182,7 @@
                                         <div class="col-md-6 col-sm-12 col-xl-6">
                                             <div class="form-group">
                                                 <label class="custom-control custom-checkbox form-label">
-                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.AllowAfterDueDate name="example-checkbox1" />
                                                     <span class="custom-control-label label-weight">Allow assignments to be completed after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                                 </label>
                                             </div>
@@ -215,7 +215,7 @@
                                         </optgroup>
 
                                     </select>
-                                    <ValidationMessage For="@(() =>campaign.GroupIdList)" />
+                                   
                                 </div>
                             </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
@@ -228,7 +228,7 @@
                                 <div class="col-md-6 col-sm-12 col-xl-6">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.EnableSurvey name="example-checkbox1" />
                                             <span class="custom-control-label label-weight">Enable Content Survey <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
                                     </div>
@@ -238,7 +238,7 @@
                                 <div class="col-md-6 col-sm-12 col-xl-6">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.EnableAutoEnrollment name="example-checkbox1" />
                                             <span class="custom-control-label label-weight">Enable automatic enrollment reset for new users <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
                                     </div>
@@ -246,7 +246,7 @@
                             </div>
                             <div class="d-flex" style="justify-content:end;gap:4px">
                                 <div>
-                                    <button class="btn btn-primary mt-4 mb-0" type="submit" @onclick=SaveCampaign>Create Campaign</button>
+                                    <button class="btn btn-primary mt-4 mb-0" type="submit" >Create Campaign</button>
                                 </div>
                             </div>
                        </div>
@@ -346,8 +346,10 @@
 
 <!--  View Email Template Modal Closed -->
 @code {
+    // Training
+
     //Entities
-    PhishingCampaignDTO campaign = new();
+    TrainingCampaign campaign = new();
     private DotNetObjectReference<CreateTrainingCampaign>? objRef;
     private IAsyncDisposable? module;
     //Properties
@@ -416,24 +418,7 @@
     //Save Campaign Value
     async Task SaveCampaign()
     {
-        isLoader = true;
-        await JS.InvokeVoidAsync("saveCampaign");
-        if (validateForm())
-        {
-            campaign.IsSchedule = isNow;
-            var result = await _phishingService.CreatePhishingCampaignV2(campaign);
-            if (result.Success)
-            {
-                await JS.InvokeVoidAsync("successAlert", "Success", result.Message);
-                _navigate.NavigateTo("/Admin/PhishingPage");
-                isLoader = false;
-            }
-            else
-            {
-                await JS.InvokeVoidAsync("errorAlert", "Error", result.Message);
-            }
-        }
-        isLoader = false;
+
     }
     //Blazor Functions
     void SelectFrquencyChange(ChangeEventArgs e)
@@ -466,35 +451,6 @@
         public string Value { get; set; }
         public string Text { get; set; }
     }
-
-    //Selecting Elements Functions
-    async Task SetBusinessDays()
-    {
-        await JS.InvokeVoidAsync("getBussinessDays");
-    }
-    //JS Invokable Functions
-    [JSInvokable("GetCategoryValue")]
-    public async Task GetCategoryValue(List<string> value)
-    {
-        campaign.CategoryIdList = String.Join(',', value);
-        await GetTemplateByCategoryId(value);
-    }
-    [JSInvokable("GetBusinessDays")]
-    public void GetBusinessDays(List<string> value)
-    {
-        if (value != null)
-        {
-            campaign.BusinessDays = String.Join(',', value);
-        }
-    }
-    [JSInvokable("GetUserGroups")]
-    public void GetUserGroups(List<string> value)
-    {
-        if (value != null)
-        {
-            campaign.GroupIdList = String.Join(',', value);
-        }
-    }
     [JSInvokable("SelectTimeZone")]
     public void SelectTimeZone(string value)
     {
@@ -502,97 +458,10 @@
         DateOnly utcNow = DateOnly.FromDateTime(DateTime.UtcNow);
         DateTime date = startDate.ToDateTime(startTime);
         campaign.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(date), TimeZoneInfo.FindSystemTimeZoneById(value));
-        TimeZoneInfo timeZone = TimeZoneInfo.FindSystemTimeZoneById(value);
-        DateTime utcToTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(toTime), timeZone);
-        campaign.ToTime = utcToTime.TimeOfDay.ToString();
-        DateTime utcfromTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(fromTime), timeZone);
-        campaign.FromTime = utcfromTime.TimeOfDay.ToString();
-    }
-    [JSInvokable("SetTemplateValue")]
-    public void SetTemplateValue(int value)
-    {
-        previewEmails = new();
-        campaign.TemplateId = value;
-        if (value > 0)
-        {
-            previewEmails.AddRange(allTemplates.Where(x => x.Id == value).Select(x => new PreviewEmailDTO
-                {
-                    Id = (int)x.Id,
-                    From = "anwarlord@blackhatwing.com",
-                    ReplyTo = "anwarlord@blackhatwing.com",
-                    Subject = x.Subject,
-                    Body = x.TemplateString,
-                    TemplateTitle = x.CategoryName
-                }).ToList());
-        }
-        else
-        {
-            previewEmails.AddRange(allTemplates.Select(x => new PreviewEmailDTO
-                {
-                    Id = (int)x.Id,
-                    From = "anwarlord@blackhatwing.com",
-                    ReplyTo = "anwarlord@blackhatwing.com",
-                    Subject = x.Subject,
-                    Body = x.TemplateString,
-                    TemplateTitle = x.CategoryName
-                }).ToList());
-        }
-        StateHasChanged();
-    }
-    [JSInvokable("SetDomainValue")]
-    public void SetDomainValue(int value)
-    {
-        campaign.DomainId = value;
-    }
-    [JSInvokable("SetLandingPageValue")]
-    public void SetLandingPageValue(int value)
-    {
-        campaign.LandingPageId = value;
-    }
-    [JSInvokable("SetOverPeriodValue")]
-    public void SetOverPeriodValue(string value)
-    {
-        campaign.OverPeriod = value;
-    }
-    [JSInvokable("SetTrackPeriodValue")]
-    public void SetTrackPeriodValue(string value)
-    {
-        campaign.TrackPeriod = value;
     }
     //End
-    public async Task GetTemplateByCategoryId(List<string> Ids)
-    {
-        emailTemplates = new();
-
-        foreach (var Id in Ids)
-        {
-            if (!string.IsNullOrWhiteSpace(Id))
-            {
-                var emailTemplate = await _phishingService.GetEmailTemplatesByCategoryId(Convert.ToInt32(Id));
-                if (emailTemplate == null)
-                    emailTemplate = new();
-                emailTemplates.AddRange(emailTemplate);
-            }
-            else
-            {
-                LoadAllEmailTemplates();
-            }
-        }
-        StateHasChanged();
-    }
     //Other Functions
-    void ShowEmailMpodal()
-    {
-        if (isShown)
-        {
-            isShown = false;
-        }
-        else
-        {
-            isShown = true;
-        }
-    }
-   
+
     //Page Load Functions
     public void GetTimeZones()
     {
@@ -622,29 +491,10 @@
         landingDomains = await _phishingService.GetRootDomainList();
         StateHasChanged();
     }
-    private async void LoadAllEmailTemplates()
-    {
-        previewEmails = new();
-        allTemplates = await _phishingService.GetEmailTemplateList();
-        previewEmails.AddRange(allTemplates.Select(x => new PreviewEmailDTO
-            {
-                Id = (int)x.Id,
-                From = "anwarlord@blackhatwing.com",
-                ReplyTo = "anwarlord@blackhatwing.com",
-                Subject = x.Subject,
-                Body = x.TemplateString,
-                TemplateTitle = x.CategoryName
-            }).ToList());
-        StateHasChanged();
-    }
-   
+
     private bool validateForm()
     {
-        return !string.IsNullOrEmpty(campaign.Name) &&
-               !string.IsNullOrEmpty(campaign.GroupIdList) &&
-               !string.IsNullOrEmpty(campaign.Frequency.ToString()) &&
-               !string.IsNullOrEmpty(campaign.CategoryIdList) &&
-               campaign.TrackDays != 0;
+        return !string.IsNullOrEmpty(campaign.Name);
     }
     async ValueTask IAsyncDisposable.DisposeAsync()
     {

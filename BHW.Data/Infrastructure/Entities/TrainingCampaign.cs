@@ -29,5 +29,6 @@ namespace BHW.Data.Infrastructure.Entities
         public bool EnableAutoEnrollment { get; set; }
         [Column(TypeName = "varchar(25)")]
         public CampaignStatus Status { get; set; }
+        public string? TimeZone { get; set; }
     }
 }
