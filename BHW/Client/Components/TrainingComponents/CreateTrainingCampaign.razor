@@ -221,7 +221,7 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size"> &nbsp; </label>
-                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#emailTemplateModal"><i class="fa fa-plus-circle"></i> Add Notification</button>
+                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#notificationDialog" ><i class="fa fa-plus-circle"></i> Add Notification</button>
                                 </div>
                             </div>
                             <div class="row">
@@ -260,9 +260,87 @@
 </div>
 <!-- END MAIN-CONTAONER -->
 <!-- View Email Template Modal Open -->
-<div id="emailTemplateModal" class="modal fade mt-5 mt-md-0" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="margin-top:46px !important">
-        @previewEmailTemplate
+<div id="notificationDialog" class="modal fade mt-5 mt-md-0" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered" role="document" style="margin-top:46px !important">
+        <!-- START MAIN-CONTAINER -->
+
+        <div class="modal-content ">
+            <div class="modal-header pd-x-20" style="height:43px !important;align-items:end !important">
+                <h6 class="modal-title">Add Automatic Training Notification</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size:10px !important">
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group">
+                            <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
+
+                                <option>One</option>
+                                <option>One</option>
+                                <option>One</option>
+                                <option>One</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group">
+                            <label class="form-label template-font-size">Notification Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
+
+                                <option>One</option>
+                                <option>One</option>
+                                <option>One</option>
+                                <option>One</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="d-flex" style="justify-content:end;gap:4px">
+                        <div>
+                            <button type="button" class="btn btn-sm btn-success"><i class="fa fa-plus-circle"></i> Add</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Template</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Name</td>
+                                    <td>Type</td>
+                                </tr>
+                                <tr>
+                                    <td>Name</td>
+                                    <td>Type</td>
+                                </tr>
+                                <tr>
+                                    <td>Name</td>
+                                    <td>Type</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div><!-- modal-body -->
+            <div class="modal-footer">
+                <div class="d-flex" style="justify-content:end;gap:4px">
+                    <div>
+                        <button type="button" class="btn btn-sm btn-primary"><i class="fa fa-floppy-o"></i> Save</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- END MAIN-CONTAINER -->
     </div><!-- MODAL DIALOG -->
 </div>
 
@@ -282,7 +360,6 @@
     bool isNow = true;
     int scheduleValue = 1;
     bool isLoader = false;
-    private RenderFragment? previewEmailTemplate;
     private string? zoneValue { get; set; }
     DateTime date = DateTime.UtcNow;
     DateOnly startDate = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -560,6 +637,7 @@
             }).ToList());
         StateHasChanged();
     }
+   
     private bool validateForm()
     {
         return !string.IsNullOrEmpty(campaign.Name) &&

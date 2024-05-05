@@ -263,7 +263,7 @@
                                 <div class="form-group">
                                     <div class="d-flex justify-content-between">
                                         <label class="form-label template-font-size">Email Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
-                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowEmailComponent><span class="tag tag-rounded bg-primary" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
+                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowNotificationTemplate><span class="tag tag-rounded bg-primary" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
                                     </div>
                                     <select class="form-control form-select select2" data-bs-placeholder="Select" id="templateId">
                                         <optgroup label=" ">
@@ -490,38 +490,6 @@
         DateTime utcfromTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(fromTime), timeZone);
         campaign.FromTime = utcfromTime.TimeOfDay.ToString();
     }
-    [JSInvokable("SetTemplateValue")]
-    public void SetTemplateValue(int value)
-    {
-        previewEmails = new();
-        campaign.TemplateId = value;
-        if (value > 0)
-        {
-            previewEmails.AddRange(allTemplates.Where(x => x.Id == value).Select(x => new PreviewEmailDTO
-                {
-                    Id = (int)x.Id,
-                    From = "anwarlord@blackhatwing.com",
-                    ReplyTo = "anwarlord@blackhatwing.com",
-                    Subject = x.Subject,
-                    Body = x.TemplateString,
-                    TemplateTitle = x.CategoryName
-                }).ToList());
-        }
-        else
-        {
-            previewEmails.AddRange(allTemplates.Select(x => new PreviewEmailDTO
-                {
-                    Id = (int)x.Id,
-                    From = "anwarlord@blackhatwing.com",
-                    ReplyTo = "anwarlord@blackhatwing.com",
-                    Subject = x.Subject,
-                    Body = x.TemplateString,
-                    TemplateTitle = x.CategoryName
-                }).ToList());
-        }
-        ShowEmailComponent();
-        StateHasChanged();
-    }
     [JSInvokable("SetDomainValue")]
     public void SetDomainValue(int value)
     {
@@ -575,7 +543,7 @@
             isShown = true;
         }
     }
-    public void ShowEmailComponent()
+    public void ShowNotificationTemplate()
     {
         previewEmailTemplate = builder =>
         {
