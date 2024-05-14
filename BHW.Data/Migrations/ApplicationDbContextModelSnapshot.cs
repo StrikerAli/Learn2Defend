@@ -579,6 +579,159 @@ namespace BHW.Data.Migrations
                     b.ToTable("BackgroundJob");
                 });
 
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CampaignCategories", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("CategoryName")
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("TrainingCampaignId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TrainingCategoryId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrainingCampaignId");
+
+                    b.ToTable("CampaignCategories");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CampaignGroups", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("GroupName")
+                        .HasColumnType("varchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("TrainingCampaignId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("TrainingGroupId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrainingCampaignId");
+
+                    b.ToTable("CampaignGroups");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CampaignNotifications", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("NotificationTemplateId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("NotificationTypeId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("TrainingCampaignId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TrainingCampaignId");
+
+                    b.ToTable("CampaignNotifications");
+                });
+
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CreateQuiz", b =>
                 {
                     b.Property<long>("Id")
@@ -1568,6 +1721,127 @@ namespace BHW.Data.Migrations
                     b.ToTable("SystemUsers");
                 });
 
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.TrainingCampaign", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<bool>("AllowAfterDueDate")
+                        .HasColumnType("bit");
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("EnableAutoEnrollment")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("EnableSurvey")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("FrequencyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(100)");
+
+                    b.Property<int>("OverDays")
+                        .HasColumnType("int");
+
+                    b.Property<string>("OverPeriod")
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("varchar(25)");
+
+                    b.Property<string>("TimeZone")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TrainingFrequency")
+                        .IsRequired()
+                        .HasColumnType("varchar(30)");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TrainingCampaign");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.TrainingCategory", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CreatedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime?>("DateCreated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateDeleted")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DateUpdated")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("DeletedBy")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsAssessment")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("varchar(256)");
+
+                    b.Property<Guid>("RowId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<long>("UpdatedBy")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TrainingCategory");
+                });
+
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.TrainingRecord", b =>
                 {
                     b.Property<long>("Id")
@@ -2067,6 +2341,33 @@ namespace BHW.Data.Migrations
                     b.ToTable("VideoCategory");
                 });
 
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CampaignCategories", b =>
+                {
+                    b.HasOne("BHW.Data.Infrastructure.Entities.TrainingCampaign", null)
+                        .WithMany("CampaignCategories")
+                        .HasForeignKey("TrainingCampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CampaignGroups", b =>
+                {
+                    b.HasOne("BHW.Data.Infrastructure.Entities.TrainingCampaign", null)
+                        .WithMany("CampaignGroups")
+                        .HasForeignKey("TrainingCampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.CampaignNotifications", b =>
+                {
+                    b.HasOne("BHW.Data.Infrastructure.Entities.TrainingCampaign", null)
+                        .WithMany("CampaignNotifications")
+                        .HasForeignKey("TrainingCampaignId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("BHW.Data.Infrastructure.Entities.QuizQuestions", b =>
                 {
                     b.HasOne("BHW.Data.Infrastructure.Entities.Quiz", "QuizFk")
@@ -2082,6 +2383,15 @@ namespace BHW.Data.Migrations
                     b.Navigation("QuizFk");
 
                     b.Navigation("QuizQuestionImagFk");
+                });
+
+            modelBuilder.Entity("BHW.Data.Infrastructure.Entities.TrainingCampaign", b =>
+                {
+                    b.Navigation("CampaignCategories");
+
+                    b.Navigation("CampaignGroups");
+
+                    b.Navigation("CampaignNotifications");
                 });
 #pragma warning restore 612, 618
         }

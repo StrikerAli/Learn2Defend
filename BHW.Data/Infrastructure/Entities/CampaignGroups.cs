@@ -11,7 +11,9 @@ namespace BHW.Data.Infrastructure.Entities
     [Table("CampaignGroups")]
     public class CampaignGroups : BaseEntity
     {
-        public Int64 TrainingCategoryId { get; set; }
+        public Int64 TrainingGroupId { get; set; }
+        [Column(TypeName="varchar(200)")]
+        public string? GroupName { get; set; }
         public Int64 TrainingCampaignId { get; set; }
     }
 }

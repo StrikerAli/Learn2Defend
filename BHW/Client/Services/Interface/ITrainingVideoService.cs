@@ -11,6 +11,7 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<string>> UpdateVideoCategory(VideoCategoryDTO categoryDTO);
         Task<ServiceResponse<string>> DeleteVideoCategory(int Id);
         Task<List<VideoCategoryDTO>> GetVideoCategoryList();
+        Task<List<TrainingCategoryDTO>> GetAllTrainingCategoriesList();
         Task<ServiceResponse<string>> SaveTrainingVideo(VideoDTO videoDTO);
         Task<ServiceResponse<string>> UpdateTrainingVideo(VideoDTO videoDTO);
         Task<ServiceResponse<string>> DeleteTrainingVideo(int Id);

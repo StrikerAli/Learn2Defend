@@ -11,6 +11,8 @@ namespace BHW.Data.Infrastructure.Entities
     public class CampaignCategories : BaseEntity
     {
         public Int64 TrainingCategoryId { get; set; }
+        [Column(TypeName ="varchar(256)")]
+        public string? CategoryName { get; set; }
         public Int64 TrainingCampaignId { get; set; }
     }
 }

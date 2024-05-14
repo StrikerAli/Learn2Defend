@@ -1,6 +1,7 @@
 ﻿@page "/Admin/CreateTrainingCampaign"
 @layout TemplateLayout
 @using BHW.Common.DTO.PhishingDTO
+@using BHW.Common.DTO.TrainingDTO
 @using BHW.Common.Enum
 @using BHW.Common.Models
 @inject IPhishingServices _phishingService
@@ -10,7 +11,7 @@
 @inject ITrainingVideoService _trainingServices
 @implements IAsyncDisposable
 
-<!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
+<!--Note: The JS file which is used for custom functions is trainingScript.js and customMultiSelect-->
 <!--Loader component-->
 @if (isLoader)
 {
@@ -118,7 +119,7 @@
                                         </label>
                                         <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                     </InputRadioGroup> *@
-                                    @foreach (var option in options)
+                                   @*  @foreach (var option in options)
                                     {
                                         
                                         <label class="selectgroup-item">
@@ -126,7 +127,7 @@
                                             <span class="selectgroup-button template-font-size">@option.Text</span>
                                         </label>
                                         <br />
-                                    }
+                                    } *@
 
                                 </div>
 
@@ -203,11 +204,11 @@
 
                                         <optgroup label=" ">
 
-                                            <option value="0" class="template-font-size">All Users</option>
+                                            <option value="0" class="template-font-size">Fully Random</option>
                                         </optgroup>
-                                        <optgroup label="Groups">
+                                        <optgroup label="Category">
                                             @{
-                                                foreach (var item in groups)
+                                                foreach (var item in categoriesDto)
                                                 {
                                                     <option value="@item.Id" class="template-font-size">@item.Name</option>
                                                 }
@@ -275,36 +276,41 @@
                     <div class="col-md-12 col-sm-12 col-xl-12">
                         <div class="form-group">
                             <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
-
-                                <option>One</option>
-                                <option>One</option>
-                                <option>One</option>
-                                <option>One</option>
+                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()">
+                                <option value="0" selected>Select value....</option>
+                                @{
+                                    foreach (var item in notificationTypeList)
+                                    {
+                                        <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                    }
+                                }
                             </select>
                         </div>
                     </div>
                     <div class="col-md-12 col-sm-12 col-xl-12">
                         <div class="form-group">
                             <label class="form-label template-font-size">Notification Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
+                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyTemplateId" onchange="selectTemplateValue()" disabled>
+                                <option value="0" selected>Select value....</option>
 
-                                <option>One</option>
-                                <option>One</option>
-                                <option>One</option>
-                                <option>One</option>
+                                @{
+                                    foreach (var item in emailTemplateList)
+                                    {
+                                        <option value="@item.Id" class="template-font-size">@item.Title</option>
+                                    }
+                                }
                             </select>
                         </div>
                     </div>
                 </div>
-                <div class="row">
+                <div class="row d-none show-notify-div">
                     <div class="d-flex" style="justify-content:end;gap:4px">
                         <div>
-                            <button type="button" class="btn btn-sm btn-success"><i class="fa fa-plus-circle"></i> Add</button>
+                            <button type="button" class="btn btn-sm btn-success" @onclick=AddMore><i class="fa fa-plus-circle"></i> Add</button>
                         </div>
                     </div>
                 </div>
-                <div class="row">
+                <div class="row @showNotifyDiv">
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
@@ -314,27 +320,24 @@
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr>
-                                    <td>Name</td>
-                                    <td>Type</td>
-                                </tr>
-                                <tr>
-                                    <td>Name</td>
-                                    <td>Type</td>
-                                </tr>
-                                <tr>
-                                    <td>Name</td>
-                                    <td>Type</td>
-                                </tr>
+                                @{
+                                    foreach (var item in adminNotifiyList)
+                                    {
+                                        <tr>
+                                            <td>@item.Type</td>
+                                            <td>@item.Template</td>
+                                        </tr>
+                                    }
+                                }
                             </tbody>
                         </table>
                     </div>
                 </div>
             </div><!-- modal-body -->
-            <div class="modal-footer">
+            <div class="modal-footer @showNotifyDiv">
                 <div class="d-flex" style="justify-content:end;gap:4px">
                     <div>
-                        <button type="button" class="btn btn-sm btn-primary"><i class="fa fa-floppy-o"></i> Save</button>
+                        <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" aria-label="Close"><i class="fa fa-floppy-o"></i> Save</button>
                     </div>
                 </div>
             </div>
@@ -355,7 +358,9 @@
     //Properties
     string textArea = string.Empty;
     private bool isShown = false;
+    private bool isNotifyList = false;
     private string? showModalClass => isShown ? "show d-block" : string.Empty;
+    private string? showNotifyDiv => isNotifyList ? string.Empty : "d-none";
     public List<string> categoryList { get; set; } = new();
     List<int> selectedPersonIds = new List<int>();
     bool isPeriod = false;
@@ -369,9 +374,22 @@
     TimeOnly fromTime = TimeOnly.FromDateTime(DateTime.UtcNow);
     TimeOnly toTime = TimeOnly.FromDateTime(DateTime.UtcNow);
     TrainingFrequency frquencyValue = TrainingFrequency.SpecificDate;
+
+    long notifyId = 0;
+    long notifyTemplateId = 0;
     //Multi-select
     public string[] selectedCategories { get; set; } = { };
     //Page Load Objects
+    List<TrainingCategoryDTO>? categoriesDto = new();
+    List<NotificationType> notificationTypeList = new();
+    List<EmailTemplateDTO> emailTemplateList = new();
+    List<NotifyListDTO> adminNotifiyList = new();
+    class NotifyListDTO
+    {
+        public string? Type { get; set; }
+        public string? Template { get; set; }
+    }
+
     List<Zone> timeZones = new List<Zone>();
     List<PhishingCategoryDTO> phishingCategories = new();
     List<UserGroup> groups = new();
@@ -395,23 +413,28 @@
     {
         objRef = DotNetObjectReference.Create(this);
         //Initial Page Load Functions
+        var categoriesList = await _trainingServices.GetAllTrainingCategoriesList();
+        if (categoriesList is not null && categoriesList.Any())
+            categoriesDto.AddRange(categoriesList);
+
+        var notificationList = await _userService.GetAllNotificationTypesList();
+        if (notificationList is not null && notificationList.Any())
+            notificationTypeList.AddRange(notificationList);
+
         GetTimeZones();
         LoadPhishingCategories();
         LoadUserGroups();
         LoadPhishingDomain();
         LoadLandingPages();
-        LoadAllEmailTemplates();
         StateHasChanged();
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
             await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-
-            await JS.InvokeVoidAsync("initializeCounterComponent");
-            await JS.InvokeVoidAsync("loadMultipleSelect");
+            // await JS.InvokeVoidAsync("selectNotifyType");
             StateHasChanged();
         }
     }
@@ -420,6 +443,47 @@
     {
 
     }
+    //Select email template from notify id
+    [JSInvokable("SelectNotifyType")]
+    public async Task SelectNotifyType(int id)
+    {
+        notifyId = id;
+        //adminNotify.NotifyTypeId = drop.Id;
+        var  templateList = await _phishingService.GetAllEmailTemplatesByNotifyTypeId(id);
+        if (templateList != null && templateList.Count > 0)
+        {
+            emailTemplateList = new();
+            emailTemplateList.AddRange(templateList);
+        }
+        StateHasChanged();
+    }
+    [JSInvokable("SelectTemplateValue")]
+    public async Task SelectTemplateValue(int id)
+    {
+        notifyTemplateId = id;
+        StateHasChanged();
+    }
+    public  void AddMore()
+    {
+        isNotifyList = true;
+        try
+        {
+            NotifyListDTO notify = new()
+                {
+                    Type = notificationTypeList.FirstOrDefault(x => x.Id == notifyId)?.Name,
+                    Template = emailTemplateList.FirstOrDefault(x => x.Id == notifyTemplateId)?.Title
+
+                };
+            adminNotifiyList.Add(notify);
+        }
+        catch (Exception ex)
+        {
+            
+           
+        }
+        StateHasChanged();
+    }
+
     //Blazor Functions
     void SelectFrquencyChange(ChangeEventArgs e)
     {

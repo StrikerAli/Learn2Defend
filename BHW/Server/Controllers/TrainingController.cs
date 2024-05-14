@@ -1,4 +1,5 @@
-﻿using BHW.Common.DTO.AdminDTO;
+﻿using AutoMapper;
+using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Models;
 using BHW.Common.ResponseModel;
@@ -21,11 +22,17 @@ namespace BHW.Server.Controllers
         private readonly IUnitOfWork _unitOfWork;
         private readonly IConfiguration _config;
         private readonly VimeoServices _vimeoServices;
-        public TrainingController(IUnitOfWork unitOfWork, ILogger<QuizController> logger, IConfiguration config)
+        private readonly IMapper _mapper;
+        public TrainingController(
+            IUnitOfWork unitOfWork,
+            ILogger<QuizController> logger,
+            IConfiguration config,
+            IMapper mapper)
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _config = config;
+            _mapper = mapper;
             _vimeoServices = new VimeoServices(_config);
         }
         #region Video Category
@@ -81,6 +88,41 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
+        [HttpPut("SaveUpdateTrainingCategory")]
+        public async Task<ServiceResponse<string>> SaveUpdateTrainingCategory(TrainingCategoryDTO req)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                TrainingCategory category = new();
+                if (req != null)
+                {
+                    if (req.Id == 0)
+                    {
+                        _mapper.Map(req, category);
+                      var result = await _unitOfWork.TrainingCategoryRepository.Add(category);
+                        response.Success = true;
+                        response.Message = "Record saved successfully";
+                    }
+                    else
+                    {
+                        var categoryData = await _unitOfWork.TrainingCategoryRepository.GetFirst(x => x.Id == req.Id);
+                        categoryData.Name = req.Name;
+                        categoryData.IsAssessment = req.IsAssessment;
+                        var result = await _unitOfWork.TrainingCategoryRepository.Update(categoryData);
+                    }
+                    response.Message = "Record updated successfully";
+                    response.Success = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = "Something went wrong.";
+                response.Exception = ex.Message;
+            }
+            return response;
+        }
         [HttpDelete("DeleteVideoCategoryById")]
         public async Task<ServiceResponse<string>> DeleteVideoCategoryById(int Id)
         {
@@ -122,6 +164,29 @@ namespace BHW.Server.Controllers
                     }).ToList();
                     response.Success = true;
                     response.Message = "Video Category List.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+        [HttpGet("GetAllTrainingCategoriesList")]
+        public async Task<ServiceResponse<List<TrainingCategoryDTO>>> GetAllTrainingCategoriesList()
+        {
+            ServiceResponse<List<TrainingCategoryDTO>> response = new();
+            response.Data = new();
+            try
+            {
+                var list = await _unitOfWork.TrainingCategoryRepository.GetAll();
+                response.Message = "Record not found";
+                if (list.Count() > 0)
+                {
+                    _mapper.Map(list, response.Data);
+                    response.Success = true;
+                    response.Message = "Training Category List.";
                 }
             }
             catch (Exception ex)

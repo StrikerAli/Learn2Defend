@@ -5,6 +5,7 @@ using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using TrainingURL = BHW.QueryResource.APIUrls.TrainingUrls;
 namespace BHW.Client.Services
 {
     public class TrainingVideoService  : ITrainingVideoService
@@ -36,6 +37,12 @@ namespace BHW.Client.Services
         {
             string url = APIURL.GetAllVideoCategoriesListUrl;
             ServiceResponse<List<VideoCategoryDTO>> response =await _httpService.Get<ServiceResponse<List<VideoCategoryDTO>>>(url);
+            return response.Data;
+        }
+        public async Task<List<TrainingCategoryDTO>> GetAllTrainingCategoriesList()
+        {
+            string url = TrainingURL.GetAllTrainingCategoriesList;
+            ServiceResponse<List<TrainingCategoryDTO>> response = await _httpService.Get<ServiceResponse<List<TrainingCategoryDTO>>>(url);
             return response.Data;
         }
         public async Task<ServiceResponse<string>> SaveTrainingVideo(VideoDTO videoDTO)
