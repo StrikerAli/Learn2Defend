@@ -17,6 +17,11 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>PhishingUrls.resx</DependentUpon>
     </Compile>
+    <Compile Update="APIUrls\TrainingUrls.Designer.cs">
+      <DesignTime>True</DesignTime>
+      <AutoGen>True</AutoGen>
+      <DependentUpon>TrainingUrls.resx</DependentUpon>
+    </Compile>
     <Compile Update="Common\Templates.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
@@ -32,6 +37,10 @@
     <EmbeddedResource Update="APIUrls\PhishingUrls.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>
       <LastGenOutput>PhishingUrls.Designer.cs</LastGenOutput>
+    </EmbeddedResource>
+    <EmbeddedResource Update="APIUrls\TrainingUrls.resx">
+      <Generator>PublicResXFileCodeGenerator</Generator>
+      <LastGenOutput>TrainingUrls.Designer.cs</LastGenOutput>
     </EmbeddedResource>
     <EmbeddedResource Update="Common\Templates.resx">
       <Generator>PublicResXFileCodeGenerator</Generator>

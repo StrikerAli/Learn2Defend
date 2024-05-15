@@ -45,6 +45,8 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IPhishingCampaignRepository PhishingCampaignRepository { get; }
         IUserPhishingReportRepository UserPhishingReportRepository { get; }
         IPhishingHistoryRepository PhishingHistoryRepository { get; }
+        ITrainingCategoryRepository TrainingCategoryRepository { get; }
+        ITrainingCampaignRepository TrainingCampaignRepository { get; }
         Task Save();
         Task<int> SaveChanges();
        
