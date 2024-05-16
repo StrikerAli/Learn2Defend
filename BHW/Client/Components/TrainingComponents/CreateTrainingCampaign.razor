@@ -239,6 +239,16 @@
                                 <div class="col-md-6 col-sm-12 col-xl-6">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.EnableSurvey name="example-checkbox1" />
+                                            <span class="custom-control-label label-weight">Allow users to leave comments <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 col-sm-12 col-xl-6">
+                                    <div class="form-group">
+                                        <label class="custom-control custom-checkbox form-label">
                                             <input type="checkbox" class="custom-control-input" @bind-value=@campaign.EnableAutoEnrollment name="example-checkbox1" />
                                             <span class="custom-control-label label-weight">Enable automatic enrollment reset for new users <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
@@ -272,7 +282,7 @@
                 </button>
             </div>
             <div class="modal-body">
-                <div class="row">
+                <div class="row" style="margin-bottom:-18px">
                     <div class="col-md-12 col-sm-12 col-xl-12">
                         <div class="form-group">
                             <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
@@ -287,7 +297,7 @@
                             </select>
                         </div>
                     </div>
-                    <div class="col-md-12 col-sm-12 col-xl-12">
+                 @*    <div class="col-md-12 col-sm-12 col-xl-12">
                         <div class="form-group">
                             <label class="form-label template-font-size">Notification Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
                             <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyTemplateId" onchange="selectTemplateValue()" disabled>
@@ -301,16 +311,103 @@
                                 }
                             </select>
                         </div>
-                    </div>
+                    </div> *@
                 </div>
-                <div class="row d-none show-notify-div">
+                <hr />
+
+                <div class="row">
+                    <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group d-flex">
+                            <div class="col-md-3 col-sm-6 col-xl-3">
+                                <label class="custom-control custom-checkbox form-label">
+                                    <input type="checkbox" class="custom-control-input" @bind-value=@isUser name="example-checkbox1" />
+                                    <span class="custom-control-label label-weight">User <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                </label>
+                            </div>
+                            <div class="col-md-9 col-sm-6 col-xl-9">
+                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isUser? false:true)">
+                                    <option value="0" selected>Select value....</option>
+                                    @{
+                                        foreach (var item in notificationTypeList)
+                                        {
+                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                        }
+                                    }
+                                </select>
+                           </div>
+                            
+                           
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group d-flex">
+                            <div class="col-md-3 col-sm-6 col-xl-3">
+                                <label class="custom-control custom-checkbox form-label">
+                                    <input type="checkbox" class="custom-control-input" @bind-value=@isManager name="example-checkbox1" />
+                                    <span class="custom-control-label label-weight">Manager <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                </label>
+                            </div>
+                            <div class="col-md-9 col-sm-6 col-xl-9">
+                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isManager? false: true)">
+                                    <option value="0" selected>Select value....</option>
+                                    @{
+                                        foreach (var item in notificationTypeList)
+                                        {
+                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group d-flex" >
+                            <div class="col-md-3 col-sm-6 col-xl-3">
+                                <label class="custom-control custom-checkbox form-label">
+                                    <input type="checkbox" class="custom-control-input" @bind-value=@isAdmin name="example-checkbox1" />
+                                    <span class="custom-control-label label-weight">Admin <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                </label>
+                            </div>
+                            <div class="col-md-9 col-sm-6 col-xl-9">
+                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isAdmin? false: true)">
+                                    <option value="0" selected>Select value....</option>
+                                    @{
+                                        foreach (var item in notificationTypeList)
+                                        {
+                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+
+
+                        </div>
+                    </div>
+                 @*    <div class="col-md-8 col-sm-12 col-xl-8">
+                        <div class="form-group">
+                            <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()">
+                                <option value="0" selected>Select value....</option>
+                                @{
+                                    foreach (var item in notificationTypeList)
+                                    {
+                                        <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                    </div> *@
+                </div>
+              @*   <div class="row d-none show-notify-div">
                     <div class="d-flex" style="justify-content:end;gap:4px">
                         <div>
                             <button type="button" class="btn btn-sm btn-success" @onclick=AddMore><i class="fa fa-plus-circle"></i> Add</button>
                         </div>
                     </div>
-                </div>
-                <div class="row @showNotifyDiv">
+                </div> *@
+                @* <div class="row @showNotifyDiv">
                     <div class="table-responsive">
                         <table class="table">
                             <thead>
@@ -332,12 +429,15 @@
                             </tbody>
                         </table>
                     </div>
-                </div>
+                </div> *@
             </div><!-- modal-body -->
-            <div class="modal-footer @showNotifyDiv">
+            <div class="modal-footer">
                 <div class="d-flex" style="justify-content:end;gap:4px">
                     <div>
                         <button type="button" class="btn btn-sm btn-primary" data-bs-dismiss="modal" aria-label="Close"><i class="fa fa-floppy-o"></i> Save</button>
+                    </div>
+                    <div>
+                        <button type="button" class="btn btn-sm btn-dark" data-bs-dismiss="modal" aria-label="Close"> Cancel</button>
                     </div>
                 </div>
             </div>
@@ -357,10 +457,14 @@
     private IAsyncDisposable? module;
     //Properties
     string textArea = string.Empty;
+    private bool isUser = false;
+    private bool isManager = false;
+    private bool isAdmin = false;
     private bool isShown = false;
     private bool isNotifyList = false;
     private string? showModalClass => isShown ? "show d-block" : string.Empty;
     private string? showNotifyDiv => isNotifyList ? string.Empty : "d-none";
+    private string? isUserSelect => isUser ? string.Empty : "disabled";
     public List<string> categoryList { get; set; } = new();
     List<int> selectedPersonIds = new List<int>();
     bool isPeriod = false;
