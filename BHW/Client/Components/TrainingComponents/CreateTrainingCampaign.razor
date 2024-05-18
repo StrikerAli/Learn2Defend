@@ -286,7 +286,7 @@
                     <div class="col-md-12 col-sm-12 col-xl-12">
                         <div class="form-group">
                             <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()">
+                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" >
                                 <option value="0" selected>Select value....</option>
                                 @{
                                     foreach (var item in notificationTypeList)
@@ -295,6 +295,63 @@
                                     }
                                 }
                             </select>
+                        </div>
+                    </div> <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group d-flex">
+                            <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                <label class="custom-control custom-checkbox form-label label-weight ">
+                                    <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                </label>
+                            </div>
+                            <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                <label class="custom-control custom-checkbox form-label label-weight ">
+                                    <input type="number" class="form-control template-font-size" placeholder="0" />
+                                </label>
+                            </div>
+                            <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                <label class="form-label template-font-size label-weight"> day before due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group d-flex">
+                            <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                <label class="custom-control custom-checkbox form-label label-weight ">
+                                    <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                </label>
+                            </div>
+                            <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                <label class="custom-control custom-checkbox form-label label-weight ">
+                                    <input type="number" class="form-control template-font-size" placeholder="0" />
+                                </label>
+                            </div>
+                            <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                <label class="form-label template-font-size label-weight"> day after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                            </div>
+
+
+                        </div>
+                    </div>
+                    <div class="col-md-12 col-sm-12 col-xl-12">
+                        <div class="form-group d-flex">
+                            <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
+                                    <input type="checkbox" class="custom-control-input" @bind-value=@isUser name="example-checkbox1" />
+                                    <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
+                                </label>
+                            </div>
+                            <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                <label class="custom-control custom-checkbox form-label label-weight ">
+                                    <input type="number" class="form-control template-font-size" placeholder="0" />
+                                </label>
+                            </div>
+                            <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                <label class="form-label template-font-size label-weight "> days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                            </div>
+
+
                         </div>
                     </div>
                  @*    <div class="col-md-12 col-sm-12 col-xl-12">
@@ -329,9 +386,9 @@
                                 <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isUser? false:true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
-                                        foreach (var item in notificationTypeList)
+                                        foreach (var item in emailTemplateList)
                                         {
-                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                            <option value="@item.Id" class="template-font-size">@item.Title</option>
                                         }
                                     }
                                 </select>
@@ -352,9 +409,9 @@
                                 <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isManager? false: true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
-                                        foreach (var item in notificationTypeList)
+                                        foreach (var item in emailTemplateList)
                                         {
-                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                            <option value="@item.Id" class="template-font-size">@item.Title</option>
                                         }
                                     }
                                 </select>
@@ -375,9 +432,9 @@
                                 <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isAdmin? false: true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
-                                        foreach (var item in notificationTypeList)
+                                        foreach (var item in emailTemplateList)
                                         {
-                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                            <option value="@item.Id" class="template-font-size">@item.Title</option>
                                         }
                                     }
                                 </select>
