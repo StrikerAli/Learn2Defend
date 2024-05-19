@@ -7,7 +7,7 @@ window.GLOBAL.SetDotnetReference = function (pDotNetReference) {
 };
 $(document).ready(function () {
 
-
+    $("#oneTimeId").click();
 });
 
 //--Create Phishing Campaign Page Start--

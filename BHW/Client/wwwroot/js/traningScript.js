@@ -8,6 +8,8 @@ window.GLOBAL.SetDotnetReference = function (pDotNetReference) {
 
 $(document).ready(function () {
     loadMultipleSelect();
+    $("#specificDateId").click();
+    $("#campaignName").focus();
 })
 function loadMultipleSelect() {
     //multiple Select
@@ -24,9 +26,17 @@ async function selectNotifyType() {
 };
 
 async function selectTemplateValue() {
+    
     var id = parseInt($("#notifyTemplateId").val());
     if (parseInt(id) != 0) {
         $(".show-notify-div").removeClass('d-none');
     }
     await GLOBAL.DotNetReference.invokeMethodAsync('SelectTemplateValue', id);
+}
+async function addRemovePastObj(checkbox) {
+    var value = checkbox.checked;
+    await GLOBAL.DotNetReference.invokeMethodAsync("AddRemovePastObj", Boolean(value));
+}
+async function removePastObj() {
+    await GLOBAL.DotNetReference.invokeMethodAsync("RemovePastObj");
 }

@@ -50,7 +50,7 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size">Campaign Name </label>
-                                    <InputText class="form-control template-font-size" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
+                                    <InputText class="form-control template-font-size" id="campaignName" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
                                    
                                 </div>
                            </div>
@@ -104,9 +104,9 @@
                             <div class="col-md-6 col-sm-12 col-xl-12 mb-2">
                                 <label class="form-label template-font-size">End Date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
                                 <div class="selectgroup">
-                                @*     <InputRadioGroup @bind-Value=@campaign.Frequency @onchange="SelectFrquencyChange">
+                                    <InputRadioGroup @bind-Value=@campaign.TrainingFrequency>
                                         <label class="selectgroup-item">
-                                            <InputRadio TValue="int" Value="(int)TrainingFrequency.SpecificDate" class="selectgroup-input" />
+                                            <InputRadio TValue="int" Value="(int)TrainingFrequency.SpecificDate" class="selectgroup-input" id="specificDateId"/>
                                             <span class="selectgroup-button template-font-size">Specific Date</span>
                                         </label>
                                         <label class="selectgroup-item">
@@ -114,11 +114,11 @@
                                             <span class="selectgroup-button template-font-size">Relative Duration</span>
                                         </label>
                                         <label class="selectgroup-item">
-                                            <InputRadio TValue="int" Value="(int)TrainingFrequency.NoEnd" class="selectgroup-input" />
+                                            <InputRadio TValue="int" Value="(int)TrainingFrequency.NoEnd" class="selectgroup-input" onclick="removePastObj()"/>
                                             <span class="selectgroup-button template-font-size">No End</span>
                                         </label>
                                         <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
-                                    </InputRadioGroup> *@
+                                    </InputRadioGroup>
                                    @*  @foreach (var option in options)
                                     {
                                         
@@ -133,7 +133,7 @@
 
                             </div>
                             @{
-                                if (frquencyValue.Equals(TrainingFrequency.SpecificDate))
+                                if (campaign.TrainingFrequency.Equals(TrainingFrequency.SpecificDate))
                                 {
                                     <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important; border-radius:3px">
                                         <label class="form-label template-font-size">Select Date and Time <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i></label>
@@ -150,25 +150,16 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <div class="row">
-                                        <div class="col-md-6 col-sm-12 col-xl-6">
-                                            <div class="form-group">
-                                                <label class="custom-control custom-checkbox form-label">
-                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.AllowAfterDueDate name="example-checkbox1" />
-                                                    <span class="custom-control-label label-weight"> Allow assignments to be completed after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
-                                                </label>
-                                            </div>
-                                        </div>
-                                    </div>
+                              
                                 }
-                                else if (frquencyValue.Equals(TrainingFrequency.RelativeDuration))
+                                else if (campaign.TrainingFrequency.Equals(TrainingFrequency.RelativeDuration))
                                 {
                                     <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
                                         <label class="form-label template-font-size">Relative Enrollment Duration  <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i></label>
                                         <div class="col-md-6 col-sm-12 col-xl-8 row mb-3">
                                          
                                             <div class="col-md-6 col-sm-12 col-xl-3">
-                                                <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverPeriod />
+                                                <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverDays />
                                             </div>
                                             <div class="col-md-6 col-sm-12 col-xl-4">
                                                 <select class="form-control form-select select2" id="trackPeriodId">
@@ -179,21 +170,24 @@
                                             </div>
                                         </div>
                                     </div>
+                                }
+                                else if (campaign.TrainingFrequency.Equals(TrainingFrequency.NoEnd))
+                                {
+                                    <div class="row pt-4" style="background-color:#CAE8EE;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
+                                     <p>If you would like to make this campaign optional, see our <a href="javascript:void(0)" class="">Optional Learning Guide.</a></p>
+                                    </div>
+                                }
+                                if (!campaign.TrainingFrequency.Equals(TrainingFrequency.NoEnd))
+                                {
                                     <div class="row">
                                         <div class="col-md-6 col-sm-12 col-xl-6">
                                             <div class="form-group">
                                                 <label class="custom-control custom-checkbox form-label">
-                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.AllowAfterDueDate name="example-checkbox1" />
+                                                    <input type="checkbox" class="custom-control-input" name="example-checkbox1" @bind-value=@campaign.AllowAfterDueDate id="isAllowAfter" onclick="addRemovePastObj(this)" />
                                                     <span class="custom-control-label label-weight">Allow assignments to be completed after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                                 </label>
                                             </div>
                                         </div>
-                                    </div>
-                                }
-                                else if (frquencyValue.Equals(TrainingFrequency.NoEnd))
-                                {
-                                    <div class="row pt-4" style="background-color:#CAE8EE;margin-left:12px !important;margin-top:-8px !important;width:97% !important border-radius:3px">
-                                     <p>If you would like to make this campaign optional, see our <a href="javascript:void(0)" class="">Optional Learning Guide.</a></p>
                                     </div>
                                 }
                             }
@@ -296,64 +290,118 @@
                                 }
                             </select>
                         </div>
-                    </div> <div class="col-md-12 col-sm-12 col-xl-12">
-                        <div class="form-group d-flex">
-                            <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                <label class="custom-control custom-checkbox form-label label-weight ">
-                                    <label class="form-label template-font-size label-weight">Send Reminder </label>
-                                </label>
-                            </div>
-                            <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                <label class="custom-control custom-checkbox form-label label-weight ">
-                                    <input type="number" class="form-control template-font-size" placeholder="0" />
-                                </label>
-                            </div>
-                            <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                <label class="form-label template-font-size label-weight"> day before due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                            </div>
-
-
-                        </div>
                     </div>
-                    <div class="col-md-12 col-sm-12 col-xl-12">
-                        <div class="form-group d-flex">
-                            <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                <label class="custom-control custom-checkbox form-label label-weight ">
-                                    <label class="form-label template-font-size label-weight">Send Reminder </label>
-                                </label>
-                            </div>
-                            <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                <label class="custom-control custom-checkbox form-label label-weight ">
-                                    <input type="number" class="form-control template-font-size" placeholder="0" />
-                                </label>
-                            </div>
-                            <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                <label class="form-label template-font-size label-weight"> day after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                            </div>
+                    @{
+                        if (isShownField.Contains("Before"))
+                        {
+                            <div class="col-md-12 col-sm-12 col-xl-12">
+                                <div class="form-group d-flex">
+                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                        <label class="form-label template-font-size label-weight"> days before due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                    </div>
 
 
-                        </div>
-                    </div>
-                    <div class="col-md-12 col-sm-12 col-xl-12">
-                        <div class="form-group d-flex">
-                            <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
-                                    <input type="checkbox" class="custom-control-input" @bind-value=@isUser name="example-checkbox1" />
-                                    <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
-                                </label>
+                                </div>
                             </div>
-                            <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                <label class="custom-control custom-checkbox form-label label-weight ">
-                                    <input type="number" class="form-control template-font-size" placeholder="0" />
-                                </label>
-                            </div>
-                            <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                <label class="form-label template-font-size label-weight "> days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                            </div>
+                        }
+                        else if (isShownField.Contains("After"))
+                        {
+                            <div class="col-md-12 col-sm-12 col-xl-12">
+                                <div class="form-group d-flex">
+                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                        <label class="form-label template-font-size label-weight"> days after enrollment <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                    </div>
 
 
-                        </div>
-                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-12 col-sm-12 col-xl-12">
+                                <div class="form-group d-flex">
+                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                        <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@isUser  name="example-checkbox1" />
+                                            <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                        <label class="form-label template-font-size label-weight "> days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        }
+                        else if (isShownField.Contains("Past"))
+                        {
+                            <div class="col-md-12 col-sm-12 col-xl-12">
+                                <div class="form-group d-flex">
+                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                        <label class="form-label template-font-size label-weight"> days after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                            <div class="col-md-12 col-sm-12 col-xl-12">
+                                <div class="form-group d-flex">
+                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                        <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@isUser  name="example-checkbox1" />
+                                            <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
+                                        </label>
+                                    </div>
+                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                        <label class="custom-control custom-checkbox form-label label-weight ">
+                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
+                                        </label>
+                                    </div>
+                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                        <label class="form-label template-font-size label-weight "> days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                    </div>
+
+
+                                </div>
+                            </div>
+                        }
+                    }
+                 
+                   
+                   
                  @*    <div class="col-md-12 col-sm-12 col-xl-12">
                         <div class="form-group">
                             <label class="form-label template-font-size">Notification Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
@@ -382,7 +430,7 @@
                                     <span class="custom-control-label label-weight">User <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                 </label>
                             </div>
-                            <div class="col-md-9 col-sm-6 col-xl-9">
+                            <div class="col-md-8 col-sm-6 col-xl-8">
                                 <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isUser? false:true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
@@ -393,7 +441,20 @@
                                     }
                                 </select>
                            </div>
-                            
+                            <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
+                                <label> &nbsp;</label>
+                                @{
+                                    if (isUser)
+                                    {
+                                        <button type="button"><i class="fa fa-eye text-primary"></i></button>
+
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
+                                    }
+                                }
+                            </div>
                            
                         </div>
                     </div>
@@ -405,7 +466,7 @@
                                     <span class="custom-control-label label-weight">Manager <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                 </label>
                             </div>
-                            <div class="col-md-9 col-sm-6 col-xl-9">
+                            <div class="col-md-8 col-sm-6 col-xl-8">
                                 <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isManager? false: true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
@@ -416,7 +477,21 @@
                                     }
                                 </select>
                             </div>
+                            <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
+                                <label> &nbsp;</label>
+                                @{
+                                    if (isManager)
+                                    {
+                                        <button type="button"><i class="fa fa-eye text-primary"></i></button>
 
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
+
+                                    }
+                                }
+                            </div>
 
                         </div>
                     </div>
@@ -428,7 +503,7 @@
                                     <span class="custom-control-label label-weight">Admin <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                 </label>
                             </div>
-                            <div class="col-md-9 col-sm-6 col-xl-9">
+                            <div class="col-md-8 col-sm-6 col-xl-8">
                                 <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isAdmin? false: true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
@@ -438,6 +513,21 @@
                                         }
                                     }
                                 </select>
+                            </div>
+                            <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
+                                <label> &nbsp;</label>
+                                @{
+                                    if (isAdmin)
+                                    {
+                                        <button type="button"><i class="fa fa-eye text-primary"></i></button>
+
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
+
+                                    }
+                                }
                             </div>
 
 
@@ -519,6 +609,7 @@
     private bool isManager = false;
     private bool isAdmin = false;
     private bool isShown = false;
+    private string isShownField = string.Empty;
     private bool isNotifyList = false;
     private string? showModalClass => isShown ? "show d-block" : string.Empty;
     private string? showNotifyDiv => isNotifyList ? string.Empty : "d-none";
@@ -544,6 +635,7 @@
     //Page Load Objects
     List<TrainingCategoryDTO>? categoriesDto = new();
     List<NotificationType> notificationTypeList = new();
+    NotificationType notificationTypeObj = new();
     List<EmailTemplateDTO> emailTemplateList = new();
     List<NotifyListDTO> adminNotifiyList = new();
     class NotifyListDTO
@@ -581,7 +673,13 @@
 
         var notificationList = await _userService.GetAllNotificationTypesList();
         if (notificationList is not null && notificationList.Any())
+        {
+            notificationTypeObj = notificationList.FirstOrDefault(x => x.Name.Contains("Past"));
+            if (notificationTypeObj is not null)
+                notificationList.Remove(notificationTypeObj);
+
             notificationTypeList.AddRange(notificationList);
+        }
 
         GetTimeZones();
         LoadPhishingCategories();
@@ -611,6 +709,7 @@
     {
         notifyId = id;
         //adminNotify.NotifyTypeId = drop.Id;
+        isShownField = notificationTypeList.FirstOrDefault(x => x.Id == id)?.Name ?? string.Empty;
         var  templateList = await _phishingService.GetAllEmailTemplatesByNotifyTypeId(id);
         if (templateList != null && templateList.Count > 0)
         {
@@ -620,7 +719,7 @@
         StateHasChanged();
     }
     [JSInvokable("SelectTemplateValue")]
-    public async Task SelectTemplateValue(int id)
+    public  void SelectTemplateValue(int id)
     {
         notifyTemplateId = id;
         StateHasChanged();
@@ -640,16 +739,38 @@
         }
         catch (Exception ex)
         {
-            
-           
+
+
         }
         StateHasChanged();
     }
+    [JSInvokable("AddRemovePastObj")]
+    public async Task AddRemovePastObj(bool val)
+    {
+        if (val)
+        {
+            notificationTypeList.Add(notificationTypeObj);
+        }   
+        else
+        {
+            notificationTypeList.Remove(notificationTypeObj);
+        }
+        StateHasChanged();
 
+    }
     //Blazor Functions
     void SelectFrquencyChange(ChangeEventArgs e)
     {
 
+    }
+    [JSInvokable("RemovePastObj")]
+    public void RemovePastObj()
+    {
+        var typeObj = notificationTypeList.FirstOrDefault(x => x.Name.Contains("Past"));
+        if (typeObj is not null)
+        {
+            notificationTypeList.Remove(typeObj);
+        }
     }
     private string? selectedValue = TrainingFrequency.SpecificDate.ToString();
 
