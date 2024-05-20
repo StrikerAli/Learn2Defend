@@ -1,5 +1,6 @@
 ﻿@page "/Admin/CreateTrainingCampaign"
 @layout TemplateLayout
+@using BHW.Client.Components.PhishingComponents
 @using BHW.Common.DTO.PhishingDTO
 @using BHW.Common.DTO.TrainingDTO
 @using BHW.Common.Enum
@@ -431,7 +432,7 @@
                                 </label>
                             </div>
                             <div class="col-md-8 col-sm-6 col-xl-8">
-                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isUser? false:true)">
+                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userTemplateId" onchange="selectEmailTemplate('user')" disabled="@(isUser? false:true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
                                         foreach (var item in emailTemplateList)
@@ -446,7 +447,7 @@
                                 @{
                                     if (isUser)
                                     {
-                                        <button type="button"><i class="fa fa-eye text-primary"></i></button>
+                                        <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaign.CampaignNotifications.UserNotifyTemplateId))"><i class="fa fa-eye text-primary"></i></button>
 
                                     }
                                     else
@@ -467,7 +468,7 @@
                                 </label>
                             </div>
                             <div class="col-md-8 col-sm-6 col-xl-8">
-                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isManager? false: true)">
+                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="managerTemplateId" onchange="selectEmailTemplate('manager')" disabled="@(isManager? false: true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
                                         foreach (var item in emailTemplateList)
@@ -482,7 +483,7 @@
                                 @{
                                     if (isManager)
                                     {
-                                        <button type="button"><i class="fa fa-eye text-primary"></i></button>
+                                        <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaign.CampaignNotifications.ManagerNotifyTemplateId))"><i class="fa fa-eye text-primary"></i></button>
 
                                     }
                                     else
@@ -504,7 +505,7 @@
                                 </label>
                             </div>
                             <div class="col-md-8 col-sm-6 col-xl-8">
-                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()" disabled="@(isAdmin? false: true)">
+                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="adminTemplateId" onchange="selectEmailTemplate('admin')" disabled="@(isAdmin? false: true)">
                                     <option value="0" selected>Select value....</option>
                                     @{
                                         foreach (var item in emailTemplateList)
@@ -519,7 +520,7 @@
                                 @{
                                     if (isAdmin)
                                     {
-                                        <button type="button"><i class="fa fa-eye text-primary"></i></button>
+                                        <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaign.CampaignNotifications.AdminNotifyTemplateId))"><i class="fa fa-eye text-primary"></i></button>
 
                                     }
                                     else
@@ -600,9 +601,11 @@
     // Training
 
     //Entities
-    TrainingCampaign campaign = new();
+    TrainingCampaignV2 campaign = new();
     private DotNetObjectReference<CreateTrainingCampaign>? objRef;
     private IAsyncDisposable? module;
+    private RenderFragment? previewEmailTemplate;
+
     //Properties
     string textArea = string.Empty;
     private bool isUser = false;
@@ -666,6 +669,8 @@
     protected override async Task OnInitializedAsync()
     {
         objRef = DotNetObjectReference.Create(this);
+        campaign.CampaignNotifications = new();
+
         //Initial Page Load Functions
         var categoriesList = await _trainingServices.GetAllTrainingCategoriesList();
         if (categoriesList is not null && categoriesList.Any())
@@ -807,6 +812,50 @@
         campaign.StartDate = TimeZoneInfo.ConvertTime(Convert.ToDateTime(date), TimeZoneInfo.FindSystemTimeZoneById(value));
     }
     //End
+    //Email Preview Functions
+    [JSInvokable("SelectEmailTemplateByType")]
+    public void SelectEmailTemplateByType(string type, long id)
+    {
+        if (type == "user")
+        {
+            campaign.CampaignNotifications.UserNotifyTemplateId = id;
+        }
+        else if (type == "manager")
+        {
+            campaign.CampaignNotifications.ManagerNotifyTemplateId = id;
+        }
+        else if (type == "admin")
+        {
+            campaign.CampaignNotifications.AdminNotifyTemplateId = id;   
+        }
+    }
+    public void ShowNotificationTemplate(long id)
+    {
+        if (id > 0)
+        {
+            var templates = emailTemplateList.Where(x => x.Id == id).ToList();
+            if (templates.Any())
+            {
+                previewEmails = new();
+                previewEmails.AddRange(templates.Select(x => new PreviewEmailDTO()
+                {
+                        Id = (int)x.Id,
+                        From = "anwarlord@blackhatwing.com",
+                        ReplyTo = "anwarlord@blackhatwing.com",
+                        Subject = x.Subject,
+                        Body = x.TemplateString,
+                        TemplateTitle = x.CategoryName
+                }));
+            }
+        }
+        previewEmailTemplate = builder =>
+        {
+
+            builder.OpenComponent(0, typeof(PreviewEmailTemplate));
+            builder.AddAttribute(1, "Templates", previewEmails);
+            builder.CloseComponent();
+        };
+    }
     //Other Functions
 
     //Page Load Functions

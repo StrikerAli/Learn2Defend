@@ -40,3 +40,11 @@ async function addRemovePastObj(checkbox) {
 async function removePastObj() {
     await GLOBAL.DotNetReference.invokeMethodAsync("RemovePastObj");
 }
+//Select Email Template Id
+async function selectEmailTemplate(type) {
+    var typeId = parseFloat($("#" + type + "TemplateId").val());
+    if (typeId != 0) {
+        await GLOBAL.DotNetReference.invokeMethodAsync("SelectEmailTemplateByType", type, typeId);
+
+    }
+}

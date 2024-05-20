@@ -23,9 +23,10 @@ namespace BHW.Data.Infrastructure.Entities
         public string? OverPeriod { get; set; }
         public bool AllowAfterDueDate { get; set; }
         public ICollection<CampaignCategories>? CampaignCategories { get; set; }
-        public ICollection<CampaignNotifications>? CampaignNotifications { get; set; }
+        public CampaignNotifications? CampaignNotifications { get; set; }
         public bool EnableSurvey { get; set; }
         public bool EnableAutoEnrollment { get; set; }
+        public bool AllowComments { get; set; }
         [Column(TypeName = "varchar(25)")]
         public CampaignStatus Status { get; set; }
         public string? TimeZone { get; set; }

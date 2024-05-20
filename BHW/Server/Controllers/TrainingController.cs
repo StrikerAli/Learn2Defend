@@ -717,6 +717,43 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
+        #region Create training campaign V2
+        [HttpPost("CreateTrainingCampaignV2")]
+        public async Task<ServiceResponse<string>> CreateTrainingCampaignV2(TrainingCampaignV2 data)
+        {
+            ServiceResponse<string> response = new();
+            response.Message = "Error! Something went wrong.";
+            try
+            {
+                if (data is not null)
+                {
+                    if (data.Id == 0)
+                    {
+                        var result = await _unitOfWork.TrainingCampaignV2Repositiry.Add(data);
+                        if (result is not null && result.Success)
+                        {
+                            response.Success = true;
+                            response.Message = "Training campaign added successfully.";
+                        }
+                    }
+                    else
+                    {
+                        var result = await _unitOfWork.TrainingCampaignV2Repositiry.Update(data);
+                        if (result is not null && result.Success)
+                        {
+                            response.Success = true;
+                            response.Message = "Training campaign updated successfully.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+            }
+            return response;
+        }
+        #endregion
         #endregion
     }
 }

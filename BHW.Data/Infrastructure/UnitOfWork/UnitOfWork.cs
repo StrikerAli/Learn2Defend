@@ -63,6 +63,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
             PhishingHistoryRepository = new PhishingHistoryRepository(_context, _configuration, _httpContextAccessor);
             TrainingCategoryRepository = new TrainingCategoryRepository(_context, _configuration, _httpContextAccessor);
             TrainingCampaignRepository = new TrainingCampaignRepository(_context, _configuration, _httpContextAccessor);
+            TrainingCampaignV2Repositiry = new TrainingCampaignV2Repositiry(_context, _configuration, _httpContextAccessor);
 
         }
        
@@ -102,6 +103,7 @@ namespace BHW.Data.Infrastructure.UnitOfWork
         public IPhishingHistoryRepository PhishingHistoryRepository { get; private set; }
         public ITrainingCategoryRepository TrainingCategoryRepository { get; private set; }
         public ITrainingCampaignRepository TrainingCampaignRepository { get; private set; }
+        public ITrainingCampaignV2Repositiry TrainingCampaignV2Repositiry { get; private set; }
         public async Task<int> SaveChanges()
         {
             return await _context.SaveChangesAsync();
