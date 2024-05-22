@@ -48,3 +48,18 @@ async function selectEmailTemplate(type) {
 
     }
 }
+async function saveTrainingCampaign() {
+    // Get users
+    var userGroup = $("#userGroup").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetUserGroups', userGroup);
+    // Set Date and Time with zone
+    var value = $("#zoneId").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('SelectTimeZone', value);
+    // set Track Period value
+    var overPeriodId = $("#trackPeriodId").val();
+    overPeriodId == overPeriodId == null ? '' : overPeriodId;
+    await GLOBAL.DotNetReference.invokeMethodAsync('SetTrackPeriodValue', overPeriodId)
+    // Get category
+    var userGroup = $("#trainingCategorysId").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryIds', userGroup);
+}
