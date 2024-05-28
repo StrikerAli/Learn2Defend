@@ -723,6 +723,9 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsResendReminder")
+                        .HasColumnType("bit");
+
                     b.Property<long>("ManagerNotifyTemplateId")
                         .HasColumnType("bigint");
 

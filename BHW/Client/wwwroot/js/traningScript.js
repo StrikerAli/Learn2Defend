@@ -62,4 +62,8 @@ async function saveTrainingCampaign() {
     // Get category
     var userGroup = $("#trainingCategorysId").val();
     await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryIds', userGroup);
+} function showToasts(type) {
+    if (type == "sent") {
+        $(".sentEmailToasts").addClass('show');
+    }
 }

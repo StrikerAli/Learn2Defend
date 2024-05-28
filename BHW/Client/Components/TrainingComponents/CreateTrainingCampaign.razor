@@ -11,6 +11,9 @@
 @inject NavigationManager _navigate
 @inject ITrainingVideoService _trainingServices
 @implements IAsyncDisposable
+@inject NotificationService NotificationService
+
+
 
 <!--Note: The JS file which is used for custom functions is trainingScript.js and customMultiSelect-->
 <!--Loader component-->
@@ -45,14 +48,16 @@
                         <strong>Note:&nbsp; </strong>  A campaign will start 10 minutes after it is activated or created.
                     </p>
                     <EditForm Model="campaign" OnInvalidSubmit="SaveCampaign">
-                        
+                        <DataAnnotationsValidator />
+
 
                        <div class="row">
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size">Campaign Name </label>
                                     <InputText class="form-control template-font-size" id="campaignName" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
-                                   
+                                    <ValidationMessage For="@(() =>campaign.Name)" />
+
                                 </div>
                            </div>
                             <div class="col-md-6 col-sm-12 col-xl-6">
@@ -221,332 +226,334 @@
                                 </div>
                             </div>
                             <!-- View Email Template Modal Open -->
+                            <form>
+                                <div class="row card @showNotifyDiv" style="margin-left:12px !important;margin-top:-8px !important;width:97% !important; border-radius:3px;padding:10px">
+                                    <!-- START MAIN-CONTAINER -->
 
-                            <div class="row card @showNotifyDiv" style="margin-left:12px !important;margin-top:-8px !important;width:97% !important; border-radius:3px;padding:10px">
-                                        <!-- START MAIN-CONTAINER -->
+                                    <div class="col-md-12 col-sm-12 col-xl-12">
+                                        <div class="pd-x-20 card-header" style="height:43px !important;align-items:end !important">
+                                            <h6>Add Automatic Training Notifications</h6>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row" style="margin-bottom:-18px">
+                                                <div class="col-md-12 col-sm-12 col-xl-12">
+                                                    <div class="form-group">
+                                                        <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                                        <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()">
+                                                            <option value="0" selected>Select value....</option>
+                                                            @{
+                                                                foreach (var item in notificationTypeList)
+                                                                {
+                                                                    <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                                                }
+                                                            }
+                                                        </select>
+                                                    </div>
+                                                </div>
+                                                @{
+                                                    if (isShownField.Contains("Before"))
+                                                    {
+                                                        <div class="col-md-12 col-sm-12 col-xl-12">
+                                                            <div class="form-group d-flex">
+                                                                <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <input type="number" class="form-control template-font-size" @bind-value=@campaignNotifications.SendReminderDays placeholder="0" />
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                                                    <label class="form-label template-font-size label-weight">&nbsp;&nbsp; days before due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                                                </div>
 
-                                        <div class="col-md-12 col-sm-12 col-xl-12">
-                                            <div class="pd-x-20 card-header" style="height:43px !important;align-items:end !important">
-                                                <h6>Add Automatic Training Notifications</h6>
+
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    else if (isShownField.Contains("After"))
+                                                    {
+                                                        <div class="col-md-12 col-sm-12 col-xl-12">
+                                                            <div class="form-group d-flex">
+                                                                <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <input type="number" class="form-control template-font-size" @bind-value=@campaignNotifications.SendReminderDays placeholder="0" />
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                                                    <label class="form-label template-font-size label-weight">&nbsp;&nbsp; days after enrollment <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                                                </div>
+
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-12 col-sm-12 col-xl-12">
+                                                            <div class="form-group d-flex">
+                                                                <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                                                    <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
+                                                                        <input type="checkbox" class="custom-control-input" @bind-value=@campaignNotifications.IsResendReminder name="example-checkbox1" />
+                                                                        <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <input type="number" class="form-control template-font-size" @bind-value=@campaignNotifications.ReSendReminderDays placeholder="0" />
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                                                    <label class="form-label template-font-size label-weight ">&nbsp;&nbsp; days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                                                </div>
+
+
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                    else if (isShownField.Contains("Past"))
+                                                    {
+                                                        <div class="col-md-12 col-sm-12 col-xl-12">
+                                                            <div class="form-group d-flex">
+                                                                <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <label class="form-label template-font-size label-weight">Send Reminder </label>
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <input type="number" class="form-control template-font-size" @bind-value=@campaignNotifications.SendReminderDays placeholder="0" />
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                                                    <label class="form-label template-font-size label-weight">&nbsp;&nbsp; days after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                                                </div>
+
+
+                                                            </div>
+                                                        </div>
+                                                        <div class="col-md-12 col-sm-12 col-xl-12">
+                                                            <div class="form-group d-flex">
+                                                                <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
+                                                                    <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
+                                                                        <input type="checkbox" class="custom-control-input" @bind-value=@campaignNotifications.IsResendReminder name="example-checkbox1" />
+                                                                        <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
+                                                                    <label class="custom-control custom-checkbox form-label label-weight ">
+                                                                        <input type="number" class="form-control template-font-size" @bind-value=@campaignNotifications.ReSendReminderDays placeholder="0" />
+                                                                    </label>
+                                                                </div>
+                                                                <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
+                                                                    <label class="form-label template-font-size label-weight ">&nbsp;&nbsp; days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
+                                                                </div>
+
+
+                                                            </div>
+                                                        </div>
+                                                    }
+                                                }
+
+
+
+                                                @*    <div class="col-md-12 col-sm-12 col-xl-12">
+                                                <div class="form-group">
+                                                <label class="form-label template-font-size">Notification Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyTemplateId" onchange="selectTemplateValue()" disabled>
+                                                <option value="0" selected>Select value....</option>
+
+                                                @{
+                                                foreach (var item in emailTemplateList)
+                                                {
+                                                <option value="@item.Id" class="template-font-size">@item.Title</option>
+                                                }
+                                                }
+                                                </select>
+                                                </div>
+                                                </div> *@
                                             </div>
-                                            <div class="card-body">
-                                                <div class="row" style="margin-bottom:-18px">
-                                                    <div class="col-md-12 col-sm-12 col-xl-12">
-                                                        <div class="form-group">
-                                                            <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                                                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()">
+                                            <hr />
+
+                                            <div class="row">
+                                                <label class="form-label label-weight">Select Recipients and Templates</label>
+                                                <div class="col-md-12 col-sm-12 col-xl-12">
+                                                    <div class="form-group d-flex">
+                                                        <div class="col-md-3 col-sm-6 col-xl-3">
+                                                            <label class="custom-control custom-checkbox form-label">
+                                                                <input type="checkbox" class="custom-control-input" @bind-value=@isUser name="example-checkbox1" />
+                                                                <span class="custom-control-label label-weight">User <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="col-md-8 col-sm-6 col-xl-8">
+                                                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userTemplateId" onchange="selectEmailTemplate('user')" disabled="@(isUser? false:true)">
                                                                 <option value="0" selected>Select value....</option>
                                                                 @{
-                                                                    foreach (var item in notificationTypeList)
+                                                                    foreach (var item in emailTemplateList)
                                                                     {
-                                                                        <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                                                        <option value="@item.Id" class="template-font-size">@item.Title</option>
                                                                     }
                                                                 }
                                                             </select>
                                                         </div>
+                                                        <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
+                                                            <label> &nbsp;</label>
+                                                            @{
+                                                                if (isUser)
+                                                                {
+                                                                    <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaignNotifications.UserNotifyTemplateId))" data-bs-toggle="modal" data-bs-target="#notificationDialog"><i class="fa fa-eye text-primary"></i></button>
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
+                                                                }
+                                                            }
+                                                        </div>
+
                                                     </div>
-                                                    @{
-                                                        if (isShownField.Contains("Before"))
-                                                        {
-                                                            <div class="col-md-12 col-sm-12 col-xl-12">
-                                                                <div class="form-group d-flex">
-                                                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <label class="form-label template-font-size label-weight">Send Reminder </label>
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                                                        <label class="form-label template-font-size label-weight"> days before due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                                                                    </div>
+                                                </div>
+                                                <div class="col-md-12 col-sm-12 col-xl-12">
+                                                    <div class="form-group d-flex">
+                                                        <div class="col-md-3 col-sm-6 col-xl-3">
+                                                            <label class="custom-control custom-checkbox form-label">
+                                                                <input type="checkbox" class="custom-control-input" @bind-value=@isManager name="example-checkbox1" />
+                                                                <span class="custom-control-label label-weight">Manager <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="col-md-8 col-sm-6 col-xl-8">
+                                                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="managerTemplateId" onchange="selectEmailTemplate('manager')" disabled="@(isManager? false: true)">
+                                                                <option value="0" selected>Select value....</option>
+                                                                @{
+                                                                    foreach (var item in emailTemplateList)
+                                                                    {
+                                                                        <option value="@item.Id" class="template-font-size">@item.Title</option>
+                                                                    }
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
+                                                            <label> &nbsp;</label>
+                                                            @{
+                                                                if (isManager)
+                                                                {
+                                                                    <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaignNotifications.ManagerNotifyTemplateId))" data-bs-toggle="modal" data-bs-target="#notificationDialog"><i class="fa fa-eye text-primary"></i></button>
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
+
+                                                                }
+                                                            }
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12 col-sm-12 col-xl-12">
+                                                    <div class="form-group d-flex">
+                                                        <div class="col-md-3 col-sm-6 col-xl-3">
+                                                            <label class="custom-control custom-checkbox form-label">
+                                                                <input type="checkbox" class="custom-control-input" @bind-value=@isAdmin name="example-checkbox1" />
+                                                                <span class="custom-control-label label-weight">Admin <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="col-md-8 col-sm-6 col-xl-8">
+                                                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="adminTemplateId" onchange="selectEmailTemplate('admin')" disabled="@(isAdmin? false: true)">
+                                                                <option value="0" selected>Select value....</option>
+                                                                @{
+                                                                    foreach (var item in emailTemplateList)
+                                                                    {
+                                                                        <option value="@item.Id" class="template-font-size">@item.Title</option>
+                                                                    }
+                                                                }
+                                                            </select>
+                                                        </div>
+                                                        <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
+                                                            <label> &nbsp;</label>
+                                                            @{
+                                                                if (isAdmin)
+                                                                {
+                                                                    <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaignNotifications.AdminNotifyTemplateId))" data-bs-toggle="modal" data-bs-target="#notificationDialog"><i class="fa fa-eye text-primary"></i></button>
+
+                                                                }
+                                                                else
+                                                                {
+                                                                    <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
+
+                                                                }
+                                                            }
+                                                        </div>
 
 
-                                                                </div>
-                                                            </div>
-                                                        }
-                                                        else if (isShownField.Contains("After"))
-                                                        {
-                                                            <div class="col-md-12 col-sm-12 col-xl-12">
-                                                                <div class="form-group d-flex">
-                                                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <label class="form-label template-font-size label-weight">Send Reminder </label>
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                                                        <label class="form-label template-font-size label-weight"> days after enrollment <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                                                                    </div>
-
-
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-12 col-sm-12 col-xl-12">
-                                                                <div class="form-group d-flex">
-                                                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                                                        <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
-                                                                            <input type="checkbox" class="custom-control-input" @bind-value=@isUser name="example-checkbox1" />
-                                                                            <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                                                        <label class="form-label template-font-size label-weight "> days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                                                                    </div>
-
-
-                                                                </div>
-                                                            </div>
-                                                        }
-                                                        else if (isShownField.Contains("Past"))
-                                                        {
-                                                            <div class="col-md-12 col-sm-12 col-xl-12">
-                                                                <div class="form-group d-flex">
-                                                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <label class="form-label template-font-size label-weight">Send Reminder </label>
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                                                        <label class="form-label template-font-size label-weight"> days after due date <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                                                                    </div>
-
-
-                                                                </div>
-                                                            </div>
-                                                            <div class="col-md-12 col-sm-12 col-xl-12">
-                                                                <div class="form-group d-flex">
-                                                                    <div class="col-md-4 col-sm-4 col-xl-4" style="padding:0px;margin:auto">
-                                                                        <label class="custom-control custom-checkbox form-label template-font-size label-weight ">
-                                                                            <input type="checkbox" class="custom-control-input" @bind-value=@isUser name="example-checkbox1" />
-                                                                            <span class="custom-control-label label-weight  template-font-size">Resend reminder &nbsp; every </span>
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-3 col-sm-3 col-xl-3" style="padding:0px;margin-left:-60px">
-                                                                        <label class="custom-control custom-checkbox form-label label-weight ">
-                                                                            <input type="number" class="form-control template-font-size" value="3" placeholder="0" />
-                                                                        </label>
-                                                                    </div>
-                                                                    <div class="col-md-6 col-sm-6 col-xl-6" style="padding:0px;margin:auto">
-                                                                        <label class="form-label template-font-size label-weight "> days <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></label>
-                                                                    </div>
-
-
-                                                                </div>
-                                                            </div>
-                                                        }
-                                                    }
-
-
-
-                                                    @*    <div class="col-md-12 col-sm-12 col-xl-12">
-                                            <div class="form-group">
-                                            <label class="form-label template-font-size">Notification Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyTemplateId" onchange="selectTemplateValue()" disabled>
-                                            <option value="0" selected>Select value....</option>
-
-                                            @{
-                                            foreach (var item in emailTemplateList)
-                                            {
-                                            <option value="@item.Id" class="template-font-size">@item.Title</option>
-                                            }
-                                            }
-                                            </select>
+                                                    </div>
+                                                </div>
+                                                @*    <div class="col-md-8 col-sm-12 col-xl-8">
+                                                <div class="form-group">
+                                                <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()">
+                                                <option value="0" selected>Select value....</option>
+                                                @{
+                                                foreach (var item in notificationTypeList)
+                                                {
+                                                <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                                }
+                                                }
+                                                </select>
+                                                </div>
+                                                </div> *@
+                                            </div>
+                                            @*   <div class="row d-none show-notify-div">
+                                            <div class="d-flex" style="justify-content:end;gap:4px">
+                                            <div>
+                                            <button type="button" class="btn btn-sm btn-success" @onclick=AddMore><i class="fa fa-plus-circle"></i> Add</button>
+                                            </div>
                                             </div>
                                             </div> *@
-                                                </div>
-                                                <hr />
-
-                                                <div class="row">
-                                                    <label class="form-label label-weight">Select Recipients and Templates</label>
-                                                    <div class="col-md-12 col-sm-12 col-xl-12">
-                                                        <div class="form-group d-flex">
-                                                            <div class="col-md-3 col-sm-6 col-xl-3">
-                                                                <label class="custom-control custom-checkbox form-label">
-                                                                    <input type="checkbox" class="custom-control-input" @bind-value=@isUser name="example-checkbox1" />
-                                                                    <span class="custom-control-label label-weight">User <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="col-md-8 col-sm-6 col-xl-8">
-                                                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userTemplateId" onchange="selectEmailTemplate('user')" disabled="@(isUser? false:true)">
-                                                                    <option value="0" selected>Select value....</option>
-                                                                    @{
-                                                                        foreach (var item in emailTemplateList)
-                                                                        {
-                                                                            <option value="@item.Id" class="template-font-size">@item.Title</option>
-                                                                        }
-                                                                    }
-                                                                </select>
-                                                            </div>
-                                                            <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
-                                                                <label> &nbsp;</label>
-                                                                @{
-                                                                    if (isUser)
-                                                                    {
-                                                                        <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaign.CampaignNotifications.UserNotifyTemplateId))"><i class="fa fa-eye text-primary"></i></button>
-
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
-                                                                    }
-                                                                }
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-12 col-sm-12 col-xl-12">
-                                                        <div class="form-group d-flex">
-                                                            <div class="col-md-3 col-sm-6 col-xl-3">
-                                                                <label class="custom-control custom-checkbox form-label">
-                                                                    <input type="checkbox" class="custom-control-input" @bind-value=@isManager name="example-checkbox1" />
-                                                                    <span class="custom-control-label label-weight">Manager <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="col-md-8 col-sm-6 col-xl-8">
-                                                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="managerTemplateId" onchange="selectEmailTemplate('manager')" disabled="@(isManager? false: true)">
-                                                                    <option value="0" selected>Select value....</option>
-                                                                    @{
-                                                                        foreach (var item in emailTemplateList)
-                                                                        {
-                                                                            <option value="@item.Id" class="template-font-size">@item.Title</option>
-                                                                        }
-                                                                    }
-                                                                </select>
-                                                            </div>
-                                                            <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
-                                                                <label> &nbsp;</label>
-                                                                @{
-                                                                    if (isManager)
-                                                                    {
-                                                                        <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaign.CampaignNotifications.ManagerNotifyTemplateId))"><i class="fa fa-eye text-primary"></i></button>
-
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
-
-                                                                    }
-                                                                }
-                                                            </div>
-
-                                                        </div>
-                                                    </div>
-                                                    <div class="col-md-12 col-sm-12 col-xl-12">
-                                                        <div class="form-group d-flex">
-                                                            <div class="col-md-3 col-sm-6 col-xl-3">
-                                                                <label class="custom-control custom-checkbox form-label">
-                                                                    <input type="checkbox" class="custom-control-input" @bind-value=@isAdmin name="example-checkbox1" />
-                                                                    <span class="custom-control-label label-weight">Admin <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
-                                                                </label>
-                                                            </div>
-                                                            <div class="col-md-8 col-sm-6 col-xl-8">
-                                                                <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="adminTemplateId" onchange="selectEmailTemplate('admin')" disabled="@(isAdmin? false: true)">
-                                                                    <option value="0" selected>Select value....</option>
-                                                                    @{
-                                                                        foreach (var item in emailTemplateList)
-                                                                        {
-                                                                            <option value="@item.Id" class="template-font-size">@item.Title</option>
-                                                                        }
-                                                                    }
-                                                                </select>
-                                                            </div>
-                                                            <div class="col-md-1 col-sm-6 col-xl-1" style="padding:0px;margin:auto">
-                                                                <label> &nbsp;</label>
-                                                                @{
-                                                                    if (isAdmin)
-                                                                    {
-                                                                        <button type="button" @onclick="@(()=>ShowNotificationTemplate(campaign.CampaignNotifications.AdminNotifyTemplateId))"><i class="fa fa-eye text-primary"></i></button>
-
-                                                                    }
-                                                                    else
-                                                                    {
-                                                                        <button type="button" class="disabled" disabled><i class="fa fa-eye-slash"></i></button>
-
-                                                                    }
-                                                                }
-                                                            </div>
-
-
-                                                        </div>
-                                                    </div>
-                                                    @*    <div class="col-md-8 col-sm-12 col-xl-8">
-                                            <div class="form-group">
-                                            <label class="form-label template-font-size">Notification Type <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="notifyId" onchange="selectNotifyType()">
-                                            <option value="0" selected>Select value....</option>
+                                            @* <div class="row @showNotifyDiv">
+                                            <div class="table-responsive">
+                                            <table class="table">
+                                            <thead>
+                                            <tr>
+                                            <th>Name</th>
+                                            <th>Template</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
                                             @{
-                                            foreach (var item in notificationTypeList)
+                                            foreach (var item in adminNotifiyList)
                                             {
-                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                            <tr>
+                                            <td>@item.Type</td>
+                                            <td>@item.Template</td>
+                                            </tr>
                                             }
                                             }
-                                            </select>
+                                            </tbody>
+                                            </table>
                                             </div>
                                             </div> *@
+                                        </div><!-- modal-body -->
+                                        <div class="">
+                                            <div class="d-flex" style="justify-content:end;gap:4px">
+                                                <div>
+                                                    <button type="button" class="btn btn-sm btn-primary" @onclick=@SaveNotification><i class="fa fa-floppy-o"></i> Save</button>
                                                 </div>
-                                                @*   <div class="row d-none show-notify-div">
-                                        <div class="d-flex" style="justify-content:end;gap:4px">
-                                        <div>
-                                        <button type="button" class="btn btn-sm btn-success" @onclick=AddMore><i class="fa fa-plus-circle"></i> Add</button>
-                                        </div>
-                                        </div>
-                                        </div> *@
-                                                @* <div class="row @showNotifyDiv">
-                                        <div class="table-responsive">
-                                        <table class="table">
-                                        <thead>
-                                        <tr>
-                                        <th>Name</th>
-                                        <th>Template</th>
-                                        </tr>
-                                        </thead>
-                                        <tbody>
-                                        @{
-                                        foreach (var item in adminNotifiyList)
-                                        {
-                                        <tr>
-                                        <td>@item.Type</td>
-                                        <td>@item.Template</td>
-                                        </tr>
-                                        }
-                                        }
-                                        </tbody>
-                                        </table>
-                                        </div>
-                                        </div> *@
-                                            </div><!-- modal-body -->
-                                            <div class="">
-                                                <div class="d-flex" style="justify-content:end;gap:4px">
-                                                    <div>
-                                                <button type="button" class="btn btn-sm btn-primary" @onclick=@(()=> isNotifyList = false)><i class="fa fa-floppy-o"></i> Save</button>
-                                                    </div>
-                                                    <div>
-                                                <button type="button" class="btn btn-sm btn-dark" @onclick=@(()=> isNotifyList = false)> Cancel</button>
-                                                    </div>
+                                                <div>
+                                                    <button type="button" class="btn btn-sm btn-dark" @onclick=@(()=> isNotifyList = false)> Cancel</button>
                                                 </div>
                                             </div>
-
                                         </div>
-                                        <!-- END MAIN-CONTAINER -->
+
                                     </div>
+                                    <!-- END MAIN-CONTAINER -->
+                                </div>
+                            </form>
+                            
 
                                     <!-- MODAL DIALOG -->
                             <!--  View Email Template Modal Closed -->
@@ -586,15 +593,115 @@
                                 </div>
                             </div>
                        </div>
+                    
+                        <!-- Modal -->
+                        <div id="notificationDialog" class="modal fade mt-5 mt-md-0" tabindex="-1">
+                            <div class="modal-dialog modal-lg" role="document" style="margin-top:46px !important">
+                                <!-- START MAIN-CONTAINER -->
 
+                                <div class="modal-content ">
+                                    <div class="modal-header pd-x-20" style="height:43px !important;align-items:end !important">
+                                        <h6 class="modal-title">@previewEmail.TemplateTitle</h6>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" style="font-size:10px !important">
+                                        </button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div style="margin-top:-10px !important">
+                                            <!-- START ROW -->
+                                            <div class="row">
+                                                <div class="col-sm-12 col-md-6 col-lg-4 col-xl-12" style="padding:0px">
+
+                                                    <div class="" style="padding:12px;overflow:scroll">
+                                                        <div class="">
+                                                            <div style="height: 549px;">
+                                                                <div class="row" style="margin-bottom:-24px !important">
+                                                                    <div style="display:grid;gap:2px !important" class="col-xl-6 label-font">
+                                                                        <label for="from" class="template-font-size"><strong>From:</strong> @previewEmail.From</label>
+                                                                        <label for="cc" class="template-font-size"><strong>Reply To:</strong> @previewEmail.ReplyTo</label>
+                                                                        <label for="subject" class="template-font-size"><strong>Subject:</strong> @previewEmail.Subject</label>
+
+                                                                    </div>
+                                                                    <div class="col-xl-6 label-font" style="display:inline-grid;justify-content:end">
+                                                                        <label for="subject" class="template-font-size"><strong>Template ID:</strong> @previewEmail.Id</label>
+                                                                        <button class="btn btn-primary btn-sm template-font-size" style="width:max-content;height:33px" @onclick=@SendTestEmail ata-dismiss="modal" aria-label="Close"><i class="fa fa-envelope mt-1"></i> Send Me a Test Email</button>
+                                                                    </div>
+                                                                </div>
+                                                                <hr>
+                                                                @*   <div class="mb-3 d-flex justify-content-between" style="margin-top:-29px">
+                                                                <div>
+                                                                @if (isPrev)
+                                                                {
+                                                                <a class="" href="javascript:void(0)" tabindex="-1" @onclick=@Previous><i class="fa fa-angle-double-left arrow-size text-dark"></i></a>
+                                                                }
+                                                                else
+                                                                {
+                                                                <i class="fa fa-angle-double-left arrow-size" style="color:#b7b5b5"></i>
+                                                                }
+
+                                                                </div>
+                                                                <div>
+                                                                @if (isNext)
+                                                                {
+                                                                <a class="@nextDisableClass" href="javascript:void(0)" @onclick=@Next><i class="fa fa-angle-double-right arrow-size text-dark"></i></a>
+                                                                }
+                                                                else
+                                                                {
+                                                                <i class="fa fa-angle-double-right arrow-size" style="color:#b7b5b5"></i>
+                                                                }
+
+                                                                </div>
+
+                                                                </div> *@
+                                                                <div class="row">
+                                                                    @*  <div class="col-1">
+                                                                    @if (isPrev)
+                                                                    {
+                                                                    <a class="" href="javascript:void(0)" tabindex="-1" @onclick=@Previous><i class="fa fa-angle-left arrow-size text-dark"></i></a>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                    <i class="fa fa-angle-left arrow-size" style="color:#b7b5b5"></i>
+                                                                    }
+
+                                                                    </div> *@
+                                                                    <div class="col-10 template-font-size">@markupString</div>
+                                                                    @*   <div class="col-1 d-flex justify-content-end">
+                                                                    @if (isNext)
+                                                                    {
+                                                                    <a class="@nextDisableClass" href="javascript:void(0)" @onclick=@Next><i class="fa fa-angle-right arrow-size text-dark"></i></a>
+                                                                    }
+                                                                    else
+                                                                    {
+                                                                    <i class="fa fa-angle-right arrow-size" style="color:#b7b5b5"></i>
+                                                                    }
+
+                                                                    </div> *@
+
+                                                                </div>
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <!-- END ROW -->
+                                        </div>
+                                    </div><!-- modal-body -->
+
+                                </div>
+                                <!-- END MAIN-CONTAINER -->
+                            </div>
+                        </div>
                     </EditForm>
                 </div>
             </div>
         </div>
     </div>
-
 </div>
 <!-- END MAIN-CONTAONER -->
+
+
 @code {
     // Training
 
@@ -621,6 +728,7 @@
     bool isNow = true;
     int scheduleValue = 1;
     bool isLoader = false;
+    string stringNotifyId = string.Empty;
     private string? zoneValue { get; set; }
     DateTime date = DateTime.UtcNow;
     DateOnly startDate = DateOnly.FromDateTime(DateTime.UtcNow);
@@ -654,6 +762,8 @@
     List<PhishingDomainDTO> domains = new();
     List<RootDomainDTO> landingDomains = new();
     List<PreviewEmailDTO> previewEmails = new();
+    PreviewEmailDTO previewEmail = new();
+    public MarkupString markupString { get; set; } = new();
     //Form Class
     public class PhishingForm
     {
@@ -706,14 +816,22 @@
     async Task SaveCampaign()
     {
         await JS.InvokeVoidAsync("saveTrainingCampaign");
+        var camp = campaign;
+    }
+    void SaveNotification()
+    {
+        isNotifyList = false;
+        campaign.CampaignNotifications = campaignNotifications;
     }
     //Select email template from notify id
     [JSInvokable("SelectNotifyType")]
     public async Task SelectNotifyType(int id)
     {
         notifyId = id;
+        campaignNotifications.NotificationTypeId =(long)id;
         //adminNotify.NotifyTypeId = drop.Id;
         isShownField = notificationTypeList.FirstOrDefault(x => x.Id == id)?.Name ?? string.Empty;
+        StateHasChanged();
         var  templateList = await _phishingService.GetAllEmailTemplatesByNotifyTypeId(id);
         if (templateList != null && templateList.Count > 0)
         {
@@ -856,43 +974,69 @@
     {
         if (type == "user")
         {
-            campaign.CampaignNotifications.UserNotifyTemplateId = id;
+            campaignNotifications.UserNotifyTemplateId = id;
         }
         else if (type == "manager")
         {
-            campaign.CampaignNotifications.ManagerNotifyTemplateId = id;
+            campaignNotifications.ManagerNotifyTemplateId = id;
         }
         else if (type == "admin")
         {
-            campaign.CampaignNotifications.AdminNotifyTemplateId = id;   
+            campaignNotifications.AdminNotifyTemplateId = id;
         }
     }
+    // Preview Email Fucntion
     public void ShowNotificationTemplate(long id)
     {
         if (id > 0)
         {
-            var templates = emailTemplateList.Where(x => x.Id == id).ToList();
-            if (templates.Any())
+            var template = emailTemplateList.FirstOrDefault(x => x.Id == id);
+            if (template is not null)
             {
-                previewEmails = new();
-                previewEmails.AddRange(templates.Select(x => new PreviewEmailDTO()
+                previewEmail = new();
+                previewEmail = new PreviewEmailDTO()
                 {
-                        Id = (int)x.Id,
+                        Id = (int)template.Id,
                         From = "anwarlord@blackhatwing.com",
                         ReplyTo = "anwarlord@blackhatwing.com",
-                        Subject = x.Subject,
-                        Body = x.TemplateString,
-                        TemplateTitle = x.CategoryName
-                }));
+                        Subject = template.Subject,
+                        Body = template.TemplateString,
+                        TemplateTitle = template.CategoryName
+                };
+                markupString = GetFormattedTemplate(previewEmail.Body ?? string.Empty);
             }
         }
-        previewEmailTemplate = builder =>
-        {
+        StateHasChanged();
+        // previewEmailTemplate = builder =>
+        // {
 
-            builder.OpenComponent(0, typeof(PreviewEmailTemplate));
-            builder.AddAttribute(1, "Templates", previewEmails);
-            builder.CloseComponent();
-        };
+        //     builder.OpenComponent(0, typeof(TrainingTemplatePreview));
+        //     builder.AddAttribute(1, "Templates", previewEmails);
+        //     builder.CloseComponent();
+        // };
+    }
+    private MarkupString GetFormattedTemplate(string template)
+    {
+        if (string.IsNullOrEmpty(template))
+            return new MarkupString(string.Empty);
+
+        return new MarkupString(template);
+    }
+    public async void SendTestEmail()
+    {
+        if (previewEmail != null)
+        {
+            var response = await _phishingService.SendPhishingEmailToAdmin(previewEmail.Id);
+            if (response.Success)
+            {
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = "Email sent successfully.", Duration = 2000 });
+            }
+            else
+            {
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = "Email not sent due to some error.", Duration = 2000 });
+            }
+        }
+
     }
     //Other Functions
 

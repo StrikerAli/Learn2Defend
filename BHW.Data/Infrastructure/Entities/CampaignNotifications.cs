@@ -11,8 +11,9 @@ namespace BHW.Data.Infrastructure.Entities
     public class CampaignNotifications  : BaseEntity
     {
         public Int64 NotificationTypeId { get; set; }
-        public int SendReminderDays { get; set; }
-        public int ReSendReminderDays { get; set; }
+        public int SendReminderDays { get; set; } = 3;
+        public int ReSendReminderDays { get; set; } = 3;
+        public bool IsResendReminder { get; set; } = false;
         public Int64 UserNotifyTemplateId { get; set; }
         public Int64 ManagerNotifyTemplateId { get; set; }
         public Int64 AdminNotifyTemplateId { get; set; }
