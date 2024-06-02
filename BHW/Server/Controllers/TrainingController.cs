@@ -750,6 +750,7 @@ namespace BHW.Server.Controllers
             catch (Exception ex)
             {
                 response.Exception = ex.Message;
+                response.Success = false;
             }
             return response;
         }

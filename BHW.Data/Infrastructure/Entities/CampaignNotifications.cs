@@ -18,5 +18,8 @@ namespace BHW.Data.Infrastructure.Entities
         public Int64 ManagerNotifyTemplateId { get; set; }
         public Int64 AdminNotifyTemplateId { get; set; }
         public Int64 TrainingCampaignId { get; set; }
+        public bool IsUser { get; set; }
+        public bool IsManager { get; set; }
+        public bool IsAdmin { get; set; }
     }
 }

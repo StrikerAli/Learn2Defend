@@ -720,10 +720,19 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsManager")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsResendReminder")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsUser")
                         .HasColumnType("bit");
 
                     b.Property<long>("ManagerNotifyTemplateId")
@@ -1866,6 +1875,7 @@ namespace BHW.Data.Migrations
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
+                        .IsRequired()
                         .HasColumnType("varchar(100)");
 
                     b.Property<int>("OverDays")

@@ -8,6 +8,8 @@
 @inject IJSRuntime JS
 @inject NavigationManager _navigate
 @implements IAsyncDisposable
+@inject NotificationService NotificationService
+
 
 <!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
 <!--Loader component-->
@@ -438,13 +440,13 @@
             var result = await _phishingService.CreatePhishingCampaignV2(campaign);
             if (result.Success)
             {
-                await JS.InvokeVoidAsync("successAlert", "Success", result.Message);
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = result.Message, Duration = 2000 });
                 _navigate.NavigateTo("/Admin/PhishingPage");
                         isLoader = false;
             }
             else
             {
-                await JS.InvokeVoidAsync("errorAlert", "Error", result.Message);
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = result.Message, Duration = 2000 });
             }
         }
         isLoader = false;

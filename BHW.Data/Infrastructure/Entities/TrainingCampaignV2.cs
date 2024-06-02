@@ -15,16 +15,17 @@ namespace BHW.Data.Infrastructure.Entities
         [Column(TypeName = "varchar(100)")]
         [Required(ErrorMessage = "This field cannot be blank.")]
         public string? Name { get; set; }
+        [Required(ErrorMessage = "This field cannot be blank.")]
         public ICollection<CampaignGroups>? CampaignGroups { get; set; }
         public DateTime StartDate { get; set; }
         [Column(TypeName = "varchar(30)")]
-        [Required(ErrorMessage = "This field cannot be blank.")]
         public TrainingFrequency TrainingFrequency { get; set; } = TrainingFrequency.SpecificDate;
         public DateTime? SpecificEndDate { get; set; }
         public int OverDays { get; set; }
         [Column(TypeName = "varchar(30)")]
         public string? OverPeriod { get; set; }
         public bool AllowAfterDueDate { get; set; }
+        [Required(ErrorMessage = "This field cannot be blank.")]
         public ICollection<CampaignCategories>? CampaignCategories { get; set; }
         public CampaignNotifications? CampaignNotifications { get; set; }
         public bool EnableSurvey { get; set; }

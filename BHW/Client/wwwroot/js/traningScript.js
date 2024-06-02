@@ -60,8 +60,8 @@ async function saveTrainingCampaign() {
     overPeriodId == overPeriodId == null ? '' : overPeriodId;
     await GLOBAL.DotNetReference.invokeMethodAsync('SetTrackPeriodValue', overPeriodId)
     // Get category
-    var userGroup = $("#trainingCategorysId").val();
-    await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryIds', userGroup);
+    var userCategories = $("#trainingCategorysId").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryIds', userCategories);
 } function showToasts(type) {
     if (type == "sent") {
         $(".sentEmailToasts").addClass('show');
