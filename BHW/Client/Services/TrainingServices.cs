@@ -3,10 +3,11 @@ using BHW.Client.Services.Interface;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using Microsoft.AspNetCore.Components;
+using System.Collections.Generic;
 using APIUrl = BHW.QueryResource.APIUrls.TrainingUrls;
 namespace BHW.Client.Services
 {
-    public class TrainingServices  : ITrainingServices
+    public class TrainingServices : ITrainingServices
     {
         private readonly NavigationManager _navigationManager;
         private readonly IHttpService _httpService;
@@ -18,6 +19,11 @@ namespace BHW.Client.Services
         {
             string url = APIUrl.CreateTrainingCampaignV2;
             return await _httpService.Post<ServiceResponse<string>>(url, data);
+        }
+        public async Task<ServiceResponse<List<TrainingCampaignV2>>> GetAllTrainingCampaignsV2()
+        {
+            string url = APIUrl.GetAllTrainingCampaignsV2;
+            return await _httpService.Get<ServiceResponse<List<TrainingCampaignV2>>>(url);
         }
     }
 }

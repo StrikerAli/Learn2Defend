@@ -120,6 +120,9 @@
   <data name="CreateTrainingCampaignV2" xml:space="preserve">
     <value>/api/Training/CreateTrainingCampaignV2</value>
   </data>
+  <data name="GetAllTrainingCampaignsV2" xml:space="preserve">
+    <value>/api/Training/GetAllTrainingCampaignsV2</value>
+  </data>
   <data name="GetAllTrainingCategoriesList" xml:space="preserve">
     <value>/api/Training/GetAllTrainingCategoriesList</value>
   </data>

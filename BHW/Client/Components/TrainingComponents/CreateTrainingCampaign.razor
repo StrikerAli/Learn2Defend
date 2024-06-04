@@ -762,6 +762,7 @@
             if (resp is not null && resp.Success)
             {
                 NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = resp.Message, Duration = 2000 });
+                _navigate.NavigateTo("/Admin/TrainingPage");
             }
             else
             {

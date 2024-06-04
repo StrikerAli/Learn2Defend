@@ -34,5 +34,6 @@ namespace BHW.Data.Infrastructure.Entities
         [Column(TypeName = "varchar(25)")]
         public CampaignStatus Status { get; set; }
         public string? TimeZone { get; set; }
+        public int AdminId { get; set; }
     }
 }
