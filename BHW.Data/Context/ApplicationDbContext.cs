@@ -50,7 +50,8 @@ namespace BHW.Data.Context
         public DbSet<PhishingCampaign> PhishingCampaign { get; set; }
         public DbSet<UserPhishingReport> UserPhishingReport { get; set; }
         public DbSet<PhishingCampaignHistory> PhishingCampaignHistory { get; set; }
-        public DbSet<TrainingCampaign> TrainingCampaign { get; set; }
+        //public DbSet<TrainingCampaign> TrainingCampaign { get; set; }
+        public DbSet<TrainingCampaignV2> TrainingCampaignV2 { get; set; }
         public DbSet<TrainingCategory> TrainingCategory { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {

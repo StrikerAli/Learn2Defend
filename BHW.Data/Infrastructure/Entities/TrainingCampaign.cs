@@ -16,8 +16,8 @@ namespace BHW.Data.Infrastructure.Entities
         public string? Name { get; set; }
         public ICollection<CampaignGroups>? CampaignGroups { get; set; }
         public DateTime StartDate { get; set; }
-        [Column(TypeName ="varchar(30)")]
-        public TrainingFrequency TrainingFrequency { get; set; }
+        [Column(TypeName = "varchar(30)")]
+        public TrainingFrequency TrainingFrequency { get; set; } = TrainingFrequency.SpecificDate;
         public DateTime? FrequencyDate { get; set; }
         public int OverDays { get; set; }
         [Column(TypeName ="varchar(30)")]

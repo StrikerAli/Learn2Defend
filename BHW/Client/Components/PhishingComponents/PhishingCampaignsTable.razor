@@ -119,9 +119,14 @@
                                                             <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
                                                         </button>
                                                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
-                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> EditCampaign(item.RowId.ToString()))">Edit</a></li>
-                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> CloneCampaign(item.RowId.ToString()))">Clone</a></li>
-                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> DeletePhishingCampaign(item.Id))>Delete</a></li>
+                                                            <li>
+                                                                <a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> EditCampaign(item.RowId.ToString()))">
+                                                                    <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                                                    Edit
+                                                                </a>
+                                                            </li>
+                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> CloneCampaign(item.RowId.ToString()))"><i class="fa fa-clone"></i> Clone</a></li>
+                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> DeletePhishingCampaign(item.Id))><i class="fa fa-trash"></i> Delete</a></li>
                                                         </ul>
                                                     </div>
                                                 </td>

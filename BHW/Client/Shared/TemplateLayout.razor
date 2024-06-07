@@ -1,13 +1,15 @@
 ﻿@using Microsoft.AspNetCore.Components
 @using BHW.Client.Pages.Admin
 @using BHW.Client.Pages.Template
+
+
 @inherits LayoutComponentBase
 @attribute [Authorize]
 
+<RadzenNotification />
 
 <div class="sidebar-mini2 app @openSideMenue" id="templateBody">
     <div class="horizontalMenucontainer">
-
         @* <!-- GLOBAL-LOADER -->
         <div id="global-loader">
         <img src="template/assets/images/svgs/loader.svg" class="loader-img" alt="Loader">

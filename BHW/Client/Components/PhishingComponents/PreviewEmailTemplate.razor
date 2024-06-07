@@ -1,6 +1,8 @@
 ﻿@using BHW.Common.DTO.PhishingDTO;
 @using Microsoft.AspNetCore.Components
 @inject IPhishingServices _phishingService
+@inject NotificationService NotificationService
+
 <!-- START MAIN-CONTAINER -->
 
 <div class="modal-content ">
@@ -158,6 +160,14 @@
         if (previewEmail != null)
         {
             var response =await _phishingService.SendPhishingEmailToAdmin(previewEmail.Id);
+            if (response.Success)
+            {
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = "Email sent successfully.", Duration = 2000 });
+            }
+            else
+            {
+                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = "Email not sent due to some error.", Duration = 2000 });
+            }
         }
 
     }

@@ -8,6 +8,8 @@ window.GLOBAL.SetDotnetReference = function (pDotNetReference) {
 
 $(document).ready(function () {
     loadMultipleSelect();
+    $("#specificDateId").click();
+    $("#campaignName").focus();
 })
 function loadMultipleSelect() {
     //multiple Select
@@ -24,9 +26,44 @@ async function selectNotifyType() {
 };
 
 async function selectTemplateValue() {
+    
     var id = parseInt($("#notifyTemplateId").val());
     if (parseInt(id) != 0) {
         $(".show-notify-div").removeClass('d-none');
     }
     await GLOBAL.DotNetReference.invokeMethodAsync('SelectTemplateValue', id);
+}
+async function addRemovePastObj(checkbox) {
+    var value = checkbox.checked;
+    await GLOBAL.DotNetReference.invokeMethodAsync("AddRemovePastObj", Boolean(value));
+}
+async function removePastObj() {
+    await GLOBAL.DotNetReference.invokeMethodAsync("RemovePastObj");
+}
+//Select Email Template Id
+async function selectEmailTemplate(type) {
+    var typeId = parseFloat($("#" + type + "TemplateId").val());
+    if (typeId != 0) {
+        await GLOBAL.DotNetReference.invokeMethodAsync("SelectEmailTemplateByType", type, typeId);
+
+    }
+}
+async function saveTrainingCampaign() {
+    // Get users
+    var userGroup = $("#userGroup").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetUserGroups', userGroup);
+    // Set Date and Time with zone
+    var value = $("#zoneId").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('SelectTimeZone', value);
+    // set Track Period value
+    var overPeriodId = $("#trackPeriodId").val();
+    overPeriodId == overPeriodId == null ? '' : overPeriodId;
+    await GLOBAL.DotNetReference.invokeMethodAsync('SetTrackPeriodValue', overPeriodId)
+    // Get category
+    var userCategories = $("#trainingCategorysId").val();
+    await GLOBAL.DotNetReference.invokeMethodAsync('GetCategoryIds', userCategories);
+} function showToasts(type) {
+    if (type == "sent") {
+        $(".sentEmailToasts").addClass('show');
+    }
 }
