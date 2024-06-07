@@ -8,7 +8,7 @@ trigger:
 - master
 
 pool:
-  default
+  Agent
 
 variables:
   solution: '**/*.sln'
