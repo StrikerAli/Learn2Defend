@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.TrainingDTO;
+using BHW.Common.Enum;
 using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
@@ -674,8 +675,7 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        #endregion
-        #region Training Analytics
+        #endregion 
         #region Quiz Analytics
         [HttpGet("GetTrainingAnalyticsById")]
         public async Task<ServiceResponse<AnalyticsModel>> GetTrainingAnalyticsById(string id)
@@ -731,6 +731,7 @@ namespace BHW.Server.Controllers
                     {
                         int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
                         data.AdminId = userId;
+                        data.Status = CampaignStatus.Active;
                         var result = await _unitOfWork.TrainingCampaignV2Repositiry.Add(data);
                         if (result is not null && result.Success)
                         {
@@ -759,17 +760,25 @@ namespace BHW.Server.Controllers
         #endregion
         #region Get All Training Campaigns V2
         [HttpGet("GetAllTrainingCampaignsV2")]
-        public async Task<ServiceResponse<List<TrainingCampaignV2>>> GetAllTrainingCampaignsV2()
+        public async Task<ServiceResponse<List<TrainingCampaignDTO>>> GetAllTrainingCampaignsV2()
         {
-            ServiceResponse<List<TrainingCampaignV2>> response = new();
+            ServiceResponse<List<TrainingCampaignDTO>> response = new();
             response.Data = new();
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
-                var campaigns = await _unitOfWork.TrainingCampaignV2Repositiry.GetAll(x => x.AdminId == userId);
+                var campaigns = await _unitOfWork.TrainingCampaignV2Repositiry.GetAllWithNavigations(x => x.AdminId == userId);
                 if (campaigns is not null)
                 {
-                    response.Data = campaigns.ToList();
+                    response.Data = campaigns.Select(x=> new TrainingCampaignDTO { 
+                       Id = x.Id,
+                       RowId = x.RowId.ToString(),
+                       Name = x.Name,
+                       Groups = String.Join(",",x.CampaignGroups.Select(x=> x.GroupName)),
+                       Contents = String.Join(",",x.CampaignCategories.Select(x=> x.CategoryName)),
+                       Progress = 40,
+                       Status = x.Status
+                    }).ToList();
                     response.Success = true;
                     response.Message = "List of training campaigns";
 
@@ -783,7 +792,6 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
-        #endregion
         #endregion
     }
 }

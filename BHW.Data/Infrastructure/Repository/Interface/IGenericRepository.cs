@@ -25,5 +25,7 @@ namespace BHW.Data.Infrastructure.Repository.Interface
         Task<IQueryable<T>> GetAll();
         Task<IQueryable<T>> GetAll(Expression<Func<T, bool>> predicate);
         IQueryable<T> GetAvailable();
+        Task<T> GetByIdWithNavigations(Int64 id);
+        Task<IQueryable<T>> GetAllWithNavigations(Expression<Func<T, bool>> predicate);
     }
 }

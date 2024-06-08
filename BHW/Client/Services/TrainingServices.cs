@@ -1,5 +1,6 @@
 ﻿using BHW.Client.Extensions;
 using BHW.Client.Services.Interface;
+using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.ResponseModel;
 using BHW.Data.Infrastructure.Entities;
 using Microsoft.AspNetCore.Components;
@@ -20,10 +21,10 @@ namespace BHW.Client.Services
             string url = APIUrl.CreateTrainingCampaignV2;
             return await _httpService.Post<ServiceResponse<string>>(url, data);
         }
-        public async Task<ServiceResponse<List<TrainingCampaignV2>>> GetAllTrainingCampaignsV2()
+        public async Task<ServiceResponse<List<TrainingCampaignDTO>>> GetAllTrainingCampaignsV2()
         {
             string url = APIUrl.GetAllTrainingCampaignsV2;
-            return await _httpService.Get<ServiceResponse<List<TrainingCampaignV2>>>(url);
+            return await _httpService.Get<ServiceResponse<List<TrainingCampaignDTO>>>(url);
         }
     }
 }
