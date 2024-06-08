@@ -1,5 +1,8 @@
-﻿@inject IJSRuntime _jsRuntime
+﻿@using BHW.Common.DTO.TrainingDTO
+@using BHW.Common.Enum
+@inject IJSRuntime _jsRuntime
 @inject NavigationManager _navigate
+@inject ITrainingServices _trainingServices
 
 <div class="col-md-12 col-xl-12 col-lg-12">
 	<div class="card">
@@ -7,7 +10,7 @@
 			<div class="card-title">Training Campaigns</div>
 			<div class="btn-list d-sm-flex">
 				
-				<button class="btn  btn-primary" type="button"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</button>
+				<button class="btn  btn-primary" type="button" @onclick=GoToCreateTraining><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</button>
 			</div>
 		</div>
 		<div class="card-body">
@@ -18,29 +21,59 @@
 							<th scope="col" class="w-25">Name</th>
 							<th scope="col">Groups</th>
 							<th scope="col" class="w-15">Content</th>
-							<th scope="col">Total Duration</th>
 							<th scope="col" class="w-15">Complete</th>
+							<th scope="col" class="w-15">Status</th>
 							<th scope="col" class="w-15">Actions</th>
 						</tr>
 					</thead>
-					<tbody>
-						<tr>
-							<td>									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToTrainingReport> Civil Engineering</a></td>
-							<td class="text-success">User-1</td>
-							<td>Template Test</td>
-							<td>20 min</td>
-							<td>60%</td>
-							<td>
-								<div class="btn-list float-end">
+                    <tbody>
+                        @if (CampaignsData is not null && CampaignsData.Any())
+                        {
+                            foreach (var item in CampaignsData)
+                            {
+                                <tr>
+                                    <td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToTrainingReport(item.RowId.ToString()))>@item.Name</a></td>
+                                    <td>@item.Groups</td>
+                                    <td>@item.Contents</td>
+                                    <td style="display:grid">
+                                        @{
+                                            string progressClass = $"w-{item.Progress.ToString()}";
+                                        }
+                                        <div class="progress h-1 mt-1"> <div class="progress-bar bg-primary @progressClass " role="progressbar"></div> </div>
+                                    </td>
+                                    @{
+                                        string statusClass = item.Status switch
+                                        {
+                                            CampaignStatus.Closed => "bg-warning",
+                                            CampaignStatus.Active => "bg-success",
+                                            _ => "bg-primary"
+                                        };
+                                    }
+                                    <td><span class="badge @statusClass  me-1 mb-1 mt-1">@item.Status.ToString()</span></td>
+                                   
+                                    <td>
+                                        <div class="btn-list float-center">
 
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>Edit</button>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>Edit</button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-					
-					</tbody>
+                                            <button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                                <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                            </button>
+                                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
+                                                <li>
+                                                    <a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> EditCampaign(item.RowId.ToString()))">
+                                                        <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                                        Edit
+                                                    </a>
+                                                </li>
+                                                <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> CloneCampaign(item.RowId.ToString()))"><i class="fa fa-clone"></i> Clone</a></li>
+                                                <li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> DeletePhishingCampaign(item.Id))><i class="fa fa-trash"></i> Delete</a></li>
+                                                <li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> EnrollNewUsers(item.Id))><i class="fa fa-trash"></i> Enroll Users</a></li>
+                                            </ul>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
 				</table>
 			</div>
 		</div>
@@ -48,23 +81,63 @@
 </div>
 
 @code {
+    List<TrainingCampaignDTO> CampaignsData = new();
 
 }
 @functions {
-	protected override Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
-			LoadTable();
-		}
-		return base.OnAfterRenderAsync(firstRender);
-	}
-	protected void LoadTable()
-	{
-		_jsRuntime.InvokeVoidAsync("loadPhishingCampaignsTable");
-	}
-	protected void GoToTrainingReport()
-	{
-		_navigate.NavigateTo("/TrainingReport");
-	}
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await _trainingServices.GetAllTrainingCampaignsV2();
+        if (response is not null && response.Data.Any())
+        {
+            CampaignsData = response.Data;
+        }
+
+    }
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            LoadTable();
+        }
+        return base.OnAfterRenderAsync(firstRender);
+    }
+    protected void LoadTable()
+    {
+        _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsTable");
+    }
+    protected void GoToTrainingReport(string rowId)
+    {
+        _navigate.NavigateTo("/TrainingReport");
+    }
+    protected void EditCampaign(string Id)
+    {
+        _navigate.NavigateTo($"/Admin/EditPhishingCampaign/{Id}");
+    }
+    protected void CloneCampaign(string Id)
+    {
+        _navigate.NavigateTo($"/Admin/ClonePhishinhCampaign/{Id}");
+    }
+    protected async void DeletePhishingCampaign(long Id)
+    {
+        // var response = await _trainingServices.DeletePhishingCampaignById(Id);
+        // if (response.Success)
+        // {
+        //     await _jsRuntime.InvokeVoidAsync("successAlert", "Success", response.Message);
+
+        // }
+        // else
+        // {
+        //     await _jsRuntime.InvokeVoidAsync("errorAlert", "Error", response.Message);
+        // }
+        StateHasChanged();
+    }
+    protected void EnrollNewUsers(long Id)
+    {
+        _navigate.NavigateTo($"/Admin/ClonePhishinhCampaign/{Id}");
+    }
+    protected void GoToCreateTraining()
+    {
+        _navigate.NavigateTo("/Admin/CreateTrainingCampaign");
+    }
 }

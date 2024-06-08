@@ -117,7 +117,28 @@ namespace BHW.Data.Infrastructure.Repository
             }
             return null;
         }
-
+        public async Task<T> GetByIdWithNavigations(Int64 id)
+        {
+            var entityType = _context.Model.FindEntityType(typeof(T));
+            var navigations = entityType.GetNavigations().Select(n => n.Name).ToList();
+            var query = Table.AsQueryable().Where(x=> x.Id == id);
+            foreach (var navigationProperty in navigations)
+            {
+                query = query.Include(navigationProperty);
+            }
+            return query.FirstOrDefault();
+        }
+        public async Task<IQueryable<T>> GetAllWithNavigations(Expression<Func<T,bool>> predicate)
+        {
+            var entityType = _context.Model.FindEntityType(typeof(T));
+            var navigations = entityType.GetNavigations().Select(n=> n.Name).ToList();
+            var query = Table.AsQueryable().Where(predicate);
+            foreach(var navigationProperty in navigations)
+            {
+                query = query.Include(navigationProperty);
+            };
+            return query;
+        }
         
         private async Task<bool> Save()
         {
