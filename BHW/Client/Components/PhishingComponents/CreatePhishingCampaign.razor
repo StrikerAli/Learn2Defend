@@ -440,13 +440,16 @@
             var result = await _phishingService.CreatePhishingCampaignV2(campaign);
             if (result.Success)
             {
-                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = result.Message, Duration = 2000 });
+               // NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = result.Message, Duration = 2000 });
+                  await JS.InvokeVoidAsync("successAlert", "Success", result.Message);
+
                 _navigate.NavigateTo("/Admin/PhishingPage");
                         isLoader = false;
             }
             else
             {
-                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = result.Message, Duration = 2000 });
+                //NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = result.Message, Duration = 2000 });
+                await JS.InvokeVoidAsync("errorAlert", "Error", result.Message);
             }
         }
         isLoader = false;
@@ -492,6 +495,38 @@
         DateTime utcfromTime = TimeZoneInfo.ConvertTimeToUtc(utcNow.ToDateTime(fromTime), timeZone);
         campaign.FromTime = utcfromTime.TimeOfDay.ToString();
     }
+    [JSInvokable("SetTemplateValue")]
+    public void SetTemplateValue(int value)
+    {
+        previewEmails = new();
+        campaign.TemplateId = value;
+        if (value > 0)
+        {
+            previewEmails.AddRange(allTemplates.Where(x => x.Id == value).Select(x => new PreviewEmailDTO
+                {
+                    Id = (int)x.Id,
+                    From = "anwarlord@blackhatwing.com",
+                    ReplyTo = "anwarlord@blackhatwing.com",
+                    Subject = x.Subject,
+                    Body = x.TemplateString,
+                    TemplateTitle = x.CategoryName
+                }).ToList());
+        }
+        else
+        {
+            previewEmails.AddRange(allTemplates.Select(x => new PreviewEmailDTO
+                {
+                    Id = (int)x.Id,
+                    From = "anwarlord@blackhatwing.com",
+                    ReplyTo = "anwarlord@blackhatwing.com",
+                    Subject = x.Subject,
+                    Body = x.TemplateString,
+                    TemplateTitle = x.CategoryName
+                }).ToList());
+        }
+        ShowEmailComponent();
+        StateHasChanged();
+    }
     [JSInvokable("SetDomainValue")]
     public void SetDomainValue(int value)
     {
@@ -511,6 +546,16 @@
     public void SetTrackPeriodValue(string value)
     {
         campaign.TrackPeriod = value;
+    }
+    public void ShowEmailComponent()
+    {
+        previewEmailTemplate = builder =>
+        {
+
+            builder.OpenComponent(0, typeof(PreviewEmailTemplate));
+            builder.AddAttribute(1, "Templates", previewEmails);
+            builder.CloseComponent();
+        };
     }
     //End
     public async Task GetTemplateByCategoryId(List<string> Ids)

@@ -1096,13 +1096,13 @@ namespace BHW.Server.Controllers
                                 {
                                     for (int i = 1; i <= data.OverDays; i++)
                                     {
-                                        _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                        _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays, data.Frequency);
                                         data.StartDate.AddDays(i);
                                     }
                                 }
                                 else
                                 {
-                                    _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                    _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays, data.Frequency);
                                 }
                                 break;
                             default:
@@ -1574,7 +1574,7 @@ namespace BHW.Server.Controllers
                                     //send emails in overdays , the purpose of loop here is that it set campaign according to overdays and send emails in multiple days in batches
                                     for (int i = 1; i <= data.OverDays; i++)
                                     {
-                                        _hangfireServices.SchduleOneTimeCampaign((int)updatedResponse.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays);
+                                        _hangfireServices.SchduleOneTimeCampaign((int)updatedResponse.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays, data.Frequency);
                                         data.StartDate.AddDays(i);
                                     }
                                     break;

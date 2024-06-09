@@ -41,7 +41,7 @@
             <div class="card">
                 <div class="card-header justify-content-between">
                     <h4 class="card-title">New Training Campaign</h4>
-                    <NavLink href="Admin/PhishingPage" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
+                    <NavLink href="Admin/TrainingPage" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
                 </div>
                 <div class="card-body">
                     <p class="tag template-font-size" style="width:100%;padding:7px">
@@ -761,12 +761,15 @@
             var resp = await _services.CreateTrainingCampaignV2(campaign);
             if (resp is not null && resp.Success)
             {
-                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = resp.Message, Duration = 2000 });
+                //NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = resp.Message, Duration = 2000 });
+                await JS.InvokeVoidAsync("successAlert", "Success", resp.Message);
+
                 _navigate.NavigateTo("/Admin/TrainingPage");
             }
             else
             {
-                NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = resp.Message, Duration = 2000 });
+               // NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = resp.Message, Duration = 2000 });
+                await JS.InvokeVoidAsync("errorAlert", "Error", resp.Message);
             }
         }
     }

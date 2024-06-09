@@ -104,7 +104,7 @@ namespace BHW.Server.Utility
 			}
 			return response;		
 		}
-		public bool SchduleOneTimeCampaign(int campaignId, ModuleType moduleType, DateTime fromDate, bool isSchdule, string days)
+		public bool SchduleOneTimeCampaign(int campaignId, ModuleType moduleType, DateTime fromDate, bool isSchdule, string days, CampaignFrequency frequency)
 		{ 
 			bool response = false;
             //check campaign day within business days 
@@ -127,27 +127,29 @@ namespace BHW.Server.Utility
                     dayCount++;
                 }
             }
+            string cronExp = GenerateCronExpression(fromDate, frequency, isSchdule, days);
             try
-			{
-				switch (moduleType)
-				{
-					case ModuleType.PhishingModule:
-						Hangfire.BackgroundJob.Schedule(() => SchedulePhishingCampagin(campaignId), fromDate);
-						response = true;
-						break;
-					case ModuleType.TrainingModule:
-						Hangfire.BackgroundJob.Schedule(() => ScheduleTrainingCampagin(campaignId), fromDate);
-						break;
-					case ModuleType.QuizModule:
-						Hangfire.BackgroundJob.Schedule(() => ScheduleQuizCampagin(campaignId), fromDate);
-						response = true;
-						break;
-					default:
-						response = false;
-						break;
-				}
-			}
-			catch (Exception ex)
+            {
+                switch (moduleType)
+                {
+                    case ModuleType.PhishingModule:
+                        _recurringJobManager.AddOrUpdate(campaignId.ToString(), () => SchedulePhishingCampagin(campaignId), cronExp);
+                        response = true;
+                        break;
+                    case ModuleType.TrainingModule:
+                        _recurringJobManager.AddOrUpdate(campaignId.ToString(), () => ScheduleTrainingCampagin(campaignId), cronExp);
+                        response = true;
+                        break;
+                    case ModuleType.QuizModule:
+                        _recurringJobManager.AddOrUpdate(campaignId.ToString(), () => ScheduleQuizCampagin(campaignId), cronExp);
+                        response = true;
+                        break;
+                    default:
+                        response = false;
+                        break;
+                }
+            }
+            catch (Exception ex)
 			{
 			  response= false;
 			}
@@ -180,7 +182,7 @@ namespace BHW.Server.Utility
                     for (int i = 1; i <= campaign.OverDays; i++)
                     {
                         scheduleDate.AddDays(i);
-                        SchduleOneTimeCampaign((int)campaign.Id, ModuleType.PhishingModule, scheduleDate, campaign.IsSchedule, campaign.BusinessDays);                        
+                        SchduleOneTimeCampaign((int)campaign.Id, ModuleType.PhishingModule, scheduleDate, campaign.IsSchedule, campaign.BusinessDays,campaign.Frequency);                        
                     }
                     //campaign.OverDaysStatus = campaign.OverDaysStatus + 1;
                     //await _unitOfWork.PhishingCampaignRepository.Update(campaign);
