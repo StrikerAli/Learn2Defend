@@ -133,7 +133,8 @@ namespace BHW.Server.Utility
                 switch (moduleType)
                 {
                     case ModuleType.PhishingModule:
-                        _recurringJobManager.AddOrUpdate(campaignId.ToString(), () => SchedulePhishingCampagin(campaignId), cronExp);
+						// _recurringJobManager.AddOrUpdate(campaignId.ToString(), () => SchedulePhishingCampagin(campaignId), cronExp);
+						var jobId = _backgroundJobClient.Schedule(() => SchedulePhishingCampagin(campaignId), fromDate);
                         response = true;
                         break;
                     case ModuleType.TrainingModule:
