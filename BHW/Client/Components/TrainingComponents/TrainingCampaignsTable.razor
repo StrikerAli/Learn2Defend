@@ -1,17 +1,62 @@
-﻿@using BHW.Common.DTO.TrainingDTO
+﻿@using BHW.Common.DTO.CommonDTO
+@using BHW.Common.DTO.TrainingDTO
 @using BHW.Common.Enum
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager _navigate
 @inject ITrainingServices _trainingServices
 
+
+<div class="col-sm-12 col-lg-12 col-xl-12">
+    <div class="card">
+        <div class="card-body">
+            <h3 class="mb-1">Training</h3>
+            <div class="row mt-4">
+                <div class="col-md-3 dash-1">
+                    <h5 class="mb-1"><i class="fa fa-bullhorn"></i>&nbsp &nbsp Total Campaigns</h5>
+                    <h2 class="mb-1 ml-3">@progressData.Total</h2>
+                </div>
+                <div class="col-md-3 dash-1">
+                    <h5 class="mb-1"><span class="dot-label bg-primary"></span>Completed</h5>
+                    <h2 class="mb-1">@progressData.Complete</h2>
+                </div>
+                <div class="col-md-3 dash-1">
+                    <h5 class="mb-1"><span class="dot-label bg-secondary"></span>InProgress</h5>
+                    <h2 class="mb-1">@progressData.Inprgress</h2>
+                </div>
+                <div class="col-md-3">
+                    <h5 class="mb-1"><span class="dot-label bg-danger"></span>InComplete</h5>
+                    <h2 class="mb-1">@progressData.Incomplete</h2>                    
+                </div>
+            </div>
+            <div class="progress progress-md mt-5">
+                <div class="progress-bar bg-primary w-@((progressData.Complete/progressData.Total)* 100)"></div>
+                <div class="progress-bar bg-secondary w-@((progressData.Inprgress/progressData.Total)* 100)"></div>
+                <div class="progress-bar bg-danger w-@((progressData.Incomplete/progressData.Total)* 100)"></div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="col-md-12 col-xl-12 col-lg-12">
 	<div class="card">
 		<div class="card-header d-flex justify-content-between align-items-center">
 			<div class="card-title">Training Campaigns</div>
-			<div class="btn-list d-sm-flex">
+		@* 	<div class="btn-list d-sm-flex">
 				
 				<button class="btn  btn-primary" type="button" @onclick=GoToCreateTraining><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</button>
-			</div>
+			</div> *@
+            <div class="btn-list d-sm-flex">
+                <div class="dropdown ms-auto">
+                    <button class="btn btn-outline-default btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-calendar-date fw-semibold mx-1"></i> Status
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton1">
+                        <li><a class="dropdown-item" href="javascript:void(0)">All</a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0)">Active</a></li>
+                        <li><a class="dropdown-item" href="javascript:void(0)">Inactive</a></li>
+                    </ul>
+                </div>
+                <NavLink class="btn btn-primary btn-sm" href="Admin/CreateTrainingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
+            </div>
 		</div>
 		<div class="card-body">
 			<div class="table-responsive">
@@ -82,7 +127,7 @@
 
 @code {
     List<TrainingCampaignDTO> CampaignsData = new();
-
+    CampaignsProgressDTO progressData = new(); 
 }
 @functions {
     protected override async Task OnInitializedAsync()
@@ -91,6 +136,13 @@
         if (response is not null && response.Data.Any())
         {
             CampaignsData = response.Data;
+            progressData = new()
+                {
+                    Total = CampaignsData.Count(),
+                    Complete = CampaignsData.Count(x=> x.Status == CampaignStatus.Closed),
+                    Incomplete = CampaignsData.Count(x=> x.Status == CampaignStatus.Active),
+                    Inprgress = CampaignsData.Count(x=> x.Status ==CampaignStatus.Active)
+        };
         }
 
     }
