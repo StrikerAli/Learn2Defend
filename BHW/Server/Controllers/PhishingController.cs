@@ -22,12 +22,14 @@ using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore.Metadata.Internal;
 using Microsoft.Extensions.Logging;
 using System;
 using System.Linq.Dynamic.Core;
 using System.Runtime.CompilerServices;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
+using VimeoDotNet.Models;
 using APIURL = BHW.QueryResource.APIUrls.APIUrls;
 using Template = BHW.QueryResource.Common.Templates;
 
@@ -1058,6 +1060,7 @@ namespace BHW.Server.Controllers
             ServiceResponse<string> response = new();
             PhishingCampaign campaign = new();
             List<UserPhishingReport> userReports = new();
+            List<AdminUser> batchUsers = new();
             try
             {
                 int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
@@ -1072,38 +1075,53 @@ namespace BHW.Server.Controllers
                         List<int> groupsIds = new List<int>(Array.ConvertAll(campaign.GroupIdList.Split(','), int.Parse));
                         var adminUsers = await _unitOfWork.AdminUserRepository.GetAll(x => x.AdminId == userId);
                         var users = groupsIds.Contains(0) ? adminUsers.ToList() : adminUsers.Where(obj => groupsIds.Contains(obj.GroupId)).ToList();
-                        // Set Email Template and save user records
-                        foreach (var user in users)
+                        var phishingCategories = await _unitOfWork.PhishingCategoryRepository.GetAll();
+                        // Get phishing categories name
+                        List<int> categoryIds = new List<int>(Array.ConvertAll(campaign.CategoryIdList.Split(','), int.Parse));
+                        var campaignCategories = phishingCategories.Where(obj => categoryIds.Contains((int)obj.Id)).Select(x => x.Title).ToList();
+                        int groupCount = (int)Math.Ceiling((double)users.Count() / campaign.OverDays);
+                        var usersGroups = users.
+                            Select((u, i) => new { User = u, GroupIndex = i / groupCount })
+                            .GroupBy(x => x.GroupIndex)
+                            //.Select(g => g.Select(y => y.User).ToList())
+                            .ToList();
+                        //Set different campaigns on the bases of overdays
+                        for (int i = 0; i < usersGroups.Count; i++)
                         {
-                            string link = APIURL.BaseUrl + "service" + "/" + result.Data.RowId.ToString() + "/" + user.RowId.ToString();
-                            UserPhishingReport report = new()
+                             batchUsers = usersGroups[i].Select(x => x.User).ToList();
+                            PhishingCampaignHistory history = new()
                             {
-                                UserRowId = user.RowId.ToString(),
-                                FullName = user.FirstName + " " + user.LastName,
-                                Email = user.Email,
-                                CampaignId = campaign.RowId.ToString(),
-                                AdminId = userId,
-                                AnchorLink = link
+                                CampaignRowId = campaign.RowId.ToString(),
+                                Subject = string.Join(",", campaignCategories),
+                                StartedOn = campaign.StartDate.AddDays(i),
+                                NumberOfUsers = batchUsers.Count,
+                                Status = CampaignStatus.Active
                             };
-                            userReports.Add(report);
+
+                            // Save campaign in database
+                            var historyCampaign = await _unitOfWork.PhishingHistoryRepository.Add(history);
+                            batchUsers.ForEach(user =>
+                            {
+                                string link = APIURL.BaseUrl + "service" + "/" + result.Data.RowId.ToString() + "/" + user.RowId.ToString();
+                                UserPhishingReport report = new()
+                                {
+                                    UserRowId = user.RowId.ToString(),
+                                    FullName = user.FirstName + " " + user.LastName,
+                                    Email = user.Email,
+                                    CampaignId = campaign.RowId.ToString(),
+                                    CampaignHistoryRowId = historyCampaign.Data.RowId.ToString(),
+                                    AdminId = userId,
+                                    AnchorLink = link
+                                };
+                                userReports.Add(report);
+                            });
                         }
                         await _unitOfWork.UserPhishingReportRepository.AddMultiple(userReports);
                         switch (data.Frequency)
                         {
                             case CampaignFrequency.OneTime:
                                 //send emails in overdays , the purpose of loop here is that it set campaign according to overdays and send emails in multiple days in batches
-                                if (data.IsSchedule)
-                                {
-                                    for (int i = 1; i <= data.OverDays; i++)
-                                    {
-                                        _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays, data.Frequency);
-                                        data.StartDate.AddDays(i);
-                                    }
-                                }
-                                else
-                                {
-                                    _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays, data.Frequency);
-                                }
+                                _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays, data.Frequency);
                                 break;
                             default:
                                 _hangfireServices.ScheduleCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.Frequency, data.StartDate, data.IsSchedule, data.BusinessDays);
@@ -1112,6 +1130,7 @@ namespace BHW.Server.Controllers
                         response.Success = true;
                         response.Message = "Campaign created successfully.";
                     }
+
                 }
             }
             catch (Exception ex)
