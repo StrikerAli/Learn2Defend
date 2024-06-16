@@ -14,5 +14,6 @@ namespace BHW.Data.Infrastructure.Entities
         [Column(TypeName ="varchar(256)")]
         public string? CategoryName { get; set; }
         public Int64 TrainingCampaignId { get; set; }
+        public bool IsAssignment { get; set; }
     }
 }

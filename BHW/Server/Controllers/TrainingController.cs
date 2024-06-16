@@ -4,13 +4,19 @@ using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Enum;
 using BHW.Common.Models;
 using BHW.Common.ResponseModel;
+using BHW.Common.StaticFunctions;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using BHW.Server.Utility;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using APIURL = BHW.QueryResource.APIUrls.APIUrls;
+using Template = BHW.QueryResource.Common.Templates;
+
+
 
 namespace BHW.Server.Controllers
 {
@@ -24,17 +30,26 @@ namespace BHW.Server.Controllers
         private readonly IConfiguration _config;
         private readonly VimeoServices _vimeoServices;
         private readonly IMapper _mapper;
+        private readonly IBackgroundJobClient _backgroundJobClient;
+        private readonly IRecurringJobManager _recurringJobManager;
+        private readonly HangfireServices _hangfireServices;
         public TrainingController(
             IUnitOfWork unitOfWork,
             ILogger<QuizController> logger,
             IConfiguration config,
-            IMapper mapper)
+            IMapper mapper,
+            IBackgroundJobClient backgroundJobClient,
+            IRecurringJobManager recurringJobManager
+            )
         {
             _unitOfWork = unitOfWork;
             _logger = logger;
             _config = config;
             _mapper = mapper;
             _vimeoServices = new VimeoServices(_config);
+            _backgroundJobClient = backgroundJobClient;
+            _recurringJobManager = recurringJobManager;
+            _hangfireServices = new HangfireServices(_backgroundJobClient, _recurringJobManager, _unitOfWork, _config);
         }
         #region Video Category
 
@@ -722,6 +737,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> CreateTrainingCampaignV2(TrainingCampaignV2 data)
         {
             ServiceResponse<string> response = new();
+            List<UserTrainingReport>  userTrainingReports = new();
             response.Message = "Error! Something went wrong.";
             try
             {
@@ -735,6 +751,42 @@ namespace BHW.Server.Controllers
                         var result = await _unitOfWork.TrainingCampaignV2Repositiry.Add(data);
                         if (result is not null && result.Success)
                         {
+                            // Get users from groups
+                            List<int> groupsIds = new List<int>(Array.ConvertAll(data.CampaignGroups.Select(x=> x.GroupName).ToArray(), int.Parse));
+                            var adminUsers = await _unitOfWork.AdminUserRepository.GetAll(x => x.AdminId == userId);
+                            var users = groupsIds.Contains(0) ? adminUsers.ToList() : adminUsers.Where(obj => groupsIds.Contains(obj.GroupId)).ToList();
+                            //Set Template
+                            string templateString = data.TrainingFrequency == TrainingFrequency.SpecificDate ? Template.TrainingCampaignDefault : Template.TrainingTemplateNoEnd;
+                            // Set end date on the base of Campaign Frequency
+                            string endDate = StaticFunctions.GetEndDateByTrainingOverdays(DateTime.Parse(data.SpecificEndDate.ToString()), data.TrainingFrequency, data.OverDays, data.OverPeriod);
+                            //set categories
+                            List<string> campaignLinks = new();
+                            data.CampaignCategories.ToList().ForEach(x =>
+                            {
+                                string page = x.IsAssignment ? "TakeAssignment" : "TakeTraining";
+                                string link = $"{APIURL.BaseUrl}/{page}/ {result.Data.RowId.ToString()}/{{user_row_id}}";
+                                campaignLinks.Add($"<a href=\"{link}\" style=\"text-decoration:none;\" >Phishing</a>");  
+                            });
+                        //Save users campaign details
+                        users.ForEach(user =>
+                            {
+                                templateString = templateString.Replace("{First_Name}", user.FirstName + " " + user.LastName);
+                                templateString = templateString.Replace("{TRAINING_CAMPAIGN_END_AT}",endDate);
+                                templateString = templateString.Replace("{assignment_list}", String.Join("<br>", campaignLinks));
+                                templateString = templateString.Replace("{user_row_id}", user.RowId.ToString());
+                                UserTrainingReport report = new()
+                                {
+                                  CampaignRowId = result.Data.RowId.ToString(),
+                                  UserRowId = user.RowId.ToString(),
+                                  FullName = user.FirstName + " " + user.LastName,
+                                  Email = user.Email,
+                                  TemplateString = templateString
+                                };
+                                userTrainingReports.Add(report);
+                            });
+                            var resp = await _unitOfWork.UserTrainingReportRepositiry.AddMultiple(userTrainingReports);
+                            //schedule campaign
+                          //  _hangfireServices.ScheduleTrainingCampaign(result.Data.Id, data.StartDate);
                             response.Success = true;
                             response.Message = "Training campaign added successfully.";
                         }

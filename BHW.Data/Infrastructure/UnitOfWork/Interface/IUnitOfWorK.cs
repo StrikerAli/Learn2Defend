@@ -41,13 +41,14 @@ namespace BHW.Data.Infrastructure.UnitOfWork.Interface
         IAdminNotificationRepository AdminNotificationRepository { get; }
         IUserActiveCampaignRepository UserActiveCampaignRepository { get; }
         IEmailDeliveryStatusRepository EmailDeliveryStatusRepository {  get; }
-        //User Dashboard V2
+        //New Template
         IPhishingCampaignRepository PhishingCampaignRepository { get; }
         IUserPhishingReportRepository UserPhishingReportRepository { get; }
         IPhishingHistoryRepository PhishingHistoryRepository { get; }
         ITrainingCategoryRepository TrainingCategoryRepository { get; }
         ITrainingCampaignRepository TrainingCampaignRepository { get; }
         ITrainingCampaignV2Repositiry TrainingCampaignV2Repositiry { get; }
+        IUserTrainingReportRepositiry UserTrainingReportRepositiry { get; }
         Task Save();
         Task<int> SaveChanges();
        

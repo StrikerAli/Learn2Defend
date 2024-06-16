@@ -1,8 +1,10 @@
-﻿using System;
+﻿using BHW.Common.Enum;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace BHW.Common.StaticFunctions
 {
@@ -89,6 +91,36 @@ namespace BHW.Common.StaticFunctions
                 return Math.Round(passingPercenate, 2);
             }
             return 0;
+        }
+		// Create Training Campaign Static Functions
+		public static string GetEndDateByTrainingOverdays(DateTime endDate, TrainingFrequency frequency, int overDays, string overPeriods )
+		{
+			int overType = (int)System.Enum.Parse(typeof(EmailPeriod), overPeriods);
+			string response = string.Empty;
+            switch (frequency)
+            {
+
+				case TrainingFrequency.SpecificDate:
+					response = DateTime.Parse(endDate.ToString()).ToString("dd-MM-yyyy HH:mm");
+						break;
+                case TrainingFrequency.RelativeDuration:
+					switch (overType) 
+					{
+						case  (int)EmailPeriod.Days :
+							var dayDate = endDate.AddDays((overDays * 1)).ToString();
+							response = DateTime.Parse(dayDate).ToString("dd-MM-yyyy HH:mm");
+							break;
+						case (int)EmailPeriod.Weeks:
+							var weekDate = endDate.AddDays((overDays * 7)).ToString();
+							response = DateTime.Parse(weekDate).ToString("dd-MM-yyyy HH:mm");
+							break;
+                    }
+					break;
+				case TrainingFrequency.NoEnd:
+					response = string.Empty;
+					break;
+            }
+            return response;
         }
     }
 }

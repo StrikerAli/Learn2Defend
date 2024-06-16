@@ -61,6 +61,15 @@ namespace BHW.QueryResource.Common {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to .
+        /// </summary>
+        public static string abs {
+            get {
+                return ResourceManager.GetString("abs", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to &lt;!DOCTYPE html&gt;
         ///&lt;html lang=&quot;en&quot;&gt;
         ///
@@ -174,6 +183,50 @@ namespace BHW.QueryResource.Common {
         public static string SampleTemplate {
             get {
                 return ResourceManager.GetString("SampleTemplate", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;!DOCTYPE html&gt;
+        ///&lt;html lang=&quot;en&quot;&gt;
+        ///
+        ///&lt;head&gt;
+        ///	&lt;meta charset=&quot;utf-8&quot;&gt;
+        ///	&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+        ///	&lt;meta http-equiv=&quot;X-UA-Compatible&quot; content=&quot;IE=edge&quot;&gt;
+        ///	&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+        ///	&lt;title&gt;&lt;/title&gt;
+        ///&lt;/head&gt;
+        ///
+        ///&lt;body width=&quot;100%&quot; style=&quot;margin: 0; padding: 0 !important; background-color: #f1f1f1;&quot;&gt;
+        ///	&lt;center style=&quot;width: 100%; background-color: #f1f1f1;&quot;&gt;
+        ///		&lt;div style=&quot;max-width: 70%; margin: 4rem auto 4rem auto; border: 1px solid #000; border-radius: 5px [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string TrainingCampaignDefault {
+            get {
+                return ResourceManager.GetString("TrainingCampaignDefault", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to &lt;!DOCTYPE html&gt;
+        ///&lt;html lang=&quot;en&quot;&gt;
+        ///
+        ///&lt;head&gt;
+        ///	&lt;meta charset=&quot;utf-8&quot;&gt;
+        ///	&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width&quot;&gt;
+        ///	&lt;meta http-equiv=&quot;X-UA-Compatible&quot; content=&quot;IE=edge&quot;&gt;
+        ///	&lt;meta name=&quot;x-apple-disable-message-reformatting&quot;&gt;
+        ///	&lt;title&gt;&lt;/title&gt;
+        ///&lt;/head&gt;
+        ///
+        ///&lt;body width=&quot;100%&quot; style=&quot;margin: 0; padding: 0 !important; background-color: #f1f1f1;&quot;&gt;
+        ///	&lt;center style=&quot;width: 100%; background-color: #f1f1f1;&quot;&gt;
+        ///		&lt;div style=&quot;max-width: 70%; margin: 4rem auto 4rem auto; border: 1px solid #000; border-radius: 5px [rest of string was truncated]&quot;;.
+        /// </summary>
+        public static string TrainingTemplateNoEnd {
+            get {
+                return ResourceManager.GetString("TrainingTemplateNoEnd", resourceCulture);
             }
         }
     }
