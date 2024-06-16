@@ -1080,11 +1080,11 @@ namespace BHW.Server.Controllers
                         List<int> categoryIds = new List<int>(Array.ConvertAll(campaign.CategoryIdList.Split(','), int.Parse));
                         var campaignCategories = phishingCategories.Where(obj => categoryIds.Contains((int)obj.Id)).Select(x => x.Title).ToList();
                         int groupCount = (int)Math.Ceiling((double)users.Count() / campaign.OverDays);
-                        var usersGroups = users.
+                        var usersGroups =data.IsSchedule? users.
                             Select((u, i) => new { User = u, GroupIndex = i / groupCount })
                             .GroupBy(x => x.GroupIndex)
                             //.Select(g => g.Select(y => y.User).ToList())
-                            .ToList();
+                            .ToList() : users.Select((u,i) => new {User = u, GroupIndex = 0}).GroupBy(x=> x.GroupIndex).ToList();
                         //Set different campaigns on the bases of overdays
                         for (int i = 0; i < usersGroups.Count; i++)
                         {

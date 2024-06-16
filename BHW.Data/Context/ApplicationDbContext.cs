@@ -53,6 +53,7 @@ namespace BHW.Data.Context
         //public DbSet<TrainingCampaign> TrainingCampaign { get; set; }
         public DbSet<TrainingCampaignV2> TrainingCampaignV2 { get; set; }
         public DbSet<TrainingCategory> TrainingCategory { get; set; }
+        public DbSet<UserTrainingReport> UserTrainingReport { get; set; }
         protected override void OnModelCreating(ModelBuilder builder)
         {
             base.OnModelCreating(builder);
