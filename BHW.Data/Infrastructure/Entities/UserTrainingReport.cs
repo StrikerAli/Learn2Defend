@@ -20,6 +20,7 @@ namespace BHW.Data.Infrastructure.Entities
         [Column(TypeName = "varchar(200)")]
         public string? CampaignRowId { get; set; }
         public string? TemplateString { get; set; }
+        public string? CampaignLink { get; set; }
         public int TotalScore { get; set; }
         public int ObtainScore { get; set; }
         public DateTime QuizSubmitDate { get; set; }

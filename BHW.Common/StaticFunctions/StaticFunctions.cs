@@ -95,7 +95,7 @@ namespace BHW.Common.StaticFunctions
 		// Create Training Campaign Static Functions
 		public static string GetEndDateByTrainingOverdays(DateTime endDate, TrainingFrequency frequency, int overDays, string overPeriods )
 		{
-			int overType = (int)System.Enum.Parse(typeof(EmailPeriod), overPeriods);
+			int overType =!string.IsNullOrEmpty(overPeriods)? (int)System.Enum.Parse(typeof(EmailPeriod), overPeriods) : 0;
 			string response = string.Empty;
             switch (frequency)
             {

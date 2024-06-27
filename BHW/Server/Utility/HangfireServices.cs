@@ -1,4 +1,5 @@
-﻿using BHW.Common.Enum;
+﻿using BHW.Client.Pages.Admin;
+using BHW.Common.Enum;
 using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using BHW.Data.Migrations;
@@ -98,7 +99,7 @@ namespace BHW.Server.Utility
                         response = true;
                         break;
                     case ModuleType.TrainingModule:
-                        _recurringJobManager.AddOrUpdate(campaignId.ToString(), () => ScheduleTrainingCampagin(campaignId), cronExp);
+                        _recurringJobManager.AddOrUpdate(campaignId.ToString(), () => SendTrainingCampagin(campaignId), cronExp);
                         response = true;
                         break;
                     default:
@@ -125,7 +126,7 @@ namespace BHW.Server.Utility
                         response = true;
                         break;
                     case ModuleType.TrainingModule:
-                        Hangfire.BackgroundJob.Schedule(() => ScheduleTrainingCampagin(campaignId), fromDate);
+                        Hangfire.BackgroundJob.Schedule(() => SendTrainingCampagin(campaignId), fromDate);
                         response = true;
                         break;
                     default:
@@ -144,7 +145,21 @@ namespace BHW.Server.Utility
             bool response = false;
             try
             {
-                var jobId = Hangfire.BackgroundJob.Schedule(() => ScheduleTrainingCampagin(id), startDate.AddMinutes(10));
+                var jobId = Hangfire.BackgroundJob.Schedule(() => SendTrainingCampagin(id), startDate.AddMinutes(10));
+                response = true;
+            }
+            catch (Exception ex)
+            {
+
+            }
+            return response;
+        }
+        public bool ScheduleTrainingNotificiations(long campaignId, long notifyTemplateId, DateTime startDate)
+        {
+            bool response = false;
+            try
+            {
+                var jobId = Hangfire.BackgroundJob.Schedule(() => SendTrainingNotifications(campaignId, notifyTemplateId), startDate.AddMinutes(10));
                 response = true;
             }
             catch (Exception ex)
@@ -252,9 +267,62 @@ namespace BHW.Server.Utility
                 }
             }
         }
-        public void ScheduleTrainingCampagin(long id)
+        public async void SendTrainingCampagin(long id)
         {
+            try
+            {
+              var campaign = await _unitOfWork.TrainingCampaignV2Repositiry.GetById(id);
+                if (campaign == null) 
+                {
+                  var users = await _unitOfWork.UserTrainingReportRepositiry.GetAll(x=> x.CampaignRowId == campaign.RowId.ToString());
+                    if (users != null && users.Any())
+                    {
+                        foreach (var user in users.ToList())
+                        {
+                            EmailServices.SendEmail(_config, user.TemplateString, user.Email, "Training Campaigns");
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
 
+            }
+        }
+        public async void SendTrainingNotifications(long campaignId, long notifyTemplateId)
+        {
+            try
+            {
+                var notifyType = await _unitOfWork.NotifyTypeRepository.GetById(notifyTemplateId);
+                if (notifyType is not null)
+                {
+                    var campaign = await _unitOfWork.TrainingCampaignV2Repositiry.GetByIdWithNavigations(campaignId);
+                    var userTrainingReports = await _unitOfWork.UserTrainingReportRepositiry.GetAll(x => x.CampaignRowId == campaign.RowId.ToString());
+                    var campaignNotify = campaign.CampaignNotifications;
+                    if (campaignNotify is not null)
+                    {
+                        string notifyTemplate = string.Empty;
+                        long templateId = campaignNotify.IsUser ? campaignNotify.UserNotifyTemplateId :
+                                                campaignNotify.IsManager ? campaignNotify.ManagerNotifyTemplateId :
+                                                campaignNotify.IsAdmin ? campaignNotify.AdminNotifyTemplateId : 0;
+                        if (campaignNotify.IsUser)
+                        {
+                            var templateobj = await _unitOfWork.EmailTemplateRepository.GetById(templateId);
+                            notifyTemplate = templateobj.TemplateString;
+                            foreach (var user in userTrainingReports.ToList())
+                            {
+                                notifyTemplate = notifyTemplate.Replace("{assignment_list}", user.CampaignLink);
+                                EmailServices.SendEmail(_config, notifyTemplate, user.Email, "Welcome Training Campaigns");
+                            }
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+
+                throw;
+            }
         }
         public async void ScheduleCampaginHistory(long id, int templateId, string bussinesDays)
         {

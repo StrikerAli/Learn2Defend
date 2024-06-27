@@ -608,6 +608,9 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsAssignment")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -2288,6 +2291,9 @@ namespace BHW.Data.Migrations
                     b.Property<int>("AdminId")
                         .HasColumnType("int");
 
+                    b.Property<string>("CampaignLink")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("CampaignRowId")
                         .HasColumnType("varchar(200)");
 
@@ -2333,9 +2339,6 @@ namespace BHW.Data.Migrations
                     b.Property<bool>("IsWatched")
                         .HasColumnType("bit");
 
-                    b.Property<string>("Link")
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("ObtainScore")
                         .HasColumnType("int");
 
@@ -2347,6 +2350,9 @@ namespace BHW.Data.Migrations
 
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("TemplateString")
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("TotalScore")
                         .HasColumnType("int");

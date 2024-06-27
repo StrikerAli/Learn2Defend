@@ -737,7 +737,7 @@ namespace BHW.Server.Controllers
         public async Task<ServiceResponse<string>> CreateTrainingCampaignV2(TrainingCampaignV2 data)
         {
             ServiceResponse<string> response = new();
-            List<UserTrainingReport>  userTrainingReports = new();
+            List<UserTrainingReport> userTrainingReports = new();
             response.Message = "Error! Something went wrong.";
             try
             {
@@ -752,7 +752,7 @@ namespace BHW.Server.Controllers
                         if (result is not null && result.Success)
                         {
                             // Get users from groups
-                            List<int> groupsIds = new List<int>(Array.ConvertAll(data.CampaignGroups.Select(x=> x.GroupName).ToArray(), int.Parse));
+                            List<int> groupsIds = new List<int>(Array.ConvertAll(data.CampaignGroups.Select(x => x.TrainingGroupId.ToString()).ToArray(), int.Parse));
                             var adminUsers = await _unitOfWork.AdminUserRepository.GetAll(x => x.AdminId == userId);
                             var users = groupsIds.Contains(0) ? adminUsers.ToList() : adminUsers.Where(obj => groupsIds.Contains(obj.GroupId)).ToList();
                             //Set Template
@@ -765,28 +765,62 @@ namespace BHW.Server.Controllers
                             {
                                 string page = x.IsAssignment ? "TakeAssignment" : "TakeTraining";
                                 string link = $"{APIURL.BaseUrl}/{page}/ {result.Data.RowId.ToString()}/{{user_row_id}}";
-                                campaignLinks.Add($"<a href=\"{link}\" style=\"text-decoration:none;\" >Phishing</a>");  
+                                campaignLinks.Add($"<a href=\"{link}\" style=\"text-decoration:none;\" >{x.CategoryName}</a>");
                             });
-                        //Save users campaign details
-                        users.ForEach(user =>
-                            {
-                                templateString = templateString.Replace("{First_Name}", user.FirstName + " " + user.LastName);
-                                templateString = templateString.Replace("{TRAINING_CAMPAIGN_END_AT}",endDate);
-                                templateString = templateString.Replace("{assignment_list}", String.Join("<br>", campaignLinks));
-                                templateString = templateString.Replace("{user_row_id}", user.RowId.ToString());
-                                UserTrainingReport report = new()
+                            //Save users campaign details
+                            users.ForEach(user =>
                                 {
-                                  CampaignRowId = result.Data.RowId.ToString(),
-                                  UserRowId = user.RowId.ToString(),
-                                  FullName = user.FirstName + " " + user.LastName,
-                                  Email = user.Email,
-                                  TemplateString = templateString
-                                };
-                                userTrainingReports.Add(report);
-                            });
+                                    templateString = templateString.Replace("{First_Name}", user.FirstName + " " + user.LastName);
+                                    templateString = templateString.Replace("{TRAINING_CAMPAIGN_END_AT}", endDate);
+                                    templateString = templateString.Replace("{assignment_list}", String.Join("<br>", campaignLinks));
+                                    templateString = templateString.Replace("{user_row_id}", user.RowId.ToString());
+                                    string campaignLink = String.Join("<br>", campaignLinks);
+                                    UserTrainingReport report = new()
+                                    {
+                                        CampaignRowId = result.Data.RowId.ToString(),
+                                        UserRowId = user.RowId.ToString(),
+                                        FullName = user.FirstName + " " + user.LastName,
+                                        Email = user.Email,
+                                        TemplateString = templateString,
+                                        CampaignLink = campaignLink.Replace("user_row_id}", user.RowId.ToString())
+                                    };
+                                    userTrainingReports.Add(report);
+                                });
                             var resp = await _unitOfWork.UserTrainingReportRepositiry.AddMultiple(userTrainingReports);
                             //schedule campaign
-                          //  _hangfireServices.ScheduleTrainingCampaign(result.Data.Id, data.StartDate);
+                            _hangfireServices.ScheduleTrainingCampaign(result.Data.Id, data.StartDate);
+                            //Schedule notifications
+                            if (data.CampaignNotifications is not null)
+                            {
+                                var campaignNotify = data.CampaignNotifications;
+                                var notifyType = await _unitOfWork.NotifyTypeRepository.GetById(campaignNotify.NotificationTypeId);
+                                if (notifyType.Name.ToLower().Contains("welcome") || notifyType.Name.ToLower().Contains("after"))
+                                {
+
+                                    string notifyTemplate = string.Empty;
+                                    long notifyTemplateId = campaignNotify.IsUser ? campaignNotify.UserNotifyTemplateId :
+                                                            campaignNotify.IsManager ? campaignNotify.ManagerNotifyTemplateId :
+                                                            campaignNotify.IsAdmin ? campaignNotify.AdminNotifyTemplateId : 0;
+                                    if (campaignNotify.IsUser)
+                                    {
+                                        var templateobj = await _unitOfWork.EmailTemplateRepository.GetById(notifyTemplateId);
+                                        notifyTemplate = templateobj.TemplateString;
+                                        foreach (var user in userTrainingReports.ToList())
+                                        {
+                                            notifyTemplate = notifyTemplate.Replace("{assignment_list}", user.CampaignLink);
+                                            EmailServices.SendEmail(_config, notifyTemplate, user.Email, "Welcome Training Campaigns");
+                                        }
+                                    }
+                                }
+                                else if (notifyType.Name.ToLower().Contains("before") && data.TrainingFrequency != TrainingFrequency.NoEnd)
+                                {
+                                    _hangfireServices.ScheduleTrainingNotificiations(result.Data.Id, notifyType.Id, DateTime.Parse(endDate).AddDays(-1));
+                                }
+                                else if (notifyType.Name.ToLower().Contains("past"))
+                                {
+                                    _hangfireServices.ScheduleTrainingNotificiations(result.Data.Id, notifyType.Id, DateTime.Parse(endDate).AddDays(1));
+                                }
+                            }
                             response.Success = true;
                             response.Message = "Training campaign added successfully.";
                         }
@@ -822,14 +856,15 @@ namespace BHW.Server.Controllers
                 var campaigns = await _unitOfWork.TrainingCampaignV2Repositiry.GetAllWithNavigations(x => x.AdminId == userId);
                 if (campaigns is not null)
                 {
-                    response.Data = campaigns.Select(x=> new TrainingCampaignDTO { 
-                       Id = x.Id,
-                       RowId = x.RowId.ToString(),
-                       Name = x.Name,
-                       Groups = String.Join(",",x.CampaignGroups.Select(x=> x.GroupName)),
-                       Contents = String.Join(",",x.CampaignCategories.Select(x=> x.CategoryName)),
-                       Progress = 40,
-                       Status = x.Status
+                    response.Data = campaigns.Select(x => new TrainingCampaignDTO
+                    {
+                        Id = x.Id,
+                        RowId = x.RowId.ToString(),
+                        Name = x.Name,
+                        Groups = String.Join(",", x.CampaignGroups.Select(x => x.GroupName)),
+                        Contents = String.Join(",", x.CampaignCategories.Select(x => x.CategoryName)),
+                        Progress = 40,
+                        Status = x.Status
                     }).ToList();
                     response.Success = true;
                     response.Message = "List of training campaigns";
