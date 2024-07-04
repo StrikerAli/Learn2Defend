@@ -1,4 +1,5 @@
 ﻿@page "/TrainingReport"
+@page "/TrainingReport/{Id}"
 @layout TemplateLayout
 @inject IJSRuntime _jsRuntime
 <!-- START PAGE-HEADER -->
@@ -20,28 +21,8 @@
 					<h3 class="card-title">Training Report</h3>
 				</div>
 				<div class="card-body">
-					<div class="panel panel-primary">
-						<div>
-							<div class="tabs-menu1 ">
-								<!-- Tabs -->
-								<ul class="nav panel-tabs">
-									<li><a href="#tab-anaylytics" class="active" data-bs-toggle="tab">Analytics Overview</a></li>
-									<li><a href="#tab-campaign" data-bs-toggle="tab">Reports</a></li>
-								</ul>
-							</div>
-						</div>
-						<div class="panel-body tabs-menu-body">
-							<div class="tab-content">
-								<div class="tab-pane active " id="tab-anaylytics">
-									<TrainingReportAnalytics />
-									
-								</div>
-								<div class="tab-pane  " id="tab-campaign">
-									<TrainingCampaignReport />
-								</div>
-							</div>
-						</div>
-					</div>
+			<TrainingReportAnalytics Id="@Id" />
+			<TrainingCampaignReport />
 				</div>
 			</div>
 		</div><!-- COL-END -->
@@ -50,5 +31,6 @@
 
 
 @code {
-
+	[Parameter]
+	public string? Id { get; set; }
 }

@@ -1,5 +1,6 @@
 ﻿using AutoMapper;
 using BHW.Common.DTO.AdminDTO;
+using BHW.Common.DTO.DashboardDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Enum;
 using BHW.Common.Models;
@@ -671,7 +672,7 @@ namespace BHW.Server.Controllers
         {
             ServiceResponse<string> response = new ServiceResponse<string>();
             try
-            {
+            { 
                 if (Id != 0)
                 {
                     var result = await _unitOfWork.AdminCourseRepository.Delete(Id);
@@ -693,9 +694,9 @@ namespace BHW.Server.Controllers
         #endregion 
         #region Quiz Analytics
         [HttpGet("GetTrainingAnalyticsById")]
-        public async Task<ServiceResponse<AnalyticsModel>> GetTrainingAnalyticsById(string id)
+        public async Task<ServiceResponse<TrainingCampaignDetailsDTO>> GetTrainingAnalyticsById(string id)
         {
-            ServiceResponse<AnalyticsModel> response = new ServiceResponse<AnalyticsModel>();
+            ServiceResponse<TrainingCampaignDetailsDTO> response = new ServiceResponse<TrainingCampaignDetailsDTO>();
             try
             {
                 var course = await _unitOfWork.AdminCourseRepository.GetFirst(x => x.CourseUniqueId == id);
@@ -714,7 +715,7 @@ namespace BHW.Server.Controllers
                                                   StartDate = x.DateCreated.ToString(),
                                                   EndDate = x.EndDate.ToString()
                                               }).ToList();
-                    response.Data = new AnalyticsModel()
+                    response.Data = new TrainingCampaignDetailsDTO()
                     {
                         StartDate = course.StartDate.ToString(),
                         EndDate = course.ExpiryDate.ToString(),
@@ -796,21 +797,21 @@ namespace BHW.Server.Controllers
                                 var notifyType = await _unitOfWork.NotifyTypeRepository.GetById(campaignNotify.NotificationTypeId);
                                 if (notifyType.Name.ToLower().Contains("welcome") || notifyType.Name.ToLower().Contains("after"))
                                 {
+                                    //string notifyTemplate = string.Empty;
+                                    //long notifyTemplateId = campaignNotify.IsUser ? campaignNotify.UserNotifyTemplateId :
+                                    //                        campaignNotify.IsManager ? campaignNotify.ManagerNotifyTemplateId :
+                                    //                        campaignNotify.IsAdmin ? campaignNotify.AdminNotifyTemplateId : 0;
+                                    //if (campaignNotify.IsUser)
+                                    //{
+                                    //    var templateobj = await _unitOfWork.EmailTemplateRepository.GetById(notifyTemplateId);
+                                    //    notifyTemplate = templateobj.TemplateString;
+                                    //    foreach (var user in userTrainingReports.ToList())
+                                    //    {
+                                    //        notifyTemplate = notifyTemplate.Replace("{assignment_list}", user.CampaignLink);
+                                    //        EmailServices.SendEmail(_config, notifyTemplate, user.Email, "Welcome Training Campaigns");
+                                    //    }
+                                    //}
 
-                                    string notifyTemplate = string.Empty;
-                                    long notifyTemplateId = campaignNotify.IsUser ? campaignNotify.UserNotifyTemplateId :
-                                                            campaignNotify.IsManager ? campaignNotify.ManagerNotifyTemplateId :
-                                                            campaignNotify.IsAdmin ? campaignNotify.AdminNotifyTemplateId : 0;
-                                    if (campaignNotify.IsUser)
-                                    {
-                                        var templateobj = await _unitOfWork.EmailTemplateRepository.GetById(notifyTemplateId);
-                                        notifyTemplate = templateobj.TemplateString;
-                                        foreach (var user in userTrainingReports.ToList())
-                                        {
-                                            notifyTemplate = notifyTemplate.Replace("{assignment_list}", user.CampaignLink);
-                                            EmailServices.SendEmail(_config, notifyTemplate, user.Email, "Welcome Training Campaigns");
-                                        }
-                                    }
                                 }
                                 else if (notifyType.Name.ToLower().Contains("before") && data.TrainingFrequency != TrainingFrequency.NoEnd)
                                 {
@@ -880,5 +881,117 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
-    }
+        #region Get All User Reports By Id
+        [HttpGet("GetAllUserTrainingReportsByRowId")]
+        public async Task<ServiceResponse<List<UserTrainingReport>>> GetAllUserTrainingReportsByRowId(string Id)
+        {
+            ServiceResponse<List<UserTrainingReport>> response = new ServiceResponse<List<UserTrainingReport>>();
+            try
+            {
+                var record = await _unitOfWork.UserTrainingReportRepositiry.GetAll(x => x.CampaignRowId == Id);
+                response.Message = "Record not found";
+                if (record != null)
+                {
+                    response.Success = true;
+                    response.Data = record.OrderByDescending(x => x.DateCreated).ToList();
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Message = ex.Message;
+            }
+            return response;
+        }
+		#endregion
+		#region Get Training Campaign Graph Data
+		[HttpGet("GetTrainingCampaignAnalyticsById")]
+		public async Task<ServiceResponse<TrainingCampaignDetailsDTO>> GetTrainingCampaignAnalyticsById(string Id)
+		{
+			ServiceResponse<TrainingCampaignDetailsDTO> response = new ServiceResponse<TrainingCampaignDetailsDTO>();
+            List<NotifyScheduleModel> notifyScheduleList = new();
+			try
+			{
+				var campaign = await _unitOfWork.TrainingCampaignV2Repositiry.GetAllWithNavigations(x => x.RowId.ToString().Equals(Id));
+                var quiz = campaign.FirstOrDefault();
+                if (quiz != null)
+                {
+					var users = await _unitOfWork.UserTrainingReportRepositiry.GetAll(x => x.CampaignRowId == quiz.RowId.ToString());
+					
+					//var notifyTypes = await _unitOfWork.NotifyTypeRepository.GetAll();
+					response.Message = "Campaign Analytics not found.";
+					if (quiz != null)
+					{
+						var notifyTypes = await _unitOfWork.NotifyTypeRepository.GetById(quiz.CampaignNotifications.NotificationTypeId);
+						notifyScheduleList.Add(new()
+                        {
+                            NotifyTypeName = notifyTypes.Name,
+                            StartDate = quiz.StartDate.ToString("MM/dd/yyyy hh:mm tt"),
+                            EndDate = quiz.SpecificEndDate?.ToString("MM/dd/yyyy hh:mm tt")
+                        });
+						//var notifyScheduleList = (from x in quiz.CampaignNotifications
+						//						  join y in notifyTypes.ToList()
+						//						  on x.NotifyTypeId equals y.Id
+						//						  select new NotifyScheduleModel
+						//						  {
+						//							  NotifyTypeName = y.Name,
+						//							  StartDate = x.DateCreated.ToString(),
+						//							  EndDate = x.EndDate.ToString()
+						//						  }).ToList();
+						response.Data = new TrainingCampaignDetailsDTO()
+						{
+							StartDate = quiz.StartDate.ToString(),
+							EndDate = quiz.SpecificEndDate?.ToString(),
+							Enrolled = users.ToList().Count,
+                            Status = quiz.Status,
+							NotifyScheduleList = notifyScheduleList
+						};
+						response.Success = true;
+						response.Message = "Campaign Analytics Data.";
+					}
+				}
+			}
+			catch (Exception ex)
+			{
+				response.Exception = ex.Message;
+			}
+
+			return response;
+		}
+		#endregion
+		#region Get Campaign User Completion Analytics
+		[HttpGet("GetTrainingCampaignGraphDataById")]
+		public async Task<ServiceResponse<RiskHistoryDTO>> GetTrainingCampaignGraphDataById(string Id)
+		{
+			ServiceResponse<RiskHistoryDTO> response = new();
+			response.Data = new();
+			try
+			{
+				var campaign = await _unitOfWork.TrainingCampaignV2Repositiry.GetByRowId(Guid.Parse(Id));
+
+				var userReports = await _unitOfWork.UserTrainingReportRepositiry.GetAll(x => x.CampaignRowId == campaign.RowId.ToString());
+				if (userReports is not null && userReports.Any())
+				{
+					response.Data.Data.Add(0);
+					response.Data.Dates.Add(string.Empty);
+                    var usersStats = userReports.Where(x => x.IsWatched || x.IsWatched).GroupBy(x => x.DateUpdated.HasValue ? x.DateUpdated.Value.Date : (DateTime?)null);
+					foreach (var item in usersStats)
+					{
+						response.Data.Data.Add(item.Count());
+						response.Data.Dates.Add(item.Key?.ToString("dd/MMM"));
+					}
+					response.Success = true;
+					response.Message = "Single campaign graph data.";
+				}
+			}
+			catch (Exception ex)
+			{
+				response.Success = false;
+				response.Exception = ex.Message;
+				response.Message = "Error! Something went wrong.";
+			}
+			return response;
+		}
+		#endregion
+	}
 }

@@ -67,3 +67,65 @@ async function saveTrainingCampaign() {
         $(".sentEmailToasts").addClass('show');
     }
 }
+
+//Set Graph data
+function loadTrainingReportChart(values, dates) {
+    /*LIne-Chart */
+    var ctx = document.getElementById("phishingReportChart").getContext('2d');
+    var myChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: dates,
+            datasets: [{
+                label: 'Phishing-prone % OverTime',
+                data: values,
+                borderWidth: 2,
+                backgroundColor: 'transparent',
+                borderColor: '#04cad0',
+                borderWidth: 3,
+                lineTension: 0.3,
+                pointBackgroundColor: '#ffffff',
+                pointRadius: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            scales: {
+                x: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    display: true,
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                },
+                y: {
+                    ticks: {
+                        color: "#9ba6b5",
+                    },
+                    display: true,
+                    grid: {
+                        display: true,
+                        color: 'rgba(119, 119, 142, 0.08)',
+                        drawBorder: false,
+                    },
+                    scaleLabel: {
+                        display: false,
+                        labelString: 'Thousands',
+                        fontColor: 'rgba(119, 119, 142, 0.2)'
+                    }
+                }
+            },
+            legend: {
+                labels: {
+                    fontColor: "#9ba6b5"
+                },
+            },
+        }
+    });
+}

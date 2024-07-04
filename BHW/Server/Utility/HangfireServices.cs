@@ -174,96 +174,100 @@ namespace BHW.Server.Utility
             List<EmailTemplate> templates = new();
             //Get campaign, all users and phishing categories from database. 
             var campaign = await _unitOfWork.PhishingCampaignRepository.GetById(id);
-            var campaignHistory = await _unitOfWork.PhishingHistoryRepository.GetAll(x => x.CampaignRowId == campaign.RowId.ToString());
+            var history = await _unitOfWork.PhishingHistoryRepository.GetAll(x => x.CampaignRowId == campaign.RowId.ToString());
+            var campaignHistory = history.ToList();
             int dayCount = 1;
-            //Get template based on Template Id in case of 0 we will return all templates.
-            switch (campaign.TemplateId)
+            if (campaignHistory is not null && campaignHistory.Any())
             {
-                case 0:
-                    templates.AddRange(await _unitOfWork.EmailTemplateRepository.GetAll());
-                    break;
-                default:
-                    templates.Add(await _unitOfWork.EmailTemplateRepository.GetById(campaign.TemplateId));
-                    break;
-            }
-            if (campaign.OverDays > 0 && campaign.IsSchedule)
-            {
-                //check campaign day within business days
-                var today = DateTime.UtcNow;
-                string scheduleDay = today.ToString("ddd");
-                bool isThatDay = true;
-                int day = 1;
-                while (isThatDay)
+                //Get template based on Template Id in case of 0 we will return all templates.
+                switch (campaign.TemplateId)
                 {
-                    isThatDay = campaign.BusinessDays.Contains(scheduleDay);
-                    if (isThatDay)
-                    {
-                        var users = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignHistoryRowId == campaignHistory.FirstOrDefault().RowId.ToString());
-                        // This foreach loop firstly set random template and secondly send email to user and set Deliverd as true status of user and update user report.
-                        foreach (var user in users.ToList())
-                        {
-                            Random random = new Random();
-                            var randomIndex = templates.Count() > 1 ? random.Next(0, users.ToList().Count) : 0;
-                            var template = templates[randomIndex].TemplateString;
-                            template = template.Replace("{link}", user.AnchorLink);
-                            EmailServices.SendEmail(_config, template, user.Email, templates[randomIndex].Subject);
-                            var report = await _unitOfWork.UserPhishingReportRepository.GetById(user.Id);
-                            if (report is not null)
-                            {
-                                report.Deliverd = true;
-                                await _unitOfWork.UserPhishingReportRepository.Update(report);
-                            }
-                        }
-                        isThatDay = false;
-                    }
-                    else
-                    {
-                        var jobId = Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
-                        dayCount = 2;
-                    }
-                    day++;
+                    case 0:
+                        templates.AddRange(await _unitOfWork.EmailTemplateRepository.GetAll());
+                        break;
+                    default:
+                        templates.Add(await _unitOfWork.EmailTemplateRepository.GetById(campaign.TemplateId));
+                        break;
                 }
-                foreach (var item in campaignHistory.Skip(0))
+                if (campaign.OverDays > 0 && campaign.IsSchedule)
                 {
-                    var jobId = Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(item.Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(dayCount));
-                    dayCount++;
-                }
-            }
-            else
-            {
-                //check campaign day within business days
-                var today = DateTime.UtcNow;
-                string scheduleDay = today.ToString("ddd");
-                bool isThatDay = true;
-                int day = 1;
-                while (isThatDay)
-                {
-                    isThatDay = campaign.BusinessDays.Contains(scheduleDay);
-                    if (isThatDay)
+                    //check campaign day within business days
+                    var today = DateTime.UtcNow;
+                    string scheduleDay = today.ToString("ddd");
+                    bool isThatDay = true;
+                    int day = 1;
+                    while (isThatDay)
                     {
-                        var users = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignHistoryRowId == campaignHistory.FirstOrDefault().RowId.ToString());
-                        // This foreach loop firstly set random template and secondly send email to user and set Deliverd as true status of user and update user report.
-                        foreach (var user in users.ToList())
+                        isThatDay = campaign.BusinessDays.Contains(scheduleDay);
+                        if (isThatDay)
                         {
-                            Random random = new Random();
-                            var randomIndex = templates.Count() > 1 ? random.Next(0, users.ToList().Count) : 0;
-                            var template = templates[randomIndex].TemplateString;
-                            template = template.Replace("{link}", user.AnchorLink);
-                            EmailServices.SendEmail(_config, template, user.Email, templates[randomIndex].Subject);
-                            var report = await _unitOfWork.UserPhishingReportRepository.GetById(user.Id);
-                            if (report is not null)
+                            var users = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignHistoryRowId == campaignHistory.FirstOrDefault().RowId.ToString());
+                            // This foreach loop firstly set random template and secondly send email to user and set Deliverd as true status of user and update user report.
+                            foreach (var user in users.ToList())
                             {
-                                report.Deliverd = true;
-                                await _unitOfWork.UserPhishingReportRepository.Update(report);
+                                Random random = new Random();
+                                var randomIndex = templates.Count() > 1 ? random.Next(0, users.ToList().Count) : 0;
+                                var template = templates[randomIndex].TemplateString;
+                                template = template.Replace("{link}", user.AnchorLink);
+                                EmailServices.SendEmail(_config, template, user.Email, templates[randomIndex].Subject);
+                                var report = await _unitOfWork.UserPhishingReportRepository.GetById(user.Id);
+                                if (report is not null)
+                                {
+                                    report.Deliverd = true;
+                                    await _unitOfWork.UserPhishingReportRepository.Update(report);
+                                }
                             }
+                            isThatDay = false;
                         }
-                        isThatDay = false;
+                        else
+                        {
+                            var jobId = Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
+                            dayCount = 2;
+                        }
+                        day++;
                     }
-                    else
+                    foreach (var item in campaignHistory.Skip(0))
                     {
-                        var jobId = Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
+                        var jobId = Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(item.Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(dayCount));
+                        dayCount++;
                     }
-                    day++;
+                }
+                else
+                {
+                    //check campaign day within business days
+                    var today = DateTime.UtcNow;
+                    string scheduleDay = today.ToString("ddd");
+                    bool isThatDay = true;
+                    int day = 1;
+                    while (isThatDay)
+                    {
+                        isThatDay = campaign.BusinessDays.Contains(scheduleDay);
+                        if (isThatDay)
+                        {
+                            var users = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignHistoryRowId == campaignHistory.FirstOrDefault().RowId.ToString());
+                            // This foreach loop firstly set random template and secondly send email to user and set Deliverd as true status of user and update user report.
+                            foreach (var user in users.ToList())
+                            {
+                                Random random = new Random();
+                                var randomIndex = templates.Count() > 1 ? random.Next(0, users.ToList().Count) : 0;
+                                var template = templates[randomIndex].TemplateString;
+                                template = template.Replace("{link}", user.AnchorLink);
+                                EmailServices.SendEmail(_config, template, user.Email, templates[randomIndex].Subject);
+                                var report = await _unitOfWork.UserPhishingReportRepository.GetById(user.Id);
+                                if (report is not null)
+                                {
+                                    report.Deliverd = true;
+                                    await _unitOfWork.UserPhishingReportRepository.Update(report);
+                                }
+                            }
+                            isThatDay = false;
+                        }
+                        else
+                        {
+                            var jobId = Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
+                        }
+                        day++;
+                    }
                 }
             }
         }
@@ -279,7 +283,7 @@ namespace BHW.Server.Utility
                     {
                         foreach (var user in users.ToList())
                         {
-                            EmailServices.SendEmail(_config, user.TemplateString, user.Email, "Training Campaigns");
+                            EmailServices.SendEmail(_config, user.TemplateString, user.Email, "welcome to Training Campaigns");
                         }
                     }
                 }
