@@ -1,50 +1,100 @@
-﻿@inject IJSRuntime _jsRuntime
+﻿@using BHW.Common.DTO.DashboardDTO;
+@using BHW.Common.DTO.PhishingDTO;
+@using BHW.Common.DTO.TrainingDTO
+@using BHW.Common.Models
+@inject IJSRuntime _jsRuntime
+@inject ITrainingServices _trainingServices
+
+
 <div class="row">
-    <div class="col-md-12 col-lg-12 col-xl-8">
-        <div class="" style="height:370px">
-            <div id="phishingReportChart" class=""></div>
+    <div class="col-lg-7 col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">Training Overview</h3>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="phishingReportChart" class="h-275"></canvas>
+
+                </div>
+            </div>
         </div>
     </div>
-    <div class="col-md-12 col-lg-12 col-xl-4">
-        <div class="">
-            <div class="card-header">
-                <div class="card-title">Campaign Details</div>
+    <div class="col-lg-5 col-md-12">
+        <div class="card" style="height:94%">
+            <div class="card-header justify-content-between">
+                <h3 class="card-title">Training Campaign Details</h3>
+                <NavLink href="Admin/TrainingPage" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
             </div>
             <div class="card-body">
                 <div class="row text-start mb-2">
                     <table class="table">
                         <tbody>
                             <tr>
-                                <td>Campaign Status</td>
-                                <td><span class="badge bg-danger-transparent">Closed</span></td>
+                                <td scope="row">Campaign Status</td>
+                                <td><span class="badge @(CampaignDetails?.Status == Common.Enum.CampaignStatus.Closed ? "bg-danger-transparent": "bg-success-transparent")">@CampaignDetails?.Status.ToString()</span></td>
                             </tr>
                             <tr>
-                                <td>Phish-prone</td>
-                                <td><span class="text-danger"><i class="fa fa-chevron-circle-down text-danger ms-1"></i> 0.3%</span></td>
+                                <td scope="row">Start Date</td>
+                                <td>@CampaignDetails?.StartDate</td>
                             </tr>
                             <tr>
-                                <td>Start Date</td>
-                                <td>2023-09-01</td>
+                                <td scope="row">End Date</td>
+                                <td>@CampaignDetails?.EndDate</td>
                             </tr>
                             <tr>
-                                <td>End Date</td>
-                                <td>2023-10-01</td>
-                            </tr>
-                            <tr>
-                                <td>Enrolled</td>
-                                <td>20</td>
+                                <td scope="row">Enrolled</td>
+                                <td>@CampaignDetails?.Enrolled</td>
                             </tr>
                         </tbody>
                     </table>
+                </div>
+                <div class="row text-start mb-2">
+                    <label>Schedule Notifications</label>
+                    <ul class="list-group">
+                        @{
+                            if (NotifyScheduleList is not null && NotifyScheduleList.Any())
+                            {
+                                foreach (var item in NotifyScheduleList)
+                                {
+                                    <li class="list-group-item">@item.NotifyTypeName</li>
+                                }
+                            }                        
+                        }
+                        
+                    </ul>
                 </div>
             </div>
         </div>
     </div>
 </div>
 @code {
-
+    [Parameter]
+    public string? Id { get; set; }
+    TrainingCampaignDetailsDTO? CampaignDetails = new();
+    List<NotifyScheduleModel>? NotifyScheduleList = new();
+    RiskHistoryDTO? CampaignGraphData = new();
 }
 @functions {
+    protected override async Task OnInitializedAsync()
+    {
+        if (!string.IsNullOrEmpty(Id))
+        {
+
+            var detailsResponce =await _trainingServices.GetTrainingCampaignAnalyticsById(Id);
+            if (detailsResponce is not null && detailsResponce.Success)
+            {
+                CampaignDetails = detailsResponce.Data;
+                NotifyScheduleList = detailsResponce.Data?.NotifyScheduleList;
+            }
+            var graphData = await _trainingServices.GetTrainingCampaignGraphDataById(Id);
+            if (graphData is not null && graphData.Success)
+            {
+                CampaignGraphData = graphData.Data;
+            }
+        }
+
+    }
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -55,6 +105,6 @@
     }
     protected void LoadPhishingReportChart()
     {
-        _jsRuntime.InvokeVoidAsync("loadPhishingReportChart");
+        _jsRuntime.InvokeVoidAsync("loadTrainingReportChart", CampaignGraphData?.Data, CampaignGraphData?.Dates);
     }
 }

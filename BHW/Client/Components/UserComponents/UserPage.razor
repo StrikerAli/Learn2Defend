@@ -1,5 +1,8 @@
 ﻿@page "/Admin/Users"
 @layout TemplateLayout
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
 
 
 <!-- START PAGE-HEADER -->
@@ -14,13 +17,75 @@
 <!-- START MAIN-CONTAINER -->
 <div class="main-container container-fluid">
 	<div class="row">
-		<UserOverview />
-		<UserTable />
+		<div class="col-sm-12 col-lg-12 col-xl-12">
+			<div class="card">
+				<div class="card-body">
+					<h3 class="mb-3">Manage Users</h3>
+					<div class="text-wrap">
+						<div class="panel tabs-style5">
+							<div class="panel-head">
+								<ul class="nav nav-tabs">
+									<li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#usertab1">Users</a></li>
+									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#importUserTab2">Import Users</a></li>
+									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#groupTab3">Groups</a></li>
+									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#departmentTab4">Departments</a></li>
+									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#designationTab5">Designations</a></li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+			
+				<div class="tab-content p-0">
+					<div class="tab-pane active col-md-12 col-xl-12 col-lg-12" id="usertab1">
+						<UserTable />
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="importUserTab2">
+				<ImportUserComponent />
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="groupTab3">
+				<UserGroupComponent />
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="departmentTab4">
+				<UserDepartmentComponent />
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="designationTab5">
+				<UserDesignationComponent />
+					</div>
+				</div>
 	</div>
 
 </div>
 <!-- END MAIN-CONTAONER -->
 
 @code {
-
+	private DotNetObjectReference<UserPage>? objRef;
+	private IAsyncDisposable? module;
+}
+@functions{
+	protected override async Task OnInitializedAsync()
+	{
+		objRef = DotNetObjectReference.Create(this);
+	}
+	protected override async Task OnAfterRenderAsync(bool firstRender)	
+	{
+		if (firstRender)
+		{
+			module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/userScript.js");
+			await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+		}
+	}
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		if (module is not null)
+		{
+			await module.DisposeAsync();
+		}
+	}
+	public void Dispose()
+	{
+		objRef?.Dispose();
+	}
 }

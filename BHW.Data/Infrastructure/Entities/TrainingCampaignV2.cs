@@ -21,7 +21,7 @@ namespace BHW.Data.Infrastructure.Entities
         [Column(TypeName = "varchar(30)")]
         public TrainingFrequency TrainingFrequency { get; set; } = TrainingFrequency.SpecificDate;
         public DateTime? SpecificEndDate { get; set; }
-        public int OverDays { get; set; }
+        public int OverDays { get; set; } = 3;
         [Column(TypeName = "varchar(30)")]
         public string? OverPeriod { get; set; }
         public bool AllowAfterDueDate { get; set; }

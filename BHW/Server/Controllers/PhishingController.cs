@@ -1152,7 +1152,7 @@ namespace BHW.Server.Controllers
                 var campaigns = await _unitOfWork.PhishingCampaignRepository.GetAll(x => x.AdminId == userId && x.IsDeleted == false);
                 if (campaigns is not null && campaigns.Any())
                 {
-                    _mapper.Map(campaigns.OrderByDescending(x => x.DateCreated), campaignDTO);
+                    _mapper.Map(campaigns.OrderByDescending(x => x.Id), campaignDTO);
                     var groups = await _unitOfWork.UserGroupRepository.GetAll();
                     var phishingRecords = await _unitOfWork.PhishingRecordRepository.GetAll();
                     var phishingRecordsList = phishingRecords.ToList();

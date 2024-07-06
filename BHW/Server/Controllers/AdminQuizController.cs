@@ -908,7 +908,7 @@ namespace BHW.Server.Controllers
                 var users =await _unitOfWork.QuizRecordRepository.GetAll(x => x.QuizUniqueId == id);
                 var adminNotifications =await _unitOfWork.AdminNotificationRepository.GetAll(x => x.CampaignUniqueId == id);
                 var notifyTypes =await _unitOfWork.NotifyTypeRepository.GetAll();
-                response.Message = "Campagn Analytics not found.";
+                response.Message = "Campaign Analytics not found.";
                 if (quiz != null)
                 {
                     var notifyScheduleList = (from x in adminNotifications.ToList()
@@ -928,7 +928,7 @@ namespace BHW.Server.Controllers
                         NotifyScheduleList = notifyScheduleList
                     };
                     response.Success = true;
-                    response.Message = "Campain Analytics Data.";
+                    response.Message = "Campaign Analytics Data.";
                 }
             }
             catch (Exception ex)

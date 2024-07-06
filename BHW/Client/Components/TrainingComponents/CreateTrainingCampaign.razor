@@ -224,7 +224,14 @@
                             <div class="col-md-6 col-sm-12 col-xl-6">
                                 <div class="form-group">
                                     <label class="form-label template-font-size"> &nbsp; </label>
-                                    <button type="button" class="btn btn-sm btn-outline-success" @onclick=@(()=> isNotifyList = true)><i class="fa fa-plus-circle"></i> Add Notification</button>
+                                    @if (notifyCount == 0)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-success" @onclick=@(()=> isNotifyList = true)><i class="fa fa-plus-circle"></i> Add Notification</button>
+                                    }
+                                    else
+                                    {
+                                        <button type="button" class="btn btn-sm btn-outline-success position-relative" @onclick=@(()=> isNotifyList = true) fdprocessedid="qcd88f"><i class="fa fa-plus-circle"></i> Add More Notifications <span class="position-absolute start-100 translate-middle badge rounded-pill bg-danger"> @notifyCount <span class="visually-hidden">unread messages</span> </span></button>
+                                    }
                                 </div>
                             </div>
                             <!-- View Email Template Modal Open -->
@@ -512,7 +519,7 @@
                                 <div class="col-md-6 col-sm-12 col-xl-6">
                                     <div class="form-group">
                                         <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.EnableSurvey name="example-checkbox1" />
+                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.AllowComments name="example-checkbox1" />
                                             <span class="custom-control-label label-weight">Allow users to leave comments <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
                                         </label>
                                     </div>
@@ -687,6 +694,8 @@
     List<EmailTemplateDTO> emailTemplateList = new();
     List<NotifyListDTO> adminNotifiyList = new();
     CampaignNotifications campaignNotifications = new();
+    List<CampaignNotifications> campaignNotificationList = new();
+    int notifyCount = 0;
     class NotifyListDTO
     {
         public string? Type { get; set; }
@@ -768,7 +777,7 @@
             }
             else
             {
-               // NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = resp.Message, Duration = 2000 });
+                // NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Error, Summary = "Error", Detail = resp.Message, Duration = 2000 });
                 await JS.InvokeVoidAsync("errorAlert", "Error", resp.Message);
             }
         }
@@ -782,6 +791,9 @@
             campaignNotifications.IsAdmin = isAdmin;
             isNotifyList = false;
             campaign.CampaignNotifications = campaignNotifications;
+            campaignNotificationList.Add(campaignNotifications);
+            notifyCount = campaignNotificationList.Count();
+            campaignNotifications = new();            
             NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = "Automatic Notifications saved successfully.", Duration = 2000 });
         }
         else

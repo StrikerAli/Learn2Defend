@@ -126,4 +126,13 @@
   <data name="GetAllTrainingCategoriesList" xml:space="preserve">
     <value>/api/Training/GetAllTrainingCategoriesList</value>
   </data>
+  <data name="GetAllUserTrainingReportsByRowId" xml:space="preserve">
+    <value>/api/Training/GetAllUserTrainingReportsByRowId?Id=</value>
+  </data>
+  <data name="GetTrainingCampaignAnalyticsById" xml:space="preserve">
+    <value>/api/Training/GetTrainingCampaignAnalyticsById?Id=</value>
+  </data>
+  <data name="GetTrainingCampaignGraphDataById" xml:space="preserve">
+    <value>/api/Training/GetTrainingCampaignGraphDataById?Id=</value>
+  </data>
 </root>
