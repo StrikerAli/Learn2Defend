@@ -1,6 +1,7 @@
 ﻿@using BHW.Common.DTO.CommonDTO
 @using BHW.Common.DTO.TrainingDTO
 @using BHW.Common.Enum
+@implements IAsyncDisposable
 @inject IJSRuntime _jsRuntime
 @inject NavigationManager _navigate
 @inject ITrainingServices _trainingServices
@@ -60,7 +61,7 @@
 		</div>
 		<div class="card-body">
 			<div class="table-responsive">
-				<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="phishingCampaignsTbl">
+				<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="trainingCampaignsTbl">
 					<thead>
 						<tr>
 							<th scope="col" class="w-25">Name</th>
@@ -80,7 +81,7 @@
                                     <td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToTrainingReport(item.RowId.ToString()))>@item.Name</a></td>
                                     <td>@item.Groups</td>
                                     <td>@item.Contents</td>
-                                    <td style="display:grid">
+                                    <td style="display:grid" class="text-center">
                                         @{
                                             string progressClass = $"w-{item.Progress.ToString()}";
                                         }
@@ -95,7 +96,7 @@
                                         };
                                     }
                                     <td><span class="badge @statusClass  me-1 mb-1 mt-1">@item.Status.ToString()</span></td>
-                                   
+
                                     <td>
                                         <div class="btn-list float-center">
 
@@ -128,6 +129,8 @@
 @code {
     List<TrainingCampaignDTO> CampaignsData = new();
     CampaignsProgressDTO progressData = new(); 
+    private DotNetObjectReference<TrainingCampaignsTable>? objRef;
+    private IAsyncDisposable? module;
 }
 @functions {
     protected override async Task OnInitializedAsync()
@@ -135,7 +138,7 @@
         var response = await _trainingServices.GetAllTrainingCampaignsV2();
         if (response is not null && response.Data.Any())
         {
-            CampaignsData = response.Data;
+            CampaignsData = response.Data.OrderByDescending(x=>x.Id).ToList();
             progressData = new()
                 {
                     Total = CampaignsData.Count(),
@@ -146,21 +149,21 @@
         }
 
     }
-    protected override Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            LoadTable();
+            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
+            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+            // await JS.InvokeVoidAsync("selectNotifyType");
+         await  _jsRuntime.InvokeVoidAsync("loadTrainingCampaignsTable");
+
+            StateHasChanged();
         }
-        return base.OnAfterRenderAsync(firstRender);
-    }
-    protected void LoadTable()
-    {
-        _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsTable");
     }
     protected void GoToTrainingReport(string rowId)
     {
-        _navigate.NavigateTo("/TrainingReport");
+        _navigate.NavigateTo($"/TrainingReport/{rowId}");
     }
     protected void EditCampaign(string Id)
     {
@@ -191,5 +194,16 @@
     protected void GoToCreateTraining()
     {
         _navigate.NavigateTo("/Admin/CreateTrainingCampaign");
+    }
+    async ValueTask IAsyncDisposable.DisposeAsync()
+    {
+        if (module is not null)
+        {
+            await module.DisposeAsync();
+        }
+    }
+    public void Dispose()
+    {
+        objRef?.Dispose();
     }
 }

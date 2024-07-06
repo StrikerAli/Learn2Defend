@@ -1,0 +1,70 @@
+﻿@inject IJSRuntime _jsRuntime
+@inject NavigationManager _navigate
+
+
+<div class="card">
+	<div class="card-header d-flex justify-content-between align-items-center">
+		<div class="card-title">Groups</div>
+		<div class="btn-list d-sm-flex">
+
+			<button class="btn  btn-primary btn-small" type="button"><i class="fa fa-pencil-square-o ms-1"></i>Create New Group</button>
+		</div>
+	</div>
+	<div class="card-body">
+		<div class="table-responsive">
+			<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="groupTbl">
+				<thead>
+					<tr>
+						<th scope="col">User</th>
+						<th scope="col">Phish-prone %</th>
+						<th scope="col">Risk</th>
+						<th scope="col">Group</th>
+						<th scope="col">Joined on</th>
+						<th scope="col">Last Signed-In</th>
+						<th scope="col">Actions</th>
+
+					</tr>
+				</thead>
+				<tbody>
+					<tr>
+						<td><a href="javascript:void(0)">user@gmail.com</a></td>
+						<td>37%</td>
+						<td>4.5</td>
+						<td>QA Group</td>
+						<td>2024-09-09</td>
+						<td>2024-09-09</td>
+						<td>
+							<div class="btn-list float-end">
+								<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+								<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+								<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+							</div>
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</div>
+
+@code {
+
+}
+@functions {
+	protected override Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			LoadTable();
+		}
+		return base.OnAfterRenderAsync(firstRender);
+	}
+	protected void LoadTable()
+	{
+		_jsRuntime.InvokeVoidAsync("loadGroupTable");
+	}
+	protected void GoToUserReport()
+	{
+		_navigate.NavigateTo("/UserReport");
+	}
+}

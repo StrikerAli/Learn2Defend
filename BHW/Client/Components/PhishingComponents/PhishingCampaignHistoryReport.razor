@@ -75,13 +75,13 @@
                                     foreach (var item in PhishingHistory)
                                     {
                                         <tr>
-                                            <td>
+                                            <td class="text-center">
                                                 <a class="text-info" href="javascript:void(0);" @onclick=@(()=> NavigateToCampaignDetail($"PhishingCampaignDetailPage/{item.RowId.ToString()}"))>@item.Subject</a>
                                             </td>
-                                            <td>@item.DateCreated?.ToString("MM/dd/yyyy")</td>
-                                            <td>@item.NumberOfUsers</td>
+                                            <td class="text-center">@item.DateCreated?.ToString("MM/dd/yyyy")</td>
+                                            <td class="text-center">@item.NumberOfUsers</td>
                                             <td class="text-primary">@item.PhishProne%</td>
-                                            <td><span class="badge @(item.Status == Common.Enum.CampaignStatus.Active ? "bg-success" : "bg-danger" )">@item.Status.ToString()</span></td>
+                                            <td class="text-center"><span class="badge @(item.Status == Common.Enum.CampaignStatus.Active ? "bg-success" : "bg-danger" )">@item.Status.ToString()</span></td>
                                         </tr>
                                     }   
                                 }

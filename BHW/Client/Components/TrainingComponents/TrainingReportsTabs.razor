@@ -2,35 +2,63 @@
 @page "/TrainingReport/{Id}"
 @layout TemplateLayout
 @inject IJSRuntime _jsRuntime
+@implements IAsyncDisposable
+
 <!-- START PAGE-HEADER -->
 <div class="page-header main-container container-fluid px-5 container">
-	<h4 class="page-title">Phishing</h4>
+	<h4 class="page-title">Training</h4>
 	<ol class="breadcrumb">
 		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
 		<li class="breadcrumb-item"><NavLink href="Admin/TrainingPage">Training</NavLink></li>
-		<li class="breadcrumb-item active" aria-current="page">Reports</li>
+		<li class="breadcrumb-item active" aria-current="page">Report</li>
 	</ol>
 </div>
 <!-- END PAGE-HEADER -->
 
 	<!-- START ROW -->
+<!-- START MAIN-CONTAINER -->
+<div class="main-container container-fluid">
+	<div class="row">
+		<TrainingReportAnalytics Id="@Id" />
+		<TrainingCampaignReport Id="@Id" />
+	</div>
 
-		<div class="col-lg-12">
-			<div class="card">
-				<div class="card-header">
-					<h3 class="card-title">Training Report</h3>
-				</div>
-				<div class="card-body">
-			<TrainingReportAnalytics Id="@Id" />
-			<TrainingCampaignReport />
-				</div>
-			</div>
-		</div><!-- COL-END -->
-	
+</div>
+<!-- END MAIN-CONTAONER -->
+
 	<!-- END ROW -->
 
 
 @code {
 	[Parameter]
 	public string? Id { get; set; }
+	private DotNetObjectReference<TrainingReportsTabs>? objRef;
+	private IAsyncDisposable? module;
 }
+@functions{
+	protected override async Task OnInitializedAsync()
+	{
+		objRef = DotNetObjectReference.Create(this);
+	}
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
+			await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+			// await JS.InvokeVoidAsync("selectNotifyType");
+			StateHasChanged();
+		}
+	}
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		if (module is not null)
+		{
+			await module.DisposeAsync();
+		}
+	}
+	public void Dispose()
+	{
+		objRef?.Dispose();
+	}
+}	

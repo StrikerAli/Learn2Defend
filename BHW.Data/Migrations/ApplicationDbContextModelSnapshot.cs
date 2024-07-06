@@ -2297,11 +2297,14 @@ namespace BHW.Data.Migrations
                     b.Property<string>("CampaignRowId")
                         .HasColumnType("varchar(200)");
 
+                    b.Property<string>("Contents")
+                        .HasColumnType("varchar(200)");
+
                     b.Property<DateTime>("CourseSubmitDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("CourseVideoTime")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(50)");
 
                     b.Property<long>("CreatedBy")
                         .HasColumnType("bigint");
@@ -2345,8 +2348,11 @@ namespace BHW.Data.Migrations
                     b.Property<DateTime>("QuizSubmitDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("RemainigTime")
+                        .HasColumnType("varchar(50)");
+
                     b.Property<string>("Remarks")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(50)");
 
                     b.Property<Guid>("RowId")
                         .HasColumnType("uniqueidentifier");
@@ -2357,6 +2363,10 @@ namespace BHW.Data.Migrations
                     b.Property<int>("TotalScore")
                         .HasColumnType("int");
 
+                    b.Property<string>("TrainingStatus")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)");
+
                     b.Property<long>("UpdatedBy")
                         .HasColumnType("bigint");
 
@@ -2364,10 +2374,10 @@ namespace BHW.Data.Migrations
                         .HasColumnType("varchar(200)");
 
                     b.Property<string>("VimeoId")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(50)");
 
                     b.Property<string>("WatchedTime")
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("varchar(50)");
 
                     b.HasKey("Id");
 

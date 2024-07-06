@@ -783,7 +783,9 @@ namespace BHW.Server.Controllers
                                         FullName = user.FirstName + " " + user.LastName,
                                         Email = user.Email,
                                         TemplateString = templateString,
-                                        CampaignLink = campaignLink.Replace("user_row_id}", user.RowId.ToString())
+                                        CampaignLink = campaignLink.Replace("user_row_id}", user.RowId.ToString()),
+                                        Contents =String.Join(",", data.CampaignCategories.Select(x=> x.CategoryName)),
+                                        TrainingStatus = TrainingStatus.NotStarted
                                     };
                                     userTrainingReports.Add(report);
                                 });
@@ -857,6 +859,7 @@ namespace BHW.Server.Controllers
                 var campaigns = await _unitOfWork.TrainingCampaignV2Repositiry.GetAllWithNavigations(x => x.AdminId == userId);
                 if (campaigns is not null)
                 {
+                    campaigns = campaigns.OrderByDescending(x => x.Id);
                     response.Data = campaigns.Select(x => new TrainingCampaignDTO
                     {
                         Id = x.Id,
@@ -893,7 +896,7 @@ namespace BHW.Server.Controllers
                 if (record != null)
                 {
                     response.Success = true;
-                    response.Data = record.OrderByDescending(x => x.DateCreated).ToList();
+                    response.Data = record.ToList();
                 }
             }
             catch (Exception ex)
@@ -945,7 +948,7 @@ namespace BHW.Server.Controllers
 							Enrolled = users.ToList().Count,
                             Status = quiz.Status,
 							NotifyScheduleList = notifyScheduleList
-						};
+						};                        
 						response.Success = true;
 						response.Message = "Campaign Analytics Data.";
 					}

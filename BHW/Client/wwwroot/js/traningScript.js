@@ -129,3 +129,34 @@ function loadTrainingReportChart(values, dates) {
         }
     });
 }
+// Data Table
+ function loadTrainingCampaignsReportTable() {
+     var tblLength = $("#trainingCampaignReportsTbl tbody tr").length;
+    if (tblLength > 0) {
+        $('#trainingCampaignReportsTbl').DataTable({
+            language: {
+                searchPlaceholder: 'Search...',
+                scrollX: "100%",
+                sSearch: '',
+            }
+        });
+    }
+    else {
+        var setTime = setTimeout(loadTrainingCampaignsReportTable, 500);
+    }
+}
+function loadTrainingCampaignsTable() {
+    var tblLength = $("#trainingCampaignsTbl tbody tr").length;
+    if (tblLength > 0) {
+        $('#trainingCampaignsTbl').DataTable({
+            language: {
+                searchPlaceholder: 'Search...',
+                scrollX: "100%",
+                sSearch: '',
+            }
+        });
+    }
+    else {
+        var setTime = setTimeout(loadTrainingCampaignsTable, 500);
+    }
+}
