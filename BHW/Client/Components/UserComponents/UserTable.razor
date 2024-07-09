@@ -7,7 +7,8 @@
 			<div class="card-title">Users</div>
 			<div class="btn-list d-sm-flex">
 
-				<button class="btn  btn-primary btn-small" type="button"><i class="fa fa-pencil-square-o ms-1"></i>Create New User</button>
+			<button class="btn  btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#adduserModal"><i class="fa fa-pencil-square-o ms-1"></i>Add New User</button>
+
 			</div>
 		</div>
 		<div class="card-body">
@@ -47,6 +48,51 @@
 		</div>
 	</div>
 
+<!-- Add User MODAL -->
+<div id="adduserModal" class="modal fade">
+	<div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+		<div class="modal-content ">
+			<div class="modal-header pd-x-20">
+				<h6 class="modal-title">Add New User</h6>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+				</button>
+			</div>
+			<div class="modal-body pd-20">
+				<EditForm >
+					<div class="row">
+						<div class="col-md-6 col-sm-12 col-xl-6">
+							<div class="form-group">
+								<label class="form-label template-font-size">First Name</label>
+								<InputText type="text"></InputText>
+							</div>
+							<div class="form-group">
+								<label class="form-label template-font-size">Last Name</label>
+								<InputText type="text"></InputText>
+							</div>
+							<div class="form-group">
+								<label class="form-label template-font-size">Email</label>
+								<InputText type="text"></InputText>
+							</div>
+							<div class="form-group">
+								<label class="form-label template-font-size">Contact</label>
+								<InputText type="text"></InputText>
+							</div>
+							<div class="form-group">
+								<label class="form-label template-font-size">Department</label>
+							</div>
+
+						</div>
+					</div>
+				</EditForm>
+			</div><!-- modal-body -->
+			<div class="modal-footer">
+				<button type="button" class="btn btn-primary">Save changes</button>
+				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+			</div>
+		</div>
+	</div><!-- MODAL DIALOG -->
+</div>
+<!-- Add User MODAL CLOSED -->
 @code {
 
 }
