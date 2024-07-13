@@ -36,9 +36,6 @@ builder.Services.AddAuthentication(options =>
     options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
     options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
 })
-
-
-// Adding Jwt Bearer
 .AddJwtBearer(options =>
 {
     options.SaveToken = true;
@@ -51,6 +48,16 @@ builder.Services.AddAuthentication(options =>
         ValidIssuer = configuration["JWT:ValidIssuer"],
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(configuration["JWT:Secret"] ?? "JWTAuthenticationHIGHsecuredPasswordVVVp1OH7Xzyr"))
     };
+});
+
+//Add Cors for Https
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", opt => {
+        opt.AllowAnyOrigin()
+          .AllowAnyHeader()
+          .AllowAnyMethod();
+    });
 });
 
 builder.Services.AddControllersWithViews();
@@ -125,6 +132,7 @@ app.UseBlazorFrameworkFiles();
 app.UseStaticFiles();
 
 app.UseRouting();
+app.UseCors("AllowAll");
 app.UseResponseCompression();
 app.MapHub<ChatHub>("/Chat");
 // Authentication & Authorization
