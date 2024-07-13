@@ -30,7 +30,12 @@
 	<LoaderComponent />
 }
 <div class="container-login100 loginDev">
-	
+	<div class="row">
+		Exception : @exception
+	</div>
+	<div class="row">
+		Exception : @innerException
+	</div>
 	<div class="wrap-login100 p-6">
 		<div class="col col-login mx-auto">
 			<div class="main-logo text-center">
@@ -96,6 +101,8 @@
 	ServiceResponse<string> response = new ServiceResponse<string>();
 	bool isLoading2 = false;
 	bool invalidMsg = false;
+	string exception = string.Empty;
+	string innerException = string.Empty;
 	private async void AdminLogin()
 	{
 
@@ -103,26 +110,34 @@
 	}
 	async Task OnLogin()
 	{
-		isLoading2 = true;
-		response = await _authServices.Login(login);
-		if (response.Success)
+		try
 		{
-			var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
-			var user = authenticationState.User;
-			if (user.IsInRole("1"))
+			isLoading2 = true;
+			response = await _authServices.Login(login);
+			if (response.Success)
 			{
-				_navigationManager.NavigateTo("/Home");
+				var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
+				var user = authenticationState.User;
+				if (user.IsInRole("1"))
+				{
+					_navigationManager.NavigateTo("/Home");
+				}
+				else if (user.IsInRole("2"))
+				{
+					_navigationManager.NavigateTo("/UserDashboard2");
+				}
 			}
-			else if (user.IsInRole("2"))
+			else
 			{
-				_navigationManager.NavigateTo("/UserDashboard2");
+				isLoading2 = false;
+				invalidMsg = true;
+
 			}
 		}
-		else
+		catch (Exception ex)
 		{
-			isLoading2 = false;
-			invalidMsg = true;
-
+			exception = ex.Message;
+			innerException = ex.InnerException.Message;
 		}
 		isLoading2 = false;
 	}
