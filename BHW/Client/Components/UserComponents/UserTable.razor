@@ -1,116 +1,205 @@
-﻿@inject IJSRuntime _jsRuntime
+﻿@using BHW.Common.DTO.UserDTO
+@inject IJSRuntime JS
 @inject NavigationManager _navigate
+@inject IAdminQuiz _adminUser
+@inject IUserServices _user
 
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-title">Users</div>
+        <div class="btn-list d-sm-flex">
 
-	<div class="card">
-		<div class="card-header d-flex justify-content-between align-items-center">
-			<div class="card-title">Users</div>
-			<div class="btn-list d-sm-flex">
+            <button class="btn  btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#adduserModal"><i class="fa fa-pencil-square-o ms-1"></i>Add New User</button>
 
-			<button class="btn  btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#adduserModal"><i class="fa fa-pencil-square-o ms-1"></i>Add New User</button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="userTbl">
+                <thead>
+                    <tr>
+                        <th scope="col">User</th>
+                        <th scope="col">Phish-prone %</th>
+                        <th scope="col">Risk</th>
+                        <th scope="col">Group</th>
+                        <th scope="col">Joined on</th>
+                        <th scope="col">Last Signed-In</th>
+                        <th scope="col">Actions</th>
 
-			</div>
-		</div>
-		<div class="card-body">
-			<div class="table-responsive">
-				<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="userTbl">
-					<thead>
-						<tr>
-							<th scope="col">User</th>
-							<th scope="col">Phish-prone %</th>
-							<th scope="col" >Risk</th>
-							<th scope="col">Group</th>
-							<th scope="col">Joined on</th>
-							<th scope="col">Last Signed-In</th>
-							<th scope="col">Actions</th>
-							
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td><a href="javascript:void(0)">user@gmail.com</a></td>
-							<td>37%</td>
-							<td>4.5</td>
-							<td>QA Group</td>
-							<td>2024-09-09</td>
-							<td>2024-09-09</td>
-							<td>
-								<div class="btn-list float-end">
-									<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
-									<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-									<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-								</div>
-							</td>
-						</tr>
-					</tbody>
-				</table>
-			</div>
-		</div>
-	</div>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in users)
+                    {
+                        <tr>
+                            <td><a href="javascript:void(0)">@item.Email</a></td>
+                            <td>37%</td>
+                            <td>@item.Risk</td>
+                            <td>@item.GroupName</td>
+                            <td></td>
+                            <td>2024-09-09</td>
+                            <td>
+                                <div class="btn-list float-end">
+                                    <a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
+                                    <button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
+                                    <button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
 <!-- Add User MODAL -->
 <div id="adduserModal" class="modal fade">
-	<div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-		<div class="modal-content ">
-			<div class="modal-header pd-x-20">
-				<h6 class="modal-title">Add New User</h6>
-				<button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-				</button>
-			</div>
-			<div class="modal-body pd-20">
-				<EditForm >
-					<div class="row">
-						<div class="col-md-6 col-sm-12 col-xl-6">
-							<div class="form-group">
-								<label class="form-label template-font-size">First Name</label>
-								<InputText type="text"></InputText>
-							</div>
-							<div class="form-group">
-								<label class="form-label template-font-size">Last Name</label>
-								<InputText type="text"></InputText>
-							</div>
-							<div class="form-group">
-								<label class="form-label template-font-size">Email</label>
-								<InputText type="text"></InputText>
-							</div>
-							<div class="form-group">
-								<label class="form-label template-font-size">Contact</label>
-								<InputText type="text"></InputText>
-							</div>
-							<div class="form-group">
-								<label class="form-label template-font-size">Department</label>
-							</div>
-
-						</div>
-					</div>
-				</EditForm>
-			</div><!-- modal-body -->
-			<div class="modal-footer">
-				<button type="button" class="btn btn-primary">Save changes</button>
-				<button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-			</div>
-		</div>
-	</div><!-- MODAL DIALOG -->
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content ">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Add New User</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+           
+                <EditForm Model="userObj" OnSubmit="@(()=> SaveAdminUser(userObj))">
+                     <div class="modal-body pd-20">
+                    <div class="row">
+                        <div class="col-md-6 col-sm-12 col-xl-6">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">First Name</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter First Name" @bind-Value=@userObj.FirstName></InputText>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 col-xl-6">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Last Name</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter Last Name" @bind-Value=@userObj.LastName></InputText>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 col-xl-6">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Email</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter Email" @bind-Value=@userObj.Email></InputText>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 col-xl-6">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Contact</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter Contact Number" @bind-Value=@userObj.Contact></InputText>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 col-xl-6">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Department</label>
+                                <InputSelect class="form-control template-font-size form-select select2" TValue="int" placeholder="Role" @bind-Value="@userObj.DepartmentId" @bind-Value:after="DepartmentChanged">
+                                    <option value="1">Member</option>
+                                    <option value="2">Admin</option>
+                                    <option value="3">Pioneer</option>
+                                    <option value="4">Retailer</option>
+                                </InputSelect>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 col-xl-6">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Designation</label>
+                                <InputSelect class="form-control template-font-size form-select select2"  TValue="int" placeholder="Role" @bind-Value="@userObj.DesignationId" @bind-Value:after="DepartmentChanged">
+                                    <option value="1">Member</option>
+                                    <option value="2">Admin</option>
+                                    <option value="3">Pioneer</option>
+                                    <option value="4">Retailer</option>
+                                </InputSelect>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 col-xl-6">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Group</label>
+                                <InputSelect class="form-control template-font-size form-select select2" TValue="int" placeholder="Role" @bind-Value="@userObj.GroupId" @bind-Value:after="DepartmentChanged">
+                                    <option value="1">Member</option>
+                                    <option value="2">Admin</option>
+                                    <option value="3">Pioneer</option>
+                                    <option value="4">Retailer</option>
+                                </InputSelect>
+                            </div>
+                        </div>
+                        <div class="col-md-6 col-sm-12 col-xl-6" style="margin-top:27px !important">
+                            <div class="form-group">
+                                <label class="custom-control custom-checkbox form-label">
+                                    <input type="checkbox" class="custom-control-input" @bind-value=@isAdmin name="example-checkbox1" />
+                                    <span class="custom-control-label label-weight">Want to make Admin? <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Make user admin and email will send to user to set password for admin login." aria-describedby="tooltip"></i></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+              
+            </div><!-- modal-body -->
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+            </EditForm>
+        </div>
+    </div><!-- MODAL DIALOG -->
 </div>
 <!-- Add User MODAL CLOSED -->
 @code {
-
+    List<AdminUserDTO> users = new();
+    AdminUserDTO adminUserDTO = new AdminUserDTO();
+    AdminUserDTO userObj = new();
+    List<UserDepartment> userDepartments = new();
+    List<UserDesignation> userDesignations = new();
+    List<UserGroup> userGroups = new();
+    bool isAdmin = false;
 }
 @functions {
-	protected override Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
-			LoadTable();
-		}
-		return base.OnAfterRenderAsync(firstRender);
-	}
-	protected void LoadTable()
-	{
-		_jsRuntime.InvokeVoidAsync("loadUserTable");
-	}
-	protected void GoToUserReport()
-	{
-		_navigate.NavigateTo("/UserReport");
-	}
+    protected override async Task OnInitializedAsync()
+    {
+        var response = await _user.GetAllAdminUsers();
+        userDepartments = await _user.GetAllUserDepartments();
+        userDesignations = await _user.GetAllUserDesignations();
+        userGroups = await _user.GetAllUserGroups();
+        if (response.Any())
+        {
+            users = response.ToList();
+        }
+    }
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            LoadTable();
+        }
+        return base.OnAfterRenderAsync(firstRender);
+    }
+    //Save user function
+    protected async Task SaveAdminUser(AdminUserDTO data)
+    {
+        data.RoleId = isAdmin ? 2 : 0;
+        var response = await _user.SaveAdminUser(data);
+        if (response.Success)
+        {
+            adminUserDTO = new();
+            await JS.InvokeVoidAsync("successAlert", "Success", response.Message);
+            userObj = new();
+            users = await _user.GetAllAdminUsers();
+
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("errorAlert", "Error", response.Message);
+        }
+        StateHasChanged();
+    }
+    protected async void LoadTable()
+    {
+        await JS.InvokeVoidAsync("loadUserTable");
+    }
+    protected void GoToUserReport()
+    {
+        _navigate.NavigateTo("/UserReport");
+    }
+    public void DepartmentChanged()
+    {
+    }
 }
