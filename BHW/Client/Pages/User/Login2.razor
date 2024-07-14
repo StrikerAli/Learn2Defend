@@ -30,12 +30,6 @@
 	<LoaderComponent />
 }
 <div class="container-login100 loginDev">
-	<div class="row">
-		Exception : @exception
-	</div>
-	<div class="row">
-		Exception : @innerException
-	</div>
 	<div class="wrap-login100 p-6">
 		<div class="col col-login mx-auto">
 			<div class="main-logo text-center">
@@ -101,8 +95,6 @@
 	ServiceResponse<string> response = new ServiceResponse<string>();
 	bool isLoading2 = false;
 	bool invalidMsg = false;
-	string exception = string.Empty;
-	string innerException = string.Empty;
 	private async void AdminLogin()
 	{
 
@@ -136,8 +128,7 @@
 		}
 		catch (Exception ex)
 		{
-			exception = ex.Message;
-			innerException = ex.InnerException.Message;
+			
 		}
 		isLoading2 = false;
 	}
