@@ -1,12 +1,12 @@
 {
-    "iisSettings": {
-      "windowsAuthentication": false,
-      "anonymousAuthentication": true,
-      "iisExpress": {
-        "applicationUrl": "http://localhost:58696",
-        "sslPort": 44326
-      }
-    },
+  "iisSettings": {
+    "windowsAuthentication": false,
+    "anonymousAuthentication": true,
+    "iisExpress": {
+      "applicationUrl": "http://localhost:58696",
+      "sslPort": 44326
+    }
+  },
   "profiles": {
     "http": {
       "commandName": "Project",
@@ -46,3 +46,4 @@
       }
     }
   }
+}
