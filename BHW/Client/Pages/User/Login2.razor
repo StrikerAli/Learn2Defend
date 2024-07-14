@@ -102,8 +102,6 @@
 	}
 	async Task OnLogin()
 	{
-		try
-		{
 			isLoading2 = true;
 			response = await _authServices.Login(login);
 			if (response.Success)
@@ -125,11 +123,6 @@
 				invalidMsg = true;
 
 			}
-		}
-		catch (Exception ex)
-		{
-			
-		}
 		isLoading2 = false;
 	}
 }
