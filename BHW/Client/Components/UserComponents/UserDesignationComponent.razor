@@ -1,71 +1,224 @@
-﻿@inject IJSRuntime _jsRuntime
-@inject NavigationManager _navigate
-
+﻿@page "/user-designations"
+@using BHW.Data.Infrastructure.Entities
+@inject Services.Interface.IUserServices _userServices
+@inject NavigationManager _navigationManager
+@inject TooltipService tooltipService
+@inject DialogService DialogService
+@inject IJSRuntime jsRuntime
+@attribute [Authorize]
 
 <div class="card">
-	<div class="card-header d-flex justify-content-between align-items-center">
-		<div class="card-title">Designations</div>
-		<div class="btn-list d-sm-flex">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-title">User Designations</div>
+        <div class="btn-list d-sm-flex">
+            <button class="btn btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#addDesignationModal">
+                <i class="fa fa-pencil-square-o ms-1"></i>Add New Designation
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap">
+                <thead>
+                    <tr>
+                        <th scope="col" style="text-align: center;">Name</th>
+                        <th scope="col" style="text-align: center;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var designation in resultData)
+                    {
+                        <tr>
+                            <td style="text-align: center;">@designation.Name</td>
+                            <td>
+                                <div class="btn-list text-center">
+                                    <button type="button" class="btn btn-sm btn-secondary-light" @onclick="() => ShowEditModal(designation)">
+                                        <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger-light" @onclick="() => ShowDeleteModal(designation)">
+                                        <i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
-			<button class="btn  btn-primary btn-small" type="button"><i class="fa fa-pencil-square-o ms-1"></i>Create New Designation</button>
-		</div>
-	</div>
-	<div class="card-body">
-		<div class="table-responsive">
-			<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="designationTbl">
-				<thead>
-					<tr>
-						<th scope="col">User</th>
-						<th scope="col">Phish-prone %</th>
-						<th scope="col">Risk</th>
-						<th scope="col">Group</th>
-						<th scope="col">Joined on</th>
-						<th scope="col">Last Signed-In</th>
-						<th scope="col">Actions</th>
+<!-- Add Designation Modal -->
+<div id="addDesignationModal" class="modal fade">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Add New Designation</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <EditForm Model="dataObj" OnValidSubmit="SaveDesignation">
+                <div class="modal-body pd-20">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Designation Name</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter Designation Name" @bind-Value="dataObj.Name" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
 
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td><a href="javascript:void(0)">user@gmail.com</a></td>
-						<td>37%</td>
-						<td>4.5</td>
-						<td>QA Group</td>
-						<td>2024-09-09</td>
-						<td>2024-09-09</td>
-						<td>
-							<div class="btn-list float-end">
-								<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
-								<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-								<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-							</div>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-	</div>
+<!-- Edit Designation Modal -->
+<div id="editDesignationModal" class="modal fade">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Edit Designation</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <EditForm Model="dataObj" OnValidSubmit="UpdateDesignation">
+                <div class="modal-body pd-20">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Designation Name</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter Designation Name" @bind-Value="dataObj.Name" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Update changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteDesignationModal" class="modal fade">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Delete Designation</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pd-20">
+                <p>Are you sure you want to delete this designation?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" @onclick="() => ConfirmDelete(designationToDelete)">Delete</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 @code {
+    IEnumerable<UserDesignation>? resultData;
+    UserDesignation dataObj = new UserDesignation();
+    UserDesignation designationToDelete;
+    bool isLoading = false;
 
-}
-@functions {
-	protected override Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
-			LoadTable();
-		}
-		return base.OnAfterRenderAsync(firstRender);
-	}
-	protected void LoadTable()
-	{
-		_jsRuntime.InvokeVoidAsync("loadDesignationTable");
-	}
-	protected void GoToUserReport()
-	{
-		_navigate.NavigateTo("/UserReport");
-	}
-}
+    protected override async Task OnInitializedAsync()
+    {
+        isLoading = true;
+        await GetDesignationList();
+        isLoading = false;
+    }
 
+    private async Task GetDesignationList()
+    {
+        resultData = await _userServices.GetAllUserDesignations();
+    }
+
+    private async Task SaveDesignation()
+    {
+        var response = await _userServices.SaveUserDesignation(dataObj);
+        if (response.Success)
+        {
+            dataObj = new UserDesignation();
+            await GetDesignationList();
+            await ShowSuccessAlert("Success!", response.Message);
+            var modal = await jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#addDesignationModal");
+            await modal.InvokeVoidAsync("hide");
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+
+    private async Task ShowEditModal(UserDesignation designation)
+    {
+        dataObj = designation;
+        var modal = await jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#editDesignationModal");
+        await modal.InvokeVoidAsync("show");
+    }
+
+    private async Task ShowDeleteModal(UserDesignation designation)
+    {
+        designationToDelete = designation;
+        var modal = await jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#deleteDesignationModal");
+        await modal.InvokeVoidAsync("show");
+    }
+
+    private async Task UpdateDesignation()
+    {
+        var response = await _userServices.UpdateUserDesignation(dataObj);
+        if (response.Success)
+        {
+            await GetDesignationList();
+            await ShowSuccessAlert("Success!", response.Message);
+            var modal = await jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#editDesignationModal");
+            await modal.InvokeVoidAsync("hide");
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+
+    private async Task ConfirmDelete(UserDesignation designation)
+    {
+        var response = await _userServices.DeleteUserDesignationById(designation.Id);
+        if (response.Success)
+        {
+            await ShowSuccessAlert("Success!", response.Message);
+            await GetDesignationList();
+
+            // Hide the modal if deletion is successful
+            var modal = await jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#deleteDesignationModal");
+            await modal.InvokeVoidAsync("hide");
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+
+    public async Task<bool> ConfirmBox(string title, string message)
+    {
+        var confirm = await jsRuntime.InvokeAsync<bool>("confirmBox", title, message);
+        return confirm;
+    }
+
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
+}
