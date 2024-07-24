@@ -1,0 +1,48 @@
+﻿<div class="footer">
+    <div class="footer-content">
+        <a href="#" class="footer-link">Home</a>
+        <a href="#" class="footer-link">About</a>
+        <a href="#" class="footer-link">Privacy Policy</a>
+        <a href="#" class="footer-link">Need Support</a>
+        <span class="footer-text">© 2024 Learn2Defend, Inc. All rights reserved</span>
+    </div>
+</div>
+
+<style>
+    .footer {
+        padding: 10px;
+        background-color: #f8f9fa;
+        font-size: 0.9em;
+        color: #6c757d;
+        text-align: center;
+    }
+
+    .footer-content {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        white-space: nowrap;
+    }
+
+    .footer-link {
+        color: #007bff;
+        text-decoration: none;
+        margin: 0 5px;
+        position: relative;
+    }
+
+        .footer-link:not(:last-child)::after {
+            content: "|";
+            color: #6c757d;
+            margin-left: 10px;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+    .footer-text {
+        color: #6c757d;
+        margin: 0 5px;
+    }
+</style>
