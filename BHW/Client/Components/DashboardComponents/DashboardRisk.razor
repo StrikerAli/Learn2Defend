@@ -57,8 +57,7 @@
         if (firstRender)
         {
             data =await _dashboardService.GetOrganizationRiskHistory();
-            jsRuntime.InvokeVoidAsync("loadDashBoardChartLine",data.Dates,data.Data);
+          await  jsRuntime.InvokeVoidAsync("loadDashBoardChartLine",data.Dates,data.Data);
         }
-        base.OnAfterRenderAsync(firstRender);
     }
 }

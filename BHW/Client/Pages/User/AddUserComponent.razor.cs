@@ -23,7 +23,7 @@ namespace BHW.Client.Pages.User
         [Parameter]
         public int Id { get; set; }
         //Objects
-        protected AdminUserDTO? adminUserDTO = new();
+        protected NewUserDTO? adminUserDTO = new();
         protected List<UserDepartment> userDepartments = new();
         protected List<UserDesignation> userDesignations = new();
         protected List<UserGroup> userGroups = new();
@@ -47,7 +47,7 @@ namespace BHW.Client.Pages.User
             await base.OnInitializedAsync();
             StateHasChanged();
         }
-        protected async Task SaveAdminUser(AdminUserDTO data)
+        protected async Task SaveAdminUser(NewUserDTO data)
         {
             data.RoleId = isAdmin? 2 : 0;   
             var response = await _userServices.SaveAdminUser(data);

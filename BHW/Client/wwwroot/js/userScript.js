@@ -71,3 +71,9 @@ async function loadDesignationTable() {
         var setTime = setTimeout(loadDesignationTable, 1000);
     }
 }
+function hideUserForm() {
+    $("#adduserModal").modal('hide');
+}
+function initializeUserModal() {
+    $("#adduserModal").modal('show');
+}

@@ -23,7 +23,7 @@ namespace BHW.Client.Services
         }
 
         #region Admin User
-        public async Task<ServiceResponse<string>> SaveAdminUser(AdminUserDTO data)
+        public async Task<ServiceResponse<string>> SaveAdminUser(NewUserDTO data)
         {
             string url = APIURL.SaveAdminUser;
             ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);

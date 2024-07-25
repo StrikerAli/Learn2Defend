@@ -82,7 +82,6 @@
 	protected override async Task OnInitializedAsync()
 	{
 		data = await _dashboardServices.GetTrainingChartAnalytics();
-		 base.OnInitializedAsync();
 	}
 	protected override Task OnAfterRenderAsync(bool firstRender)
 	{

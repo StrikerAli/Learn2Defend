@@ -4,61 +4,64 @@
 @inject IJSRuntime JS
 
 
-
-<!-- START PAGE-HEADER -->
-<div class="page-header main-container container-fluid px-5 container">
-	<h4 class="page-title">Users</h4>
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
-		<li class="breadcrumb-item active" aria-current="page">Users</li>
-	</ol>
-</div>
-<!-- END PAGE-HEADER -->
-<!-- START MAIN-CONTAINER -->
-<div class="main-container container-fluid">
-	<div class="row">
-		<div class="col-sm-12 col-lg-12 col-xl-12">
-			<div class="card">
-				<div class="card-body">
-					<h3 class="mb-3">Manage Users</h3>
-					<div class="text-wrap">
-						<div class="panel tabs-style5">
-							<div class="panel-head">
-								<ul class="nav nav-tabs">
-									<li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#usertab1">Users</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#importUserTab2">Import Users</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#groupTab3">Groups</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#departmentTab4">Departments</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#designationTab5">Designations</a></li>
-								</ul>
+<div class="main-content app-content">
+	<div class="main-container container">
+		<!-- START PAGE-HEADER -->
+		<div class="page-header main-container container-fluid px-5 container">
+			<h4 class="page-title">Users</h4>
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
+				<li class="breadcrumb-item active" aria-current="page">Users</li>
+			</ol>
+		</div>
+		<!-- END PAGE-HEADER -->
+		<!-- START MAIN-CONTAINER -->
+		<div class="">
+			<div class="row">
+				<div class="col-sm-12 col-lg-12 col-xl-12">
+					<div class="card">
+						<div class="card-body">
+							<h3 class="mb-3">Manage Users</h3>
+							<div class="text-wrap">
+								<div class="panel tabs-style5">
+									<div class="panel-head">
+										<ul class="nav nav-tabs">
+											<li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#usertab1">Users</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#importUserTab2">Import Users</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#groupTab3">Groups</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#departmentTab4">Departments</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#designationTab5">Designations</a></li>
+										</ul>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-		</div>
-			
+
 				<div class="tab-content p-0">
 					<div class="tab-pane active col-md-12 col-xl-12 col-lg-12" id="usertab1">
 						<UserTable />
 					</div>
 					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="importUserTab2">
-			@* 	<ImportUserComponent /> *@
+						@* 	<ImportUserComponent /> *@
 					</div>
 					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="groupTab3">
-				 <UserGroupComponent /> 
+						<UserGroupComponent />
 					</div>
 					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="departmentTab4">
-				@* <UserDepartmentComponent /> *@
+						<UserDepartmentComponent />
 					</div>
 					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="designationTab5">
-			<UserDesignationComponent /> 
+						<UserDesignationComponent />
 					</div>
 				</div>
-	</div>
+			</div>
 
+		</div>
+		<!-- END MAIN-CONTAONER -->
+	</div>
 </div>
-<!-- END MAIN-CONTAONER -->
 
 @code {
 	private DotNetObjectReference<UserPage>? objRef;

@@ -6,7 +6,14 @@
 @inject NavigationManager _navigate
 @inject ITrainingServices _trainingServices
 
+<!--Loader component-->
+@if (isLoader)
+{
+    <div>
+        <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
 
+    </div>
+}
 <div class="col-sm-12 col-lg-12 col-xl-12">
     <div class="card">
         <div class="card-body">
@@ -26,7 +33,7 @@
                 </div>
                 <div class="col-md-3">
                     <h5 class="mb-1"><span class="dot-label bg-danger"></span>InComplete</h5>
-                    <h2 class="mb-1">@progressData.Incomplete</h2>                    
+                    <h2 class="mb-1">@progressData.Incomplete</h2>
                 </div>
             </div>
             <div class="progress progress-md mt-5">
@@ -38,13 +45,13 @@
     </div>
 </div>
 <div class="col-md-12 col-xl-12 col-lg-12">
-	<div class="card">
-		<div class="card-header d-flex justify-content-between align-items-center">
-			<div class="card-title">Training Campaigns</div>
-		@* 	<div class="btn-list d-sm-flex">
-				
-				<button class="btn  btn-primary" type="button" @onclick=GoToCreateTraining><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</button>
-			</div> *@
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div class="card-title">Training Campaigns</div>
+            @* 	<div class="btn-list d-sm-flex">
+
+            <button class="btn  btn-primary" type="button" @onclick=GoToCreateTraining><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</button>
+            </div> *@
             <div class="btn-list d-sm-flex">
                 <div class="dropdown ms-auto">
                     <button class="btn btn-outline-default btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
@@ -58,20 +65,20 @@
                 </div>
                 <NavLink class="btn btn-primary btn-sm" href="Admin/CreateTrainingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
             </div>
-		</div>
-		<div class="card-body">
-			<div class="table-responsive">
-				<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="trainingCampaignsTbl">
-					<thead>
-						<tr>
-							<th scope="col" class="w-25">Name</th>
-							<th scope="col">Groups</th>
-							<th scope="col" class="w-15">Content</th>
-							<th scope="col" class="w-15">Complete</th>
-							<th scope="col" class="w-15">Status</th>
-							<th scope="col" class="w-15">Actions</th>
-						</tr>
-					</thead>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="trainingCampaignsTbl">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="w-25">Name</th>
+                            <th scope="col">Groups</th>
+                            <th scope="col" class="w-15">Content</th>
+                            <th scope="col" class="w-15">Complete</th>
+                            <th scope="col" class="w-15">Status</th>
+                            <th scope="col" class="w-15">Actions</th>
+                        </tr>
+                    </thead>
                     <tbody>
                         @if (CampaignsData is not null && CampaignsData.Any())
                         {
@@ -120,33 +127,37 @@
                             }
                         }
                     </tbody>
-				</table>
-			</div>
-		</div>
-	</div>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
 
 @code {
     List<TrainingCampaignDTO> CampaignsData = new();
-    CampaignsProgressDTO progressData = new(); 
+    CampaignsProgressDTO progressData = new();
     private DotNetObjectReference<TrainingCampaignsTable>? objRef;
     private IAsyncDisposable? module;
+    bool isLoader = false;
 }
 @functions {
     protected override async Task OnInitializedAsync()
     {
+        isLoader = true;
         var response = await _trainingServices.GetAllTrainingCampaignsV2();
         if (response is not null && response.Data.Any())
         {
-            CampaignsData = response.Data.OrderByDescending(x=>x.Id).ToList();
+            CampaignsData = response.Data.OrderByDescending(x => x.Id).ToList();
             progressData = new()
                 {
                     Total = CampaignsData.Count(),
-                    Complete = CampaignsData.Count(x=> x.Status == CampaignStatus.Closed),
-                    Incomplete = CampaignsData.Count(x=> x.Status == CampaignStatus.Active),
-                    Inprgress = CampaignsData.Count(x=> x.Status ==CampaignStatus.Active)
-        };
+                    Complete = CampaignsData.Count(x => x.Status == CampaignStatus.Closed),
+                    Incomplete = CampaignsData.Count(x => x.Status == CampaignStatus.Active),
+                    Inprgress = CampaignsData.Count(x => x.Status == CampaignStatus.Active)
+                };
         }
+        isLoader = false;
+        StateHasChanged();
 
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -156,7 +167,7 @@
             module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
             await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
             // await JS.InvokeVoidAsync("selectNotifyType");
-         await  _jsRuntime.InvokeVoidAsync("loadTrainingCampaignsTable");
+            await _jsRuntime.InvokeVoidAsync("loadTrainingCampaignsTable");
 
             StateHasChanged();
         }
