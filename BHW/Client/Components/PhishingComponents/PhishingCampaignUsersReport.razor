@@ -153,9 +153,16 @@
     {
         if (firstRender)
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
-            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignuserReportTable");
+            try
+            {
+                module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+                await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+                await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignuserReportTable");
+            }
+            catch (Exception ex)
+            {
+               Console.WriteLine(ex.Message);
+            }
         }
     }
     async ValueTask IAsyncDisposable.DisposeAsync()

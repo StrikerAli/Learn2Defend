@@ -7,6 +7,7 @@
 @inject IPhishingServices _phishingService
 @inject IJSRuntime _jsRuntime
 @implements IAsyncDisposable
+@implements IDisposable
 @inject NavigationManager _navigate
 
 
@@ -21,7 +22,7 @@
 	</div>
 }
 <div class="main-content app-content">
-    <div class="main-container container">
+    <div class="main-container container-fluid">
         <!-- START PAGE-HEADER -->
         <div class="page-header main-container container-fluid px-5 container">
             <h4 class="page-title">Phishing</h4>
@@ -71,7 +72,7 @@
                         </div>
                     </div>
 
-                    <div class="card">
+                    <div class="card" style="margin-top:-20px !important">
                         <div class="row">
                             <div class="col-md-12 col-xl-12 col-lg-12">
                                 <div class="">
@@ -167,30 +168,37 @@
     </div>
 </div>
 @code {
-	//private IJSObjectReference? module;
+    //private IJSObjectReference? module;
 
-	//Objects
-	private List<PhishingCampaignTableDTO> phishingCampaigns = new();
-	private RiskHistoryDTO riskHistoryDTO = new();
+    //Objects
+    private List<PhishingCampaignTableDTO> phishingCampaigns = new();
+    private RiskHistoryDTO riskHistoryDTO = new();
     private List<PhishingCampaignTableDTO> CampaignsData = new();
     private BrowserDTO browserDTO = new();
-	bool isLoader = false;
+    bool isLoader = false;
     private DotNetObjectReference<PhishingPage>? objRef;
     private IJSObjectReference? module;
-
+    private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions{
     protected override async Task OnInitializedAsync()
     {
         isLoader = true;
-        await LoadPhishingRiskHistory();
-        await LoadPhishingPieChartData();
-        await LoadAllCampaigns();
-        //Initialize Global DotNet variable for calling C# from JS
-        objRef = DotNetObjectReference.Create(this);
-        await InvokeAsync(StateHasChanged);
-        // After loading all data, call the JavaScript functions
-        await CallJavaScriptFunctions();
+        try
+        {
+            //Initialize Global DotNet variable for calling C# from JS
+            objRef = DotNetObjectReference.Create(this);
+            await LoadPhishingRiskHistory();
+            await LoadPhishingPieChartData();
+            await LoadAllCampaigns();
+            await InvokeAsync(StateHasChanged);
+            // After loading all data, call the JavaScript functions
+            await CallJavaScriptFunctions();
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("Data Loading was cancelled.");
+        }
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -208,17 +216,23 @@
     }
     private async Task CallJavaScriptFunctions()
     {
-        if (module == null)
+        try
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            if (module == null)
+            {
+                module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            }
+
+            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
+            await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
+            await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
+            StateHasChanged();
         }
-
-        await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-        await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
-        await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
-        await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
-
-        StateHasChanged();
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
     }
     protected async Task LoadAllCampaigns()
     {
@@ -257,7 +271,7 @@
         {
             await _jsRuntime.InvokeVoidAsync("errorAlert", "Error", response?.Message);
         }
-       // StateHasChanged();
+        // StateHasChanged();
     }
     protected void GoToPhishingReport(string Id)
     {
@@ -301,6 +315,7 @@
     }
     public void Dispose()
     {
+        cts.Dispose();
         objRef?.Dispose();
     }
 }

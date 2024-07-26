@@ -2,6 +2,14 @@
 @inject IJSRuntime jsRuntime
 @inject IDashboardServices _dashboardService
 
+@* <!--Loader component-->
+@if (isLoader)
+{
+    <div>
+        <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+    </div>
+} *@
 <div class="row">
     <div class="col-lg-7 col-md-12">
         <div class="card">
@@ -48,16 +56,22 @@
     double value = 10;
     IEnumerable<GaugeTickPosition> tickPositions = Enum.GetValues(typeof(GaugeTickPosition)).Cast<GaugeTickPosition>();
     GaugeTickPosition tickPosition = GaugeTickPosition.Inside;
-
+    bool isLoader = false; 
     RiskHistoryDTO data = new();
 }
 @functions {
+    protected override async Task OnInitializedAsync()
+    {
+        isLoader = true;
+        data = await _dashboardService.GetOrganizationRiskHistory();
+        isLoader = false;
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            data =await _dashboardService.GetOrganizationRiskHistory();
           await  jsRuntime.InvokeVoidAsync("loadDashBoardChartLine",data.Dates,data.Data);
+
         }
     }
 }

@@ -107,17 +107,31 @@
     protected override Task OnInitializedAsync()
     {
         isLoader = true;
-        //Initialize Global DotNet variable for calling C# from JS
-        objRef = DotNetObjectReference.Create(this);
+        try
+        {
+            //Initialize Global DotNet variable for calling C# from JS
+            objRef = DotNetObjectReference.Create(this);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
         return base.OnInitializedAsync();
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
-            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsHistoryTable");
+            try
+            {
+                module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+                await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+                await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsHistoryTable");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
     }
     [JSInvokable("HideLoader")]

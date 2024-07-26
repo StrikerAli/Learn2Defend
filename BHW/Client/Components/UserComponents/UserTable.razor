@@ -85,17 +85,25 @@
     protected override async Task OnInitializedAsync()
     {
         isLoader = true;
-        userObj = new();
-        var response = await _user.GetAllAdminUsers();
-        userDepartments = await _user.GetAllUserDepartments();
-        userDesignations = await _user.GetAllUserDesignations();
-        userGroups = await _user.GetAllUserGroups();
-        if (response.Any())
+        try
         {
-            users = response.ToList();
+            userObj = new();
+            var response = await _user.GetAllAdminUsers();
+            userDepartments = await _user.GetAllUserDepartments();
+            userDesignations = await _user.GetAllUserDesignations();
+            userGroups = await _user.GetAllUserGroups();
+            if (response.Any())
+            {
+                users = response.ToList();
+            }
+            isLoader = false;
+            StateHasChanged();
         }
-        isLoader = false;
-        StateHasChanged();
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        
     }
     protected override Task OnAfterRenderAsync(bool firstRender)
     {

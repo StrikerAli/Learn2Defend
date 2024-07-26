@@ -118,10 +118,17 @@
 @functions{
     protected override async Task OnInitializedAsync()
     {
-        userObj = new();
-        userDepartments = await _user.GetAllUserDepartments();
-        userDesignations = await _user.GetAllUserDesignations();
-        userGroups = await _user.GetAllUserGroups();
+        try
+        {
+            userObj = new();
+            userDepartments = await _user.GetAllUserDepartments();
+            userDesignations = await _user.GetAllUserDesignations();
+            userGroups = await _user.GetAllUserGroups();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {

@@ -13,7 +13,7 @@ $(document).ready(function () {
 async function loadUserTable() {
    
     var tblLength = $("#userTbl tbody tr").length;
-    if (tblLength > 0) {
+    if (tblLength > 0 && !$.fn.dataTable.isDataTable('#userTbl')) {
         $('#userTbl').DataTable({
             language: {
                 searchPlaceholder: 'Search...',
@@ -28,7 +28,7 @@ async function loadUserTable() {
 }
 async function loadGroupTable() {
     var tblLength = $("#groupTbl tbody tr").length;
-    if (tblLength > 0) {
+    if (tblLength > 0 && !$.fn.dataTable.isDataTable('#groupTbl')) {
         $('#groupTbl').DataTable({
             language: {
                 searchPlaceholder: 'Search...',
@@ -43,7 +43,7 @@ async function loadGroupTable() {
 }
 async function loadDepartmentTable() {
     var tblLength = $("#departmentTbl tbody tr").length;
-    if (tblLength > 0) {
+    if (tblLength > 0 && !$.fn.dataTable.isDataTable('#departmentTbl')) {
         $('#departmentTbl').DataTable({
             language: {
                 searchPlaceholder: 'Search...',
@@ -58,7 +58,7 @@ async function loadDepartmentTable() {
 }
 async function loadDesignationTable() {
     var tblLength = $("#designationTbl tbody tr").length;
-    if (tblLength > 0) {
+    if (tblLength > 0 && !$.fn.dataTable.isDataTable('#designationTbl')) {
         $('#designationTbl').DataTable({
             language: {
                 searchPlaceholder: 'Search...',

@@ -2,65 +2,70 @@
 @layout TemplateLayout
 @inject IJSRuntime JS
 @implements IAsyncDisposable
+@implements IDisposable
 
-<!-- START PAGE-HEADER -->
-<div class="page-header main-container container-fluid px-5 container">
-	<h4 class="page-title">Users</h4>
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
-		<li class="breadcrumb-item"><NavLink href="/Admin/Users">Users</NavLink></li>
-		<li class="breadcrumb-item active" aria-current="page">User Report</li>
-	</ol>
-</div>
-<!-- END PAGE-HEADER -->
-<!-- START MAIN-CONTAINER -->
-<div class="main-container container-fluid">
-	<div class="row">
-		<div class="col-sm-12 col-lg-12 col-xl-12">
-			<div class="card">
-				<div class="card-body">
-					<div class="d-flex justify-content-between">
-						<h3 class="mb-3">User Dashboard</h3>
-						<NavLink href="Admin/Users" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Users</NavLink>
-					</div>
-					<div class="text-wrap">
-						<div class="panel tabs-style5">
-							<div class="panel-head">
-								<ul class="nav nav-tabs">
-									<li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-anaylytics">User Analytics</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Reports">Phishing</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Training">Training</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Timeline">User Timeline</a></li>
-									<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Information">User Information</a></li>
-								</ul>
+
+<div class="main-content app-content">
+	<div class="main-container container-fluid">
+		<!-- START PAGE-HEADER -->
+		<div class="page-header main-container container-fluid px-5 container">
+			<h4 class="page-title">Users</h4>
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
+				<li class="breadcrumb-item"><NavLink href="/Admin/Users">Users</NavLink></li>
+				<li class="breadcrumb-item active" aria-current="page">User Report</li>
+			</ol>
+		</div>
+		<!-- END PAGE-HEADER -->
+		<!-- START MAIN-CONTAINER -->
+		<div class="main-container container-fluid">
+			<div class="row">
+				<div class="col-sm-12 col-lg-12 col-xl-12">
+					<div class="card">
+						<div class="card-body">
+							<div class="d-flex justify-content-between">
+								<h3 class="mb-3">User Dashboard</h3>
+								<NavLink href="Admin/Users" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Users</NavLink>
+							</div>
+							<div class="text-wrap">
+								<div class="panel tabs-style5">
+									<div class="panel-head">
+										<ul class="nav nav-tabs">
+											<li class="nav-item"><a class="nav-link active" data-bs-toggle="tab" href="#tab-anaylytics">User Analytics</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Reports">Phishing</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Training">Training</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Timeline">User Timeline</a></li>
+											<li class="nav-item"><a class="nav-link" data-bs-toggle="tab" href="#tab-Information">User Information</a></li>
+										</ul>
+									</div>
+								</div>
 							</div>
 						</div>
 					</div>
 				</div>
-			</div>
-		</div>
 
-		<div class="tab-content p-0">
-			<div class="tab-pane active col-md-12 col-xl-12 col-lg-12" id="tab-anaylytics">
-				<UserAnalyticsComponent />
+				<div class="tab-content p-0">
+					<div class="tab-pane active col-md-12 col-xl-12 col-lg-12" id="tab-anaylytics">
+						<UserAnalyticsComponent />
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Reports">
+						<UserPhishingRecordsComponent />
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Training">
+						<UserTrainingRecordsComponent />
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Timeline">
+					</div>
+					<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Information">
+						<UserInformationComponent />
+					</div>
+				</div>
 			</div>
-			<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Reports">
-			<UserPhishingRecordsComponent />
-			</div>
-			<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Training">
-				<UserTrainingRecordsComponent />
-			</div>
-			<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Timeline">
-				
-			</div>
-			<div class="tab-pane col-md-12 col-xl-12 col-lg-12" id="tab-Information">
-			<UserInformationComponent />
-			</div>
+
 		</div>
+		<!-- END MAIN-CONTAONER -->
 	</div>
-
 </div>
-<!-- END MAIN-CONTAONER -->
 
 @code {
 	//Radial Guage
@@ -68,6 +73,7 @@
 	IEnumerable<GaugeTickPosition> tickPositions = Enum.GetValues(typeof(GaugeTickPosition)).Cast<GaugeTickPosition>();
 	GaugeTickPosition tickPosition = GaugeTickPosition.Inside;
 	private IAsyncDisposable? module;
+	private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions{
 	protected override Task OnInitializedAsync()
@@ -80,7 +86,7 @@
 		if (firstRender)
 		{
 			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/vendors/circle-progress.min.js");
-		await LoadRiskFactorChart();
+			await LoadRiskFactorChart();
 		}
 	}
 	public async Task LoadRiskFactorChart()
@@ -94,5 +100,9 @@
 		{
 			await module.DisposeAsync();
 		}
+	}
+	public void Dispose()
+	{
+		cts.Dispose();	
 	}
 }

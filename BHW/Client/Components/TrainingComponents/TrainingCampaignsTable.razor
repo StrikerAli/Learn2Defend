@@ -45,6 +45,42 @@
     </div>
 </div>
 <div class="col-md-12 col-xl-12 col-lg-12">
+    <div class="row">
+        <div class="col-lg-7 col-md-12">
+            <div class="card">
+                <div class="card-header" style="display:block;text-align:center;margin-top:6px">
+                    <h3 class="card-title">All Training Activity</h3>
+                    <p style="color: grey;font-size:small">The report display a count of enrollments, grouped by training status.</p>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="trainingActivityChart" class="h-275"></canvas>
+                        <!--Sekelton Code-->
+                        @*  <div class="loading-skeleton"></div> *@
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5 col-md-12">
+            <div class="card" style="height:95%">
+                <div class="card-header">
+                    <h3 class="card-title">Overall Completeion</h3>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        @*  <canvas id="phishingChartPie" class="h-275"></canvas> *@
+                        <div id="trainingCompletionId" class="chartsh h-275"></div>
+                        <!--Sekelton Code-->
+                        @*  <div class="loading-skeleton" style="height: 239px !important;margin-bottom: 17px !important;"></div> *@
+
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="col-md-12 col-xl-12 col-lg-12">
     <div class="card">
         <div class="card-header d-flex justify-content-between align-items-center">
             <div class="card-title">Training Campaigns</div>
@@ -139,23 +175,32 @@
     private DotNetObjectReference<TrainingCampaignsTable>? objRef;
     private IAsyncDisposable? module;
     bool isLoader = false;
+    private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions {
     protected override async Task OnInitializedAsync()
     {
         isLoader = true;
-        var response = await _trainingServices.GetAllTrainingCampaignsV2();
-        if (response is not null && response.Data.Any())
+        try
         {
-            CampaignsData = response.Data.OrderByDescending(x => x.Id).ToList();
-            progressData = new()
-                {
-                    Total = CampaignsData.Count(),
-                    Complete = CampaignsData.Count(x => x.Status == CampaignStatus.Closed),
-                    Incomplete = CampaignsData.Count(x => x.Status == CampaignStatus.Active),
-                    Inprgress = CampaignsData.Count(x => x.Status == CampaignStatus.Active)
-                };
+            var response = await _trainingServices.GetAllTrainingCampaignsV2();
+            if (response is not null && response.Data.Any())
+            {
+                CampaignsData = response.Data.OrderByDescending(x => x.Id).ToList();
+                progressData = new()
+                    {
+                        Total = CampaignsData.Count(),
+                        Complete = CampaignsData.Count(x => x.Status == CampaignStatus.Closed),
+                        Incomplete = CampaignsData.Count(x => x.Status == CampaignStatus.Active),
+                        Inprgress = CampaignsData.Count(x => x.Status == CampaignStatus.Active)
+                    };
+            }
         }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+
         isLoader = false;
         StateHasChanged();
 
@@ -164,10 +209,20 @@
     {
         if (firstRender)
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
-            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-            // await JS.InvokeVoidAsync("selectNotifyType");
-            await _jsRuntime.InvokeVoidAsync("loadTrainingCampaignsTable");
+            try
+            {
+                module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
+                await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+                // await JS.InvokeVoidAsync("selectNotifyType");
+                await _jsRuntime.InvokeVoidAsync("loadTrainingActivityChart");
+                await _jsRuntime.InvokeVoidAsync("loadCompletionTrainingMorrisChart");
+                await _jsRuntime.InvokeVoidAsync("loadTrainingCampaignsTable");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+
 
             StateHasChanged();
         }
@@ -215,6 +270,7 @@
     }
     public void Dispose()
     {
+        cts.Dispose();
         objRef?.Dispose();
     }
 }

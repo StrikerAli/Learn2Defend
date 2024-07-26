@@ -1,9 +1,10 @@
 ﻿@page "/Admin/TrainingPage"
 @layout TemplateLayout
+@implements IDisposable
 
 
 <div class="main-content app-content">
-	<div class="main-container container">
+	<div class="main-container container-fluid">
 		<!-- START PAGE-HEADER -->
 		<div class="page-header main-container container-fluid px-5 container">
 			<h4 class="page-title">Training</h4>
@@ -26,5 +27,11 @@
 </div>
 
 @code {
-
+	private CancellationTokenSource cts = new CancellationTokenSource();
+}
+@functions{
+	public void Dispose()
+	{
+		cts.Dispose();	
+	}
 }
