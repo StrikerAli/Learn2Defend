@@ -1,70 +1,212 @@
-﻿@inject IJSRuntime _jsRuntime
+﻿@page "/user-departments"
+@inject IJSRuntime _jsRuntime
 @inject NavigationManager _navigate
-
+@inject Services.Interface.IUserServices _departmentServices
+@inject TooltipService tooltipService
+@inject DialogService DialogService
+@attribute [Authorize]
 
 <div class="card">
-	<div class="card-header d-flex justify-content-between align-items-center">
-		<div class="card-title">Departments</div>
-		<div class="btn-list d-sm-flex">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-title">Departments</div>
+        <div class="btn-list d-sm-flex">
+            <button class="btn btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#addDepartmentModal">
+                <i class="fa fa-pencil-square-o ms-1"></i>Create New Department
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="departmentTbl">
+                <thead>
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var department in departmentData)
+                    {
+                        <tr>
+                            <td>@department.Name</td>
+                            <td>
+                                <div class="btn-list text-center">
+                                    <button type="button" class="btn btn-sm btn-secondary-light" @onclick="() => ShowEditModal(department)">
+                                        <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-danger-light" @onclick="() => ShowDeleteModal(department)">
+                                        <i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Delete"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
-			<button class="btn  btn-primary btn-sm" type="button"><i class="fa fa-pencil-square-o ms-1"></i>Create New Department</button>
-		</div>
-	</div>
-	<div class="card-body">
-		<div class="table-responsive">
-			<table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="departmentTbl">
-				<thead>
-					<tr>
-						<th scope="col">User</th>
-						<th scope="col">Phish-prone %</th>
-						<th scope="col">Risk</th>
-						<th scope="col">Group</th>
-						<th scope="col">Joined on</th>
-						<th scope="col">Last Signed-In</th>
-						<th scope="col">Actions</th>
+<!-- Add Department MODAL -->
+<div id="addDepartmentModal" class="modal fade">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Add New Department</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <EditForm Model="dataObj" OnValidSubmit="SaveDepartment">
+                <div class="modal-body pd-20">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Department Name</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter Department Name" @bind-Value="dataObj.Name" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
 
-					</tr>
-				</thead>
-				<tbody>
-					<tr>
-						<td><a href="javascript:void(0)">user@gmail.com</a></td>
-						<td>37%</td>
-						<td>4.5</td>
-						<td>QA Group</td>
-						<td>2024-09-09</td>
-						<td>2024-09-09</td>
-						<td>
-							<div class="btn-list float-end">
-								<a class="btn btn-sm btn-primary" href="javascript:void(0);" @onclick=GoToUserReport> View Report</a>
-								<button type="button" class="btn btn-sm btn-secondary-light"><i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i></button>
-								<button type="button" class="btn btn-sm btn-danger-light"><i class="bi bi-x-circle fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Cancel"></i></button>
-							</div>
-						</td>
-					</tr>
-				</tbody>
-			</table>
-		</div>
-	</div>
+<!-- Edit Department Modal -->
+<div id="editDepartmentModal" class="modal fade">
+    <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Edit Department</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <EditForm Model="dataObj" OnValidSubmit="UpdateDepartment">
+                <div class="modal-body pd-20">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-group">
+                                <label class="form-label template-font-size">Department Name</label>
+                                <InputText class="form-control template-font-size" placeholder="Enter Department Name" @bind-Value="dataObj.Name" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Update changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteDepartmentModal" class="modal fade">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header pd-x-20">
+                <h6 class="modal-title">Delete Department</h6>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body pd-20">
+                <p>Are you sure you want to delete this department?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-danger" @onclick="() => ConfirmDelete(departmentToDelete)">Delete</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 @code {
+    IEnumerable<UserDepartment>? departmentData;
+    UserDepartment dataObj = new UserDepartment();
+    UserDepartment departmentToDelete;
 
-}
-@functions {
-	protected override Task OnAfterRenderAsync(bool firstRender)
-	{
-		if (firstRender)
-		{
-			LoadTable();
-		}
-		return base.OnAfterRenderAsync(firstRender);
-	}
-	protected void LoadTable()
-	{
-		_jsRuntime.InvokeVoidAsync("loadDepartmentTable");
-	}
-	protected void GoToUserReport()
-	{
-		_navigate.NavigateTo("/UserReport");
-	}
+    protected override async Task OnInitializedAsync()
+    {
+        await GetDepartmentList();
+    }
+
+    private async Task GetDepartmentList()
+    {
+        departmentData = await _departmentServices.GetAllUserDepartments();
+    }
+
+    private async Task SaveDepartment()
+    {
+        var response = await _departmentServices.SaveUserDepartment(dataObj);
+        if (response.Success)
+        {
+            dataObj = new UserDepartment();
+            await GetDepartmentList();
+            await ShowSuccessAlert("Success!", response.Message);
+            var modal = await _jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#addDepartmentModal");
+            await modal.InvokeVoidAsync("hide");
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+
+    private async Task ShowEditModal(UserDepartment department)
+    {
+        dataObj = department;
+        var modal = await _jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#editDepartmentModal");
+        await modal.InvokeVoidAsync("show");
+    }
+
+    private async Task ShowDeleteModal(UserDepartment department)
+    {
+        departmentToDelete = department;
+        var modal = await _jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#deleteDepartmentModal");
+        await modal.InvokeVoidAsync("show");
+    }
+
+    private async Task UpdateDepartment()
+    {
+        var response = await _departmentServices.UpdateUserDepartment(dataObj);
+        if (response.Success)
+        {
+            await GetDepartmentList();
+            await ShowSuccessAlert("Success!", response.Message);
+            var modal = await _jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#editDepartmentModal");
+            await modal.InvokeVoidAsync("hide");
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+
+    private async Task ConfirmDelete(UserDepartment department)
+    {
+        var response = await _departmentServices.DeleteUserDepartmentById(department.Id);
+        if (response.Success)
+        {
+            await ShowSuccessAlert("Success!", response.Message);
+            await GetDepartmentList();
+            var modal = await _jsRuntime.InvokeAsync<IJSObjectReference>("bootstrap.Modal.getOrCreateInstance", "#deleteDepartmentModal");
+            await modal.InvokeVoidAsync("hide");
+        }
+        else
+        {
+            await ShowErrorAlert("Error!", response.Message);
+        }
+    }
+
+    public async Task ShowSuccessAlert(string title, string message)
+    {
+        await _jsRuntime.InvokeVoidAsync("submitQuizSuccess", title, message);
+    }
+
+    public async Task ShowErrorAlert(string title, string message)
+    {
+        await _jsRuntime.InvokeVoidAsync("submitQuizError", title, message);
+    }
 }
