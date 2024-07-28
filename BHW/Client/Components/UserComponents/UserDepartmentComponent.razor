@@ -123,9 +123,9 @@
 </div>
 
 @code {
-    IEnumerable<UserDepartment>? departmentData;
+    IEnumerable<UserDepartment>? departmentData = new List<UserDepartment>();
     UserDepartment dataObj = new UserDepartment();
-    UserDepartment departmentToDelete;
+    UserDepartment departmentToDelete  = new();
 
     protected override async Task OnInitializedAsync()
     {
