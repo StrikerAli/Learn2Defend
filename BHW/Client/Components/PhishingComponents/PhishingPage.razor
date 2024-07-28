@@ -7,6 +7,7 @@
 @inject IPhishingServices _phishingService
 @inject IJSRuntime _jsRuntime
 @implements IAsyncDisposable
+@implements IDisposable
 @inject NavigationManager _navigate
 
 
@@ -20,221 +21,184 @@
 
 	</div>
 }
-<!-- START PAGE-HEADER -->
-<div class="page-header main-container container-fluid px-5 container">
-	<h4 class="page-title">Phishing</h4>
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
-		<li class="breadcrumb-item active" aria-current="page">Phishing</li>
-	</ol>
-</div>
-<!-- END PAGE-HEADER -->
-<!-- START MAIN-CONTAINER -->
-<div class="main-container container-fluid">
-	<div class="row">
-		<PhishingOverview />
-		@* <PhishingCampaignsTable ReloadList="OnInitializedAsync" /> *@
-        <div class="col-md-12 col-xl-12 col-lg-12">
-            <div class="row">
-                <div class="col-lg-7 col-md-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h3 class="card-title">Phishing Risk History</h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-container">
-                                <div id="phishingCampaignChart" class="chartsh"></div>
-                                <!--Sekelton Code-->
-                               @*  <div class="loading-skeleton"></div> *@
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
-                <div class="col-lg-5 col-md-12">
-                    <div class="card" style="height:89%">
-                        <div class="card-header">
-                            <h3 class="card-title">Phishing Risk Levels</h3>
-                        </div>
-                        <div class="card-body">
-                            <div class="chart-container">
-                                @*  <canvas id="phishingChartPie" class="h-275"></canvas> *@
-                                <div id="placeholder" class="chartsh h-275"></div>
-                                <!--Sekelton Code-->
-                               @*  <div class="loading-skeleton" style="height: 239px !important;margin-bottom: 17px !important;"></div> *@
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="card">
-                <div class="row">
-                    <div class="col-md-12 col-xl-12 col-lg-12">
-                        <div class="">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <div class="card-title">Phishing Campaigns</div>
-                                <div class="btn-list d-sm-flex">
-                                    <div class="dropdown ms-auto">
-                                        <button class="btn btn-outline-default btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="bi bi-calendar-date fw-semibold mx-1"></i> Status
-                                        </button>
-                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton1">
-                                            <li><a class="dropdown-item" href="javascript:void(0)">All</a></li>
-                                            <li><a class="dropdown-item" href="javascript:void(0)">Active</a></li>
-                                            <li><a class="dropdown-item" href="javascript:void(0)">Inactive</a></li>
-                                        </ul>
-                                    </div>
-                                    <NavLink class="btn btn-primary btn-sm" href="Admin/CreatePhishingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
-                                </div>
-
-                            </div>
-                            <div class="card-body">
-                                <div class="table-responsive">
-                                    <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="phishingCampaignsTbl">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col" class="w-25">Name</th>
-                                                <th scope="col" class="w-10">User Group</th>
-                                                <th scope="col">Phish-prone %</th>
-                                                <th scope="col" class="w-15">Previous Run</th>
-                                                <th scope="col" class="w-15">Next Run</th>
-                                                <th scope="col">Status</th>
-                                                <th scope="col" class="w-15">Tracking</th>
-                                                <th scope="col" class="w-15">Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @if (CampaignsData is not null && CampaignsData.Any())
-                                            {
-                                                foreach (var item in CampaignsData)
-                                                {
-                                                    <tr>
-                                                        <td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToPhishingReport(item.RowId.ToString()))>@item.Name</a></td>
-                                                        <td>@item.GroupIdList</td>
-                                                        <td>@item.Phishprone</td>
-                                                        <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
-                                                        <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
-                                                        @{
-                                                            string statusClass = item.Status switch
-                                                            {
-                                                                CampaignStatus.Closed => "bg-warning",
-                                                                CampaignStatus.Active => "bg-success",
-                                                                _ => "bg-primary"
-                                                            };
-                                                        }
-                                                        <td><span class="badge @statusClass  me-1 mb-1 mt-1">@item.Status.ToString()</span></td>
-                                                        <td style="display:grid">
-                                                            <small class="mb-0 text-muted"><span class="float-end text-muted">@item.TrackDays @item.TrackPeriod</span></small>
-                                                            @{
-                                                                string progressClass = $"w-{item.Progress.ToString()}";
-                                                            }
-                                                            <div class="progress h-1 mt-1"> <div class="progress-bar bg-primary @progressClass " role="progressbar"></div> </div>
-                                                        </td>
-                                                        <td>
-                                                            <div class="btn-list float-center">
-
-                                                                <button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                                                    <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
-                                                                </button>
-                                                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
-                                                                    <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> EditCampaign(item.RowId.ToString()))">Edit</a></li>
-                                                                    <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> CloneCampaign(item.RowId.ToString()))">Clone</a></li>
-                                                                    <li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> DeletePhishingCampaign(item.Id))>Delete</a></li>
-                                                                </ul>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                }
-                                            }
-                                          @*   else
-                                            {
-                                                <!-- Loading rows will be generated here -->
-                                                <tr class="row-height">
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <!-- Add more td elements for additional columns -->
-                                                </tr>
-                                                <tr class="row-height">
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <!-- Add more td elements for additional columns -->
-                                                </tr>
-                                                <tr class="row-height">
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <!-- Add more td elements for additional columns -->
-                                                </tr>
-                                                <tr class="row-height">
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <td class="loading-cell"></td>
-                                                    <!-- Add more td elements for additional columns -->
-                                                </tr>
-                                            } *@
-                                        </tbody>
-                                    </table>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<div class="main-content app-content">
+    <div class="main-container container-fluid">
+        <!-- START PAGE-HEADER -->
+        <div class="page-header main-container container-fluid px-5 container">
+            <h4 class="page-title">Phishing</h4>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Phishing</li>
+            </ol>
         </div>
-	</div>
+        <!-- END PAGE-HEADER -->
+        <!-- START MAIN-CONTAINER -->
+        <div class="">
+            <div class="row">
+                <PhishingOverview />
+                @* <PhishingCampaignsTable ReloadList="OnInitializedAsync" /> *@
+                <div class="col-md-12 col-xl-12 col-lg-12">
+                    <div class="row">
+                        <div class="col-lg-7 col-md-12">
+                            <div class="card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Phishing Risk History</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        <div id="phishingCampaignChart" class="chartsh"></div>
+                                        <!--Sekelton Code-->
+                                        @*  <div class="loading-skeleton"></div> *@
+                                    </div>
 
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5 col-md-12">
+                            <div class="card" style="height:89%">
+                                <div class="card-header">
+                                    <h3 class="card-title">Phishing Risk Levels</h3>
+                                </div>
+                                <div class="card-body">
+                                    <div class="chart-container">
+                                        @*  <canvas id="phishingChartPie" class="h-275"></canvas> *@
+                                        <div id="placeholder" class="chartsh h-275"></div>
+                                        <!--Sekelton Code-->
+                                        @*  <div class="loading-skeleton" style="height: 239px !important;margin-bottom: 17px !important;"></div> *@
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top:-20px !important">
+                        <div class="row">
+                            <div class="col-md-12 col-xl-12 col-lg-12">
+                                <div class="">
+                                    <div class="card-header d-flex justify-content-between align-items-center">
+                                        <div class="card-title">Phishing Campaigns</div>
+                                        <div class="btn-list d-sm-flex">
+                                            <div class="dropdown ms-auto">
+                                                <button class="btn btn-outline-default btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownMenuButton1" data-bs-toggle="dropdown" aria-expanded="false">
+                                                    <i class="bi bi-calendar-date fw-semibold mx-1"></i> Status
+                                                </button>
+                                                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton1">
+                                                    <li><a class="dropdown-item" href="javascript:void(0)">All</a></li>
+                                                    <li><a class="dropdown-item" href="javascript:void(0)">Active</a></li>
+                                                    <li><a class="dropdown-item" href="javascript:void(0)">Inactive</a></li>
+                                                </ul>
+                                            </div>
+                                            <NavLink class="btn btn-primary btn-sm" href="Admin/CreatePhishingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
+                                        </div>
+
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="table-responsive">
+                                            <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="phishingCampaignsTbl">
+                                                <thead>
+                                                    <tr>
+                                                        <th scope="col" class="w-25">Name</th>
+                                                        <th scope="col" class="w-10">User Group</th>
+                                                        <th scope="col">Phish-prone %</th>
+                                                        <th scope="col" class="w-15">Previous Run</th>
+                                                        <th scope="col" class="w-15">Next Run</th>
+                                                        <th scope="col">Status</th>
+                                                        <th scope="col" class="w-15">Tracking</th>
+                                                        <th scope="col" class="w-15">Action</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @if (CampaignsData is not null && CampaignsData.Any())
+                                                    {
+                                                        foreach (var item in CampaignsData)
+                                                        {
+                                                            <tr>
+                                                                <td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToPhishingReport(item.RowId.ToString()))>@item.Name</a></td>
+                                                                <td>@item.GroupIdList</td>
+                                                                <td>@item.Phishprone</td>
+                                                                <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+                                                                <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+                                                                @{
+                                                                    string statusClass = item.Status switch
+                                                                    {
+                                                                        CampaignStatus.Closed => "bg-warning",
+                                                                        CampaignStatus.Active => "bg-success",
+                                                                        _ => "bg-primary"
+                                                                    };
+                                                                }
+                                                                <td><span class="badge @statusClass  me-1 mb-1 mt-1">@item.Status.ToString()</span></td>
+                                                                <td style="display:grid">
+                                                                    <small class="mb-0 text-muted"><span class="float-end text-muted">@item.TrackDays @item.TrackPeriod</span></small>
+                                                                    @{
+                                                                        string progressClass = $"w-{item.Progress.ToString()}";
+                                                                    }
+                                                                    <div class="progress h-1 mt-1"> <div class="progress-bar bg-primary @progressClass " role="progressbar"></div> </div>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="btn-list float-center">
+
+                                                                        <button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                                                            <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                                                        </button>
+                                                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> EditCampaign(item.RowId.ToString()))">Edit</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> CloneCampaign(item.RowId.ToString()))">Clone</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> DeletePhishingCampaign(item.Id))>Delete</a></li>
+                                                                        </ul>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    }
+                                                </tbody>
+                                            </table>
+                                        </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+        <!-- END MAIN-CONTAONER -->
+    </div>
 </div>
-<!-- END MAIN-CONTAONER -->
 @code {
-	//private IJSObjectReference? module;
+    //private IJSObjectReference? module;
 
-	//Objects
-	private List<PhishingCampaignTableDTO> phishingCampaigns = new();
-	private RiskHistoryDTO riskHistoryDTO = new();
+    //Objects
+    private List<PhishingCampaignTableDTO> phishingCampaigns = new();
+    private RiskHistoryDTO riskHistoryDTO = new();
     private List<PhishingCampaignTableDTO> CampaignsData = new();
     private BrowserDTO browserDTO = new();
-	bool isLoader = false;
+    bool isLoader = false;
     private DotNetObjectReference<PhishingPage>? objRef;
     private IJSObjectReference? module;
-
+    private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions{
     protected override async Task OnInitializedAsync()
     {
         isLoader = true;
-        await LoadPhishingRiskHistory();
-        await LoadPhishingPieChartData();
-        await LoadAllCampaigns();
-        //Initialize Global DotNet variable for calling C# from JS
-        objRef = DotNetObjectReference.Create(this);
-        await InvokeAsync(StateHasChanged);
-        // After loading all data, call the JavaScript functions
-        await CallJavaScriptFunctions();
+        try
+        {
+            //Initialize Global DotNet variable for calling C# from JS
+            objRef = DotNetObjectReference.Create(this);
+            await LoadPhishingRiskHistory();
+            await LoadPhishingPieChartData();
+            await LoadAllCampaigns();
+            await InvokeAsync(StateHasChanged);
+            // After loading all data, call the JavaScript functions
+            await CallJavaScriptFunctions();
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("Data Loading was cancelled.");
+        }
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -252,17 +216,23 @@
     }
     private async Task CallJavaScriptFunctions()
     {
-        if (module == null)
+        try
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            if (module == null)
+            {
+                module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+            }
+
+            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
+            await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
+            await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
+            StateHasChanged();
         }
-
-        await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-        await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
-        await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
-        await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
-
-        StateHasChanged();
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
     }
     protected async Task LoadAllCampaigns()
     {
@@ -301,7 +271,7 @@
         {
             await _jsRuntime.InvokeVoidAsync("errorAlert", "Error", response?.Message);
         }
-       // StateHasChanged();
+        // StateHasChanged();
     }
     protected void GoToPhishingReport(string Id)
     {
@@ -345,6 +315,7 @@
     }
     public void Dispose()
     {
+        cts.Dispose();
         objRef?.Dispose();
     }
 }

@@ -80,31 +80,43 @@
     {
         if (!string.IsNullOrEmpty(Id))
         {
-
-            var detailsResponce =await _trainingServices.GetTrainingCampaignAnalyticsById(Id);
-            if (detailsResponce is not null && detailsResponce.Success)
+            try
             {
-                CampaignDetails = detailsResponce.Data;
-                NotifyScheduleList = detailsResponce.Data?.NotifyScheduleList;
+                var detailsResponce = await _trainingServices.GetTrainingCampaignAnalyticsById(Id);
+                if (detailsResponce is not null && detailsResponce.Success)
+                {
+                    CampaignDetails = detailsResponce.Data;
+                    NotifyScheduleList = detailsResponce.Data?.NotifyScheduleList;
+                }
+                var graphData = await _trainingServices.GetTrainingCampaignGraphDataById(Id);
+                if (graphData is not null && graphData.Success)
+                {
+                    CampaignGraphData = graphData.Data;
+                }
             }
-            var graphData = await _trainingServices.GetTrainingCampaignGraphDataById(Id);
-            if (graphData is not null && graphData.Success)
+            catch (Exception ex)
             {
-                CampaignGraphData = graphData.Data;
+                Console.WriteLine(ex.Message);
             }
         }
 
     }
-    protected override Task OnAfterRenderAsync(bool firstRender)
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            LoadPhishingReportChart();
+            try
+            {
+                await   LoadPhishingReportChart();
+            }
+            catch (Exception ex) 
+            {
+              Console.WriteLine(ex.Message);
+            }
         }
-        return base.OnAfterRenderAsync(firstRender);
     }
-    protected void LoadPhishingReportChart()
+    protected async Task LoadPhishingReportChart()
     {
-        _jsRuntime.InvokeVoidAsync("loadTrainingReportChart", CampaignGraphData?.Data, CampaignGraphData?.Dates);
+       await _jsRuntime.InvokeVoidAsync("loadTrainingReportChart", CampaignGraphData?.Data, CampaignGraphData?.Dates);
     }
 }

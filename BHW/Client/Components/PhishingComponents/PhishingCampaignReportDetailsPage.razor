@@ -5,7 +5,7 @@
 @layout TemplateLayout
 @inject IJSRuntime _jsRuntime
 @inject IPhishingServices _phishingService
-
+@implements IDisposable
 
 <!--Loader component-->
 @if (isLoader)
@@ -15,27 +15,34 @@
 
 	</div>
 }
-<!-- START PAGE-HEADER -->
-<div class="page-header main-container container-fluid px-5 container">
-	<h4 class="page-title">Campaign Details</h4>
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
-		<li class="breadcrumb-item"><NavLink href="Admin/PhishingPage">Phishing</NavLink></li>
-		<li class="breadcrumb-item active" aria-current="page">Campaigns</li>
-		<li class="breadcrumb-item active" aria-current="page">Campaign Details</li>
-	</ol>
-</div>
-<!-- END PAGE-HEADER -->
-	<!-- START ROW -->
-<div class="main-container container-fluid">
-	<div class="row">
-		<PhishingCampaignDetailAnalytics CampaignDetails="campaignReportDTO" CampaignGraphData="campaignGraphData" />
-		<PhishingCampaignUsersReport Overview=overview UserPhishingReports=userPhishingReports />
-	</div>
 
+<div class="main-content app-content">
+	<div class="main-container container-fluid">
+		<!-- START PAGE-HEADER -->
+		<div class="page-header main-container container-fluid px-5 container">
+			<h4 class="page-title">Campaign Details</h4>
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
+				<li class="breadcrumb-item"><NavLink href="Admin/PhishingPage">Phishing</NavLink></li>
+				<li class="breadcrumb-item active" aria-current="page">Campaigns</li>
+				<li class="breadcrumb-item active" aria-current="page">Campaign Details</li>
+			</ol>
+		</div>
+		<!-- END PAGE-HEADER -->
+		<!-- START ROW -->
+		<div class="main-container container-fluid">
+			<div class="row">
+				<PhishingCampaignDetailAnalytics CampaignDetails="campaignReportDTO" CampaignGraphData="campaignGraphData" />
+				<PhishingCampaignUsersReport Overview=overview UserPhishingReports=userPhishingReports />
+			</div>
+
+		</div>
+
+		<!-- END ROW -->
+	</div>
 </div>
-	
-	<!-- END ROW -->
+
+
 
 @code {
 	//Parameter
@@ -47,6 +54,7 @@
 	PhishingUserReportOverviewDTO overview = new();
 	List<UserPhishingReport> userPhishingReports = new();
 	bool isLoader = false;
+	private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions {
 	protected override async Task OnInitializedAsync()
@@ -59,14 +67,25 @@
 	{
 		if (!string.IsNullOrEmpty(Id))
 		{
-			//phishingRecords = await _phishingService.GetPhishingReportsByCampaignId(Id);
-			//phishingHistory = await _phishingService.GetPhishingHistoryByCampaignId(Id);
-			campaignReportDTO = await _phishingService.GetPhishingCampaignHistoryDetailsById(Id);
-			campaignGraphData = await _phishingService.GetSinglePhishingCampaignHistoryGraphDataById(Id);
-			overview = await _phishingService.GetPhishingCampaignHistoryUserReoprtsOverviewById(Id);
-			userPhishingReports = await _phishingService.GetPhishingHistoryUserReportListById(Id);
+			try
+			{
+				//phishingRecords = await _phishingService.GetPhishingReportsByCampaignId(Id);
+				//phishingHistory = await _phishingService.GetPhishingHistoryByCampaignId(Id);
+				campaignReportDTO = await _phishingService.GetPhishingCampaignHistoryDetailsById(Id);
+				campaignGraphData = await _phishingService.GetSinglePhishingCampaignHistoryGraphDataById(Id);
+				overview = await _phishingService.GetPhishingCampaignHistoryUserReoprtsOverviewById(Id);
+				userPhishingReports = await _phishingService.GetPhishingHistoryUserReportListById(Id);
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine(ex.Message);
+			}
 		}
 		StateHasChanged();
 
+	}
+	public void Dispose()
+	{
+		cts.Dispose();
 	}
 }

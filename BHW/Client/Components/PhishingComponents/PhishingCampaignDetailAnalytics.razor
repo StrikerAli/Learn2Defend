@@ -60,7 +60,15 @@
     {
         if (firstRender)
         {
-            LoadPhishingReportChart();
+            try
+            {
+                LoadPhishingReportChart();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+           
         }
         return base.OnAfterRenderAsync(firstRender);
     }

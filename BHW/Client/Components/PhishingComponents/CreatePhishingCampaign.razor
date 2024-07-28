@@ -9,7 +9,7 @@
 @inject NavigationManager _navigate
 @implements IAsyncDisposable
 @inject NotificationService NotificationService
-
+@implements IDisposable
 
 <!--Note: The JS file which is used for custom functions is phishingScript.js and customMultiSelect-->
 <!--Loader component-->
@@ -20,352 +20,359 @@
 
     </div>
 }
-<!-- START PAGE-HEADER -->
-<div class="page-header main-container container-fluid px-5 container">
-    <h4 class="page-title">Phishing</h4>
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Phishing</li>
-        <li class="breadcrumb-item active" aria-current="page">Create Campaign</li>
-    </ol>
-</div>
-<!-- END PAGE-HEADER -->
-<!-- START MAIN-CONTAINER -->
-<div class="main-container container">
-    <div class="row justify-content-center">
-        <div class="col-md-12 col-xl-8">
-            <div class="card">
-                <div class="card-header justify-content-between">
-                    <h4 class="card-title">New Phishing Campaign</h4>
-                    <NavLink href="Admin/PhishingPage" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
-                </div>
-                <div class="card-body">
-                    <p class="tag template-font-size" style="width:100%;padding:7px">
-                        <strong>Note:&nbsp; </strong>  A campaign will start 10 minutes after it is activated or created.
-                    </p>
-                    <EditForm Model="campaign" OnInvalidSubmit="SaveCampaign">
-                        <DataAnnotationsValidator />
 
-                        <div class="row">
-                            <div class="col-md-6 col-sm-12 col-xl-6">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Campaign Name </label>
-                                    <InputText class="form-control template-font-size" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
-                                    <ValidationMessage For="@(() =>campaign.Name)" />
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-6">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
+<div class="main-content app-content">
+    <div class="main-container container-fluid">
+        <!-- START PAGE-HEADER -->
+        <div class="page-header main-container container-fluid px-5 container">
+            <h4 class="page-title">Phishing</h4>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="UserDashboard2">Home</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Phishing</li>
+                <li class="breadcrumb-item active" aria-current="page">Create Campaign</li>
+            </ol>
+        </div>
+        <!-- END PAGE-HEADER -->
+        <!-- START MAIN-CONTAINER -->
+        <div class="main-container container-fluid">
+            <div class="row justify-content-center">
+                <div class="col-md-12 col-xl-8">
+                    <div class="card">
+                        <div class="card-header justify-content-between">
+                            <h4 class="card-title">New Phishing Campaign</h4>
+                            <NavLink href="Admin/PhishingPage" class="text-primary template-font-size"><i class="fa fa-long-arrow-left"></i> Back to Campaigns</NavLink>
+                        </div>
+                        <div class="card-body">
+                            <p class="tag template-font-size" style="width:100%;padding:7px">
+                                <strong>Note:&nbsp; </strong>  A campaign will start 10 minutes after it is activated or created.
+                            </p>
+                            <EditForm Model="campaign" OnInvalidSubmit="SaveCampaign">
+                                <DataAnnotationsValidator />
 
-                                        <optgroup label=" ">
+                                <div class="row">
+                                    <div class="col-md-6 col-sm-12 col-xl-6">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Campaign Name </label>
+                                            <InputText class="form-control template-font-size" placeholder="Enter Campaign Name" @bind-Value=@campaign.Name />
+                                            <ValidationMessage For="@(() =>campaign.Name)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-6">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Users Groups <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select All Users to include everyone in your console, or limit this campaign to specific Groups. You must make a selection to continue." aria-describedby="tooltip"></i></label>
+                                            <select class="form-control form-select select2 template-font-size" data-bs-placeholder="Select value...." id="userGroup" multiple>
 
-                                            <option value="0" class="template-font-size">All Users</option>
-                                        </optgroup>
-                                        <optgroup label="Groups">
-                                            @{
-                                                foreach (var item in groups)
-                                                {
-                                                    <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                                <optgroup label=" ">
+
+                                                    <option value="0" class="template-font-size">All Users</option>
+                                                </optgroup>
+                                                <optgroup label="Groups">
+                                                    @{
+                                                        foreach (var item in groups)
+                                                        {
+                                                            <option value="@item.Id" class="template-font-size">@item.Name</option>
+                                                        }
+                                                    }
+                                                </optgroup>
+
+                                            </select>
+                                            <ValidationMessage For="@(() =>campaign.GroupIdList)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-12">
+                                        <label class="form-label template-font-size">Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
+                                        <div class="selectgroup">
+                                            <InputRadioGroup @bind-Value=@campaign.Frequency>
+                                                <label class="selectgroup-item">
+                                                    <InputRadio TValue="int" Value="(int)CampaignFrequency.OneTime" class="selectgroup-input" id="oneTimeId" />
+                                                    <span class="selectgroup-button template-font-size">One-time</span>
+                                                </label>
+                                                <label class="selectgroup-item">
+                                                    <InputRadio TValue="int" Value="(int)CampaignFrequency.Weekly" class="selectgroup-input" />
+                                                    <span class="selectgroup-button template-font-size">Weekly</span>
+                                                </label>
+                                                <label class="selectgroup-item">
+                                                    <InputRadio TValue="int" Value="(int)CampaignFrequency.BiWeekly" class="selectgroup-input" />
+                                                    <span class="selectgroup-button template-font-size">Biweekly</span>
+                                                </label>
+                                                <label class="selectgroup-item">
+                                                    <InputRadio TValue="int" Value="(int)CampaignFrequency.Monthly" class="selectgroup-input" />
+                                                    <span class="selectgroup-button template-font-size">Monthly</span>
+                                                </label>
+                                                <label class="selectgroup-item">
+                                                    <InputRadio TValue="int" Value="(int)CampaignFrequency.Querterly" class="selectgroup-input" />
+                                                    <span class="selectgroup-button template-font-size">Quarterly</span>
+                                                </label>
+                                                <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
+                                            </InputRadioGroup>
+                                            <ValidationMessage For="@(() =>campaign.Frequency)" />
+                                        </div>
+
+                                    </div>
+
+                                    <div class="col-md-6 col-sm-12 col-xl-3">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Start Date  </label>
+                                            <input type="date" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control" placeholder="Set Date" @bind=@startDate />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-3">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Start Time </label>
+                                            <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-6">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Time Zone </label>
+                                            <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" onchange="getTimeZoneId()" id="zoneId">
+                                                @{
+                                                    foreach (var zone in timeZones)
+                                                    {
+                                                        <option value="@zone.Id">@zone.Name</option>
+                                                    }
                                                 }
-                                            }
-                                        </optgroup>
+                                            </select>
+                                        </div>
+                                    </div>
 
-                                    </select>
-                                    <ValidationMessage For="@(() =>campaign.GroupIdList)" />
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-12">
-                                <label class="form-label template-font-size">Frequency <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
-                                <div class="selectgroup">
-                                    <InputRadioGroup @bind-Value=@campaign.Frequency>
-                                        <label class="selectgroup-item">
-                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.OneTime" class="selectgroup-input" id="oneTimeId" />
-                                            <span class="selectgroup-button template-font-size">One-time</span>
-                                        </label>
-                                        <label class="selectgroup-item">
-                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.Weekly" class="selectgroup-input" />
-                                            <span class="selectgroup-button template-font-size">Weekly</span>
-                                        </label>
-                                        <label class="selectgroup-item">
-                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.BiWeekly" class="selectgroup-input" />
-                                            <span class="selectgroup-button template-font-size">Biweekly</span>
-                                        </label>
-                                        <label class="selectgroup-item">
-                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.Monthly" class="selectgroup-input" />
-                                            <span class="selectgroup-button template-font-size">Monthly</span>
-                                        </label>
-                                        <label class="selectgroup-item">
-                                            <InputRadio TValue="int" Value="(int)CampaignFrequency.Querterly" class="selectgroup-input" />
-                                            <span class="selectgroup-button template-font-size">Quarterly</span>
-                                        </label>
-                                        <label class="form-label m-2"><i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="This option determines how often this phishing campaign will occur." aria-describedby="tooltip"></i></label>
-                                    </InputRadioGroup>
-                                    <ValidationMessage For="@(() =>campaign.Frequency)" />
-                                </div>
-
-                            </div>
-
-                            <div class="col-md-6 col-sm-12 col-xl-3">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Start Date  </label>
-                                    <input type="date" min="@DateTime.UtcNow.ToString("yyyy-MM-dd")" class="form-control" placeholder="Set Date" @bind=@startDate />
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-3">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Start Time </label>
-                                    <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@startTime />
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-6">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Time Zone </label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select" name="zoneValue" onchange="getTimeZoneId()" id="zoneId">
-                                        @{
-                                            foreach (var zone in timeZones)
-                                            {
-                                                <option value="@zone.Id">@zone.Name</option>
-                                            }
-                                        }
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="">
-                                    <div class="form-group">
-                                        <InputRadioGroup @bind-Value=@isNow>
-                                            <label class="custom-control custom-checkbox">
-                                                <InputRadio Value="false" class="custom-control-input" />
-                                                <span class="custom-control-label form-label label-weight template-font-size">Send all emails when the campaign starts <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i> </span>
-                                            </label>
-                                            <div class="row no-gutters">
-                                                <div class="col-md-6 col-sm-12 col-xl-3">
+                                    <div class="row">
+                                        <div class="">
+                                            <div class="form-group">
+                                                <InputRadioGroup @bind-Value=@isNow>
                                                     <label class="custom-control custom-checkbox">
-                                                        <InputRadio Value="true" class="custom-control-input" />
-                                                        <span class="custom-control-label form-label label-weight template-font-size">Send emails over </span>
+                                                        <InputRadio Value="false" class="custom-control-input" />
+                                                        <span class="custom-control-label form-label label-weight template-font-size">Send all emails when the campaign starts <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i> </span>
                                                     </label>
-                                                </div>
-                                                <div class="col-md-6 col-sm-12 col-xl-1" style="margin-left:-54px !important">
-                                                    <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverDays />
-                                                </div>
-                                                <div class="col-md-6 col-sm-12 col-xl-3 d-flex" style="margin-left:20px !important">
-                                                    <select class="form-control form-select select2" id="overPeriodId">
-                                                        <option value="@EmailPeriod.Days">Days</option>
-                                                        <option value="@EmailPeriod.Weeks">Weeks</option>
-                                                        <option value="@EmailPeriod.Months">Months</option>
-                                                    </select>
-                                                    <label class="form-label m-2">
-                                                        <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="The maximum sending period is 6 months." aria-describedby="tooltip"></i>
-                                                    </label>
-                                                </div>
-                                            </div>
+                                                    <div class="row no-gutters">
+                                                        <div class="col-md-6 col-sm-12 col-xl-3">
+                                                            <label class="custom-control custom-checkbox">
+                                                                <InputRadio Value="true" class="custom-control-input" />
+                                                                <span class="custom-control-label form-label label-weight template-font-size">Send emails over </span>
+                                                            </label>
+                                                        </div>
+                                                        <div class="col-md-6 col-sm-12 col-xl-1" style="margin-left:-54px !important">
+                                                            <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.OverDays />
+                                                        </div>
+                                                        <div class="col-md-6 col-sm-12 col-xl-3 d-flex" style="margin-left:20px !important">
+                                                            <select class="form-control form-select select2" id="overPeriodId">
+                                                                <option value="@EmailPeriod.Days">Days</option>
+                                                                <option value="@EmailPeriod.Weeks">Weeks</option>
+                                                                <option value="@EmailPeriod.Months">Months</option>
+                                                            </select>
+                                                            <label class="form-label m-2">
+                                                                <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="The maximum sending period is 6 months." aria-describedby="tooltip"></i>
+                                                            </label>
+                                                        </div>
+                                                    </div>
 
-                                        </InputRadioGroup>
-                                        @{
-                                            if (isNow)
-                                            {
-                                                <ValidationMessage For="@(() =>campaign.OverPeriod)" />
+                                                </InputRadioGroup>
+                                                @{
+                                                    if (isNow)
+                                                    {
+                                                        <ValidationMessage For="@(() =>campaign.OverPeriod)" />
 
-                                            }                                        
-                                        }
-                                    </div>
-                                </div>
-                            </div>
-
-                            @{
-                                if (isNow)
-                                {
-                                    <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important">
-                                        <label class="form-label template-font-size">Define Business Days and  Hours <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Choose the days and hours when your users will be active and checking emails, or when you'd prefer emails to be sent." aria-describedby="tooltip"></i></label>
-                                        <div class="col-md-6 col-sm-12 col-xl-12">
-                                            <div class="form-group business-time">
-
-                                                <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@fromTime />
-                                                <p>to</p>
-                                                <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@toTime />
-                                            </div>
-                                        </div>
-                                        <div class="row" style="margin-top:-15px !important">
-                                            <div class="col-md-6 col-sm-12 col-xl-12">
-                                                <div class="form-group d-flex" id="bussinessDays">
-                                                    <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Mon" checked>
-                                                        <span class="custom-control-label template-font-size">Mon</span>
-                                                    </label>
-                                                    <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Tue" checked>
-                                                        <span class="custom-control-label template-font-size">Tues</span>
-                                                    </label>
-                                                    <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Wed" checked>
-                                                        <span class="custom-control-label template-font-size">Wed</span>
-                                                    </label>
-                                                    <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Thu" checked>
-                                                        <span class="custom-control-label template-font-size">Thur</span>
-                                                    </label>
-                                                    <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Fri" checked>
-                                                        <span class="custom-control-label template-font-size">Fri</span>
-                                                    </label>
-                                                    <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sat">
-                                                        <span class="custom-control-label template-font-size">Sat</span>
-                                                    </label>
-                                                    <label class="custom-control custom-checkbox m-1">
-                                                        <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sun">
-                                                        <span class="custom-control-label template-font-size">Sun</span>
-                                                    </label>
-                                                </div>
+                                                    }
+                                                }
                                             </div>
                                         </div>
                                     </div>
-                                }
-                            }
-                            <div class="col-md-6 col-sm-12 col-xl-7 row">
-                                <label class="form-label template-font-size">Track Activity </label>
-                                <div class="col-md-6 col-sm-12 col-xl-2">
-                                    <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.TrackDays />
-                                </div>
-                                <div class="col-md-6 col-sm-12 col-xl-4">
-                                    <select class="form-control form-select select2" id="trackPeriodId">
-                                        <option value="@EmailPeriod.Days">Days</option>
-                                        <option value="@EmailPeriod.Weeks">Weeks</option>
-                                        <option value="@EmailPeriod.Months">Months</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-6 col-sm-12 col-xl-6" style="margin-left:-10px !important;">
-                                    <label class="form-label m-2 label-weight template-font-size">
-                                        After the sending period ends
-                                        <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i>
-                                    </label>
-                                </div>
-                                <ValidationMessage For="@(() =>campaign.TrackDays)" />
 
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-6">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control select2 form-select" id="categoryValue" multiple>
+                                    @{
+                                        if (isNow)
+                                        {
+                                            <div class="row" style="background-color:#e5e5e5;margin-left:12px !important;margin-top:-8px !important;width:97% !important">
+                                                <label class="form-label template-font-size">Define Business Days and  Hours <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Choose the days and hours when your users will be active and checking emails, or when you'd prefer emails to be sent." aria-describedby="tooltip"></i></label>
+                                                <div class="col-md-6 col-sm-12 col-xl-12">
+                                                    <div class="form-group business-time">
 
-                                        @{
-                                            foreach (var item in phishingCategories)
-                                            {
-                                                <option value="@item.Id">@item.Title</option>
-                                            }
+                                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@fromTime />
+                                                        <p>to</p>
+                                                        <InputDate Type="InputDateType.Time" class="form-control" placeholder="Set Time" @bind-Value=@toTime />
+                                                    </div>
+                                                </div>
+                                                <div class="row" style="margin-top:-15px !important">
+                                                    <div class="col-md-6 col-sm-12 col-xl-12">
+                                                        <div class="form-group d-flex" id="bussinessDays">
+                                                            <label class="custom-control custom-checkbox m-1">
+                                                                <input type="checkbox" class="custom-control-input" value="@BussinessDays.Mon" checked>
+                                                                <span class="custom-control-label template-font-size">Mon</span>
+                                                            </label>
+                                                            <label class="custom-control custom-checkbox m-1">
+                                                                <input type="checkbox" class="custom-control-input" value="@BussinessDays.Tue" checked>
+                                                                <span class="custom-control-label template-font-size">Tues</span>
+                                                            </label>
+                                                            <label class="custom-control custom-checkbox m-1">
+                                                                <input type="checkbox" class="custom-control-input" value="@BussinessDays.Wed" checked>
+                                                                <span class="custom-control-label template-font-size">Wed</span>
+                                                            </label>
+                                                            <label class="custom-control custom-checkbox m-1">
+                                                                <input type="checkbox" class="custom-control-input" value="@BussinessDays.Thu" checked>
+                                                                <span class="custom-control-label template-font-size">Thur</span>
+                                                            </label>
+                                                            <label class="custom-control custom-checkbox m-1">
+                                                                <input type="checkbox" class="custom-control-input" value="@BussinessDays.Fri" checked>
+                                                                <span class="custom-control-label template-font-size">Fri</span>
+                                                            </label>
+                                                            <label class="custom-control custom-checkbox m-1">
+                                                                <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sat">
+                                                                <span class="custom-control-label template-font-size">Sat</span>
+                                                            </label>
+                                                            <label class="custom-control custom-checkbox m-1">
+                                                                <input type="checkbox" class="custom-control-input" value="@BussinessDays.Sun">
+                                                                <span class="custom-control-label template-font-size">Sun</span>
+                                                            </label>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         }
-                                    </select>
-                                    <ValidationMessage For="@(() =>campaign.CategoryIdList)" />
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-6">
-                                <div class="form-group">
-                                    <div class="d-flex justify-content-between">
-                                        <label class="form-label template-font-size">Email Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
-                                        <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowNotificationTemplate><span class="tag tag-rounded bg-primary" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
-                                    </div>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select" id="templateId">
-                                        <optgroup label=" ">
-                                            <option value="0" class="template-font-size">Full Random</option>
-                                        </optgroup>
+                                    }
+                                    <div class="col-md-6 col-sm-12 col-xl-7 row">
+                                        <label class="form-label template-font-size">Track Activity </label>
+                                        <div class="col-md-6 col-sm-12 col-xl-2">
+                                            <InputNumber class="form-control template-font-size" max="6" min="0" @bind-Value=@campaign.TrackDays />
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <select class="form-control form-select select2" id="trackPeriodId">
+                                                <option value="@EmailPeriod.Days">Days</option>
+                                                <option value="@EmailPeriod.Weeks">Weeks</option>
+                                                <option value="@EmailPeriod.Months">Months</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6 col-sm-12 col-xl-6" style="margin-left:-10px !important;">
+                                            <label class="form-label m-2 label-weight template-font-size">
+                                                After the sending period ends
+                                                <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Select the length of time that phishing test failures will be tracked. The maximum tracking period is 6 months." aria-describedby="tooltip"></i>
+                                            </label>
+                                        </div>
+                                        <ValidationMessage For="@(() =>campaign.TrackDays)" />
 
-                                        @{
-                                            var groupsList = emailTemplates.GroupBy(x => x.CategoryName);
-                                            foreach (var group in groupsList)
-                                            {
-                                                <optgroup label="@group.Key">
-                                                    @foreach (var item in group)
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-6">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Phishing Category <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing category" aria-describedby="tooltip"></i></label>
+                                            <select class="form-control select2 form-select" id="categoryValue" multiple>
+
+                                                @{
+                                                    foreach (var item in phishingCategories)
                                                     {
                                                         <option value="@item.Id">@item.Title</option>
                                                     }
+                                                }
+                                            </select>
+                                            <ValidationMessage For="@(() =>campaign.CategoryIdList)" />
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-6">
+                                        <div class="form-group">
+                                            <div class="d-flex justify-content-between">
+                                                <label class="form-label template-font-size">Email Template <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Phishing templates" aria-describedby="tooltip"></i></label>
+                                                <a href="javascript:void(0)" class=" mb-1" data-bs-toggle="modal" data-bs-target="#emailTemplateModal" @onclick=@ShowNotificationTemplate><span class="tag tag-rounded bg-primary" style="cursor:pointer;"><i class="fa fa-envelope mt-1"></i> &nbsp; Preview </span></a>
+                                            </div>
+                                            <select class="form-control form-select select2" data-bs-placeholder="Select" id="templateId">
+                                                <optgroup label=" ">
+                                                    <option value="0" class="template-font-size">Full Random</option>
                                                 </optgroup>
-                                            }
-                                        }
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-6">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Phishing Link Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" data-bs-placeholder="Select" id="domainId">
-                                        @{
-                                            foreach (var item in domains)
-                                            {
-                                                <option value="@item.Id">@item.DomainLink</option>
-                                            }
-                                        }
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="col-md-6 col-sm-12 col-xl-6">
-                                <div class="form-group">
-                                    <label class="form-label template-font-size">Landing Page <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i></label>
-                                    <select class="form-control form-select select2" id="landingPageId">
-                                        @{
-                                            foreach (var item in landingDomains)
-                                            {
-                                                <option value="@item.Id">@item.PageName</option>
-                                            }
-                                        }
-                                    </select>
-                                </div>
-                            </div>
 
-                        </div>
-                        <div class="row">
-                            <div class="row">
-                                <div class="col-md-6 col-sm-12 col-xl-4">
-                                    <div class="form-group">
-                                        <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.Hide name="example-checkbox1" />
-                                            <span class="custom-control-label label-weight">Hide from Reports <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
-                                        </label>
+                                                @{
+                                                    var groupsList = emailTemplates.GroupBy(x => x.CategoryName);
+                                                    foreach (var group in groupsList)
+                                                    {
+                                                        <optgroup label="@group.Key">
+                                                            @foreach (var item in group)
+                                                            {
+                                                                <option value="@item.Id">@item.Title</option>
+                                                            }
+                                                        </optgroup>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-6">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Phishing Link Domain <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Domain from where email send to users" aria-describedby="tooltip"></i></label>
+                                            <select class="form-control form-select select2" data-bs-placeholder="Select" id="domainId">
+                                                @{
+                                                    foreach (var item in domains)
+                                                    {
+                                                        <option value="@item.Id">@item.DomainLink</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6 col-sm-12 col-xl-6">
+                                        <div class="form-group">
+                                            <label class="form-label template-font-size">Landing Page <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="When user click on link then go to this selected landing page" aria-describedby="tooltip"></i></label>
+                                            <select class="form-control form-select select2" id="landingPageId">
+                                                @{
+                                                    foreach (var item in landingDomains)
+                                                    {
+                                                        <option value="@item.Id">@item.PageName</option>
+                                                    }
+                                                }
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                </div>
+                                <div class="row">
+                                    <div class="row">
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="custom-control custom-checkbox form-label">
+                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.Hide name="example-checkbox1" />
+                                                    <span class="custom-control-label label-weight">Hide from Reports <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 col-sm-12 col-xl-4">
+                                            <div class="form-group">
+                                                <label class="custom-control custom-checkbox form-label">
+                                                    <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
+                                                    <span class="custom-control-label label-weight">Track Replies to Phishing Email <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+
+                                </div>
+                                <div class="d-flex" style="justify-content:end;gap:4px">
+                                    <div>
+                                        <button class="btn btn-primary mt-4 mb-0" type="submit" @onclick=SaveCampaign>Create Campaign</button>
                                     </div>
                                 </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6 col-sm-12 col-xl-4">
-                                    <div class="form-group">
-                                        <label class="custom-control custom-checkbox form-label">
-                                            <input type="checkbox" class="custom-control-input" @bind-value=@campaign.TrackReplies name="example-checkbox1" />
-                                            <span class="custom-control-label label-weight">Track Replies to Phishing Email <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Hidden campaigns will not appear in phishing reports or impact risk scores." aria-describedby="tooltip"></i></span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
 
-
+                            </EditForm>
                         </div>
-                        <div class="d-flex" style="justify-content:end;gap:4px">
-                            <div>
-                                <button class="btn btn-primary mt-4 mb-0" type="submit" @onclick=SaveCampaign>Create Campaign</button>
-                            </div>
-                        </div>
-
-                    </EditForm>
+                    </div>
                 </div>
             </div>
+
         </div>
+        <!-- END MAIN-CONTAONER -->
+        <!-- View Email Template Modal Open -->
+        <div id="emailTemplateModal" class="modal fade mt-5 mt-md-0" tabindex="-1">
+            <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="margin-top:46px !important">
+                @previewEmailTemplate
+            </div><!-- MODAL DIALOG -->
+        </div>
+
+        <!--  View Email Template Modal Closed -->
     </div>
-
-</div>
-<!-- END MAIN-CONTAONER -->
-<!-- View Email Template Modal Open -->
-<div id="emailTemplateModal" class="modal fade mt-5 mt-md-0" tabindex="-1">
-    <div class="modal-dialog modal-lg modal-dialog-centered" role="document" style="margin-top:46px !important">
-        @previewEmailTemplate
-    </div><!-- MODAL DIALOG -->
 </div>
 
-<!--  View Email Template Modal Closed -->
 @code {
     //Entities
     PhishingCampaignDTO campaign = new();
     private DotNetObjectReference<CreatePhishingCampaign>? objRef;
     private IAsyncDisposable? module;
+    private CancellationTokenSource cts = new CancellationTokenSource();
     //Properties
     string textArea = string.Empty;
     private bool isShown = false;
@@ -407,26 +414,40 @@
     //Events
     protected override async Task OnInitializedAsync()
     {
-        objRef = DotNetObjectReference.Create(this);
-        //Initial Page Load Functions
-        GetTimeZones();
-        LoadPhishingCategories();
-        LoadUserGroups();
-        LoadPhishingDomain();
-        LoadLandingPages();
-        LoadAllEmailTemplates();
-        StateHasChanged();
+        try
+        {
+            objRef = DotNetObjectReference.Create(this);
+            //Initial Page Load Functions
+            GetTimeZones();
+            LoadPhishingCategories();
+            LoadUserGroups();
+            LoadPhishingDomain();
+            LoadLandingPages();
+            LoadAllEmailTemplates();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
     }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
-            await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+            try
+            {
+                module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+                await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
 
-            await JS.InvokeVoidAsync("initializeCounterComponent");
-            await JS.InvokeVoidAsync("loadMultipleSelect");
-            StateHasChanged();
+                await JS.InvokeVoidAsync("initializeCounterComponent");
+                await JS.InvokeVoidAsync("loadMultipleSelect");
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
         }
     }
     //Save Campaign Value
@@ -440,11 +461,11 @@
             var result = await _phishingService.CreatePhishingCampaignV2(campaign);
             if (result.Success)
             {
-               // NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = result.Message, Duration = 2000 });
-                  await JS.InvokeVoidAsync("successAlert", "Success", result.Message);
+                // NotificationService.Notify(new NotificationMessage { Severity = NotificationSeverity.Success, Summary = "Success", Detail = result.Message, Duration = 2000 });
+                await JS.InvokeVoidAsync("successAlert", "Success", result.Message);
 
                 _navigate.NavigateTo("/Admin/PhishingPage");
-                        isLoader = false;
+                isLoader = false;
             }
             else
             {
@@ -661,6 +682,7 @@
     }
     public void Dispose()
     {
+        cts.Dispose();
         objRef?.Dispose();
     }
 }

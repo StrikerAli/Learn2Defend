@@ -9,9 +9,9 @@
 
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <div class="card-title">User Designations</div>
+        <div class="card-title">Designations</div>
         <div class="btn-list d-sm-flex">
-            <button class="btn btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#addDesignationModal">
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#addDesignationModal">
                 <i class="fa fa-pencil-square-o ms-1"></i>Add New Designation
             </button>
         </div>
@@ -124,9 +124,9 @@
 </div>
 
 @code {
-    IEnumerable<UserDesignation>? resultData;
+    IEnumerable<UserDesignation>? resultData = new List<UserDesignation>();
     UserDesignation dataObj = new UserDesignation();
-    UserDesignation designationToDelete;
+    UserDesignation designationToDelete = new();
     bool isLoading = false;
 
     protected override async Task OnInitializedAsync()

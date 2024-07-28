@@ -9,7 +9,7 @@ namespace BHW.Client.Services.Interface
     public interface IUserServices
     {
         // Admin User
-        Task<ServiceResponse<string>> SaveAdminUser(AdminUserDTO data);
+        Task<ServiceResponse<string>> SaveAdminUser(NewUserDTO data);
         Task<ServiceResponse<string>> UpdateAdminUser(AdminUserDTO data);
         Task<ServiceResponse<string>> UpdateUserPassword(PasswordDTO data);
         Task<ServiceResponse<string>> DeleteAdminUserById(int Id);
