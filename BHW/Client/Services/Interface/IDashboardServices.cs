@@ -9,6 +9,7 @@ namespace BHW.Client.Services.Interface
 		Task<PhishingRiskDTO> GetPhishingRisk();
 		Task<PhishingChartDTO> GetPhishingChartData();
 		Task<TrainingChartAnalyticDTO> GetTrainingChartAnalytics();
-
+		Task<TrainingActivityChartDTO> GetTrainingActivityChart();
+		Task<List<TrainingRecentStatusDTO>> GetRecentTrainingCampaignsStatus();
 	}
 }
