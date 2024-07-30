@@ -1,5 +1,6 @@
 ﻿@using BHW.Common.DTO.DashboardDTO;
 @inject IDashboardServices _dashboardService
+@implements IDisposable
 
 <!--Loader component-->
 @if (isLoader)
@@ -53,15 +54,27 @@
 @code {
 	OrganizationDTO data = new();
 	bool isLoader = false;
+	private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions{
 
 	protected override async Task OnInitializedAsync()
 	{
 		isLoader = true;
-		data =await  _dashboardService.GetOrganizationOverview();
-		StateHasChanged();
+		try
+		{
+			data = await _dashboardService.GetOrganizationOverview();
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			Console.WriteLine(ex.Message);
+		}
 		isLoader = false;
 	}
-	
+	public void Dispose()
+	{
+		cts.Dispose();
+	}
+
 }

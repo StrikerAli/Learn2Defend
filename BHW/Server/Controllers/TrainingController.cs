@@ -780,6 +780,7 @@ namespace BHW.Server.Controllers
                                     {
                                         CampaignRowId = result.Data.RowId.ToString(),
                                         UserRowId = user.RowId.ToString(),
+                                        AdminId = userId,
                                         FullName = user.FirstName + " " + user.LastName,
                                         Email = user.Email,
                                         TemplateString = templateString,
@@ -912,6 +913,7 @@ namespace BHW.Server.Controllers
 		public async Task<ServiceResponse<TrainingCampaignDetailsDTO>> GetTrainingCampaignAnalyticsById(string Id)
 		{
 			ServiceResponse<TrainingCampaignDetailsDTO> response = new ServiceResponse<TrainingCampaignDetailsDTO>();
+            response.Data.NotifyScheduleList = new();
             List<NotifyScheduleModel> notifyScheduleList = new();
 			try
 			{

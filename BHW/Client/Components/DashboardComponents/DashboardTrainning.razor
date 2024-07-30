@@ -2,6 +2,7 @@
 @inject IJSRuntime jsRuntime
 @inject NavigationManager _navigation
 @inject IDashboardServices _dashboardServices
+@implements IDisposable 
 
 @* <!--Loader component-->
 @if (isLoader)
@@ -17,62 +18,33 @@
 	<div class="col-sm-12 col-lg-8 col-xl-8">
 		<div class="card">
 			<div class="card-header d-flex justify-content-between align-items-center">
-				<div class="card-title">Training Analytics</div>
-				<button type="button" class="btn btn-primary btn-sm"><i class="fa fa-plus-circle"></i> Create New Campaign</button>
+				<div class="card-title">All Training Activity Grouped by User</div>
+				<NavLink href="Admin/CreateTrainingCampaign" class="btn btn-primary btn-sm"><i class="fa fa-plus-circle"></i> Create New Campaign</NavLink>
 			</div>
 			<div class="card-body">
-				<canvas id="analyticTraining" class="h-275"></canvas>
+				<p style="color: grey;font-size:small">The report display a count of enrollments, grouped by training status.</p>
+				<div id="trainingActivityChartId" class="h-400"> <svg></svg></div>
 			</div>
 		</div>
 	</div>
 	<div class="col-sm-12 col-lg-4 col-xl-4">
-		<div class="card" style="position:absolute;height:94% !important;width:94% !important">
+		<div class="card" style="position:absolute;height:96% !important;width:94% !important">
 			<div class="card-header">
 				<div class="card-title">Recent Training Campaigns Progress</div>
 			</div>
 			<div class="card-body overflow-auto">
 				<ul class="list-group Work-load">
-					<li class="list-group-item">
-						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
-							<p class="mb-2">Phishing<span class="float-end fw-semibold">80%</span></p>
-						<div class="progress h-2">
-							<div class="progress-bar bg-primary w-80 " role="progressbar"></div>
-						</div>
-						</a>
-					</li>
-					<li class="list-group-item border-top-0">
-						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
-							<p class="mb-2">Scam<span class="float-end fw-semibold">50%</span></p>
-						<div class="progress h-2">
-							<div class="progress-bar bg-secondary w-50 " role="progressbar"></div>
-						</div>
-						</a>
-					</li>
-					<li class="list-group-item border-top-0">
-						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
-						<p class="mb-2">Testing<span class="float-end fw-semibold">60%</span></p>
-						<div class="progress h-2">
-							<div class="progress-bar bg-danger w-60 " role="progressbar"></div>
-						</div>
-						</a>
-					</li>
-					<li class="list-group-item border-top-0">
-						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
-						<p class="mb-2">Testing<span class="float-end fw-semibold">60%</span></p>
-						<div class="progress h-2">
-							<div class="progress-bar bg-danger w-60 " role="progressbar"></div>
-						</div>
-						</a>
-					</li>
-					<li class="list-group-item border-top-0">
-						<a href="javascript:void(0)" @onclick=GoToCampaignDetail style="color:black">
-							<p class="mb-2">Testing<span class="float-end fw-semibold">60%</span></p>
-							<div class="progress h-2">
-								<div class="progress-bar bg-danger w-60 " role="progressbar"></div>
-							</div>
-						</a>
-					</li>
-					
+					@foreach (var item in trainingRecents)
+					{
+						<li class="list-group-item">
+							<a href="javascript:void(0)" @onclick=@(()=> GoToCampaignDetail(item.CampaignId ?? string.Empty)) style="color:black">
+								<p class="mb-2">@item.CampaignName<span class="float-end fw-semibold">@item.Value%</span></p>
+								<div class="progress h-2">
+									<div class="progress-bar bg-primary w-@item.Value " role="progressbar"></div>
+								</div>
+							</a>
+						</li>
+					}
 				</ul>
 			</div>
 			<div class="card-footer" style="direction:rtl">
@@ -85,26 +57,45 @@
 </div>
 
 @code {
-	TrainingChartAnalyticDTO data = new();
+	TrainingActivityChartDTO data = new();
+	IEnumerable<TrainingRecentStatusDTO> trainingRecents = new List<TrainingRecentStatusDTO>();
+	private CancellationTokenSource cts = new CancellationTokenSource();
 	bool isLoader = false;
  }
 @functions {
 	protected override async Task OnInitializedAsync()
 	{
 		isLoader = true;
-		data = await _dashboardServices.GetTrainingChartAnalytics();
+		try
+		{
+			data = await _dashboardServices.GetTrainingActivityChart();
+			trainingRecents = await _dashboardServices.GetRecentTrainingCampaignsStatus();
+			await jsRuntime.InvokeVoidAsync("loadTrainingDashboardChart", data);
+		}
+		catch (Exception ex)
+		{
+
+		}
 		isLoader = false;
+		StateHasChanged();
 	}
-	protected override Task OnAfterRenderAsync(bool firstRender)
+	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)
 		{
-			jsRuntime.InvokeVoidAsync("loadTrainingAnalyticsChart");
+			//await jsRuntime.InvokeVoidAsync("loadTrainingAnalyticsChart");
+			
 		}
-		return base.OnAfterRenderAsync(firstRender);
 	}
-	void GoToCampaignDetail()
+	void GoToCampaignDetail(string id)
 	{
-		_navigation.NavigateTo("/TrainingReport");
+		if (!string.IsNullOrEmpty(id))
+		{
+			_navigation.NavigateTo($"/TrainingReport/{id}");
+		}
+	}
+	public void Dispose()
+	{
+		cts.Dispose();
 	}
 }
