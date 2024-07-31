@@ -3,30 +3,36 @@
 @layout TemplateLayout
 @inject IJSRuntime _jsRuntime
 @implements IAsyncDisposable
+@implements IDisposable
 
-<!-- START PAGE-HEADER -->
-<div class="page-header main-container container-fluid px-5 container">
-	<h4 class="page-title">Training</h4>
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
-		<li class="breadcrumb-item"><NavLink href="Admin/TrainingPage">Training</NavLink></li>
-		<li class="breadcrumb-item active" aria-current="page">Report</li>
-	</ol>
-</div>
-<!-- END PAGE-HEADER -->
 
-	<!-- START ROW -->
-<!-- START MAIN-CONTAINER -->
-<div class="main-container container-fluid">
-	<div class="row">
-		<TrainingReportAnalytics Id="@Id" />
-		<TrainingCampaignReport Id="@Id" />
+<div class="main-content app-content">
+	<div class="main-container container-fluid">
+		<!-- START PAGE-HEADER -->
+		<div class="page-header main-container container-fluid px-5 container">
+			<h4 class="page-title">Training</h4>
+			<ol class="breadcrumb">
+				<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
+				<li class="breadcrumb-item"><NavLink href="Admin/TrainingPage">Training</NavLink></li>
+				<li class="breadcrumb-item active" aria-current="page">Report</li>
+			</ol>
+		</div>
+		<!-- END PAGE-HEADER -->
+		<!-- START ROW -->
+		<!-- START MAIN-CONTAINER -->
+		<div class="main-container container-fluid">
+			<div class="row">
+				<TrainingReportAnalytics Id="@Id" />
+				<TrainingCampaignReport Id="@Id" />
+			</div>
+
+		</div>
+		<!-- END MAIN-CONTAONER -->
+		<!-- END ROW -->
 	</div>
-
 </div>
-<!-- END MAIN-CONTAONER -->
 
-	<!-- END ROW -->
+
 
 
 @code {
@@ -34,6 +40,7 @@
 	public string? Id { get; set; }
 	private DotNetObjectReference<TrainingReportsTabs>? objRef;
 	private IAsyncDisposable? module;
+	private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions{
 	protected override async Task OnInitializedAsync()
@@ -44,10 +51,18 @@
 	{
 		if (firstRender)
 		{
-			module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
-			await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-			// await JS.InvokeVoidAsync("selectNotifyType");
-			StateHasChanged();
+			try
+			{
+				module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/traningScript.js");
+				await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+				// await JS.InvokeVoidAsync("selectNotifyType");
+				StateHasChanged();
+			}
+			catch (Exception ex)
+			{
+				Console.WriteLine(ex.Message);
+			}
+		
 		}
 	}
 	async ValueTask IAsyncDisposable.DisposeAsync()
@@ -59,6 +74,7 @@
 	}
 	public void Dispose()
 	{
+		cts.Dispose();
 		objRef?.Dispose();
 	}
 }	

@@ -4,12 +4,20 @@
 @inject IAdminQuiz _adminUser
 @inject IUserServices _user
 
+<!--Loader component-->
+@if (isLoader)
+{
+    <div>
+        <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+    </div>
+}
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
         <div class="card-title">Users</div>
         <div class="btn-list d-sm-flex">
 
-            <button class="btn  btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#adduserModal"><i class="fa fa-pencil-square-o ms-1"></i>Add New User</button>
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#adduserModal" @onclick="OpenAddUpdateUseModal"><i class="fa fa-pencil-square-o ms-1"></i>Add New User</button>
 
         </div>
     </div>
@@ -32,7 +40,7 @@
                     @foreach (var item in users)
                     {
                         <tr>
-                            <td><a href="javascript:void(0)">@item.Email</a></td>
+                            <td>@item.Email</td>
                             <td>37%</td>
                             <td>@item.Risk</td>
                             <td>@item.GroupName</td>
@@ -53,116 +61,49 @@
     </div>
 </div>
 
-<!-- Add User MODAL -->
+
 <div id="adduserModal" class="modal fade">
     <div class="modal-dialog modal-lg modal-dialog-centered" role="document">
-        <div class="modal-content ">
-            <div class="modal-header pd-x-20">
-                <h6 class="modal-title">Add New User</h6>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                </button>
-            </div>
-           
-                <EditForm Model="userObj" OnSubmit="@(()=> SaveAdminUser(userObj))">
-                     <div class="modal-body pd-20">
-                    <div class="row">
-                        <div class="col-md-6 col-sm-12 col-xl-6">
-                            <div class="form-group">
-                                <label class="form-label template-font-size">First Name</label>
-                                <InputText class="form-control template-font-size" placeholder="Enter First Name" @bind-Value=@userObj.FirstName></InputText>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xl-6">
-                            <div class="form-group">
-                                <label class="form-label template-font-size">Last Name</label>
-                                <InputText class="form-control template-font-size" placeholder="Enter Last Name" @bind-Value=@userObj.LastName></InputText>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xl-6">
-                            <div class="form-group">
-                                <label class="form-label template-font-size">Email</label>
-                                <InputText class="form-control template-font-size" placeholder="Enter Email" @bind-Value=@userObj.Email></InputText>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xl-6">
-                            <div class="form-group">
-                                <label class="form-label template-font-size">Contact</label>
-                                <InputText class="form-control template-font-size" placeholder="Enter Contact Number" @bind-Value=@userObj.Contact></InputText>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xl-6">
-                            <div class="form-group">
-                                <label class="form-label template-font-size">Department</label>
-                                <InputSelect class="form-control template-font-size form-select select2" TValue="int" placeholder="Role" @bind-Value="@userObj.DepartmentId" @bind-Value:after="DepartmentChanged">
-                                    <option value="1">Member</option>
-                                    <option value="2">Admin</option>
-                                    <option value="3">Pioneer</option>
-                                    <option value="4">Retailer</option>
-                                </InputSelect>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xl-6">
-                            <div class="form-group">
-                                <label class="form-label template-font-size">Designation</label>
-                                <InputSelect class="form-control template-font-size form-select select2"  TValue="int" placeholder="Role" @bind-Value="@userObj.DesignationId" @bind-Value:after="DepartmentChanged">
-                                    <option value="1">Member</option>
-                                    <option value="2">Admin</option>
-                                    <option value="3">Pioneer</option>
-                                    <option value="4">Retailer</option>
-                                </InputSelect>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xl-6">
-                            <div class="form-group">
-                                <label class="form-label template-font-size">Group</label>
-                                <InputSelect class="form-control template-font-size form-select select2" TValue="int" placeholder="Role" @bind-Value="@userObj.GroupId" @bind-Value:after="DepartmentChanged">
-                                    <option value="1">Member</option>
-                                    <option value="2">Admin</option>
-                                    <option value="3">Pioneer</option>
-                                    <option value="4">Retailer</option>
-                                </InputSelect>
-                            </div>
-                        </div>
-                        <div class="col-md-6 col-sm-12 col-xl-6" style="margin-top:27px !important">
-                            <div class="form-group">
-                                <label class="custom-control custom-checkbox form-label">
-                                    <input type="checkbox" class="custom-control-input" @bind-value=@isAdmin name="example-checkbox1" />
-                                    <span class="custom-control-label label-weight">Want to make Admin? <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Make user admin and email will send to user to set password for admin login." aria-describedby="tooltip"></i></span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-              
-            </div><!-- modal-body -->
-            <div class="modal-footer">
-                <button type="submit" class="btn btn-primary" data-bs-dismiss="modal">Save changes</button>
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-            </EditForm>
-        </div>
+        @renderFragment
     </div><!-- MODAL DIALOG -->
 </div>
-<!-- Add User MODAL CLOSED -->
+
+
 @code {
     List<AdminUserDTO> users = new();
     AdminUserDTO adminUserDTO = new AdminUserDTO();
-    AdminUserDTO userObj = new();
+    NewUserDTO userObj = new();
     List<UserDepartment> userDepartments = new();
     List<UserDesignation> userDesignations = new();
     List<UserGroup> userGroups = new();
     bool isAdmin = false;
+    bool isLoader = false;
+    private RenderFragment? renderFragment;
+    private AddUpdateUserComponent? addUpdateModal;
 }
 @functions {
     protected override async Task OnInitializedAsync()
     {
-        var response = await _user.GetAllAdminUsers();
-        userDepartments = await _user.GetAllUserDepartments();
-        userDesignations = await _user.GetAllUserDesignations();
-        userGroups = await _user.GetAllUserGroups();
-        if (response.Any())
+        isLoader = true;
+        try
         {
-            users = response.ToList();
+            userObj = new();
+            var response = await _user.GetAllAdminUsers();
+            userDepartments = await _user.GetAllUserDepartments();
+            userDesignations = await _user.GetAllUserDesignations();
+            userGroups = await _user.GetAllUserGroups();
+            if (response.Any())
+            {
+                users = response.ToList();
+            }
+            isLoader = false;
+            StateHasChanged();
         }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        
     }
     protected override Task OnAfterRenderAsync(bool firstRender)
     {
@@ -173,7 +114,7 @@
         return base.OnAfterRenderAsync(firstRender);
     }
     //Save user function
-    protected async Task SaveAdminUser(AdminUserDTO data)
+    protected async Task SaveAdminUser(NewUserDTO data)
     {
         data.RoleId = isAdmin ? 2 : 0;
         var response = await _user.SaveAdminUser(data);
@@ -181,14 +122,14 @@
         {
             adminUserDTO = new();
             await JS.InvokeVoidAsync("successAlert", "Success", response.Message);
-            userObj = new();
-            users = await _user.GetAllAdminUsers();
+            await OnInitializedAsync();
 
         }
         else
         {
             await JS.InvokeVoidAsync("errorAlert", "Error", response.Message);
         }
+        await JS.InvokeVoidAsync("hideUserForm");
         StateHasChanged();
     }
     protected async void LoadTable()
@@ -197,9 +138,22 @@
     }
     protected void GoToUserReport()
     {
-        _navigate.NavigateTo("/UserReport");
+        _navigate.NavigateTo("/Admin/Users/UserReport");
     }
     public void DepartmentChanged()
     {
+    }
+    public void OpenAddUpdateUseModal()
+    {
+        renderFragment = builder =>
+        {
+            builder.OpenComponent(0, typeof(AddUpdateUserComponent));
+            builder.AddAttribute(1, "CloseUserDialog", EventCallback.Factory.Create(this, CloseAddUpdateUserComponent));
+            builder.CloseComponent();
+        }; 
+    }
+    public void CloseAddUpdateUserComponent()
+    {
+        renderFragment = null; 
     }
 }

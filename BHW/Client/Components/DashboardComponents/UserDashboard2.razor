@@ -3,19 +3,49 @@
 @using Microsoft.AspNetCore.Components
 @using BHW.Client.Components
 @layout TemplateLayout
+@implements IDisposable
+
+<!--Loader component-->
+@* @if (isLoader)
+{
+	<div>
+		<img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+	</div>
+} *@
 
 <div class="main-content app-content">
-    <div class="main-container container">
-        <DashboardHeader />
-        <DashboardOverview />
-        <DashboardRisk />
-        <DashboardPhishing />
-        <DashboardTrainning />
-        <DashboardAssessment />
-        <DashboardFooter />
-    </div>
+	<div class="main-container container-fluid">
+		<DashboardHeader />
+		<DashboardOverview />
+		<DashboardRisk />
+		<DashboardPhishing />
+		<DashboardTrainning />
+		<DashboardAssessment />
+	</div>
+	
 </div>
 
 @code {
-
+	bool isLoader = false;
+	private CancellationTokenSource cts = new CancellationTokenSource();
+}
+@functions{
+	protected override Task OnInitializedAsync()
+	{
+		isLoader = true;
+		return base.OnInitializedAsync();	
+	}
+	protected override Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			isLoader = false;
+		}
+		return base.OnAfterRenderAsync(firstRender);
+	}
+	public void Dispose()
+	{
+		cts.Dispose();	
+	}
 }

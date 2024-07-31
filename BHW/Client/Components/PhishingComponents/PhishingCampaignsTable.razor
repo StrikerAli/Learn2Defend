@@ -216,14 +216,22 @@
     {
         if (firstRender)
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
-            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-            await LoadPhishingRiskHistory();
-            await LoadPhishingPieChartData();
-            await LoadAllCampaigns();
-            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
-            await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
-            await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
+            try
+            {
+                module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+                await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+                await LoadPhishingRiskHistory();
+                await LoadPhishingPieChartData();
+                await LoadAllCampaigns();
+                await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
+                await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
+                await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+            
          
 
             StateHasChanged();

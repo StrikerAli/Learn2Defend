@@ -5,7 +5,7 @@
 			<div class="card-body">
 				<div class="d-flex justify-content-between">
 				<h3 class="mb-1">Phishing Awareness Security</h3>
-				<NavLink class="btn btn-primary" href="Admin/CreatePhishingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
+				<NavLink class="btn btn-primary btn-sm" href="Admin/CreatePhishingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
 				</div>
 			
 				<div class="row mt-4">
@@ -42,10 +42,18 @@
 @functions{
 	protected override async Task OnInitializedAsync()
 	{
-		var response =await _phishingServices.GetPhishingCampaignsProgress();
-		if (response is not null && response.Success)
+		try
 		{
-			progressDTO = response.Data?? new();
+			var response = await _phishingServices.GetPhishingCampaignsProgress();
+			if (response is not null && response.Success)
+			{
+				progressDTO = response.Data ?? new();
+			}
+			StateHasChanged();
+		}
+		catch (Exception ex)
+		{
+			Console.WriteLine(ex.Message);
 		}
 	}
 }

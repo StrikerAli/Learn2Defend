@@ -1,0 +1,166 @@
+﻿@using BHW.Common.DTO.UserDTO
+@using Microsoft.AspNetCore.Components
+@inject IUserServices _user
+@inject IJSRuntime JS
+@inject NavigationManager _navigate
+@inject IAdminQuiz _adminUser
+
+<!--Loader component-->
+@if (isLoader)
+{
+    <div>
+        <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+    </div>
+}
+<div class="modal-content">
+    <div class="modal-header pd-x-20">
+        <h6 class="modal-title">Add New User</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
+        </button>
+    </div>
+
+    <EditForm Model="userObj" OnValidSubmit="@(()=> SaveAdminUser(userObj))">
+        <DataAnnotationsValidator />
+        <div class="modal-body pd-20">
+            <div class="row">
+                <div class="col-md-6 col-sm-12 col-xl-6">
+                    <div class="form-group">
+                        <label class="form-label template-font-size">First Name</label>
+                        <InputText class="form-control template-font-size" placeholder="Enter First Name" @bind-Value=@userObj.FirstName></InputText>
+                        <ValidationMessage For="@(()=> userObj.FirstName)" />
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 col-xl-6">
+                    <div class="form-group">
+                        <label class="form-label template-font-size">Last Name</label>
+                        <InputText class="form-control template-font-size" placeholder="Enter Last Name" @bind-Value=@userObj.LastName></InputText>
+                        <ValidationMessage For="@(()=> userObj.LastName)" />
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 col-xl-6">
+                    <div class="form-group">
+                        <label class="form-label template-font-size">Email</label>
+                        <input type="text" class="form-control template-font-size" placeholder="Enter Email" @bind=@userObj.Email></input>
+                        <ValidationMessage For="@(()=> userObj.Email)" />
+
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 col-xl-6">
+                    <div class="form-group">
+                        <label class="form-label template-font-size">Contact</label>
+                        <InputText class="form-control template-font-size" placeholder="Enter Contact Number" @bind-Value=@userObj.Contact></InputText>
+                        <ValidationMessage For="@(()=> userObj.Contact)" />
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 col-xl-6">
+                    <div class="form-group">
+                        <label class="form-label template-font-size">Department</label>
+                        <InputSelect class="form-control template-font-size form-select select2" TValue="int" placeholder="Role" @bind-Value="@userObj.DepartmentId" @bind-Value:after="DepartmentChanged">
+                            @foreach (var item in userDepartments)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 col-xl-6">
+                    <div class="form-group">
+                        <label class="form-label template-font-size">Designation</label>
+                        <InputSelect class="form-control template-font-size form-select select2" TValue="int" placeholder="Role" @bind-Value="@userObj.DesignationId" @bind-Value:after="DepartmentChanged">
+                            @foreach (var item in userDesignations)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 col-xl-6">
+                    <div class="form-group">
+                        <label class="form-label template-font-size">Group</label>
+                        <InputSelect class="form-control template-font-size form-select select2" TValue="int" placeholder="Role" @bind-Value="@userObj.GroupId" @bind-Value:after="DepartmentChanged">
+                            @foreach (var item in userGroups)
+                            {
+                                <option value="@item.Id">@item.Name</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </div>
+                <div class="col-md-6 col-sm-12 col-xl-6" style="margin-top:27px !important">
+                    <div class="form-group">
+                        <label class="custom-control custom-checkbox form-label">
+                            <input type="checkbox" class="custom-control-input" @bind-value=@isAdmin name="example-checkbox1" />
+                            <span class="custom-control-label label-weight">Want to make Admin? <i class="fa fa-info-circle text-info" data-bs-toggle="tooltip" data-bs-placement="top" title="Make user admin and email will send to user to set password for admin login." aria-describedby="tooltip"></i></span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- modal-body -->
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" @onclick=@CloseDialog>Close</button>
+        </div>
+    </EditForm>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback CloseUserDialog { get; set; }
+    AdminUserDTO adminUserDTO = new AdminUserDTO();
+    NewUserDTO userObj = new();
+    List<UserDepartment> userDepartments = new();
+    List<UserDesignation> userDesignations = new();
+    List<UserGroup> userGroups = new();
+    bool isAdmin = false;
+    bool isLoader = false;
+}
+@functions{
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            userObj = new();
+            userDepartments = await _user.GetAllUserDepartments();
+            userDesignations = await _user.GetAllUserDesignations();
+            userGroups = await _user.GetAllUserGroups();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+    }
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await JS.InvokeVoidAsync("loadMultipleSelect");
+        }
+    }
+    //Save user function
+    protected async Task SaveAdminUser(NewUserDTO data)
+    {
+        isLoader = true;
+        data.RoleId = isAdmin ? 2 : 0;
+        var response = await _user.SaveAdminUser(data);
+        if (response.Success)
+        {
+            adminUserDTO = new();
+            await JS.InvokeVoidAsync("successAlert", "Success", response.Message);
+        }
+        else
+        {
+            await JS.InvokeVoidAsync("errorAlert", "Error", response.Message);
+        }
+        isLoader = false;
+        CloseDialog();
+    }
+    public void DepartmentChanged()
+    {
+    }
+    public async void CloseDialog()
+    {
+        await CloseUserDialog.InvokeAsync();
+    }
+
+}

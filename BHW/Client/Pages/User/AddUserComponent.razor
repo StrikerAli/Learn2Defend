@@ -1,6 +1,6 @@
 ﻿@using BHW.Common.DTO.UserDTO
 
-<RadzenTemplateForm Data="@adminUserDTO" Submit="@((AdminUserDTO args) => { SaveAdminUser(args);})">
+<RadzenTemplateForm Data="@adminUserDTO" Submit="@((NewUserDTO args) => { SaveAdminUser(args);})">
 
     <RadzenFieldset Text="Add New User">
         <div class="row">

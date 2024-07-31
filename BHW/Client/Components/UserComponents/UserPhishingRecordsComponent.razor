@@ -1,0 +1,48 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <div class="card-title">
+            <div class="d-flex">
+                <div class="avatar avatar-md rounded-circle bg-primary-transparent">
+                    <i class="fa fa-envelope-open fa-stack-1x text-primary"></i>
+                </div>
+                <div class="d-flex ms-3 mt-3">
+                    <p class="mb-0 fw-semibold">Personal Phish-prone Percentage:</p>
+                    <h5 class="fw-bold text-dark mb-0">&nbsp; 0%</h5>
+                </div>
+            </div>
+        </div>
+        <div class="btn-list d-sm-flex">
+
+            <button class="btn btn-sm btn-primary" type="button"><i class="fa fa-download"></i> Download Report</button>
+
+        </div>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="userTbl">
+                <thead>
+                    <tr>
+                        <th scope="col">Deliverd</th>
+                        <th scope="col">Clicked</th>
+                        <th scope="col">QR Code Scanned</th>
+                        <th scope="col">Replied</th>
+                        <th scope="col">Attachment Opened</th>
+                        <th scope="col">Macro Enabled</th>
+                        <th scope="col">Data Entered</th>
+                        <th scope="col">Reported</th>
+                        <th scope="col">Template Name</th>
+                    </tr>
+                </thead>
+                <tbody>
+                 
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+
+}

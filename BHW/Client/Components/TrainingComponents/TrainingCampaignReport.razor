@@ -105,11 +105,19 @@
     {
         if (!string.IsNullOrEmpty(Id))
         {
-            var userResp =await _trainingServices.GetAllUserTrainingReportsByRowId(Id);
-            if (userResp is not null && userResp.Data.Any())
+            try
             {
-                userTrainingReports = userResp.Data.ToList(); 
+                var userResp = await _trainingServices.GetAllUserTrainingReportsByRowId(Id);
+                if (userResp is not null && userResp.Data.Any())
+                {
+                    userTrainingReports = userResp.Data.ToList();
+                }
             }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+           
         }
         StateHasChanged();
     }
@@ -117,7 +125,15 @@
     {
         if (firstRender)
         {
-            await  _jsRuntime.InvokeVoidAsync("loadTrainingCampaignsReportTable");
+            try
+            {
+                await _jsRuntime.InvokeVoidAsync("loadTrainingCampaignsReportTable");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+          
         }
     }
     private void GoToUserProfile(string Id)

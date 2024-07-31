@@ -7,120 +7,126 @@
 @inject IPhishingServices _phishingService
 @inject NavigationManager _navigation
 @implements IAsyncDisposable
+@implements IDisposable
 
-<!-- START PAGE-HEADER -->
-<div class="page-header main-container container-fluid px-5 container">
-	<h4 class="page-title">Campaigns</h4>
-	<ol class="breadcrumb">
-		<li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
-		<li class="breadcrumb-item"><NavLink href="Admin/PhishingPage">Phishing</NavLink></li>
-		<li class="breadcrumb-item active" aria-current="page">Campaigns</li>
-	</ol>
-</div>
-<!-- END PAGE-HEADER -->
 <!--Loader component-->
 @if (isLoader)
 {
-	<div>
-		<img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+    <div>
+        <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
 
-	</div>
+    </div>
 }
-	<!-- START ROW -->
-<div class="main-container container-fluid">
-	<div class="row">
-		<PhishingReportAnalytics CampaignDetails=campaignReportDTO CampaignGraphData=campaignGraphData />
-		@* <PhishingCampaignReport PhishingRecords="phishingRecords" /> *@
-		@* <PhishingCampaignHistoryReport PhishingHistory="phishingHistory" PhishingRecords="phishingRecords" /> *@
-        <!-- user campaign clicks report -->
-        <div class="row">
-            <div class="col-md-12 col-xl-12 col-lg-12">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <div class="card-title">Reports</div>
-                        <button class="btn btn-sm btn-primary text-wrap" type="button">Download Report <i class="bi bi-download ms-1"></i></button>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table card-table table-bordered table-vcenter text-dark text-nowrap mb-0 campaignHistoryTable" id="phishingCampaignReportsTbl">
-                                <thead>
-                                    <tr>
-                                        <th>Name </th>
-                                        <th>Email</th>
-                                        <th>Clicks</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @{
-                                        if (phishingRecords is not null && phishingRecords.Any())
-                                        {
-                                            foreach (var item in phishingRecords)
-                                            {
-                                                <tr>
-                                                    <td>@item.FullName</td>
-                                                    <td>@item.Email</td>
-                                                    <td class="text-center"><i class="fa @(item.Click ? "fa-check text-primary" : "fa-minus")"></i></td>
-                                                </tr>
-                                            }
-                                        }
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div><!-- END ROW-4 -->
-        <!-- START ROW-4 -->
-        <div class="row">
-            <div class="col-md-12 col-xl-12 col-lg-12">
-                <div class="card">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <div class="card-title">Campaign: Bank Fraud</div>
-                        <button class="btn btn-sm btn-primary text-wrap" type="button">Download All Failuers <i class="bi bi-download ms-1"></i></button>
-                    </div>
-                    <div class="card-body">
-                        <div class="table-responsive">
-                            <table class="table card-table table-bordered table-vcenter text-dark text-nowrap mb-0 campaignHistoryTable" id="phishingCampaignHistoryTbl">
-                                <thead>
-                                    <tr>
-                                        <th>Subject </th>
-                                        <th>Started On</th>
-                                        <th>Number Of Users</th>
-                                        <th>Phish-prone %</th>
-                                        <th>Status</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @{
-                                        if (phishingHistory is not null && phishingHistory.Any())
-                                        {
-                                            foreach (var item in phishingHistory)
-                                            {
-                                                <tr>
-                                                    <td>
-                                                        <a class="text-info" href="javascript:void(0);" @onclick=@(()=> NavigateToCampaignDetail($"PhishingCampaignDetailPage/{item.RowId.ToString()}"))>@item.Subject</a>
-                                                    </td>
-                                                    <td>@item.DateCreated?.ToString("MM/dd/yyyy")</td>
-                                                    <td>@item.NumberOfUsers</td>
-                                                    <td class="text-primary">@item.PhishProne%</td>
-                                                    <td><span class="badge @(item.Status == Common.Enum.CampaignStatus.Active ? "bg-success" : "bg-danger" )">@item.Status.ToString()</span></td>
-                                                </tr>
-                                            }
-                                        }
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div><!-- END ROW-4 -->
-	</div>
 
+<div class="main-content app-content">
+    <div class="main-container container-fluid">
+        <!-- START PAGE-HEADER -->
+        <div class="page-header main-container container-fluid px-5 container">
+            <h4 class="page-title">Campaigns</h4>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><NavLink href="UserDashboard2">Home</NavLink></li>
+                <li class="breadcrumb-item"><NavLink href="Admin/PhishingPage">Phishing</NavLink></li>
+                <li class="breadcrumb-item active" aria-current="page">Campaigns</li>
+            </ol>
+        </div>
+        <!-- END PAGE-HEADER -->
+        <!-- START ROW -->
+        <div class="main-container container-fluid">
+            <div class="row">
+                <PhishingReportAnalytics CampaignDetails=campaignReportDTO CampaignGraphData=campaignGraphData />
+                @* <PhishingCampaignReport PhishingRecords="phishingRecords" /> *@
+                @* <PhishingCampaignHistoryReport PhishingHistory="phishingHistory" PhishingRecords="phishingRecords" /> *@
+                <!-- user campaign clicks report -->
+                <div class="row">
+                    <div class="col-md-12 col-xl-12 col-lg-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div class="card-title">Reports</div>
+                                <button class="btn btn-sm btn-primary text-wrap" type="button">Download Report <i class="bi bi-download ms-1"></i></button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table card-table table-bordered table-vcenter text-dark text-nowrap mb-0 campaignHistoryTable" id="phishingCampaignReportsTbl">
+                                        <thead>
+                                            <tr>
+                                                <th>Name </th>
+                                                <th>Email</th>
+                                                <th>Clicks</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{
+                                                if (phishingRecords is not null && phishingRecords.Any())
+                                                {
+                                                    foreach (var item in phishingRecords)
+                                                    {
+                                                        <tr>
+                                                            <td>@item.FullName</td>
+                                                            <td>@item.Email</td>
+                                                            <td class="text-center"><i class="fa @(item.Click ? "fa-check text-primary" : "fa-minus")"></i></td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- END ROW-4 -->
+                <!-- START ROW-4 -->
+                <div class="row">
+                    <div class="col-md-12 col-xl-12 col-lg-12">
+                        <div class="card">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <div class="card-title">Campaign: Bank Fraud</div>
+                                <button class="btn btn-sm btn-primary text-wrap" type="button">Download All Failuers <i class="bi bi-download ms-1"></i></button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table card-table table-bordered table-vcenter text-dark text-nowrap mb-0 campaignHistoryTable" id="phishingCampaignHistoryTbl">
+                                        <thead>
+                                            <tr>
+                                                <th>Subject </th>
+                                                <th>Started On</th>
+                                                <th>Number Of Users</th>
+                                                <th>Phish-prone %</th>
+                                                <th>Status</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @{
+                                                if (phishingHistory is not null && phishingHistory.Any())
+                                                {
+                                                    foreach (var item in phishingHistory)
+                                                    {
+                                                        <tr>
+                                                            <td>
+                                                                <a class="text-info" href="javascript:void(0);" @onclick=@(()=> NavigateToCampaignDetail($"PhishingCampaignDetailPage/{item.RowId.ToString()}"))>@item.Subject</a>
+                                                            </td>
+                                                            <td>@item.DateCreated?.ToString("MM/dd/yyyy")</td>
+                                                            <td>@item.NumberOfUsers</td>
+                                                            <td class="text-primary">@item.PhishProne%</td>
+                                                            <td><span class="badge @(item.Status == Common.Enum.CampaignStatus.Active ? "bg-success" : "bg-danger" )">@item.Status.ToString()</span></td>
+                                                        </tr>
+                                                    }
+                                                }
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div><!-- END ROW-4 -->
+            </div>
+
+        </div>
+
+        <!-- END ROW -->
+    </div>
 </div>
-	
-	<!-- END ROW -->
 
 
 @code {
@@ -135,23 +141,39 @@
     bool isLoader = false;
     private DotNetObjectReference<PhishingReportsPage>? objRef;
     private IJSObjectReference? module;
+    private CancellationTokenSource cts = new CancellationTokenSource();
 }
 @functions{
-	protected override async Task OnInitializedAsync()
-	{
-		isLoader = true;
-		await LoadPhishingRecordsAndHistory();
-        //Initialize Global DotNet variable for calling C# from JS
-        objRef = DotNetObjectReference.Create(this);
-		isLoader = false;
-	}
+    protected override async Task OnInitializedAsync()
+    {
+        isLoader = true;
+        try
+        {
+            await LoadPhishingRecordsAndHistory();
+            //Initialize Global DotNet variable for calling C# from JS
+            objRef = DotNetObjectReference.Create(this);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine(ex.Message);
+        }
+        isLoader = false;
+    }
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
         {
-            module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
-            await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-            await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsHistoryTable");
+            try
+            {
+                module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
+                await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+                await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignsHistoryTable");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex.Message);
+            }
+           
         }
     }
     [JSInvokable("HideLoader")]
@@ -160,18 +182,18 @@
         isLoader = false;
         StateHasChanged();
     }
-	private async Task LoadPhishingRecordsAndHistory()
-	{
-		if (!string.IsNullOrEmpty(Id))
-		{
-			phishingRecords = await _phishingService.GetPhishingReportsByCampaignId(Id);
-			phishingHistory = await _phishingService.GetPhishingHistoryByCampaignId(Id);
-			campaignReportDTO = await _phishingService.GetPhishingCampaignDetailsById(Id);
-			campaignGraphData = await _phishingService.GetSinglePhishingCampaignGraphDataById(Id);
-		}
-		StateHasChanged();
+    private async Task LoadPhishingRecordsAndHistory()
+    {
+        if (!string.IsNullOrEmpty(Id))
+        {
+            phishingRecords = await _phishingService.GetPhishingReportsByCampaignId(Id);
+            phishingHistory = await _phishingService.GetPhishingHistoryByCampaignId(Id);
+            campaignReportDTO = await _phishingService.GetPhishingCampaignDetailsById(Id);
+            campaignGraphData = await _phishingService.GetSinglePhishingCampaignGraphDataById(Id);
+        }
+        StateHasChanged();
 
-	}
+    }
     async ValueTask IAsyncDisposable.DisposeAsync()
     {
         if (module is not null)
@@ -179,7 +201,11 @@
             await module.DisposeAsync();
         }
     }
-    public void Dispose() => objRef?.Dispose();
+    public void Dispose()
+    {
+        cts.Dispose();
+        objRef?.Dispose();
+    } 
     public void NavigateToCampaignDetail(string component)
     {
         _navigation.NavigateTo($"/{component}");

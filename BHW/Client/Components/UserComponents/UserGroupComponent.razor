@@ -9,9 +9,9 @@
 
 <div class="card">
     <div class="card-header d-flex justify-content-between align-items-center">
-        <div class="card-title">User Groups</div>
+        <div class="card-title">Groups</div>
         <div class="btn-list d-sm-flex">
-            <button class="btn btn-primary btn-small" type="button" data-bs-toggle="modal" data-bs-target="#addGroupModal">
+            <button class="btn btn-primary btn-sm" type="button" data-bs-toggle="modal" data-bs-target="#addGroupModal">
                 <i class="fa fa-pencil-square-o ms-1"></i>Add New Group
             </button>
         </div>
@@ -127,9 +127,9 @@
 
 
 @code {
-    IEnumerable<UserGroup>? resultData;
+    IEnumerable<UserGroup>? resultData = new List<UserGroup>();
     UserGroup dataObj = new UserGroup();
-    UserGroup groupToDelete;
+    UserGroup groupToDelete = new();
     bool isLoading = false;
 
     protected override async Task OnInitializedAsync()

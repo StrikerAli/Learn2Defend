@@ -3,7 +3,17 @@
 @inject IDashboardServices _dashboardService
 @implements IAsyncDisposable
 
-<div class="row">
+@* <!--Loader component-->
+@if (isLoader)
+{
+	<div>
+		<img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
+
+	</div>
+} *@
+
+
+<div class="row" style="margin-top:-20px !important">
 	<div class="col-12">
 		<div class="card Relatedpost nested-media">
 			<div class="card-header justify-content-between">
@@ -67,18 +77,29 @@
 	PhishingRiskDTO phishingRiskDTO = new();
 	PhishingChartDTO chartData = new();
 	private IJSObjectReference? module;
+	bool isLoader = false;
 }
 @functions {
 	protected override async Task OnInitializedAsync()
 	{
-		phishingRiskDTO = await _dashboardService.GetPhishingRisk();
+		isLoader = true;
+		try
+		{
+			phishingRiskDTO = await _dashboardService.GetPhishingRisk();
+			chartData = await _dashboardService.GetPhishingChartData();
+		}
+		catch (Exception ex) 
+		{
+			Console.WriteLine(ex.Message);
+		}
+		
+		isLoader = false;
 	}
 	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)
 		{
 			module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
-			chartData = await _dashboardService.GetPhishingChartData();
 			await jsRuntime.InvokeVoidAsync("multiColorChart", chartData);
 		}
 	}
