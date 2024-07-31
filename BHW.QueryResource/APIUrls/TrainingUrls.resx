@@ -135,4 +135,10 @@
   <data name="GetTrainingCampaignGraphDataById" xml:space="preserve">
     <value>/api/Training/GetTrainingCampaignGraphDataById?Id=</value>
   </data>
+  <data name="GetTrainingCampaignV2ById" xml:space="preserve">
+    <value>/api/Training/GetTrainingCampaignV2ById?Id=</value>
+  </data>
+  <data name="UpdateTrainingCampaignV2" xml:space="preserve">
+    <value>/api/Training/UpdateTrainingCampaignV2</value>
+  </data>
 </root>

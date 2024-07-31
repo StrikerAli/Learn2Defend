@@ -1,4 +1,5 @@
 ﻿using BHW.Common.DTO.DashboardDTO;
+using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Models;
 using BHW.Common.ResponseModel;
@@ -16,5 +17,10 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<TrainingCampaignDetailsDTO>> GetTrainingCampaignAnalyticsById(string Id);
         Task<ServiceResponse<RiskHistoryDTO>> GetTrainingCampaignGraphDataById(string Id);
         Task<ServiceResponse<List<UserTrainingReport>>> GetAllUserTrainingReportsByRowId(string Id);
-	}
+        Task<ServiceResponse<TrainingCampaignV2>> GetTrainingCampaignV2ById(string Id);
+
+        Task<ServiceResponse<string>> UpdateTrainingCampaignV2(TrainingCampaignV2 data);
+
+
+    }
 }

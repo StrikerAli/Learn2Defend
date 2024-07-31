@@ -113,5 +113,23 @@ namespace BHW.QueryResource.APIUrls {
                 return ResourceManager.GetString("GetTrainingCampaignGraphDataById", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/GetTrainingCampaignV2ById?Id=.
+        /// </summary>
+        public static string GetTrainingCampaignV2ById {
+            get {
+                return ResourceManager.GetString("GetTrainingCampaignV2ById", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to /api/Training/UpdateTrainingCampaignV2.
+        /// </summary>
+        public static string UpdateTrainingCampaignV2 {
+            get {
+                return ResourceManager.GetString("UpdateTrainingCampaignV2", resourceCulture);
+            }
+        }
     }
 }
