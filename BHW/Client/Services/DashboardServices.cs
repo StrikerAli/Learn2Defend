@@ -61,5 +61,15 @@ namespace BHW.Client.Services
 			}
 			return organization.Data;
 		}
+		public async Task<List<TrainingRecentStatusDTO>> GetProficiencyAssessmentChartData()
+		{
+			string url = "/api/Dashboard/GetProficiencyAssessmentChartData";
+			var organization = await _httpService.Get<ServiceResponse<List<TrainingRecentStatusDTO>>>(url);
+			if (organization.Data is null)
+			{
+				return new List<TrainingRecentStatusDTO>();
+			}
+			return organization.Data;
+		}
 	}
 }

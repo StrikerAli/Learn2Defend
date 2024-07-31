@@ -525,6 +525,24 @@ namespace BHW.Server.Controllers
 			}
 			return response;
 		}
+        [HttpGet("GetProficiencyAssessmentChartData")]
+        public async Task<ServiceResponse<string>> GetProficiencyAssessmentChartData()
+        {
+            ServiceResponse<string> response = new();
+            try
+            {
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var allAssesements = await _unitOfWork.TrainingCampaignV2Repositiry.GetAllWithNavigations(x => x.IsActive && x.AdminId == userId);
+                var groupByData = allAssesements.GroupBy(x => x.CampaignCategories.GroupBy(x => x.CategoryName)); 
+            }
+            catch (Exception)
+            {
 
-	}
+                throw;
+            }
+            return response;
+        }
+
+
+    }
 }
