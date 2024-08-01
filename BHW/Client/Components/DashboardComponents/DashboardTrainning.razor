@@ -1,17 +1,18 @@
 ﻿@using BHW.Common.DTO.DashboardDTO;
-@inject IJSRuntime jsRuntime
+@inject IJSRuntime JS
 @inject NavigationManager _navigation
 @inject IDashboardServices _dashboardServices
 @implements IDisposable 
+@implements IAsyncDisposable
 
-@* <!--Loader component-->
+<!--Loader component-->
 @if (isLoader)
 {
 	<div>
 		<img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
 
 	</div>
-} *@
+}
 
 
 <div class="row">
@@ -62,7 +63,9 @@
 	private CancellationTokenSource cts = new CancellationTokenSource();
 	bool isLoader = false;
 	List<string> colorsCodes = new();
- }
+	//private DotNetObjectReference<DashboardTrainning>? objRef;
+	private IAsyncDisposable? module;
+}
 @functions {
 	protected override async Task OnInitializedAsync()
 	{
@@ -71,7 +74,7 @@
 		{
 			data = await _dashboardServices.GetTrainingActivityChart();
 			trainingRecents = await _dashboardServices.GetRecentTrainingCampaignsStatus();
-			await jsRuntime.InvokeVoidAsync("loadTrainingDashboardChart", data);
+			await JS.InvokeVoidAsync("loadTrainingDashboardChart", data);
 			colorsCodes = new() { "bg-primary", "bg-secondary", "bg-danger", "bg-warning" };
 			if (trainingRecents.Any())
 			{
@@ -92,6 +95,9 @@
 	{
 		if (firstRender)
 		{
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/chart.js");
+			//await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
 			//await jsRuntime.InvokeVoidAsync("loadTrainingAnalyticsChart");
 			
 		}
@@ -106,5 +112,12 @@
 	public void Dispose()
 	{
 		cts.Dispose();
+	}
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		if (module is not null)
+		{
+			await module.DisposeAsync();
+		}
 	}
 }

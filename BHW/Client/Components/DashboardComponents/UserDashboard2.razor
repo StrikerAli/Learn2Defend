@@ -43,9 +43,9 @@
 	{
 		if (firstRender)
 		{
-			module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
-			module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/chart.js");
-			await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/chart.js");
+			//await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
 			isLoader = false;
 		}
 	}

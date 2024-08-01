@@ -21,66 +21,6 @@ var optionpie = {
         animateRotate: true
     }
 };
-async function loadDashBoardChartLine(dates, list) {
-    /*LIne-Chart */
-    var ctx = document.getElementById("chartLine").getContext('2d');
-    var myChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: dates,
-            datasets: [{
-                label: 'Risk Score %',
-                data: list,
-                borderWidth: 2,
-                backgroundColor: 'transparent',
-                borderColor: '#564ec1',
-                borderWidth: 3,
-                lineTension: 0.3,
-                pointBackgroundColor: '#ffffff',
-                pointRadius: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            scales: {
-                x: {
-                    ticks: {
-                        color: "#9ba6b5",
-                    },
-                    display: true,
-                    grid: {
-                        display: true,
-                        color: 'rgba(119, 119, 142, 0.08)',
-                        drawBorder: false,
-                    },
-                },
-                y: {
-                    ticks: {
-                        color: "#9ba6b5",
-                    },
-                    display: true,
-                    grid: {
-                        display: true,
-                        color: 'rgba(119, 119, 142, 0.08)',
-                        drawBorder: false,
-                    },
-                    scaleLabel: {
-                        display: false,
-                        labelString: 'Thousands',
-                        fontColor: 'rgba(119, 119, 142, 0.2)'
-                    }
-                }
-            },
-            legend: {
-                labels: {
-                    fontColor: "#9ba6b5"
-                },
-            },
-        }
-    });
-}
 /* Chartjs (#users) closed */
 
 /* Apex chart */
@@ -161,7 +101,7 @@ var options = {
     }],
     colors: ['#564ec1', '#04cad0', '#f7b731'],
 }
-
+// Use less function
 function loadTrainingAnalyticsChart(dataObj) {
 
     /* Area Chart*/

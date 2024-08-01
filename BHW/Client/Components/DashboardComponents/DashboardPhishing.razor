@@ -1,5 +1,5 @@
 ﻿@using BHW.Common.DTO.DashboardDTO;
-@inject IJSRuntime jsRuntime
+@inject IJSRuntime JS
 @inject IDashboardServices _dashboardService
 @implements IAsyncDisposable
 
@@ -76,7 +76,8 @@
 @code {
 	PhishingRiskDTO phishingRiskDTO = new();
 	PhishingChartDTO chartData = new();
-	private IJSObjectReference? module;
+	//private DotNetObjectReference<DashboardPhishing>? objRef;
+	private IAsyncDisposable? module;
 	bool isLoader = false;
 }
 @functions {
@@ -99,8 +100,18 @@
 	{
 		if (firstRender)
 		{
-			module = await jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
-			await jsRuntime.InvokeVoidAsync("multiColorChart", chartData);
+			try
+			{
+				//module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
+				//module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/chart.js");
+				//await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+				await JS.InvokeVoidAsync("loadPhishingDashboardChart", chartData);
+			}
+			catch (Exception ex)
+			{
+				
+				Console.WriteLine(ex.Message);
+			}
 		}
 	}
 	async ValueTask IAsyncDisposable.DisposeAsync()
