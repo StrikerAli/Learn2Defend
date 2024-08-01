@@ -11,5 +11,6 @@ namespace BHW.Common.DTO.DashboardDTO
         public string? CampaignId { get; set; }
         public string? CampaignName { get; set; }
         public decimal Value { get; set; }
+        public string? ColorClass { get; set; }
     }
 }

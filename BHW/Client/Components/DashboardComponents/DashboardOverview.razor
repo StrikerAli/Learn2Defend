@@ -1,6 +1,8 @@
 ﻿@using BHW.Common.DTO.DashboardDTO;
+@inject IJSRuntime JS
 @inject IDashboardServices _dashboardService
 @implements IDisposable
+@implements IAsyncDisposable
 
 <!--Loader component-->
 @if (isLoader)
@@ -55,6 +57,8 @@
 	OrganizationDTO data = new();
 	bool isLoader = false;
 	private CancellationTokenSource cts = new CancellationTokenSource();
+	//private DotNetObjectReference<DashboardOverview>? objRef;
+	private IAsyncDisposable? module;
 }
 @functions{
 
@@ -72,9 +76,25 @@
 		}
 		isLoader = false;
 	}
+	protected override async Task OnAfterRenderAsync(bool firstRender)
+	{
+		if (firstRender)
+		{
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/chart.js");
+			//await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
+			isLoader = false;
+		}
+	}
 	public void Dispose()
 	{
 		cts.Dispose();
 	}
-
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		if (module is not null)
+		{
+			await module.DisposeAsync();
+		}
+	}
 }

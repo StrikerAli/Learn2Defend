@@ -21,66 +21,6 @@ var optionpie = {
         animateRotate: true
     }
 };
-function loadDashBoardChartLine(dates, list) {
-    /*LIne-Chart */
-    var ctx = document.getElementById("chartLine").getContext('2d');
-    var myChart = new Chart(ctx, {
-        type: 'line',
-        data: {
-            labels: dates,
-            datasets: [{
-                label: 'Risk Score %',
-                data: list,
-                borderWidth: 2,
-                backgroundColor: 'transparent',
-                borderColor: '#564ec1',
-                borderWidth: 3,
-                lineTension: 0.3,
-                pointBackgroundColor: '#ffffff',
-                pointRadius: 2
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-
-            scales: {
-                x: {
-                    ticks: {
-                        color: "#9ba6b5",
-                    },
-                    display: true,
-                    grid: {
-                        display: true,
-                        color: 'rgba(119, 119, 142, 0.08)',
-                        drawBorder: false,
-                    },
-                },
-                y: {
-                    ticks: {
-                        color: "#9ba6b5",
-                    },
-                    display: true,
-                    grid: {
-                        display: true,
-                        color: 'rgba(119, 119, 142, 0.08)',
-                        drawBorder: false,
-                    },
-                    scaleLabel: {
-                        display: false,
-                        labelString: 'Thousands',
-                        fontColor: 'rgba(119, 119, 142, 0.2)'
-                    }
-                }
-            },
-            legend: {
-                labels: {
-                    fontColor: "#9ba6b5"
-                },
-            },
-        }
-    });
-}
 /* Chartjs (#users) closed */
 
 /* Apex chart */
@@ -161,7 +101,7 @@ var options = {
     }],
     colors: ['#564ec1', '#04cad0', '#f7b731'],
 }
-
+// Use less function
 function loadTrainingAnalyticsChart(dataObj) {
 
     /* Area Chart*/
@@ -222,59 +162,7 @@ function loadTrainingAnalyticsChart(dataObj) {
         }
     });
 }
-function loadAssessmentChart() {
 
-    var ctx = document.getElementById("analyticAssessment");
-    var myChart = new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ["Incident Reporting", "Mobile Devices", "Internet Use", "Social Media", "Email Security", "Passwords and Authentication", "Human Firewall"],
-            datasets: [{
-                label: "RAA(Risk-Awareness Assessment) %",
-                data: [65, 59, 80, 81, 56, 55, 40],
-                borderColor: "#564ec1",
-                borderWidth: "0",
-                backgroundColor: "#564ec1"
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            scales: {
-                x: {
-                    barPercentage: 0.4,
-                    barValueSpacing: 0,
-                    barDatasetSpacing: 0,
-                    barRadius: 0,
-                    ticks: {
-                        color: "#9ba6b5",
-                    },
-                    grid: {
-                        display: true,
-                        color: 'rgba(119, 119, 142, 0.08)',
-                        drawBorder: false,
-                    },
-                },
-                y: {
-                    ticks: {
-                        beginAtZero: true,
-                        color: "#9ba6b5",
-                    },
-                    grid: {
-                        display: true,
-                        color: 'rgba(119, 119, 142, 0.08)',
-                        drawBorder: false,
-                    },
-                }
-            },
-            legend: {
-                labels: {
-                    color: "#9ba6b5"
-                },
-            },
-        }
-    });
-}
 function analyticsChart() {
     
     chart2.updateOptions({ colors: ["rgb(#564EC1)", "#f7b731", "#04cad0"] });
