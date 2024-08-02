@@ -1030,7 +1030,6 @@ namespace BHW.Server.Controllers
         {
             ServiceResponse<string> response = new();
             TrainingCampaignV2 campaign = new();
-            List<UserPhishingReport> userReports = new();
             try
             {
                 if (data is not null)
@@ -1056,5 +1055,46 @@ namespace BHW.Server.Controllers
             return response;
         }
         #endregion
+        #region Clone Training Campaign V2
+        [HttpPost("CloneTrainingCampaignV2")]
+        public async Task<ServiceResponse<string>> CloneTrainingCampaignV2(TrainingCampaignV2 data)
+        {
+            ServiceResponse<string> response = new();
+            try
+            {
+                if (data != null)
+                {
+                    // Create a new instance of TrainingCampaignV2 and copy properties
+                    var newCampaign = new TrainingCampaignV2
+                    {
+                        Name = data.Name,
+                        AdminId = data.AdminId,
+                        Status = CampaignStatus.Active,
+                        StartDate = data.StartDate,
+                        SpecificEndDate = data.SpecificEndDate,
+                        TrainingFrequency = data.TrainingFrequency,
+                        OverDays = data.OverDays,
+                        OverPeriod = data.OverPeriod,
+                    };
+
+                    var result = await _unitOfWork.TrainingCampaignV2Repositiry.Add(newCampaign);
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Campaign cloned successfully.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+                response.Message = "Something went wrong while cloning campaign.";
+            }
+            return response;
+        }
+
+        #endregion
+
     }
 }

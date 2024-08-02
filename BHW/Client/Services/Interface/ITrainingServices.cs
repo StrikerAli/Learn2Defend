@@ -20,6 +20,8 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<TrainingCampaignV2>> GetTrainingCampaignV2ById(string Id);
 
         Task<ServiceResponse<string>> UpdateTrainingCampaignV2(TrainingCampaignV2 data);
+        Task<ServiceResponse<string>> CloneTrainingCampaignV2(TrainingCampaignV2 data);
+
 
 
     }

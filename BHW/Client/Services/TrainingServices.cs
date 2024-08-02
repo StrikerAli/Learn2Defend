@@ -57,5 +57,11 @@ namespace BHW.Client.Services
             ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
             return response;
         }
+        public async Task<ServiceResponse<string>> CloneTrainingCampaignV2(TrainingCampaignV2 data)
+        {
+            string url = APIUrl.CloneTrainingCampaignV2;
+            ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
+            return response;
+        }
     }
 }
