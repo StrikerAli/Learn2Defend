@@ -1,9 +1,10 @@
 ﻿@page "/UserDashboard2"
-@inject IJSRuntime jsRuntime
+@inject IJSRuntime JS
 @using Microsoft.AspNetCore.Components
 @using BHW.Client.Components
 @layout TemplateLayout
 @implements IDisposable
+@implements IAsyncDisposable
 
 <!--Loader component-->
 @* @if (isLoader)
@@ -29,6 +30,8 @@
 @code {
 	bool isLoader = false;
 	private CancellationTokenSource cts = new CancellationTokenSource();
+	private DotNetObjectReference<UserDashboard2>? objRef;
+	private IAsyncDisposable? module;
 }
 @functions{
 	protected override Task OnInitializedAsync()
@@ -36,16 +39,25 @@
 		isLoader = true;
 		return base.OnInitializedAsync();	
 	}
-	protected override Task OnAfterRenderAsync(bool firstRender)
+	protected override async Task OnAfterRenderAsync(bool firstRender)
 	{
 		if (firstRender)
 		{
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
+			//module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/chart.js");
+			//await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
 			isLoader = false;
 		}
-		return base.OnAfterRenderAsync(firstRender);
 	}
 	public void Dispose()
 	{
 		cts.Dispose();	
+	}
+	async ValueTask IAsyncDisposable.DisposeAsync()
+	{
+		if (module is not null)
+		{
+			await module.DisposeAsync();
+		}
 	}
 }

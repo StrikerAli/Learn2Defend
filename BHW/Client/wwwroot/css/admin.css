@@ -176,3 +176,15 @@
 .validation-message {
 font-size : smaller !important;
 }
+#trainingActivityChartId > svg > g > g > g.nv-barsWrap.nvd3-svg > g > g > g > g > g:nth-child(1) > rect {
+width:90px !important;
+}
+#trainingActivityChartId > svg > g > g > g.nv-barsWrap.nvd3-svg > g > g > g > g > g:nth-child(2) > rect {
+    width: 90px !important;
+}
+#trainingActivityChartId > svg > g > g > g.nv-barsWrap.nvd3-svg > g > g > g > g > g:nth-child(3) > rect {
+    width: 90px !important;
+}
+#trainingActivityChartId > svg > g > g > g.nv-barsWrap.nvd3-svg > g > g > g > g > g:nth-child(4) > rect {
+    width: 90px !important;
+}
