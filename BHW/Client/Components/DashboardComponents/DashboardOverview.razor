@@ -47,6 +47,7 @@
 						<h6 class="mb-3">Overall Organization Risk</h6>
 						<h2 class="mb-1 mt-3  display-4 fw-semibold text-dark">@data.OverallRisk%</h2>
 						<p class="mb-0 text-muted"><span class="mb-0 @(!data.OverallLevel? "text-danger" : "text-success") text-success fs-13 ms-1"><i class="fe @(!data.OverallLevel? "fe-arrow-up": "fe-arrow-down")"></i>@data.OverallGrowth%</span> for Last month</p>
+						<NavLink href="Admin/PhishingPage" class="btn btn-primary btn-sm">View more <i class="fe fe-arrow-right align-middle"></i></NavLink>
 					</div>
 				</div>
 			</div>
@@ -60,7 +61,7 @@
 	//private DotNetObjectReference<DashboardOverview>? objRef;
 	private IAsyncDisposable? module;
 }
-@functions{
+@functions {
 
 	protected override async Task OnInitializedAsync()
 	{
