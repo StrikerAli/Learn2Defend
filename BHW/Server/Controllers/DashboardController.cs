@@ -1,6 +1,8 @@
 ﻿using BHW.Common.DTO.DashboardDTO;
+using BHW.Common.Models;
 using BHW.Common.ResponseModel;
 using BHW.Common.StaticFunctions;
+using BHW.Data.Infrastructure.Entities;
 using BHW.Data.Infrastructure.UnitOfWork.Interface;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -38,7 +40,160 @@ namespace BHW.Server.Controllers
                 var phishingCampaigns = await _unitOfWork.PhishingCampaignRepository.GetAll(x => x.AdminId == userId && x.IsDeleted == false);
                 var trainingCampaigns = await _unitOfWork.AdminCourseRepository.GetAll(x => x.AdminUserID == userId);
                 var assessmentCampigns = await _unitOfWork.CreateQuizRepository.GetAll(x => x.AdminUserID == userId);
-                var phishingRecords = await _unitOfWork.UserPhishingReportRepository.GetAll(x=> x.IsDeleted == false);
+                var phishingRecords = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.IsDeleted == false);
+                // Create two new UserPhishingReport records
+                var newRecord1 = new UserPhishingReport
+                {
+                    UserRowId = "user1",
+                    FullName = "John Doe",
+                    Email = "john.doe@example.com",
+                    AdminId = 1,
+                    CampaignId = "campaign1",
+                    CampaignHistoryRowId = "history1",
+                    Deliverd = true,
+                    Click = false,
+                    Opened = true,
+                    Reply = false,
+                    QRCodesScanned = false,
+                    AttachmentOpend = false,
+                    Macro = false,
+                    DataEntered = false,
+                    CallBack = false,
+                    CallBackDataEntered = false,
+                    Reported = true,
+                    Bounced = false,
+                    AnchorLink = "http://example.com",
+                    Browser = "Chrome"
+                };
+
+                var newRecord2 = new UserPhishingReport
+                {
+                    UserRowId = "user2",
+                    FullName = "Jane Smith",
+                    Email = "jane.smith@example.com",
+                    AdminId = 2,
+                    CampaignId = "campaign2",
+                    CampaignHistoryRowId = "history2",
+                    Deliverd = true,
+                    Click = true,
+                    Opened = true,
+                    Reply = false,
+                    QRCodesScanned = true,
+                    AttachmentOpend = false,
+                    Macro = false,
+                    DataEntered = false,
+                    CallBack = false,
+                    CallBackDataEntered = false,
+                    Reported = true,
+                    Bounced = false,
+                    AnchorLink = "http://example.com",
+                    Browser = "Firefox"
+                };
+                //empty out phishingRecords
+                var phishingRecords2 = new List<UserPhishingReport>();
+                // Add the new records to the existing list
+                phishingRecords2.Add(newRecord1);
+                phishingRecords2.Add(newRecord2);
+
+                var trainingRecord1 = new TrainingRecord
+                {
+                    EmployeeId = 1,
+                    EmployeeEmail = "john.doe@example.com",
+                    FullName = "John Doe",
+                    CourseUniqueId = "course1",
+                    UserUniqueId = "user1",
+                    Link = "http://example.com/course1",
+                    AdminId = 101,
+                    VimeoId = "vimeo1",
+                    CourseVideoTime = "01:00:00",
+                    WatchedTime = "00:30:00",
+                    CourseSubmitDate = DateTime.Now,
+                    IsWatched = true,
+                    Remarks = "Good progress",
+                    IsDeliverd = true,
+                    IsClick = true,
+                    Bounced = false,
+                    MessageId = "msg1",
+                    EmailTemplate = "template1"
+                };
+
+                var trainingRecord2 = new TrainingRecord
+                {
+                    EmployeeId = 2,
+                    EmployeeEmail = "jane.smith@example.com",
+                    FullName = "Jane Smith",
+                    CourseUniqueId = "course2",
+                    UserUniqueId = "user2",
+                    Link = "http://example.com/course2",
+                    AdminId = 102,
+                    VimeoId = "vimeo2",
+                    CourseVideoTime = "00:45:00",
+                    WatchedTime = "00:20:00",
+                    CourseSubmitDate = DateTime.Now,
+                    IsWatched = false,
+                    Remarks = "Needs improvement",
+                    IsDeliverd = true,
+                    IsClick = false,
+                    Bounced = false,
+                    MessageId = "msg2",
+                    EmailTemplate = "template2"
+                };
+
+                var trainingRecords2 = new List<TrainingRecord>();
+                trainingRecords2.Add(trainingRecord1);
+                trainingRecords2.Add(trainingRecord2);
+
+
+                var quizRecord1 = new QuizRecord
+                {
+                    EmployeeId = 1,
+                    EmployeeEmail = "john.doe@example.com",
+                    FullName = "John Doe",
+                    QuizUniqueId = "quiz1",
+                    UserUniqueId = "user1",
+                    Link = "http://example.com/quiz1",
+                    AdminId = 101,
+                    TotalScore = 100,
+                    ObtainScore = 90,
+                    QuizSubmitDate = DateTime.Now,
+                    IsSubmitted = true,
+                    Remarks = "Excellent performance",
+                    EmailTemplate = "template1",
+                    EmailId = "email1",
+                    IsDeliverd = true,
+                    IsClick = true,
+                    Bounced = false,
+                    MessageId = "msg1",
+                    Status = true
+                };
+
+                var quizRecord2 = new QuizRecord
+                {
+                    EmployeeId = 2,
+                    EmployeeEmail = "jane.smith@example.com",
+                    FullName = "Jane Smith",
+                    QuizUniqueId = "quiz2",
+                    UserUniqueId = "user2",
+                    Link = "http://example.com/quiz2",
+                    AdminId = 102,
+                    TotalScore = 100,
+                    ObtainScore = 75,
+                    QuizSubmitDate = DateTime.Now,
+                    IsSubmitted = true,
+                    Remarks = "Good performance",
+                    EmailTemplate = "template2",
+                    EmailId = "email2",
+                    IsDeliverd = true,
+                    IsClick = false,
+                    Bounced = false,
+                    MessageId = "msg2",
+                    Status = true
+                };
+
+                // Add the new records to a list
+                var AssessmentRecords1 = new List<QuizRecord> { quizRecord1, quizRecord2 };
+
+
                 var currentPhishingRecords = (from p in phishingCampaigns
                                               join r in phishingRecords
                                               on p.RowId.ToString() equals r.CampaignId
@@ -72,22 +227,22 @@ namespace BHW.Server.Controllers
                                              where p.DateCreated >= startOfLastMonth && p.DateCreated <= endOfLastMonth
                                              select new { r }).ToList();
                 //Calculate Phishing Risk
-                decimal phishingCurrentRisk = StaticFunctions.CalculatePhishingRisk(currentPhishingRecords.Count(), currentPhishingRecords.Count(x => x.r.Click));
+                decimal phishingCurrentRisk = StaticFunctions.CalculatePhishingRisk(phishingRecords2.Count(), phishingRecords2.Count(x => x.Click));
                 currentRisks.Add(phishingCurrentRisk);
                 decimal phishingLastRisk = StaticFunctions.CalculatePhishingRisk(lastPhishingRecords.Count(), lastPhishingRecords.Count(x => x.r.Click));
                 lastRisk.Add(phishingLastRisk);
                 decimal phishingGrowth = StaticFunctions.CalculateGrowth(phishingCurrentRisk, phishingLastRisk);
                 //Calculate Training Risk
                 List<string> totalTimeList = new();
-                currentTrainingRecords.ForEach(x =>
+                trainingRecords2.ForEach(x =>
                 {
-                    totalTimeList.Add(x.r.CourseVideoTime);
+                    totalTimeList.Add(x.CourseVideoTime);
                 });
                 TimeSpan totalCurrentTime = totalTimeList.SumTime();
                 totalTimeList = new();
-                currentTrainingRecords.ForEach(x =>
+                trainingRecords2.ForEach(x =>
                 {
-                    totalTimeList.Add(x.r.CourseVideoTime);
+                    totalTimeList.Add(x.WatchedTime);
                 });
                 TimeSpan totalCurrentWatch = totalTimeList.SumTime();
                 decimal trainingCurrentRisk = StaticFunctions.CalculateTrainingRisk(totalCurrentTime, totalCurrentWatch);
@@ -107,7 +262,7 @@ namespace BHW.Server.Controllers
                 lastRisk.Add(trainingLastRisk);
                 decimal trainingGrowth = StaticFunctions.CalculateGrowth(trainingCurrentRisk, trainingLastRisk);
                 // Calculate Assessment Risk
-                decimal assessmentCurrentRisk = StaticFunctions.CalculateAssessmentRisk(currentAssessmentRecords.Sum(x => x.r.TotalScore), currentAssessmentRecords.Sum(x => x.r.ObtainScore));
+                decimal assessmentCurrentRisk = StaticFunctions.CalculateAssessmentRisk(AssessmentRecords1.Sum(x => x.TotalScore), AssessmentRecords1.Sum(x => x.ObtainScore));
                 currentRisks.Add(assessmentCurrentRisk);
                 decimal assessmentLastRisk = StaticFunctions.CalculateAssessmentRisk(lastAssessmentRecords.Sum(x => x.r.TotalScore), lastAssessmentRecords.Sum(x => x.r.ObtainScore));
                 lastRisk.Add(assessmentLastRisk);

@@ -171,7 +171,6 @@ async function loadTrainingDashboardChart(data) {
     });
 }
 async function loadAssessmentChart() {
-
     var ctx = document.getElementById("analyticAssessment");
     var myChart = new Chart(ctx, {
         type: 'bar',
@@ -231,6 +230,7 @@ async function loadAssessmentChart() {
 }
 async function loadDashBoardChartLine(dates, list) {
     /*LIne-Chart */
+    console.log("loadDashBoardChartLine called with dates:", dates, "and list:", list);
     var ctx = document.getElementById("chartLine").getContext('2d');
     var myChart = new Chart(ctx, {
         type: 'line',

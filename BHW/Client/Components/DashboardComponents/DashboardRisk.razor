@@ -33,7 +33,7 @@
                 <div class="chart-container">
                     <RadzenRadialGauge Style="width: 100%; height: 300px;">
                         <RadzenRadialGaugeScale StartAngle="-150" EndAngle="150" Step="20" Min="0" Max="100" TickPosition=@tickPosition>
-                            <RadzenRadialGaugeScalePointer Value=@((double)data.RiskCore) Length="0.6" ShowValue=@showValue>
+                            <RadzenRadialGaugeScalePointer Value=@((double)data2.OverallRisk) Length="0.6" ShowValue=@showValue>
                                 <Template Context="pointer">
                                     <h4>
                                         @pointer.Value
@@ -59,32 +59,39 @@
     GaugeTickPosition tickPosition = GaugeTickPosition.Inside;
     bool isLoader = false; 
     RiskHistoryDTO data = new();
-  //  private DotNetObjectReference<DashboardRisk>? objRef;
+    OrganizationDTO data2 = new();
+    private DotNetObjectReference<DashboardRisk>? objRef;
     private IAsyncDisposable? module;
 }
 @functions {
+    [JSInvokable]
     protected override async Task OnInitializedAsync()
     {
         isLoader = true;
         data = await _dashboardService.GetOrganizationRiskHistory();
+        data2 = await _dashboardService.GetOrganizationOverview();
         isLoader = false;
-    }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            //module = await JS.InvokeAsync<IJSObjectReference>("import", "./js/dashboardScript.js");
-            //module = await JS.InvokeAsync<IJSObjectReference>("import", "./template/assets/js/chart.js");
-           // await JS.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-          await  JS.InvokeVoidAsync("loadDashBoardChartLine",data.Dates,data.Data);
 
-        }
+        objRef = DotNetObjectReference.Create(this);
+        Console.WriteLine("Data: " + string.Join(", ", data.Data));
+        Console.WriteLine("Dates: " + string.Join(", ", data.Dates));
+
+        await JS.InvokeVoidAsync("loadDashBoardChartLine", data.Dates, data.Data);
     }
-    async ValueTask IAsyncDisposable.DisposeAsync()
+
+    [JSInvokable]
+    public async Task DestroyChart()
+    {
+        await JS.InvokeVoidAsync("chartInstance.destroy");
+    }
+
+    public async ValueTask DisposeAsync()
     {
         if (module is not null)
         {
+            await JS.InvokeVoidAsync("DestroyChart");
             await module.DisposeAsync();
         }
     }
+
 }
