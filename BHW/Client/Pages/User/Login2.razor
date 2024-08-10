@@ -54,7 +54,7 @@
                     </div>
                 </div>
                 <div class="container-login100-form-btn">
-                    <a href="javascript:void(0)" class="login100-form-btn btn-primary" @onclick="ShowPasswordField">
+                    <a href="javascript:void(0)" class="login100-form-btn btn-primary" @onclick="CheckEmail">
                         Next
                     </a>
                 </div>
@@ -83,7 +83,7 @@
 
             @if (invalidMsg)
             {
-                <div class="alert alert-danger">Invalid email or password.</div>
+                <div class="alert alert-danger">@errorMessage</div>
             }
         </form>
     </div>
@@ -95,13 +95,35 @@
     bool isLoading2 = false;
     bool invalidMsg = false;
     bool showPassword = false;
+    string errorMessage = string.Empty;
 
-    private void ShowPasswordField()
+    private async Task CheckEmail()
     {
-        // You can add more email validation here if needed
+        // Check if the email is not empty
         if (!string.IsNullOrWhiteSpace(login.UserEmail))
         {
-            showPassword = true;
+            isLoading2 = true;
+            //print the email input
+            string UserEmail = login.UserEmail;
+            //Console.WriteLine(UserEmail);
+            var emailResponse = await _authServices.CheckEmail(UserEmail);
+            isLoading2 = false;
+
+            if (emailResponse.Success)
+            {
+                invalidMsg = false;
+                showPassword = true;
+            }
+            else
+            {
+                invalidMsg = true;
+                errorMessage = "Invalid email address.";
+            }
+        }
+        else
+        {
+            invalidMsg = true;
+            errorMessage = "Email is required.";
         }
     }
 
@@ -126,6 +148,7 @@
         {
             isLoading2 = false;
             invalidMsg = true;
+            errorMessage = "Invalid Password.";
         }
         isLoading2 = false;
     }

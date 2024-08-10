@@ -181,9 +181,11 @@ namespace BHW.Data.Infrastructure.Repository
             return await _appContext.SystemUsers.FirstOrDefaultAsync(u => u.Email.Equals(email))?? new SystemUsers();
         }
 
-        public Task<bool> UserExists(string email)
+        public async Task<bool> UserExists(string userEmail)
         {
-            throw new NotImplementedException();
+            return await _appContext.SystemUsers
+                .AnyAsync(user => user.Email.ToLower().Equals(userEmail.ToLower()));
         }
+
     }
 }

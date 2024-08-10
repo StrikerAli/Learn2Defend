@@ -106,6 +106,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Auth/SystemUsers/CheckEmail.
+        /// </summary>
+        public static string CheckEmailEndPoint {
+            get {
+                return ResourceManager.GetString("CheckEmailEndPoint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/AdminQuiz/SaveQuiz.
         /// </summary>
         public static string CreateQuiz {

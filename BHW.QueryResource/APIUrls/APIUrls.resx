@@ -135,6 +135,10 @@
     <value>Auth/SystemUsers/ChangePassword</value>
     <comment>For changing user password</comment>
   </data>
+  <data name="CheckEmailEndPoint" xml:space="preserve">
+    <value>/api/Auth/SystemUsers/CheckEmail</value>
+    <comment>Checking if User exists on email</comment>
+  </data>
   <data name="CreateQuiz" xml:space="preserve">
     <value>/api/AdminQuiz/SaveQuiz</value>
     <comment>For Saving admin quiz</comment>

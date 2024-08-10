@@ -37,7 +37,6 @@ namespace BHW.Client.Services
             try
             {
                 string url =APIURL.LoginEndPoint;
-
                 response.Success = true;
                 response = await _httpService.Post<ServiceResponse<string>>(url, req);
                 if (response.Success)
@@ -61,6 +60,40 @@ namespace BHW.Client.Services
             }
             return response;
         }
+        public async Task<ServiceResponse<string>> CheckEmail(string email)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+            try
+            {
+                // Assuming there's a specific endpoint to check the email
+                string url = APIURL.CheckEmailEndPoint;
+
+                string req = $"{email}";
+                //Console.WriteLine(req);
+                // Making a POST request to the CheckEmail endpoint
+                response = await _httpService.Post<ServiceResponse<string>>(url, req);
+
+                if (response.Success)
+                {
+                    // If the email is valid, you can handle additional logic here if needed
+                }
+                else
+                {
+                    response.Message = "Invalid email address.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+                response.Message = "Error! Something went wrong during email verification.";
+                throw;
+            }
+            return response;
+        }
+
+
+
         public async Task Logout()
         {
           var contain =  await _localStorageService.ContainKeyAsync("accessToken");

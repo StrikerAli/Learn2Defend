@@ -69,6 +69,37 @@ namespace BHW.Server.Controllers
             }
             return Ok(response);
         }
+
+        [HttpPost("CheckEmail")]
+        [AllowAnonymous]
+        public async Task<ActionResult<ServiceResponse<string>>> CheckEmail([FromBody] string email)
+        {
+            ServiceResponse<string> response = new ServiceResponse<string>();
+
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                bool userExists = await _unitOfWork.AuthRepository.UserExists(email);
+
+                if (userExists)
+                {
+                    response.Success = true;
+                    response.Message = "Email exists.";
+                }
+                else
+                {
+                    response.Success = false;
+                    response.Message = "Email does not exist.";
+                }
+            }
+            else
+            {
+                response.Success = false;
+                response.Message = "Email is required.";
+            }
+
+            return Ok(response);
+        }
+
         [HttpGet("All")]
         public async Task<ServiceResponse<List<SystemUsers>>> GetysteUsers()
         {

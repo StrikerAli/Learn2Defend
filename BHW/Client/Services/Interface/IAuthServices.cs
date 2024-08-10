@@ -7,6 +7,8 @@ namespace BHW.Client.Services.Interface
     public interface IAuthServices
     {
         Task<ServiceResponse<string>> Login(LoginDTO req);
+        Task<ServiceResponse<string>> CheckEmail(string email);
+
         Task Logout();
     }
 }
