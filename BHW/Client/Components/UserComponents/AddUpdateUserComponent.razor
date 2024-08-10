@@ -10,14 +10,12 @@
 {
     <div>
         <img src="template/assets/images/svgs/loader.svg" class="page-loader-img" alt="Loader">
-
     </div>
 }
 <div class="modal-content">
     <div class="modal-header pd-x-20">
         <h6 class="modal-title">Add New User</h6>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-        </button>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
     </div>
 
     <EditForm Model="userObj" OnValidSubmit="@(()=> SaveAdminUser(userObj))">
@@ -43,7 +41,6 @@
                         <label class="form-label template-font-size">Email</label>
                         <input type="text" class="form-control template-font-size" placeholder="Enter Email" @bind=@userObj.Email></input>
                         <ValidationMessage For="@(()=> userObj.Email)" />
-
                     </div>
                 </div>
                 <div class="col-md-6 col-sm-12 col-xl-6">
@@ -95,7 +92,6 @@
                     </div>
                 </div>
             </div>
-
         </div><!-- modal-body -->
         <div class="modal-footer">
             <button type="submit" class="btn btn-primary">Save changes</button>
@@ -115,7 +111,7 @@
     bool isAdmin = false;
     bool isLoader = false;
 }
-@functions{
+@functions {
     protected override async Task OnInitializedAsync()
     {
         try
@@ -130,6 +126,7 @@
             Console.WriteLine(ex.Message);
         }
     }
+
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
@@ -137,7 +134,8 @@
             await JS.InvokeVoidAsync("loadMultipleSelect");
         }
     }
-    //Save user function
+
+    // Save user function
     protected async Task SaveAdminUser(NewUserDTO data)
     {
         isLoader = true;
@@ -155,12 +153,34 @@
         isLoader = false;
         CloseDialog();
     }
+
     public void DepartmentChanged()
     {
     }
+
     public async void CloseDialog()
     {
         await CloseUserDialog.InvokeAsync();
     }
-
 }
+
+/* Custom CSS */
+<style>
+    /* Ensure dropdown menus appear above other components */
+    .form-select.select2 {
+        position: relative;
+        z-index: 1050;
+    }
+
+    .modal-content {
+        z-index: 1040;
+    }
+
+    .select2-container--default .select2-dropdown {
+        z-index: 1060 !important;
+    }
+
+    .modal-body {
+        overflow: visible;
+    }
+</style>

@@ -26,9 +26,9 @@ namespace BHW.Common.StaticFunctions
 			{
 				if (TimeSpan.TryParse(time,out TimeSpan value))
 				{
-					timeSpan.Add(value);
-				}
-			}
+                    timeSpan = timeSpan.Add(value);
+                }
+            }
 			return timeSpan;
 		}
 		public static decimal CalculatePhishingRisk(decimal total, decimal totalClicks)
@@ -44,7 +44,7 @@ namespace BHW.Common.StaticFunctions
 		{
 			if (currentMonth != 0 && lastMonth != 0)
 			{
-				return Math.Round((currentMonth - lastMonth / lastMonth) * 100,2);
+				return Math.Round((currentMonth - lastMonth / lastMonth),2);
 			}
 			return 0;
 		}
@@ -53,7 +53,7 @@ namespace BHW.Common.StaticFunctions
 			if (totalTime.TotalSeconds != 0 && watchedTime.TotalSeconds != 0)
 			{
 				decimal percenatage = (decimal)Math.Min(Math.Max((watchedTime.TotalSeconds / totalTime.TotalSeconds) * 100, 0), 100);
-				return Math.Round(percenatage - 100, 2);
+				return Math.Round(100 - percenatage, 2);
 			}
 			return 0;
 		}

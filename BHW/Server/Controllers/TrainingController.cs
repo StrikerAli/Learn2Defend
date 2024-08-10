@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using BHW.Common.DTO.AdminDTO;
 using BHW.Common.DTO.DashboardDTO;
+using BHW.Common.DTO.PhishingDTO;
 using BHW.Common.DTO.TrainingDTO;
 using BHW.Common.Enum;
 using BHW.Common.Models;
@@ -997,6 +998,105 @@ namespace BHW.Server.Controllers
 			}
 			return response;
 		}
-		#endregion
-	}
+        #endregion
+        #region Get Training Campaign V2 By Id
+        [HttpGet("GetTrainingCampaignV2ById")]
+        public async Task<ServiceResponse<TrainingCampaignV2>> GetTrainingCampaignV2ById(string Id)
+        {
+            ServiceResponse<TrainingCampaignV2> response = new();
+            response.Data = new();
+            try
+            {
+
+                int userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
+                var campaign = await _unitOfWork.TrainingCampaignV2Repositiry.GetByRowId(Guid.Parse(Id));
+                if (campaign is not null)
+                {
+                    response.Data = campaign;
+                    response.Success = true;
+                    response.Message = "Training campaign data.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Success = false;
+                response.Exception = ex.Message;
+                response.Message = "Error! Something went wrong.";
+            }
+            return response;
+        }
+        #endregion
+        #region Update Training Campaign V2
+        [HttpPost("UpdateTrainingCampaignV2")]
+        public async Task<ServiceResponse<string>> UpdateTrainingCampaignV2(TrainingCampaignV2 data)
+        {
+            ServiceResponse<string> response = new();
+            TrainingCampaignV2 campaign = new();
+            try
+            {
+                if (data is not null)
+                {
+                    var result = await _unitOfWork.TrainingCampaignV2Repositiry.GetById(data.Id);
+                    if (result is not null)
+                    {
+                        result.Name = data.Name;
+                        var updatedResponse = await _unitOfWork.TrainingCampaignV2Repositiry.Update(result);
+                        if (updatedResponse is not null && updatedResponse.Success)
+                        {
+                            response.Success = true;
+                            response.Message = "Campaign updated successfully.";
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Something went wrong while updating data.";
+            }
+            return response;
+        }
+        #endregion
+        #region Clone Training Campaign V2
+        [HttpPost("CloneTrainingCampaignV2")]
+        public async Task<ServiceResponse<string>> CloneTrainingCampaignV2(TrainingCampaignV2 data)
+        {
+            ServiceResponse<string> response = new();
+            try
+            {
+                if (data != null)
+                {
+                    // Create a new instance of TrainingCampaignV2 and copy properties
+                    var newCampaign = new TrainingCampaignV2
+                    {
+                        Name = data.Name,
+                        AdminId = data.AdminId,
+                        Status = CampaignStatus.Active,
+                        StartDate = data.StartDate,
+                        SpecificEndDate = data.SpecificEndDate,
+                        TrainingFrequency = data.TrainingFrequency,
+                        OverDays = data.OverDays,
+                        OverPeriod = data.OverPeriod,
+                    };
+
+                    var result = await _unitOfWork.TrainingCampaignV2Repositiry.Add(newCampaign);
+                    if (result != null && result.Success)
+                    {
+                        response.Success = true;
+                        response.Message = "Campaign cloned successfully.";
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Success = false;
+                response.Message = "Something went wrong while cloning campaign.";
+            }
+            return response;
+        }
+
+        #endregion
+
+    }
 }
