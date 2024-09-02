@@ -8,7 +8,7 @@ trigger:
 - master
 
 pool:
-  learn2defend_agent
+  vmImage: 'windows-latest'
 
 variables:
   solution: '**/*.sln'
