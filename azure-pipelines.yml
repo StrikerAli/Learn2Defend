@@ -8,7 +8,7 @@ trigger:
 - master
 
 pool:
-  Agent
+  learn2defend_agent
 
 variables:
   solution: '**/*.sln'
