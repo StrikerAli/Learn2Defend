@@ -7,149 +7,137 @@
 @inject IAuthServices _authServices
 @inject NavigationManager _navigationManager
 @inject AuthenticationStateProvider _authSataProvider
+@inject IJSRuntime JSRuntime
 
+<script src="https://www.google.com/recaptcha/api.js" async defer></script>
 <style>
-    .loginDev {
-        margin-top: 2% !important;
-    }
+	.loginDev {
+		margin-top: 2% !important;
+	}
 
-    .logoDiv {
-        width: 60%;
-    }
+	.logoDiv {
+		width: 60%;
+	}
 
-    @@media only screen and (max-width: 600px) {
-        .loginDev {
-            margin-top: 26% !important;
-        }
+	@@media only screen and (max-width: 600px) {
+		.loginDev {
+			margin-top: 26% !important;
+		}
 
-        .logoDiv {
-            width: 56% !important;
-            height: 100% !important;
-        }
-    }
+		.logoDiv {
+			width: 56% !important;
+			height: 100% !important;
+		}
+	}
 </style>
-
 @if (isLoading2)
 {
-    <LoaderComponent />
+	<LoaderComponent />
 }
 <div class="container-login100 loginDev">
-    <div class="wrap-login100 p-6">
-        <div class="col col-login mx-auto">
-            <div class="main-logo text-center">
-                <img src="appImages/logo.png" class="header-brand-img logoDiv" alt="">
-            </div>
-        </div>
-        <form class="needs-validation validate-form" style="margin:auto" novalidate>
-            @if (!showPassword)
-            {
-                <div class="wrap-input100 validate-input" data-validate="Valid email is required: ex@abc.xyz">
-                    <div class="form-group">
-                        <label class="form-label">Email</label>
-                        <input class="input100" type="text" name="email" @bind-value="@login.UserEmail" placeholder="Email">
-                        <span class="focus-input100"></span>
-                        <span class="symbol-input100">
-                            <i class="ri-mail-send-line" aria-hidden="true"></i>
-                        </span>
-                    </div>
-                </div>
-                <div class="container-login100-form-btn">
-                    <a href="javascript:void(0)" class="login100-form-btn btn-primary" @onclick="CheckEmail">
-                        Next
-                    </a>
-                </div>
-            }
-            else
-            {
-                <div class="wrap-input100 validate-input" data-validate="Password is required">
-                    <div class="form-group">
-                        <label class="form-label">Password</label>
-                        <input class="input100" type="password" name="pass" @bind-value="@login.Password" placeholder="Password">
-                        <span class="focus-input100"></span>
-                        <span class="symbol-input100">
-                            <i class="ri-lock-line" aria-hidden="true"></i>
-                        </span>
-                    </div>
-                </div>
-                <div class="text-end pt-1">
-                    <p class="mb-0"><a href="forgot-password.html" class="text-primary ms-1">Forgot Password?</a></p>
-                </div>
-                <div class="container-login100-form-btn">
-                    <a href="javascript:void(0)" class="login100-form-btn btn-primary" @onclick="OnLogin">
-                        Login
-                    </a>
-                </div>
-            }
+	<div class="wrap-login100 p-6">
+		<div class="col col-login mx-auto">
+			<div class="main-logo text-center">
+				<img src="appImages/logo.png" class="header-brand-img logoDiv" alt="">
 
-            @if (invalidMsg)
-            {
-                <div class="alert alert-danger">@errorMessage</div>
-            }
-        </form>
-    </div>
+			</div>
+		</div>
+		<form class="needs-validation validate-form" style="margin:auto" novalidate>
+			<div class="wrap-input100 validate-input" data-validate="Valid email is required: ex@abc.xyz">
+				<div class="form-group">
+					<label class="form-label">Email</label>
+					<input class="input100" type="text" name="email" @bind-value="@login.UserEmail" placeholder="Email">
+
+					<span class="focus-input100"></span>
+					<span class="symbol-input100">
+						<i class="ri-mail-send-line" aria-hidden="true"></i>
+					</span>
+				</div>
+
+			</div>
+
+			<div class="wrap-input100 validate-input" data-validate="Password is required">
+				<div class="form-group">
+					<label class="form-label">Password</label>
+					<input class="input100" type="password" name="pass" @bind-value="@login.Password" placeholder="Password">
+					<span class="focus-input100"></span>
+					<span class="symbol-input100">
+						<i class="ri-lock-line" aria-hidden="true"></i>
+					</span>
+				</div>
+
+			</div>
+			<!-- reCAPTCHA -->
+			<div class="g-recaptcha" data-sitekey="6LcFKjkqAAAAAL2dqIdwRdjMzC0_RO_vzuI2470n"></div>
+
+			<div class="text-end pt-1">
+				<p class="mb-0"><a href="forgot-password.html" class="text-primary ms-1">Forgot Password?</a></p>
+			</div>
+			@if (invalidMsg)
+			{
+				<div class="alert alert-danger">Invalid email or password.</div>
+			}
+			<div class="container-login100-form-btn">
+				<a href="javascript:void(0)" class="login100-form-btn btn-primary" @onclick="OnLogin">
+					Login
+				</a>
+			</div>
+			@if (invalidMsg)
+			{
+				<div class="alert alert-danger">@errorMessage</div>
+			}
+
+		</form>
+	</div>
 </div>
 
 @code {
-    LoginDTO login = new LoginDTO();
-    ServiceResponse<string> response = new ServiceResponse<string>();
-    bool isLoading2 = false;
-    bool invalidMsg = false;
-    bool showPassword = false;
-    string errorMessage = string.Empty;
+	LoginDTO login = new LoginDTO();
+	ServiceResponse<string> response = new ServiceResponse<string>();
+	bool isLoading2 = false;
+	bool invalidMsg = false;
+	string errorMessage = string.Empty;
+	private async void AdminLogin()
+	{
 
-    private async Task CheckEmail()
-    {
-        // Check if the email is not empty
-        if (!string.IsNullOrWhiteSpace(login.UserEmail))
-        {
-            isLoading2 = true;
-            //print the email input
-            string UserEmail = login.UserEmail;
-            //Console.WriteLine(UserEmail);
-            var emailResponse = await _authServices.CheckEmail(UserEmail);
-            isLoading2 = false;
+		response = await _authServices.Login(login);
+	}
+	async Task OnLogin()
+	{
+		isLoading2 = true;
 
-            if (emailResponse.Success)
-            {
-                invalidMsg = false;
-                showPassword = true;
-            }
-            else
-            {
-                invalidMsg = true;
-                errorMessage = "Invalid email address.";
-            }
-        }
-        else
-        {
-            invalidMsg = true;
-            errorMessage = "Email is required.";
-        }
-    }
+		// Fetch the reCAPTCHA token
+		var recaptchaToken = await JSRuntime.InvokeAsync<string>("grecaptcha.getResponse");
 
-    async Task OnLogin()
-    {
-        isLoading2 = true;
-        response = await _authServices.Login(login);
-        if (response.Success)
-        {
-            var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
-            var user = authenticationState.User;
-            if (user.IsInRole("1"))
-            {
-                _navigationManager.NavigateTo("/Home");
-            }
-            else if (user.IsInRole("2"))
-            {
-                _navigationManager.NavigateTo("/UserDashboard2");
-            }
-        }
-        else
-        {
-            isLoading2 = false;
-            invalidMsg = true;
-            errorMessage = "Invalid Password.";
-        }
-        isLoading2 = false;
-    }
+		// Validate if the reCAPTCHA was filled
+		if (string.IsNullOrWhiteSpace(recaptchaToken))
+		{
+			invalidMsg = true;
+			errorMessage = "Please complete the reCAPTCHA.";
+			isLoading2 = false;
+			return;
+		}
+
+		// Proceed with login logic here
+		response = await _authServices.Login(login);
+		if (response.Success)
+		{
+			var authenticationState = await _authSataProvider.GetAuthenticationStateAsync();
+			var user = authenticationState.User;
+			if (user.IsInRole("1"))
+			{
+				_navigationManager.NavigateTo("/Home");
+			}
+			else if (user.IsInRole("2"))
+			{
+				_navigationManager.NavigateTo("/UserDashboard2");
+			}
+		}
+		else
+		{
+			invalidMsg = true;
+			errorMessage = "Invalid Password.";
+		}
+		isLoading2 = false;
+	}
 }
