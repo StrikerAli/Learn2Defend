@@ -323,9 +323,17 @@ namespace BHW.Client.Services
             ServiceResponse<string> response = await _httpService.Post<ServiceResponse<string>>(url, data);
             return response;
         }
+		#endregion
+		#region Update Phishing Campaign Status
+        public async Task<ServiceResponse<string>> UpdatePhishingCampaignStatus(string Id)
+        {
+            string url = PhishingUrl.UpdatePhishingCampaignStatus + Id;
+            var result = await _httpService.Get<ServiceResponse<string>>(url);
+            return result;
+        }
         #endregion
-        #region Get Phishing Browser Data
-        public async Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData()
+		#region Get Phishing Browser Data
+		public async Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData()
         {
             string url = PhishingUrl.GetUserPhishingBroswerData;
             var result = await _httpService.Get<ServiceResponse<BrowserDTO>>(url);

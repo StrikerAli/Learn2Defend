@@ -205,6 +205,15 @@ namespace BHW.QueryResource.APIUrls {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to /api/Phishing/UpdatePhishingCampaignStatus?Id=.
+        /// </summary>
+        public static string UpdatePhishingCampaignStatus {
+            get {
+                return ResourceManager.GetString("UpdatePhishingCampaignStatus", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to /api/Phishing/UpdatePhishingCampaignV2.
         /// </summary>
         public static string UpdatePhishingCampaignV2 {

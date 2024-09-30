@@ -90,6 +90,7 @@
                                                 </ul>
                                             </div>
                                             <NavLink class="btn btn-primary btn-sm" href="Admin/CreatePhishingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
+                                            <button class="btn btn-primary" @onclick="UpdateCampaignStatus">Refresh Statuses</button>
                                         </div>
 
                                     </div>
@@ -126,8 +127,15 @@
                                                                         CampaignStatus.Active => "bg-success",
                                                                         _ => "bg-primary"
                                                                     };
+
+                                                                    string statusText = item.Status switch
+                                                                    {
+                                                                        CampaignStatus.Closed => "Inactive",
+                                                                        _ => item.Status.ToString()
+                                                                    };
                                                                 }
-                                                                <td><span class="badge @statusClass  me-1 mb-1 mt-1">@item.Status.ToString()</span></td>
+                                                                <td><span class="badge @statusClass me-1 mb-1 mt-1">@statusText</span></td>
+
                                                                 <td style="display:grid">
                                                                     <small class="mb-0 text-muted"><span class="float-end text-muted">@item.TrackDays @item.TrackPeriod</span></small>
                                                                     @{
@@ -247,6 +255,37 @@
         }
         //StateHasChanged();
     }
+
+    protected async Task UpdateCampaignStatus()
+    {
+        if (CampaignsData is not null && CampaignsData.Any())
+        {
+            foreach (var campaign in CampaignsData)
+            {
+                // Call the UpdatePhishingCampaignStatus API method for each campaign
+                var response = await _phishingService.UpdatePhishingCampaignStatus(campaign.RowId.ToString());
+                if (response is not null && response.Success)
+                {
+                    // Optional: You can show a success message for each campaign update
+                    Console.WriteLine($"Campaign {campaign.Name} status updated successfully.");
+                }
+                else
+                {
+                    // Handle failure case
+                    Console.WriteLine($"Error updating campaign {campaign.Name}: {response?.Message}");
+                    await _jsRuntime.InvokeVoidAsync("errorAlert", "Error", response?.Message);
+                }
+            }
+
+            // Optionally, refresh the campaign data after updating statuses
+            await LoadAllCampaigns();
+        }
+        else
+        {
+            await _jsRuntime.InvokeVoidAsync("errorAlert", "Error", "No campaigns found to update.");
+        }
+    }
+
     protected async Task LoadPhishingRiskHistory()
     {
         var response = await _phishingService.GetPhishingRiskHistory();

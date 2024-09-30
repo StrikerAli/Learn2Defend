@@ -165,6 +165,9 @@
   <data name="GetUserPhishingBroswerData" xml:space="preserve">
     <value>/api/Phishing/GetUserPhishingBroswerData</value>
   </data>
+  <data name="UpdatePhishingCampaignStatus" xml:space="preserve">
+    <value>/api/Phishing/UpdatePhishingCampaignStatus?Id=</value>
+  </data>
   <data name="UpdatePhishingCampaignV2" xml:space="preserve">
     <value>/api/Phishing/UpdatePhishingCampaignV2</value>
   </data>

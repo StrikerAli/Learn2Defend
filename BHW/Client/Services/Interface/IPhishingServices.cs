@@ -54,6 +54,7 @@ namespace BHW.Client.Services.Interface
         Task<ServiceResponse<PhishingCampaignDTO>> GetPhishingCampaignById(string Id);
         Task<ServiceResponse<string>> UpdatePhishingCampaignV2(PhishingCampaignDTO data);
         Task<ServiceResponse<string>> ClonePhishingCampaignV2(PhishingCampaignDTO data);
-        Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData();
+		Task<ServiceResponse<string>> UpdatePhishingCampaignStatus(string Id);
+		Task<ServiceResponse<BrowserDTO>> GetUserPhishingBroswerData();
     }
 }

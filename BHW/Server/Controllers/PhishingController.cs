@@ -1643,6 +1643,70 @@ namespace BHW.Server.Controllers
             }
             return response;
         }
+
+        [HttpGet("UpdatePhishingCampaignStatus")]
+        public async Task<ServiceResponse<string>> UpdatePhishingCampaignStatus(string id)
+        {
+            ServiceResponse<string> response = new();
+            try
+            {
+                if (!string.IsNullOrWhiteSpace(id))
+                {
+                    // Fetch the campaign by the provided ID
+                    var result = await _unitOfWork.PhishingCampaignRepository.GetByRowId(Guid.Parse(id));
+                    if (result is not null)
+                    {
+                        // Calculate the campaign end date based on its StartDate and OverDays
+                        DateTime endDate = result.StartDate.AddDays(result.OverDays);
+
+                        // Compare the current date with the end date to determine if the campaign is still active
+                        if (DateTime.Now <= endDate)
+                        {
+                            // Campaign is still active
+                            result.Status = CampaignStatus.Active;
+                        }
+                        else
+                        {
+                            // Campaign period has ended
+                            result.Status = CampaignStatus.Closed;
+                        }
+
+                        // Update the campaign in the repository
+                        var updateResponse = await _unitOfWork.PhishingCampaignRepository.Update(result);
+                        if (updateResponse is not null && updateResponse.Success)
+                        {
+                            response.Success = true;
+                            response.Message = "Campaign status updated successfully.";
+                        }
+                        else
+                        {
+                            response.Success = false;
+                            response.Message = "Failed to update campaign status.";
+                        }
+                    }
+                    else
+                    {
+                        response.Success = false;
+                        response.Message = "Campaign not found.";
+                    }
+                }
+                else
+                {
+                    response.Success = false;
+                    response.Message = "Invalid campaign ID.";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Exception = ex.Message;
+                response.Message = "Something went wrong while updating the campaign status.";
+            }
+
+            return response;
+        }
+
+
+
         #endregion
     }
 }
