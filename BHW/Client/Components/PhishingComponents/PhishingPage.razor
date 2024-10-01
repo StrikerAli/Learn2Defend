@@ -84,35 +84,40 @@
                                                     <i class="bi bi-calendar-date fw-semibold mx-1"></i> Status
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton1">
-                                                    <li><a class="dropdown-item" href="javascript:void(0)">All</a></li>
-                                                    <li><a class="dropdown-item" href="javascript:void(0)">Active</a></li>
-                                                    <li><a class="dropdown-item" href="javascript:void(0)">Inactive</a></li>
+                                                    <li>
+                                                        <a class="dropdown-item" href="javascript:void(0)" @onclick="() => ShowTable(FilterType.All)">All</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item" href="javascript:void(0)" @onclick="() => ShowTable(FilterType.Active)">Active</a>
+                                                    </li>
+                                                    <li>
+                                                        <a class="dropdown-item" href="javascript:void(0)" @onclick="() => ShowTable(FilterType.Inactive)">Inactive</a>
+                                                    </li>
                                                 </ul>
                                             </div>
                                             <NavLink class="btn btn-primary btn-sm" href="Admin/CreatePhishingCampaign"><i class="fa fa-pencil-square-o ms-1"></i> Create New Campaign</NavLink>
                                             <button class="btn btn-primary" @onclick="UpdateCampaignStatus">Refresh Statuses</button>
                                         </div>
-
                                     </div>
-                                    <div class="card-body">
-                                        <div class="table-responsive">
-                                            <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="phishingCampaignsTbl">
-                                                <thead>
-                                                    <tr>
-                                                        <th scope="col" class="w-25">Name</th>
-                                                        <th scope="col" class="w-10">User Group</th>
-                                                        <th scope="col">Phish-prone %</th>
-                                                        <th scope="col" class="w-15">Previous Run</th>
-                                                        <th scope="col" class="w-15">Next Run</th>
-                                                        <th scope="col">Status</th>
-                                                        <th scope="col" class="w-15">Tracking</th>
-                                                        <th scope="col" class="w-15">Action</th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    @if (CampaignsData is not null && CampaignsData.Any())
-                                                    {
-                                                        foreach (var item in CampaignsData)
+                                    @if (selectedFilter == FilterType.Active)
+                                    {
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="activeCampaignsTbl">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col" class="w-25">Name</th>
+                                                            <th scope="col" class="w-10">User Group</th>
+                                                            <th scope="col">Phish-prone %</th>
+                                                            <th scope="col" class="w-15">Previous Run</th>
+                                                            <th scope="col" class="w-15">Next Run</th>
+                                                            <th scope="col">Status</th>
+                                                            <th scope="col" class="w-15">Tracking</th>
+                                                            <th scope="col" class="w-15">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var item in filteredCampaigns.Where(c => c.Status == CampaignStatus.Active))
                                                         {
                                                             <tr>
                                                                 <td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToPhishingReport(item.RowId.ToString()))>@item.Name</a></td>
@@ -145,25 +150,163 @@
                                                                 </td>
                                                                 <td>
                                                                     <div class="btn-list float-center">
-
                                                                         <button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
                                                                             <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
                                                                         </button>
                                                                         <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
-                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> EditCampaign(item.RowId.ToString()))">Edit</a></li>
-                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(()=> CloneCampaign(item.RowId.ToString()))">Clone</a></li>
-                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick=@(()=> DeletePhishingCampaign(item.Id))>Delete</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => EditCampaign(item.RowId.ToString()))">Edit</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => CloneCampaign(item.RowId.ToString()))">Clone</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => DeletePhishingCampaign(item.Id))">Delete</a></li>
                                                                         </ul>
                                                                     </div>
                                                                 </td>
                                                             </tr>
                                                         }
-                                                    }
-                                                </tbody>
-                                            </table>
+                                                    </tbody>
+                                                </table>
+                                            </div>
                                         </div>
+                                    }
 
-                                    </div>
+                                    <!-- Inactive Campaigns Table -->
+                                    @if (selectedFilter == FilterType.Inactive)
+                                    {
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="inactiveCampaignsTbl">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col" class="w-25">Name</th>
+                                                            <th scope="col" class="w-10">User Group</th>
+                                                            <th scope="col">Phish-prone %</th>
+                                                            <th scope="col" class="w-15">Previous Run</th>
+                                                            <th scope="col" class="w-15">Next Run</th>
+                                                            <th scope="col">Status</th>
+                                                            <th scope="col" class="w-15">Tracking</th>
+                                                            <th scope="col" class="w-15">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var item in filteredCampaigns.Where(c => c.Status == CampaignStatus.Closed))
+                                                        {
+                                                            <tr>
+                                                                <td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToPhishingReport(item.RowId.ToString()))>@item.Name</a></td>
+                                                                <td>@item.GroupIdList</td>
+                                                                <td>@item.Phishprone</td>
+                                                                <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+                                                                <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+                                                                @{
+                                                                    string statusClass = item.Status switch
+                                                                    {
+                                                                        CampaignStatus.Closed => "bg-warning",
+                                                                        CampaignStatus.Active => "bg-success",
+                                                                        _ => "bg-primary"
+                                                                    };
+
+                                                                    string statusText = item.Status switch
+                                                                    {
+                                                                        CampaignStatus.Closed => "Inactive",
+                                                                        _ => item.Status.ToString()
+                                                                    };
+                                                                }
+                                                                <td><span class="badge @statusClass me-1 mb-1 mt-1">@statusText</span></td>
+
+                                                                <td style="display:grid">
+                                                                    <small class="mb-0 text-muted"><span class="float-end text-muted">@item.TrackDays @item.TrackPeriod</span></small>
+                                                                    @{
+                                                                        string progressClass = $"w-{item.Progress.ToString()}";
+                                                                    }
+                                                                    <div class="progress h-1 mt-1"> <div class="progress-bar bg-primary @progressClass " role="progressbar"></div> </div>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="btn-list float-center">
+                                                                        <button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                                                            <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                                                        </button>
+                                                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => EditCampaign(item.RowId.ToString()))">Edit</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => CloneCampaign(item.RowId.ToString()))">Clone</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => DeletePhishingCampaign(item.Id))">Delete</a></li>
+                                                                        </ul>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    }
+
+                                    <!-- All Campaigns Table -->
+                                    @if (selectedFilter == FilterType.All)
+                                    {
+                                        <div class="card-body">
+                                            <div class="table-responsive">
+                                                <table class="table card-table table-bordered table-vcenter text-dark table-outline text-nowrap" id="phishingCampaignsTbl">
+                                                    <thead>
+                                                        <tr>
+                                                            <th scope="col" class="w-25">Name</th>
+                                                            <th scope="col" class="w-10">User Group</th>
+                                                            <th scope="col">Phish-prone %</th>
+                                                            <th scope="col" class="w-15">Previous Run</th>
+                                                            <th scope="col" class="w-15">Next Run</th>
+                                                            <th scope="col">Status</th>
+                                                            <th scope="col" class="w-15">Tracking</th>
+                                                            <th scope="col" class="w-15">Action</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var item in filteredCampaigns)
+                                                        {
+                                                            <tr>
+                                                                <td><a class="text-info" href="javascript:void(0);" @onclick=@(() =>GoToPhishingReport(item.RowId.ToString()))>@item.Name</a></td>
+                                                                <td>@item.GroupIdList</td>
+                                                                <td>@item.Phishprone</td>
+                                                                <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+                                                                <td>@item.StartDate.ToString("yyyy-MM-dd")</td>
+                                                                @{
+                                                                    string statusClass = item.Status switch
+                                                                    {
+                                                                        CampaignStatus.Closed => "bg-warning",
+                                                                        CampaignStatus.Active => "bg-success",
+                                                                        _ => "bg-primary"
+                                                                    };
+
+                                                                    string statusText = item.Status switch
+                                                                    {
+                                                                        CampaignStatus.Closed => "Inactive",
+                                                                        _ => item.Status.ToString()
+                                                                    };
+                                                                }
+                                                                <td><span class="badge @statusClass me-1 mb-1 mt-1">@statusText</span></td>
+
+                                                                <td style="display:grid">
+                                                                    <small class="mb-0 text-muted"><span class="float-end text-muted">@item.TrackDays @item.TrackPeriod</span></small>
+                                                                    @{
+                                                                        string progressClass = $"w-{item.Progress.ToString()}";
+                                                                    }
+                                                                    <div class="progress h-1 mt-1"> <div class="progress-bar bg-primary @progressClass " role="progressbar"></div> </div>
+                                                                </td>
+                                                                <td>
+                                                                    <div class="btn-list float-center">
+                                                                        <button class="btn btn-secondary-light btn-sm fw-bold text-primary fs-12 d-flex align-items-center dropdown-toggle" type="button" id="dropdownEditButton" data-bs-toggle="dropdown" aria-expanded="false">
+                                                                            <i class="bi bi-pencil-square fs-14" data-bs-toggle="tooltip" data-bs-placement="top" title="Edit"></i>
+                                                                        </button>
+                                                                        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownEditButton">
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => EditCampaign(item.RowId.ToString()))">Edit</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => CloneCampaign(item.RowId.ToString()))">Clone</a></li>
+                                                                            <li><a class="dropdown-item" href="javascript:void(0)" @onclick="@(() => DeletePhishingCampaign(item.Id))">Delete</a></li>
+                                                                        </ul>
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    }
                                 </div>
                             </div>
                         </div>
@@ -179,6 +322,10 @@
     //private IJSObjectReference? module;
 
     //Objects
+    private string selectedStatus = "All"; // Default status is "All"
+    const string inactive = "Inactive";
+    const string active = "Active";
+    const string All = "All";
     private List<PhishingCampaignTableDTO> phishingCampaigns = new();
     private RiskHistoryDTO riskHistoryDTO = new();
     private List<PhishingCampaignTableDTO> CampaignsData = new();
@@ -187,8 +334,95 @@
     private DotNetObjectReference<PhishingPage>? objRef;
     private IJSObjectReference? module;
     private CancellationTokenSource cts = new CancellationTokenSource();
+    private List<PhishingCampaignTableDTO> filteredCampaigns = new();
+    private enum FilterType
+    {
+        All,
+        Active,
+        Inactive
+    }
+    private FilterType selectedFilter = FilterType.All;
+
 }
 @functions{
+    private void ShowTable(FilterType filter)
+    {
+        selectedFilter = filter;
+        Console.WriteLine($"Selected Filter: {selectedFilter}");
+        StateHasChanged();
+    }
+    public async Task FilterCampaignsByStatus1(string status)
+    {
+        selectedStatus = status;
+
+        // Reset everything
+        phishingCampaigns = new();
+        riskHistoryDTO = new();
+        CampaignsData = new();
+        browserDTO = new();
+        filteredCampaigns = new();
+        isLoader = true;
+
+        // Reload everything
+        try
+        {
+            // Initialize Global DotNet variable for calling C# from JS
+            objRef = DotNetObjectReference.Create(this);
+            await LoadPhishingRiskHistory();
+            await LoadPhishingPieChartData();
+            await LoadAllCampaigns();
+            await InvokeAsync(StateHasChanged);
+            // After loading all data, call the JavaScript functions
+            await CallJavaScriptFunctions();
+        }
+        catch (OperationCanceledException)
+        {
+            Console.WriteLine("Data Loading was cancelled.");
+        }
+        finally
+        {
+            isLoader = false;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+
+
+    public async Task FilterCampaignsByStatus(string status)
+    {
+        selectedStatus = status;
+
+        if (status == "All")
+        {
+            filteredCampaigns = CampaignsData;
+        }
+        else
+        {
+            // Use a temporary list to collect the filtered items
+            var tempFilteredCampaigns = new List<PhishingCampaignTableDTO>();
+
+            // Log the status of each campaign in CampaignsData
+            foreach (var campaign in CampaignsData)
+            {
+                // Check if the campaign status matches the selected status
+                if (campaign.Status.ToString() == status || (status == "Inactive" && campaign.Status.ToString() == "Closed"))
+                {
+                    tempFilteredCampaigns.Add(campaign);
+                    Console.WriteLine($"Campaign ID: {campaign.Id}, Status: {campaign.Status}");
+                }
+            }
+
+            // Assign the temporary list to filteredCampaigns
+            filteredCampaigns = tempFilteredCampaigns;
+
+            // Log filtered campaigns for verification
+            Console.WriteLine($"Filtered campaigns count: {filteredCampaigns.Count}");
+
+        }
+        await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
+        StateHasChanged();
+    }
+
     protected override async Task OnInitializedAsync()
     {
         isLoader = true;
@@ -206,20 +440,6 @@
         catch (OperationCanceledException)
         {
             Console.WriteLine("Data Loading was cancelled.");
-        }
-    }
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            // module = await _jsRuntime.InvokeAsync<IJSObjectReference>("import", "./js/phishingScript.js");
-            // await _jsRuntime.InvokeVoidAsync("GLOBAL.SetDotnetReference", objRef);
-            // await _jsRuntime.InvokeVoidAsync("loadPhishingCampaignpieChart", browserDTO);
-            // await _jsRuntime.InvokeVoidAsync("loadPhishingPageChartData", riskHistoryDTO.Dates, riskHistoryDTO.Data);
-            // await _jsRuntime.InvokeVoidAsync("loadPhishingPage");
-
-
-            // StateHasChanged();
         }
     }
     private async Task CallJavaScriptFunctions()
@@ -242,19 +462,21 @@
             Console.WriteLine(ex.Message);
         }
     }
+
     protected async Task LoadAllCampaigns()
     {
         var response = await _phishingService.GetAllPhishingCampaignsV2();
         if (response is not null && response.Success)
         {
             CampaignsData = response.Data ?? new();
+            await FilterCampaignsByStatus(selectedStatus);
         }
         else
         {
             await _jsRuntime.InvokeVoidAsync("errorAlert", "Error", response?.Message);
         }
-        //StateHasChanged();
     }
+
 
     protected async Task UpdateCampaignStatus()
     {
@@ -322,8 +544,7 @@
         if (response.Success)
         {
             await _jsRuntime.InvokeVoidAsync("successAlert", "Success", response.Message);
-            LoadAllCampaigns();
-
+            await LoadAllCampaigns(); // Await the method call
         }
         else
         {

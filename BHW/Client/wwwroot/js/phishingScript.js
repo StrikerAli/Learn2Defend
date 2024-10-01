@@ -100,8 +100,46 @@ async function saveCampaign() {
 // Phishing Page --Start--
 //Phishing Campaign Data Table 
 async function loadPhishingPage() {
-    var setTime = setTimeout(loadPhishingCampaignsTable, 1000);
+    // Set a timeout before loading the campaign tables
+    var setTime = setTimeout(() => {
+        loadActiveCampaignsTable();
+        loadInactiveCampaignsTable();
+        loadPhishingCampaignsTable();
+    }, 1000);
 }
+
+async function loadActiveCampaignsTable() {
+    var tableLength = $("#activeCampaignsTbl tbody tr").length;
+    if (tableLength > 0 && !$.fn.dataTable.isDataTable('#activeCampaignsTbl')) {
+        $('#activeCampaignsTbl').DataTable({
+            language: {
+                searchPlaceholder: 'Search...',
+                scrollX: "100%",
+                sSearch: '',
+            }
+        });
+        await GLOBAL.DotNetReference.invokeMethodAsync('HideLoader');
+    } else {
+        loadPhishingPage(); // If no rows, re-load the phishing page
+    }
+}
+
+async function loadInactiveCampaignsTable() {
+    var tableLength = $("#inactiveCampaignsTbl tbody tr").length;
+    if (tableLength > 0 && !$.fn.dataTable.isDataTable('#inactiveCampaignsTbl')) {
+        $('#inactiveCampaignsTbl').DataTable({
+            language: {
+                searchPlaceholder: 'Search...',
+                scrollX: "100%",
+                sSearch: '',
+            }
+        });
+        await GLOBAL.DotNetReference.invokeMethodAsync('HideLoader');
+    } else {
+        loadPhishingPage(); // If no rows, re-load the phishing page
+    }
+}
+
 async function loadPhishingCampaignsTable() {
     var tableLength = $("#phishingCampaignsTbl tbody tr").length;
     if (tableLength > 0 && !$.fn.dataTable.isDataTable('#phishingCampaignsTbl')) {
@@ -113,11 +151,11 @@ async function loadPhishingCampaignsTable() {
             }
         });
         await GLOBAL.DotNetReference.invokeMethodAsync('HideLoader');
-    }
-    else {
-        loadPhishingPage();
+    } else {
+        loadPhishingPage(); // If no rows, re-load the phishing page
     }
 }
+
 async function loadPhishingPageChartData(dates, values) {
     $(".loading-skeleton").addClass("d-none");
     $("#phishingCampaignChart").removeClass("d-none");
