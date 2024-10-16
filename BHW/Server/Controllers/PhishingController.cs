@@ -1531,7 +1531,24 @@ namespace BHW.Server.Controllers
                     if (result is not null)
                     {
                         result.Name = data.Name;
-                        var updatedResponse = await _unitOfWork.PhishingCampaignRepository.Update(result);
+                        result.TemplateId = data.TemplateId;
+                        result.DomainId = data.DomainId;
+                        result.LandingPageId = data.LandingPageId;
+                        result.Frequency = data.Frequency;
+                        result.StartDate = data.StartDate;
+                        result.FromTime = data.FromTime;
+                        result.ToTime = data.ToTime;
+                        result.OverDays = data.OverDays;
+                        result.OverPeriod = data.OverPeriod;
+                        result.TrackDays = data.TrackDays;
+                        result.TrackPeriod = data.TrackPeriod;
+                        result.BusinessDays = data.BusinessDays;
+                        result.IsSchedule = data.IsSchedule;
+                        result.TrackReplies = data.TrackReplies;
+                        result.Hide = data.Hide;
+                        result.AdminId = data.AdminId;
+                        result.Status = data.Status;
+                        result.TimeZone = data.TimeZone; var updatedResponse = await _unitOfWork.PhishingCampaignRepository.Update(result);
                         if (updatedResponse is not null && updatedResponse.Success)
                         {
                             response.Success = true;

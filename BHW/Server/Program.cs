@@ -107,7 +107,8 @@ builder.Services.AddSingleton<MapperServices>();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddAuthorization();
-//Hangfire
+//
+//
 builder.Services.AddHangfire(x => x.UseSqlServerStorage(connectionString));
 builder.Services.AddHangfireServer();
 var app = builder.Build();
@@ -139,7 +140,10 @@ app.MapHub<ChatHub>("/Chat");
 app.UseAuthentication();
 app.UseAuthorization();
 //Hangfire
-app.UseHangfireDashboard();
+app.UseHangfireDashboard("/hangfire", new DashboardOptions
+{
+    DashboardTitle = "My Dashboard"
+});
 app.MapRazorPages();
 app.MapControllers();
 app.MapFallbackToFile("index.html");
