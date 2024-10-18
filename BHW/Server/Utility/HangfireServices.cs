@@ -251,6 +251,8 @@ namespace BHW.Server.Utility
                         var users = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignHistoryRowId == campaignHistory.FirstOrDefault().RowId.ToString());
                         if (users != null && users.Any())
                         {
+                            //print the users list
+                            users.ToList().ForEach(x => Console.WriteLine(x.Email));
                             await SendEmailsToUsers(users.ToList());
                         }
                         isThatDay = false;
