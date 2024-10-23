@@ -187,7 +187,7 @@ namespace BHW.Server.Utility
             var history = await _unitOfWork.PhishingHistoryRepository.GetAll(x => x.CampaignRowId == campaign.RowId.ToString());
             var campaignHistory = history?.Cast<PhishingCampaignHistory>().ToList() ?? new List<PhishingCampaignHistory>();
             if (!campaignHistory.Any())
-            {
+            { 
                 throw new InvalidOperationException($"No campaign history found for campaign id {campaign.RowId}");
             }
 
@@ -248,7 +248,8 @@ namespace BHW.Server.Utility
                 {
                     if (isThatDay)
                     {
-                        var users = await _unitOfWork.UserPhishingReportRepository.GetAll(x => x.CampaignHistoryRowId == campaignHistory.FirstOrDefault().RowId.ToString());
+                        var rowIds = campaignHistory.Select(ch => ch.RowId.ToString()).ToList();
+                        var users = await _unitOfWork.UserPhishingReportRepository.GetAll(x => rowIds.Contains(x.CampaignHistoryRowId));
                         if (users != null && users.Any())
                         {
                             //print the users list
@@ -259,7 +260,7 @@ namespace BHW.Server.Utility
                     }
                     else
                     {
-                        Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
+                        //Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
                         dayCount++;
                     }
                 }
@@ -267,7 +268,7 @@ namespace BHW.Server.Utility
                 // Schedule the remaining campaign history
                 foreach (var item in campaignHistory.Skip(0))
                 {
-                    Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(item.Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(dayCount));
+                    //Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(item.Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(dayCount));
                     dayCount++;
                 }
             }
@@ -287,7 +288,7 @@ namespace BHW.Server.Utility
                     }
                     else
                     {
-                        Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
+                        //Hangfire.BackgroundJob.Schedule(() => ScheduleCampaginHistory(campaignHistory.FirstOrDefault().Id, campaign.TemplateId, campaign.BusinessDays), DateTime.UtcNow.AddDays(1));
                     }
                 }
             }
