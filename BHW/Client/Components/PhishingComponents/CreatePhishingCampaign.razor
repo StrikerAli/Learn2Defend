@@ -380,7 +380,7 @@
     public List<string> categoryList { get; set; } = new();
     List<int> selectedPersonIds = new List<int>();
     bool isPeriod = false;
-    bool isNow = true;
+    bool isNow;
     int scheduleValue = 1;
     bool isLoader = false;
     private RenderFragment? previewEmailTemplate;

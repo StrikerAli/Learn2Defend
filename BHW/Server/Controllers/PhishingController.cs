@@ -1123,6 +1123,9 @@ namespace BHW.Server.Controllers
                                 //send emails in overdays , the purpose of loop here is that it set campaign according to overdays and send emails in multiple days in batches
                                 _hangfireServices.SchduleOneTimeCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate, data.IsSchedule, data.BusinessDays, data.Frequency);
                                 break;
+                            case CampaignFrequency.BiWeekly:
+                                _hangfireServices.ScheduleBiWeeklyJob((int)result.Data.Id, ModuleType.PhishingModule, data.StartDate);
+                                break;
                             default:
                                 _hangfireServices.ScheduleCampaign((int)result.Data.Id, ModuleType.PhishingModule, data.Frequency, data.StartDate, data.IsSchedule, data.BusinessDays);
                                 break;
